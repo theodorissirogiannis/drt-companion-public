@@ -1,0 +1,1213 @@
+{
+ "version": 1,
+ "ranges": {
+  "al sahra|": [
+   [
+    2,
+    21,
+    39
+   ],
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    88
+   ]
+  ],
+  "al sahra|al sahra (general)": [
+   [
+    2,
+    21,
+    39
+   ],
+   [
+    3,
+    41,
+    60
+   ]
+  ],
+  "al sahra|al sahra mining camp": [
+   [
+    2,
+    26,
+    37
+   ]
+  ],
+  "al sahra|dark caverns": [
+   [
+    4,
+    62,
+    74
+   ],
+   [
+    5,
+    84,
+    88
+   ]
+  ],
+  "al sahra|excavation site": [
+   [
+    4,
+    65,
+    75
+   ]
+  ],
+  "al sahra|fezzan": [
+   [
+    3,
+    55,
+    60
+   ],
+   [
+    4,
+    62,
+    68
+   ]
+  ],
+  "al sahra|ibnir ruins": [
+   [
+    4,
+    73,
+    78
+   ]
+  ],
+  "al sahra|mure": [
+   [
+    3,
+    45,
+    52
+   ]
+  ],
+  "al sahra|savannah oasis": [
+   [
+    3,
+    41,
+    44
+   ]
+  ],
+  "al sahra|sebrata": [
+   [
+    3,
+    44,
+    60
+   ]
+  ],
+  "al sahra|sebrata catacombs": [
+   [
+    4,
+    61,
+    80
+   ]
+  ],
+  "al sahra|stronghold of al sahra": [
+   [
+    3,
+    47,
+    60
+   ]
+  ],
+  "al sahra|the overgrown caverns": [
+   [
+    5,
+    81,
+    86
+   ]
+  ],
+  "al sahra|tripoli outskirts": [
+   [
+    2,
+    31,
+    35
+   ]
+  ],
+  "al sahra|tripoli ruins": [
+   [
+    3,
+    44,
+    50
+   ]
+  ],
+  "al sahra|windswept fields": [
+   [
+    3,
+    41,
+    58
+   ]
+  ],
+  "arid expanse|": [
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    86,
+    101
+   ]
+  ],
+  "arid expanse|arid expanse (general)": [
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    75
+   ]
+  ],
+  "arid expanse|arid wasteland": [
+   [
+    3,
+    47,
+    59
+   ]
+  ],
+  "arid expanse|bone's maw": [
+   [
+    4,
+    65,
+    74
+   ]
+  ],
+  "arid expanse|deserted plains": [
+   [
+    3,
+    45,
+    58
+   ]
+  ],
+  "arid expanse|fort ironcrown": [
+   [
+    5,
+    86,
+    100
+   ]
+  ],
+  "arid expanse|great plateau": [
+   [
+    4,
+    65,
+    74
+   ]
+  ],
+  "arid expanse|overgrown ruins": [
+   [
+    3,
+    42,
+    47
+   ]
+  ],
+  "arid expanse|roughblood": [
+   [
+    3,
+    41,
+    60
+   ]
+  ],
+  "arid expanse|settler's interlude ruins": [
+   [
+    3,
+    55,
+    60
+   ]
+  ],
+  "arid expanse|stronghold of arid expanse": [
+   [
+    4,
+    71,
+    80
+   ]
+  ],
+  "arid expanse|windblown waste": [
+   [
+    4,
+    66,
+    70
+   ]
+  ],
+  "arid expanse|zephyr's tower": [
+   [
+    4,
+    70,
+    76
+   ]
+  ],
+  "arid expanse|zion's tomb": [
+   [
+    3,
+    41,
+    60
+   ]
+  ],
+  "avalon|": [
+   [
+    4,
+    70,
+    80
+   ],
+   [
+    5,
+    81,
+    105
+   ]
+  ],
+  "avalon|avalon (general)": [
+   [
+    4,
+    70,
+    80
+   ],
+   [
+    5,
+    81,
+    96
+   ]
+  ],
+  "avalon|avalon crossroads": [
+   [
+    5,
+    88,
+    95
+   ]
+  ],
+  "avalon|avalon lake": [
+   [
+    4,
+    73,
+    80
+   ]
+  ],
+  "avalon|dwarven mines": [
+   [
+    4,
+    76,
+    80
+   ]
+  ],
+  "avalon|eternal caverns": [
+   [
+    5,
+    94,
+    100
+   ]
+  ],
+  "avalon|great forge of avalon": [
+   [
+    5,
+    93,
+    105
+   ]
+  ],
+  "avalon|imp quarters": [
+   [
+    4,
+    70,
+    74
+   ]
+  ],
+  "avalon|nymph caverns": [
+   [
+    5,
+    85,
+    95
+   ]
+  ],
+  "avalon|residential district": [
+   [
+    5,
+    83,
+    88
+   ]
+  ],
+  "avalon|stronghold of avalon": [
+   [
+    5,
+    89,
+    105
+   ]
+  ],
+  "avalon|the barracks": [
+   [
+    5,
+    83,
+    96
+   ]
+  ],
+  "cyrene|": [
+   [
+    1,
+    1,
+    20
+   ],
+   [
+    2,
+    21,
+    37
+   ],
+   [
+    3,
+    41,
+    44
+   ]
+  ],
+  "cyrene|bandit's forest": [
+   [
+    2,
+    21,
+    37
+   ]
+  ],
+  "cyrene|cyrene (general)": [
+   [
+    1,
+    1,
+    20
+   ],
+   [
+    2,
+    21,
+    36
+   ],
+   [
+    3,
+    41,
+    44
+   ]
+  ],
+  "cyrene|cyrene fields": [
+   [
+    1,
+    4,
+    17
+   ]
+  ],
+  "cyrene|cyrennica": [
+   [
+    2,
+    23,
+    25
+   ]
+  ],
+  "cyrene|harrison's field": [
+   [
+    1,
+    5,
+    7
+   ]
+  ],
+  "cyrene|stonehenge": [
+   [
+    1,
+    1,
+    18
+   ]
+  ],
+  "cyrene|stronghold of cyrene": [
+   [
+    1,
+    10,
+    20
+   ]
+  ],
+  "cyrene|the crimson monastery": [
+   [
+    2,
+    22,
+    30
+   ]
+  ],
+  "cyrene|the fallen tavern": [
+   [
+    1,
+    16,
+    20
+   ]
+  ],
+  "cyrene|the secluded farmlands": [
+   [
+    1,
+    1,
+    19
+   ]
+  ],
+  "cyrene|the traveler's path": [
+   [
+    1,
+    1,
+    11
+   ]
+  ],
+  "dark oak forest|": [
+   [
+    1,
+    15,
+    20
+   ],
+   [
+    2,
+    21,
+    40
+   ],
+   [
+    3,
+    41,
+    50
+   ]
+  ],
+  "dark oak forest|cop'jak's tree": [
+   [
+    2,
+    33,
+    40
+   ]
+  ],
+  "dark oak forest|dark oak forest (general)": [
+   [
+    1,
+    15,
+    20
+   ],
+   [
+    2,
+    21,
+    40
+   ],
+   [
+    3,
+    41,
+    50
+   ]
+  ],
+  "dark oak forest|dark oak tavern": [
+   [
+    2,
+    30,
+    32
+   ]
+  ],
+  "dark oak forest|elderwood": [
+   [
+    2,
+    33,
+    39
+   ],
+   [
+    3,
+    41,
+    46
+   ]
+  ],
+  "dark oak forest|heart of the forest": [
+   [
+    2,
+    32,
+    36
+   ]
+  ],
+  "dark oak forest|helmchen": [
+   [
+    2,
+    32,
+    40
+   ]
+  ],
+  "dark oak forest|redbeard's cove": [
+   [
+    2,
+    27,
+    40
+   ]
+  ],
+  "dark oak forest|spider infested woods": [
+   [
+    2,
+    32,
+    39
+   ]
+  ],
+  "dark oak forest|young forest": [
+   [
+    2,
+    25,
+    38
+   ]
+  ],
+  "dead peaks|": [
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    105
+   ]
+  ],
+  "dead peaks|dead peaks (general)": [
+   [
+    3,
+    42,
+    60
+   ],
+   [
+    4,
+    61,
+    78
+   ],
+   [
+    5,
+    85,
+    105
+   ]
+  ],
+  "dead peaks|dead peaks encampment": [
+   [
+    3,
+    51,
+    55
+   ]
+  ],
+  "dead peaks|dead peaks mountain camp": [
+   [
+    3,
+    51,
+    55
+   ]
+  ],
+  "dead peaks|dead peaks quarry": [
+   [
+    5,
+    89,
+    97
+   ]
+  ],
+  "dead peaks|deadwater clearing": [
+   [
+    3,
+    41,
+    54
+   ]
+  ],
+  "dead peaks|ember pass": [
+   [
+    5,
+    81,
+    87
+   ]
+  ],
+  "dead peaks|frozen atoll": [
+   [
+    4,
+    67,
+    72
+   ]
+  ],
+  "dead peaks|hallowburg gate": [
+   [
+    4,
+    63,
+    65
+   ]
+  ],
+  "dead peaks|maltai library": [
+   [
+    5,
+    95,
+    100
+   ]
+  ],
+  "dead peaks|maltai outskirts": [
+   [
+    5,
+    93,
+    99
+   ]
+  ],
+  "dead peaks|maltai throne": [
+   [
+    5,
+    97,
+    105
+   ]
+  ],
+  "dead peaks|merchant's pass": [
+   [
+    4,
+    67,
+    80
+   ]
+  ],
+  "dead peaks|miner's pass": [
+   [
+    3,
+    43,
+    55
+   ],
+   [
+    4,
+    65,
+    67
+   ]
+  ],
+  "dead peaks|steelpeak crevasse": [
+   [
+    3,
+    51,
+    60
+   ]
+  ],
+  "dead peaks|steelpeak mines": [
+   [
+    4,
+    67,
+    78
+   ]
+  ],
+  "dead peaks|the last watch": [
+   [
+    4,
+    76,
+    80
+   ]
+  ],
+  "dead peaks|twin arches": [
+   [
+    3,
+    48,
+    54
+   ]
+  ],
+  "dreadwood swamp|": [
+   [
+    1,
+    4,
+    20
+   ],
+   [
+    2,
+    21,
+    40
+   ],
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    71,
+    80
+   ]
+  ],
+  "dreadwood swamp|blayshan's tree": [
+   [
+    4,
+    71,
+    80
+   ]
+  ],
+  "dreadwood swamp|dreadwood bluffs": [
+   [
+    2,
+    23,
+    35
+   ]
+  ],
+  "dreadwood swamp|dreadwood swamp (general)": [
+   [
+    1,
+    5,
+    20
+   ],
+   [
+    2,
+    23,
+    39
+   ],
+   [
+    3,
+    41,
+    55
+   ]
+  ],
+  "dreadwood swamp|dreadwood thicket": [
+   [
+    1,
+    7,
+    18
+   ],
+   [
+    2,
+    23,
+    29
+   ]
+  ],
+  "dreadwood swamp|highland pass": [
+   [
+    1,
+    11,
+    19
+   ],
+   [
+    2,
+    21,
+    27
+   ]
+  ],
+  "dreadwood swamp|naga temples": [
+   [
+    3,
+    51,
+    60
+   ]
+  ],
+  "dreadwood swamp|stronghold of dreadwood": [
+   [
+    2,
+    31,
+    40
+   ]
+  ],
+  "dreadwood swamp|vinerot woods": [
+   [
+    1,
+    4,
+    19
+   ]
+  ],
+  "dreadwood swamp|witchwood marshes": [
+   [
+    2,
+    21,
+    37
+   ]
+  ],
+  "frozen north|": [
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    100
+   ]
+  ],
+  "frozen north|avalon peaks": [
+   [
+    4,
+    65,
+    75
+   ],
+   [
+    5,
+    81,
+    93
+   ]
+  ],
+  "frozen north|bandit tundra": [
+   [
+    3,
+    42,
+    52
+   ]
+  ],
+  "frozen north|frozen abyss": [
+   [
+    5,
+    83,
+    89
+   ]
+  ],
+  "frozen north|frozen north (general)": [
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    90
+   ]
+  ],
+  "frozen north|glacial spires": [
+   [
+    4,
+    65,
+    70
+   ]
+  ],
+  "frozen north|infernal caverns": [
+   [
+    4,
+    64,
+    75
+   ]
+  ],
+  "frozen north|kona lake vantage": [
+   [
+    3,
+    41,
+    43
+   ]
+  ],
+  "frozen north|redeye's hideout": [
+   [
+    3,
+    53,
+    60
+   ]
+  ],
+  "frozen north|shattered chasm": [
+   [
+    4,
+    61,
+    64
+   ]
+  ],
+  "frozen north|shimmering grotto": [
+   [
+    4,
+    67,
+    75
+   ],
+   [
+    5,
+    81,
+    100
+   ]
+  ],
+  "frozen north|sleetstone temple": [
+   [
+    5,
+    94,
+    100
+   ]
+  ],
+  "frozen north|stronghold of frozen north": [
+   [
+    4,
+    71,
+    80
+   ]
+  ],
+  "frozen north|the forgotten library": [
+   [
+    5,
+    83,
+    88
+   ]
+  ],
+  "frozen north|the glass forest": [
+   [
+    4,
+    65,
+    70
+   ]
+  ],
+  "frozen north|the iron isles": [
+   [
+    4,
+    64,
+    80
+   ]
+  ],
+  "jagged rocks|": [
+   [
+    2,
+    31,
+    40
+   ],
+   [
+    3,
+    41,
+    60
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    105
+   ]
+  ],
+  "jagged rocks|chief's glory": [
+   [
+    5,
+    87,
+    95
+   ]
+  ],
+  "jagged rocks|chief's glory encampment": [
+   [
+    4,
+    73,
+    80
+   ]
+  ],
+  "jagged rocks|cragstone pass": [
+   [
+    3,
+    41,
+    53
+   ]
+  ],
+  "jagged rocks|cragstone ridge": [
+   [
+    2,
+    31,
+    39
+   ]
+  ],
+  "jagged rocks|crown fissure": [
+   [
+    4,
+    63,
+    80
+   ]
+  ],
+  "jagged rocks|crystal cave": [
+   [
+    5,
+    81,
+    90
+   ]
+  ],
+  "jagged rocks|crystal peak tower": [
+   [
+    5,
+    81,
+    100
+   ]
+  ],
+  "jagged rocks|desolate plains": [
+   [
+    4,
+    62,
+    80
+   ],
+   [
+    5,
+    87,
+    92
+   ]
+  ],
+  "jagged rocks|ferrous gorge": [
+   [
+    3,
+    47,
+    56
+   ]
+  ],
+  "jagged rocks|goblindor": [
+   [
+    3,
+    41,
+    55
+   ]
+  ],
+  "jagged rocks|jagged rocks (general)": [
+   [
+    2,
+    34,
+    40
+   ],
+   [
+    3,
+    41,
+    58
+   ],
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    86,
+    94
+   ]
+  ],
+  "jagged rocks|skullneck caverns": [
+   [
+    3,
+    48,
+    60
+   ]
+  ],
+  "jagged rocks|skullneck encampment": [
+   [
+    3,
+    41,
+    48
+   ]
+  ],
+  "jagged rocks|stonecarved coast": [
+   [
+    4,
+    70,
+    80
+   ]
+  ],
+  "jagged rocks|stronghold of jagged rocks": [
+   [
+    5,
+    89,
+    105
+   ]
+  ],
+  "jagged rocks|tomb of champions": [
+   [
+    3,
+    50,
+    60
+   ]
+  ],
+  "jagged rocks|trollingor": [
+   [
+    3,
+    53,
+    60
+   ]
+  ],
+  "primeval forest|": [
+   [
+    4,
+    61,
+    80
+   ],
+   [
+    5,
+    81,
+    90
+   ]
+  ],
+  "primeval forest|fae ruins": [
+   [
+    4,
+    66,
+    70
+   ]
+  ],
+  "primeval forest|nymph waters": [
+   [
+    4,
+    69,
+    72
+   ]
+  ],
+  "primeval forest|primeval forest (general)": [
+   [
+    4,
+    61,
+    75
+   ],
+   [
+    5,
+    82,
+    84
+   ]
+  ],
+  "primeval forest|siren headwaters": [
+   [
+    4,
+    68,
+    80
+   ]
+  ],
+  "primeval forest|smuggler's docks": [
+   [
+    4,
+    62,
+    67
+   ]
+  ],
+  "primeval forest|spire of storms": [
+   [
+    5,
+    85,
+    90
+   ]
+  ],
+  "primeval forest|stone forest": [
+   [
+    5,
+    81,
+    89
+   ]
+  ],
+  "primeval forest|the wildwood": [
+   [
+    4,
+    70,
+    74
+   ]
+  ],
+  "primeval forest|toadstool vale": [
+   [
+    4,
+    61,
+    73
+   ]
+  ],
+  "weferi|": [
+   [
+    1,
+    1,
+    2
+   ]
+  ],
+  "weferi|weferi docks": [
+   [
+    1,
+    1,
+    2
+   ]
+  ],
+  "weferi|weferi stonehenge": [
+   [
+    1,
+    1,
+    1
+   ]
+  ]
+ }
+}

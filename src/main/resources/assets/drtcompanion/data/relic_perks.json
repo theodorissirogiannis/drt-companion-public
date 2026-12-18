@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "_doc": "Relic perks (StatPanel, feature/hud): kind counted by ChatEvents.relicKind, the stats-panel label and the relic that gives it.",
+  "perks": [
+    {
+      "kind": "weaponConvert",
+      "label": "Weapon convert",
+      "relic": "Relic of Reforging"
+    },
+    {
+      "kind": "armorConvert",
+      "label": "Armor convert",
+      "relic": "Relic of Refitting"
+    },
+    {
+      "kind": "enchantedDrop",
+      "label": "Enchanted drop",
+      "relic": "Relic of Empowerment"
+    },
+    {
+      "kind": "namedElite",
+      "label": "Named Elite prog.",
+      "relic": "Relic of the Hunt"
+    },
+    {
+      "kind": "portalShards",
+      "label": "Bonus portal shards",
+      "relic": "Relic of the Rift"
+    },
+    {
+      "kind": "lootSlime",
+      "label": "Loot slime",
+      "relic": "Relic of Plundering"
+    },
+    {
+      "kind": "rarityUpgrade",
+      "label": "Rarity upgrade",
+      "relic": "Relic of Ascension"
+    },
+    {
+      "kind": "realmbinder",
+      "label": "Realmbinder",
+      "relic": "Relic of Realmbinding"
+    },
+    {
+      "kind": "duplicate",
+      "label": "Duplicated drop",
+      "relic": "Relic of Duplication"
+    },
+    {
+      "kind": "tabletExtra",
+      "label": "Extra tablet",
+      "relic": "Relic of Hoarding"
+    }
+  ]
+}

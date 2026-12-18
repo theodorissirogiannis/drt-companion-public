@@ -1,0 +1,10 @@
+{
+  "_comment": "Fixed fight spots of a dungeon's bosses, per map key (dungeon-<slug>). A boss listed here is not recorded from sightings (dialogue / cutscene spots would show it several times); the map draws it once at x y z. 'match' = lower-case parts of the boss's name (colour codes and case ignored). Add a dungeon by adding its key.",
+  "dungeon-conjurers-chapel": [
+    {"name": "Rihker, The Lady of Blood", "match": ["rihker"], "tier": 2, "x": 473, "y": 22, "z": 114},
+    {"name": "Mistress Sibyl", "match": ["sibyl", "sybil"], "tier": 2, "x": 24, "y": 17, "z": 86}
+  ],
+  "dungeon-towers-of-the-crystalline-void": [
+    {"name": "Atzeil, The Crystal King", "match": ["crystal king"], "tier": 5, "x": 551, "y": 0, "z": 494}
+  ]
+}

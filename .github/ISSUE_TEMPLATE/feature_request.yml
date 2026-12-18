@@ -1,0 +1,29 @@
+name: Feature request
+description: An idea for DRT Companion.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pull requests are not accepted here; an idea in an issue is the way to contribute. Accepted ideas are built in the
+        maintainer's private repository and arrive with a release.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that you can't now?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the mod do?
+      description: Which tab, HUD element or setting would it be, and how should it look or work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything else
+      description: Other ways you tried, screenshots, or examples from the game.
+    validations:
+      required: false

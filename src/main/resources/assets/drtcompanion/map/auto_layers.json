@@ -1,0 +1,15 @@
+{
+  "_doc": "The layer the map's and minimap's Auto mode shows per world (instead of the usual pick), as the owner set them. layer: surface, cave or band_+N / band_-N (a 16-block band: band_+1 = Y 16-31, band_+4 = Y 64-79, band_+9 = Y 144-159). boxes: while the player stands inside one (x, y, z min / max, inclusive) Auto shows that box's layer; a box stays on until the player is more than margin blocks outside it. A world not listed keeps the usual Auto. Add a world by adding its map key.",
+  "margin": 2,
+  "worlds": {
+    "avalon-city": {"layer": "cave"},
+    "conquest-cyrennica-sewers": {"layer": "cave"},
+    "conquest-frostspire-peak": {"layer": "band_+1"},
+    "dungeon-bandit-trove": {"layer": "cave"},
+    "dungeon-varenglade": {
+      "layer": "band_+4",
+      "boxes": [{"min": [111, 23, 155], "max": [196, 37, 162], "layer": "band_+1"}]
+    },
+    "dungeon-infernal-abyss": {"layer": "band_+9"}
+  }
+}

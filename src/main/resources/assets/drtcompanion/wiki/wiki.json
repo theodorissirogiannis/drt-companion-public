@@ -1,0 +1,5180 @@
+{
+ "source": "DR Territory / Outpost / Fated Tablets / Mythics and Sets menus 2026-11-28/29; sub-regions from the DRT map data + database backup 2026-10-23 (exact sub-region points, elite spots)",
+ "regions": [
+  {
+   "name": "Al Sahra",
+   "tier": 3,
+   "box": [-1840,-816,-208,512],
+   "x": -1371,
+   "z": 182,
+   "stronghold": {
+    "name": "Al Sahra Stronghold",
+    "tier": 3,
+    "x": -1218,
+    "y": 104,
+    "z": -42,
+    "rewards": ["+10% Item Find","+25% Equipment Durability"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {"name":"Tripoli","tier":0,"tiers":"","safe":true,"x":-1333,"z":344,"box":[-1392,-1264,288,400]},
+    {
+     "name": "Al Sahra Mining Camp",
+     "tier": 2,
+     "tiers": "2:Low,2:Mid,2:High",
+     "safe": false,
+     "x": -1016,
+     "z": 328,
+     "box": [-1072,-960,272,384],
+     "samples": 102
+    },
+    {
+     "name": "Tripoli Outskirts",
+     "tier": 2,
+     "tiers": "2:Mid",
+     "safe": false,
+     "x": -1208,
+     "z": 408,
+     "box": [-1248,-1088,368,448],
+     "samples": 12
+    },
+    {
+     "name": "Mure",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid",
+     "safe": false,
+     "x": -1236,
+     "z": 168,
+     "box": [-1296,-1152,112,224],
+     "samples": 35
+    },
+    {
+     "name": "Savannah Oasis",
+     "tier": 3,
+     "tiers": "3:Very Low",
+     "safe": false,
+     "x": -1080,
+     "z": 168,
+     "box": [-1120,-1040,128,208],
+     "samples": 34
+    },
+    {
+     "name": "Sebrata",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": -912,
+     "z": -5,
+     "box": [-1024,-832,-96,176],
+     "samples": 319
+    },
+    {
+     "name": "Stronghold of Al Sahra",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": -1174,
+     "z": -72,
+     "box": [-1216,-1104,-112,-32],
+     "samples": 67
+    },
+    {
+     "name": "Tripoli Ruins",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low",
+     "safe": false,
+     "x": -1576,
+     "z": 363,
+     "box": [-1632,-1520,304,480],
+     "samples": 38
+    },
+    {
+     "name": "Windswept Fields",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": -1400,
+     "z": 176,
+     "box": [-1504,-1296,80,272],
+     "samples": 45
+    },
+    {
+     "name": "Excavation Site",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": -1632,
+     "z": 160,
+     "box": [-1760,-1504,80,272],
+     "samples": 452
+    },
+    {
+     "name": "Fezzan",
+     "tier": 4,
+     "tiers": "3:High,4:Very Low,4:Low",
+     "safe": false,
+     "x": -1504,
+     "z": -16,
+     "box": [-1600,-1408,-112,80],
+     "samples": 74
+    },
+    {
+     "name": "Ibnir Ruins",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": -1800,
+     "z": 120,
+     "box": [-1840,-1760,80,176],
+     "samples": 17
+    },
+    {
+     "name": "Sebrata Catacombs",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": -984,
+     "z": 48,
+     "box": [-1088,-880,-48,144],
+     "samples": 381
+    },
+    {
+     "name": "Dark Caverns",
+     "tier": 5,
+     "tiers": "4:Very Low,4:Mid,5:Very Low,5:Low",
+     "safe": false,
+     "x": -1072,
+     "z": -160,
+     "box": [-1168,-1024,-208,-64],
+     "samples": 48
+    },
+    {
+     "name": "The Overgrown Caverns",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": -971,
+     "z": -128,
+     "box": [-1024,-864,-176,-80],
+     "samples": 50
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Tripoli Outskirts",
+     "tier": 2,
+     "size": "3v3",
+     "x": -1206,
+     "y": 86,
+     "z": 417,
+     "tablets": ["Ancestral Protector"],
+     "subregion": "Tripoli Outskirts"
+    },
+    {
+     "name": "Tripoli Ruins",
+     "tier": 3,
+     "size": "3v3",
+     "x": -1519,
+     "y": 87,
+     "z": 377,
+     "tablets": ["The Veil"],
+     "subregion": "Tripoli Ruins"
+    },
+    {
+     "name": "Windswept Fields",
+     "tier": 3,
+     "size": "3v3",
+     "x": -1424,
+     "y": 88,
+     "z": 194,
+     "tablets": ["The Paladin"],
+     "subregion": "Windswept Fields"
+    },
+    {
+     "name": "Fezzan",
+     "tier": 4,
+     "size": "2v2",
+     "x": -1491,
+     "y": 93,
+     "z": -13,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Fezzan"
+    },
+    {
+     "name": "Ibnir Ruins",
+     "tier": 4,
+     "size": "3v3",
+     "x": -1757,
+     "y": 52,
+     "z": 129,
+     "tablets": ["The Scourge"],
+     "subregion": "Ibnir Ruins"
+    },
+    {
+     "name": "Sebrata",
+     "tier": 4,
+     "size": "2v2",
+     "x": -922,
+     "y": 97,
+     "z": 22,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "Sebrata"
+    },
+    {
+     "name": "The Overgrown Caverns",
+     "tier": 5,
+     "size": "3v3",
+     "x": -1053,
+     "y": 84,
+     "z": -39,
+     "tablets": ["The Archer"],
+     "subregion": "The Overgrown Caverns"
+    }
+   ],
+   "elites": [
+    {
+     "name": "Ragnar, The Commander",
+     "x": -1198,
+     "y": 86,
+     "z": 143,
+     "sightings": 0,
+     "subregion": "Mure",
+     "source": "database"
+    },
+    {
+     "name": "Yakhel, The Ravager",
+     "x": -1586,
+     "y": 89,
+     "z": 401,
+     "sightings": 0,
+     "subregion": "Tripoli Ruins",
+     "source": "database"
+    },
+    {
+     "name": "Shog, The Overseer",
+     "x": -1013,
+     "y": 103,
+     "z": 291,
+     "sightings": 0,
+     "subregion": "Al Sahra Mining Camp",
+     "source": "database"
+    },
+    {
+     "name": "Rim'Dol, The Blight Augur",
+     "x": -1820,
+     "y": 42,
+     "z": 129,
+     "sightings": 0,
+     "subregion": "Ibnir Ruins",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "2:Very Low,2:Low,2:Mid,2:High,3:Very Low,3:Low,3:Mid,3:High",
+     "samples": 279,
+     "x": -1182,
+     "z": 375,
+     "box": [-1792,-816,-144,512]
+    }
+   ]
+  },
+  {
+   "name": "Arid Expanse",
+   "tier": 4,
+   "box": [-912,384,1376,2064],
+   "x": -480,
+   "z": 1720,
+   "stronghold": {
+    "name": "Arid Expanse Stronghold",
+    "tier": 4,
+    "x": -288,
+    "y": 84,
+    "z": 1884,
+    "rewards": ["+15% Passive Movement Speed","+20% Mount Movement Speed","-33% Mount Summoning Time"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Arid Battlegrounds",
+     "tier": 3,
+     "tiers": "",
+     "safe": false,
+     "x": -332,
+     "z": 1616,
+     "box": [-416,-192,1536,1696],
+     "landmark": true
+    },
+    {
+     "name": "Arid Wasteland",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": -525,
+     "z": 1714,
+     "box": [-672,-400,1600,1904],
+     "samples": 36
+    },
+    {
+     "name": "Deserted Plains",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": 138,
+     "z": 1528,
+     "box": [-112,288,1440,1632],
+     "samples": 33
+    },
+    {
+     "name": "Overgrown Ruins",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low",
+     "safe": false,
+     "x": -686,
+     "z": 1504,
+     "box": [-752,-608,1440,1568],
+     "samples": 21
+    },
+    {
+     "name": "Roughblood",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High",
+     "safe": true,
+     "x": -492,
+     "z": 1504,
+     "box": [-592,-352,1424,1616],
+     "samples": 72
+    },
+    {
+     "name": "Settler's Interlude Ruins",
+     "tier": 3,
+     "tiers": "3:High",
+     "safe": false,
+     "x": -648,
+     "z": 1880,
+     "box": [-720,-528,1808,1952],
+     "samples": 24
+    },
+    {
+     "name": "Zion's Tomb",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Mid,3:High",
+     "safe": false,
+     "x": -514,
+     "z": 1496,
+     "box": [-592,-384,1424,1568],
+     "samples": 60
+    },
+    {
+     "name": "Bone's Maw",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": -114,
+     "z": 1592,
+     "box": [-192,16,1520,1664],
+     "samples": 34
+    },
+    {
+     "name": "Great Plateau",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": -104,
+     "z": 1704,
+     "box": [-144,16,1664,1744],
+     "samples": 26
+    },
+    {
+     "name": "Stronghold of Arid Expanse",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": -293,
+     "z": 1880,
+     "box": [-352,-224,1824,1936],
+     "samples": 85
+    },
+    {
+     "name": "Windblown Waste",
+     "tier": 4,
+     "tiers": "4:Low",
+     "safe": false,
+     "x": -120,
+     "z": 1528,
+     "box": [-160,-80,1488,1568],
+     "samples": 2
+    },
+    {
+     "name": "Zephyr's Tower",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": -859,
+     "z": 1568,
+     "box": [-912,-752,1520,1616],
+     "samples": 185
+    },
+    {
+     "name": "Fort Ironcrown",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": 80,
+     "z": 1794,
+     "box": [16,144,1728,1872],
+     "samples": 101
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Arid Wasteland",
+     "tier": 3,
+     "size": "2v2",
+     "x": -478,
+     "y": 71,
+     "z": 1707,
+     "tablets": ["Capital Sin"],
+     "subregion": "Arid Wasteland"
+    },
+    {
+     "name": "Roughblood Reaches",
+     "tier": 3,
+     "size": "3v3",
+     "x": -185,
+     "y": 103,
+     "z": 1510,
+     "tablets": ["The Rogue"],
+     "subregion": "Windblown Waste"
+    },
+    {
+     "name": "Bone's Maw",
+     "tier": 4,
+     "size": "3v3",
+     "x": -72,
+     "y": 130,
+     "z": 1685,
+     "tablets": ["The Scourge"],
+     "subregion": "Bone's Maw"
+    },
+    {
+     "name": "Great Plateau",
+     "tier": 4,
+     "size": "3v3",
+     "x": 213,
+     "y": 104,
+     "z": 1672,
+     "tablets": ["The Warrior"],
+     "subregion": "Great Plateau"
+    },
+    {
+     "name": "Zephyr's Tower",
+     "tier": 4,
+     "size": "3v3",
+     "x": -841,
+     "y": 96,
+     "z": 1566,
+     "tablets": ["Empowerment"],
+     "subregion": "Zephyr's Tower"
+    },
+    {
+     "name": "Fort Ironcrown",
+     "tier": 5,
+     "size": "3v3",
+     "x": 90,
+     "y": 163,
+     "z": 1796,
+     "tablets": ["Fortis Murus"],
+     "subregion": "Fort Ironcrown"
+    }
+   ],
+   "elites": [
+    {"name":"Drak'Thul, The Scourge","x":-74,"y":79,"z":1685,"sightings":1,"subregion":null,"source":"seen"},
+    {
+     "name": "Zion, The Skeleton King",
+     "x": -460,
+     "y": 26,
+     "z": 1512,
+     "sightings": 0,
+     "subregion": "Zion's Tomb",
+     "source": "database"
+    },
+    {
+     "name": "Zephyr, The Grand Wizard",
+     "x": -799,
+     "y": 116,
+     "z": 1566,
+     "sightings": 0,
+     "subregion": "Zephyr's Tower",
+     "source": "database"
+    },
+    {
+     "name": "Krell, The General",
+     "x": 90,
+     "y": 154,
+     "z": 1794,
+     "sightings": 0,
+     "subregion": "Fort Ironcrown",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High,4:Very Low,4:Low,4:Mid",
+     "samples": 216,
+     "x": -427,
+     "z": 1749,
+     "box": [-832,384,1376,2064]
+    }
+   ]
+  },
+  {
+   "name": "Avalon",
+   "tier": 5,
+   "box": [-2192,-880,-3792,-2464],
+   "x": -1536,
+   "z": -3128,
+   "stronghold": {
+    "name": "Lost City Of Avalon Stronghold",
+    "tier": 5,
+    "x": -1572,
+    "y": 98,
+    "z": -2712,
+    "rewards": ["+8% Vs. Players","+5% Enchant Success Rate"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Avalon City (Safe Zone)",
+     "tier": 0,
+     "tiers": "",
+     "safe": true,
+     "x": -1288,
+     "z": -3400,
+     "box": [-1328,-1248,-3440,-3360]
+    },
+    {
+     "name": "Avalon Lake",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": -1449,
+     "z": -3648,
+     "box": [-1536,-1328,-3728,-3568],
+     "samples": 101
+    },
+    {
+     "name": "Dwarven Mines",
+     "tier": 4,
+     "tiers": "4:High",
+     "safe": false,
+     "x": -1688,
+     "z": -3348,
+     "box": [-1744,-1632,-3408,-3264],
+     "samples": 20
+    },
+    {
+     "name": "Imp Quarters",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": -1216,
+     "z": -3488,
+     "box": [-1264,-1072,-3536,-3440],
+     "samples": 94
+    },
+    {"name":"Avalon City","tier":5,"tiers":"","safe":false,"x":-1272,"z":-504,"box":[-1312,-1232,-544,-464]},
+    {
+     "name": "Avalon Crossroads",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid",
+     "safe": false,
+     "x": -1605,
+     "z": -2984,
+     "box": [-1680,-1456,-3056,-2912],
+     "samples": 34
+    },
+    {
+     "name": "Eternal Caverns",
+     "tier": 5,
+     "tiers": "5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": -2060,
+     "z": -3152,
+     "box": [-2160,-1680,-3248,-3056],
+     "samples": 27
+    },
+    {
+     "name": "Great Forge of Avalon",
+     "tier": 5,
+     "tiers": "5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": -1000,
+     "z": -3384,
+     "box": [-1088,-912,-3488,-3296],
+     "samples": 99
+    },
+    {
+     "name": "Nymph Caverns",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid",
+     "safe": false,
+     "x": -1298,
+     "z": -2846,
+     "box": [-1472,-1008,-3136,-2672],
+     "samples": 189
+    },
+    {
+     "name": "Residential District",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": -1276,
+     "z": -3072,
+     "box": [-1504,-1216,-3168,-3024],
+     "samples": 27
+    },
+    {
+     "name": "Stronghold of Avalon",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": -1565,
+     "z": -2622,
+     "box": [-1712,-1440,-2928,-2496],
+     "samples": 113
+    },
+    {
+     "name": "The Barracks",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Mid,5:High",
+     "safe": false,
+     "x": -1640,
+     "z": -3432,
+     "box": [-1680,-1520,-3472,-3392],
+     "samples": 84
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Avalon City",
+     "tier": 4,
+     "size": "1v1",
+     "x": -1433,
+     "y": 55,
+     "z": -3482,
+     "tablets": ["Capital Sin"],
+     "subregion": "Avalon City"
+    },
+    {
+     "name": "Avalon Lake",
+     "tier": 4,
+     "size": "2v2",
+     "x": -1470,
+     "y": 74,
+     "z": -3589,
+     "tablets": ["The Unshaped"],
+     "subregion": "Avalon Lake"
+    },
+    {
+     "name": "Dwarven Mines",
+     "tier": 4,
+     "size": "3v3",
+     "x": -1692,
+     "y": 77,
+     "z": -3367,
+     "tablets": ["The Paladin"],
+     "subregion": "Dwarven Mines"
+    },
+    {
+     "name": "Imp Quarters",
+     "tier": 4,
+     "size": "3v3",
+     "x": -1092,
+     "y": 109,
+     "z": -3490,
+     "tablets": ["The Rogue"],
+     "subregion": "Imp Quarters"
+    },
+    {
+     "name": "Avalon Crossroads",
+     "tier": 5,
+     "size": "3v3",
+     "x": -1572,
+     "y": 83,
+     "z": -2981,
+     "tablets": ["The Scourge"],
+     "subregion": "Avalon Crossroads"
+    },
+    {
+     "name": "Eternal Caverns",
+     "tier": 5,
+     "size": "3v3",
+     "x": -1974,
+     "y": 136,
+     "z": -3160,
+     "tablets": ["Empowerment"],
+     "subregion": null
+    },
+    {
+     "name": "Great Forge of Avalon",
+     "tier": 5,
+     "size": "4v4",
+     "x": -1011,
+     "y": 88,
+     "z": -3401,
+     "tablets": ["The Unshaped"],
+     "subregion": "Great Forge of Avalon"
+    },
+    {
+     "name": "Nymph Caverns",
+     "tier": 5,
+     "size": "4v4",
+     "x": -1070,
+     "y": 97,
+     "z": -3035,
+     "tablets": ["The Reaver"],
+     "subregion": "Nymph Caverns"
+    },
+    {
+     "name": "Residential District",
+     "tier": 5,
+     "size": "3v3",
+     "x": -1278,
+     "y": 59,
+     "z": -3125,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Residential District"
+    },
+    {
+     "name": "The Barracks",
+     "tier": 5,
+     "size": "3v3",
+     "x": -1631,
+     "y": 83,
+     "z": -3430,
+     "tablets": ["Spoils of War"],
+     "subregion": "The Barracks"
+    }
+   ],
+   "elites": [
+    {
+     "name": "Duranor, The Enslaver",
+     "x": -1692,
+     "y": 80,
+     "z": -3386,
+     "sightings": 0,
+     "subregion": "Dwarven Mines",
+     "source": "database"
+    },
+    {
+     "name": "Impa, The Impaler",
+     "x": -1082,
+     "y": 113,
+     "z": -3490,
+     "sightings": 0,
+     "subregion": "Imp Quarters",
+     "source": "database"
+    },
+    {
+     "name": "Kilatan, The Daemon Lord",
+     "x": -1003,
+     "y": 93,
+     "z": -3401,
+     "sightings": 0,
+     "subregion": "Great Forge of Avalon",
+     "source": "database"
+    },
+    {
+     "name": "Ben, The Undead Chef",
+     "x": -1514,
+     "y": 97,
+     "z": -3038,
+     "sightings": 0,
+     "subregion": "Avalon Crossroads",
+     "source": "database"
+    },
+    {
+     "name": "Arethusa, The Empress",
+     "x": -1395,
+     "y": 86,
+     "z": -2897,
+     "sightings": 0,
+     "subregion": "Nymph Caverns",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "4:Low,4:Mid,4:High,5:Very Low,5:Low,5:Mid,5:High",
+     "samples": 709,
+     "x": -1536,
+     "z": -3128,
+     "box": [-2192,-880,-3792,-2464]
+    }
+   ]
+  },
+  {
+   "name": "Plains of Cyrene",
+   "tier": 1,
+   "box": [-1664,128,48,1104],
+   "x": -843,
+   "z": 752,
+   "stronghold": {
+    "name": "Plains Of Cyrene Stronghold",
+    "tier": 1,
+    "x": -919,
+    "y": 63,
+    "z": 507,
+    "rewards": ["+20% Monster Experience","+10% HP Recovery"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Bandit's Forest Caverns",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -1488,
+     "z": 720,
+     "box": [-1536,-1408,672,768],
+     "landmark": true
+    },
+    {
+     "name": "Blood Soaked Farm",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -256,
+     "z": 640,
+     "box": [-304,-176,592,688],
+     "landmark": true
+    },
+    {
+     "name": "Cyrennica Arena",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -288,
+     "z": 273,
+     "box": [-320,-256,240,320],
+     "landmark": true
+    },
+    {
+     "name": "Cyrennica Docks",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -175,
+     "z": 256,
+     "box": [-240,-16,192,320],
+     "landmark": true
+    },
+    {
+     "name": "Cyrennica Gardens",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -169,
+     "z": 512,
+     "box": [-272,-48,448,576],
+     "landmark": true
+    },
+    {
+     "name": "Cyrennica Square",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -382,
+     "z": 384,
+     "box": [-448,-304,320,448],
+     "landmark": true
+    },
+    {
+     "name": "Cyrennica Throne",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -224,
+     "z": 384,
+     "box": [-288,-96,320,448],
+     "landmark": true
+    },
+    {
+     "name": "Harrison's Field Well",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -607,
+     "z": 688,
+     "box": [-640,-560,656,720],
+     "landmark": true
+    },
+    {
+     "name": "Bandit Trove",
+     "tier": 1,
+     "tiers": "1:Mid,1:High",
+     "safe": false,
+     "x": -978,
+     "z": 745,
+     "box": [-976,-944,704,736],
+     "y": 60,
+     "exact": true,
+     "source": "db-2026-10-23",
+     "samples": 18
+    },
+    {
+     "name": "Cyrene Fields",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Low,1:Mid,1:High",
+     "safe": false,
+     "x": -448,
+     "z": 672,
+     "box": [-544,-256,544,800],
+     "samples": 35
+    },
+    {
+     "name": "Harrison's Field",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Low",
+     "safe": true,
+     "x": -616,
+     "z": 680,
+     "box": [-656,-560,640,720],
+     "samples": 66
+    },
+    {
+     "name": "Stonehenge",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Mid,1:High",
+     "safe": false,
+     "x": -952,
+     "z": 744,
+     "box": [-992,-912,704,784],
+     "samples": 207
+    },
+    {
+     "name": "Stronghold of Cyrene",
+     "tier": 1,
+     "tiers": "1:Mid,1:High",
+     "safe": false,
+     "x": -928,
+     "z": 451,
+     "box": [-976,-880,400,512],
+     "samples": 77
+    },
+    {
+     "name": "The Fallen Tavern",
+     "tier": 1,
+     "tiers": "1:High",
+     "safe": false,
+     "x": -1173,
+     "z": 680,
+     "box": [-1232,-1104,624,736],
+     "samples": 27
+    },
+    {
+     "name": "The Secluded Farmlands",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Mid,1:High",
+     "safe": false,
+     "x": -912,
+     "z": 911,
+     "box": [-992,-864,864,976],
+     "samples": 134
+    },
+    {
+     "name": "The Traveler's Path",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Low",
+     "safe": false,
+     "x": -656,
+     "z": 470,
+     "box": [-736,-256,96,624],
+     "samples": 355
+    },
+    {
+     "name": "West Dark Thicket",
+     "tier": 1,
+     "tiers": "",
+     "safe": false,
+     "x": -695,
+     "z": 936,
+     "box": [-768,-608,864,1008],
+     "landmark": true
+    },
+    {
+     "name": "Alpine Valley",
+     "tier": 2,
+     "tiers": "",
+     "safe": false,
+     "x": -1544,
+     "z": 696,
+     "box": [-1568,-1520,672,720],
+     "landmark": true
+    },
+    {
+     "name": "Bandit's Forest",
+     "tier": 2,
+     "tiers": "2:Very Low,2:Low,2:Mid,2:High",
+     "safe": false,
+     "x": -1352,
+     "z": 654,
+     "box": [-1664,-1248,544,784],
+     "samples": 76
+    },
+    {
+     "name": "Conjurer's Chapel",
+     "tier": 2,
+     "tiers": "2:Mid",
+     "safe": false,
+     "x": -1069,
+     "z": 1001,
+     "box": [-1088,-1072,1008,1024],
+     "y": 68,
+     "exact": true,
+     "source": "db-2026-10-23"
+    },
+    {
+     "name": "Cyrennica",
+     "tier": 2,
+     "tiers": "2:Very Low",
+     "safe": true,
+     "x": -203,
+     "z": 405,
+     "box": [-576,112,192,656],
+     "samples": 1
+    },
+    {
+     "name": "Mountain Falls",
+     "tier": 2,
+     "tiers": "",
+     "safe": false,
+     "x": -1222,
+     "z": 568,
+     "box": [-1264,-1120,528,608],
+     "landmark": true
+    },
+    {
+     "name": "The Crimson Monastery",
+     "tier": 2,
+     "tiers": "2:Very Low,2:Low",
+     "safe": false,
+     "x": -1024,
+     "z": 1024,
+     "box": [-1104,-944,944,1104],
+     "samples": 218
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Cyrene Fields",
+     "tier": 1,
+     "size": "3v3",
+     "x": -484,
+     "y": 59,
+     "z": 794,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "West Dark Thicket"
+    },
+    {
+     "name": "Cyrene Plains",
+     "tier": 1,
+     "size": "4v4",
+     "x": -933,
+     "y": 72,
+     "z": 732,
+     "tablets": ["The Scourge"],
+     "subregion": "Stonehenge"
+    },
+    {
+     "name": "The Traveler's Path",
+     "tier": 1,
+     "size": "2v2",
+     "x": -643,
+     "y": 63,
+     "z": 487,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "The Traveler's Path"
+    },
+    {
+     "name": "Bandit's Forest",
+     "tier": 2,
+     "size": "1v1",
+     "x": -1425,
+     "y": 61,
+     "z": 627,
+     "tablets": ["Capital Sin"],
+     "subregion": "Bandit's Forest"
+    },
+    {
+     "name": "The Crimson Monastery",
+     "tier": 2,
+     "size": "3v3",
+     "x": -1073,
+     "y": 69,
+     "z": 1028,
+     "tablets": ["The Scourge"],
+     "subregion": "The Crimson Monastery"
+    }
+   ],
+   "elites": [
+    {
+     "name": "Mitsuki, The Dominator",
+     "x": -940,
+     "y": 70,
+     "z": 745,
+     "sightings": 42,
+     "subregion": "Stonehenge",
+     "source": "seen"
+    },
+    {
+     "name": "Old Wheat Farmer",
+     "x": -878,
+     "y": 59,
+     "z": 912,
+     "sightings": 2,
+     "subregion": "The Secluded Farmlands",
+     "source": "seen"
+    },
+    {
+     "name": "Raelynn, The Crimson Sorceress",
+     "x": -1045,
+     "y": 69,
+     "z": 1029,
+     "sightings": 6,
+     "subregion": "The Crimson Monastery",
+     "source": "seen"
+    },
+    {
+     "name": "Mad Bandit Pyromancer",
+     "x": -978,
+     "y": 60,
+     "z": 745,
+     "sightings": 0,
+     "subregion": "Bandit Trove",
+     "source": "dungeon"
+    },
+    {
+     "name": "Mayel, The Cruel",
+     "x": -978,
+     "y": 60,
+     "z": 745,
+     "sightings": 0,
+     "subregion": "Bandit Trove",
+     "source": "dungeon"
+    },
+    {
+     "name": "Mistress Sibyl",
+     "x": -1069,
+     "y": 68,
+     "z": 1001,
+     "sightings": 0,
+     "subregion": "Conjurer's Chapel",
+     "source": "dungeon"
+    },
+    {
+     "name": "Rihker, The Lady of Blood",
+     "x": -1069,
+     "y": 68,
+     "z": 1001,
+     "sightings": 0,
+     "subregion": "Conjurer's Chapel",
+     "source": "dungeon"
+    },
+    {
+     "name": "Old Carrot Farmer",
+     "x": -318,
+     "y": 59,
+     "z": 650,
+     "sightings": 0,
+     "subregion": "Graveyard of Cyrene",
+     "source": "database"
+    },
+    {
+     "name": "Merida, The Huntress",
+     "x": -1631,
+     "y": 65,
+     "z": 588,
+     "sightings": 0,
+     "subregion": "Alpine Valley",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "tiers": "1:Very Low,1:Low,1:Mid,1:High,2:Very Low,2:Low,2:Mid,3:Very Low",
+     "samples": 954,
+     "x": -1033,
+     "z": 672,
+     "box": [-1664,128,48,1088]
+    }
+   ]
+  },
+  {
+   "name": "Dark Oak Forest",
+   "tier": 2,
+   "box": [-1072,384,672,1456],
+   "x": -41,
+   "z": 1031,
+   "stronghold": null,
+   "subregions": [
+    {
+     "name": "Bandit Fortress",
+     "tier": 2,
+     "tiers": "",
+     "safe": false,
+     "x": -88,
+     "z": 1032,
+     "box": [-128,-48,992,1072],
+     "landmark": true
+    },
+    {
+     "name": "Cop'Jak's Tree",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": -94,
+     "z": 1264,
+     "box": [-160,-16,1200,1328],
+     "samples": 34
+    },
+    {
+     "name": "Dark Oak Tavern",
+     "tier": 2,
+     "tiers": "2:Mid",
+     "safe": true,
+     "x": 264,
+     "z": 1128,
+     "box": [224,304,1088,1168],
+     "samples": 3
+    },
+    {
+     "name": "Forest Ruins",
+     "tier": 2,
+     "tiers": "",
+     "safe": false,
+     "x": -200,
+     "z": 1032,
+     "box": [-240,-160,992,1072],
+     "landmark": true
+    },
+    {
+     "name": "Heart of the Forest",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": 84,
+     "z": 1105,
+     "box": [-96,192,992,1200],
+     "samples": 29
+    },
+    {
+     "name": "Helmchen",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": -990,
+     "z": 1322,
+     "box": [-1056,-880,1152,1392],
+     "samples": 67
+    },
+    {
+     "name": "Redbeard's Cove",
+     "tier": 2,
+     "tiers": "2:Low,2:Mid,2:High",
+     "safe": false,
+     "x": 106,
+     "z": 841,
+     "box": [16,256,720,944],
+     "samples": 80
+    },
+    {
+     "name": "Spider Infested Woods",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": 272,
+     "z": 937,
+     "box": [192,352,816,1040],
+     "samples": 40
+    },
+    {
+     "name": "Young Forest",
+     "tier": 2,
+     "tiers": "2:Low,2:Mid,2:High",
+     "safe": false,
+     "x": -384,
+     "z": 1112,
+     "box": [-560,-208,944,1280],
+     "samples": 76
+    },
+    {
+     "name": "Elderwood",
+     "tier": 3,
+     "tiers": "2:Mid,2:High,3:Very Low,3:Low",
+     "safe": false,
+     "x": -784,
+     "z": 1296,
+     "box": [-832,-704,1248,1344],
+     "samples": 50
+    },
+    {
+     "name": "Great Chasm Outlook",
+     "tier": 3,
+     "tiers": "",
+     "safe": false,
+     "x": 328,
+     "z": 1299,
+     "box": [272,384,1168,1392],
+     "landmark": true
+    },
+    {
+     "name": "Varenglade Ravine",
+     "tier": 3,
+     "tiers": "",
+     "safe": false,
+     "x": -808,
+     "z": 1391,
+     "box": [-832,-752,1328,1408],
+     "y": 55,
+     "exact": true,
+     "source": "db-2026-10-23",
+     "landmark": true
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Heart of the Forest",
+     "tier": 2,
+     "size": "3v3",
+     "x": 136,
+     "y": 5,
+     "z": 1032,
+     "tablets": ["The Veil"],
+     "subregion": "Heart of the Forest"
+    },
+    {
+     "name": "Helmchen",
+     "tier": 2,
+     "size": "4v4",
+     "x": -951,
+     "y": 57,
+     "z": 1177,
+     "tablets": ["The Unshaped"],
+     "subregion": "Helmchen"
+    },
+    {
+     "name": "Widow's Cove",
+     "tier": 2,
+     "size": "3v3",
+     "x": 106,
+     "y": 57,
+     "z": 755,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "Redbeard's Cove"
+    },
+    {
+     "name": "Young Forest",
+     "tier": 2,
+     "size": "2v2",
+     "x": -397,
+     "y": 68,
+     "z": 890,
+     "tablets": ["Spoils of War"],
+     "subregion": "Young Forest"
+    },
+    {
+     "name": "Great Chasm Outlook",
+     "tier": 3,
+     "size": "1v1",
+     "x": 310,
+     "y": 69,
+     "z": 1187,
+     "tablets": ["Spoils of War"],
+     "subregion": "Great Chasm Outlook"
+    },
+    {
+     "name": "Varenglade Ravine",
+     "tier": 3,
+     "size": "2v2",
+     "x": -788,
+     "y": 54,
+     "z": 1365,
+     "tablets": ["The Scourge"],
+     "subregion": "Varenglade Ravine"
+    }
+   ],
+   "elites": [
+    {
+     "name": "The Warden",
+     "x": -808,
+     "y": 55,
+     "z": 1391,
+     "sightings": 0,
+     "subregion": "Varenglade Ravine",
+     "source": "dungeon"
+    },
+    {
+     "name": "Burick's High Priest",
+     "x": -808,
+     "y": 55,
+     "z": 1391,
+     "sightings": 0,
+     "subregion": "Varenglade Ravine",
+     "source": "dungeon"
+    },
+    {
+     "name": "Burick, The Fanatic",
+     "x": -808,
+     "y": 55,
+     "z": 1391,
+     "sightings": 0,
+     "subregion": "Varenglade Ravine",
+     "source": "dungeon"
+    },
+    {
+     "name": "The Nest Queen",
+     "x": 289,
+     "y": 33,
+     "z": 823,
+     "sightings": 0,
+     "subregion": "Spider Infested Woods",
+     "source": "database"
+    },
+    {
+     "name": "Captain Redbeard",
+     "x": 128,
+     "y": 55,
+     "z": 768,
+     "sightings": 0,
+     "subregion": "Redbeard's Cove",
+     "source": "database"
+    },
+    {"name":"Cop'Jak","x":-82,"y":99,"z":1270,"sightings":0,"subregion":"Cop'Jak's Tree","source":"database"},
+    {
+     "name": "Taylor, The Helmchen Lord",
+     "x": -1035,
+     "y": 118,
+     "z": 1262,
+     "sightings": 0,
+     "subregion": "Helmchen",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "1:High,2:Very Low,2:Low,2:Mid,2:High,3:Very Low,3:Low",
+     "samples": 435,
+     "x": -223,
+     "z": 1097,
+     "box": [-1072,384,672,1456]
+    }
+   ]
+  },
+  {
+   "name": "Dead Peaks",
+   "tier": 5,
+   "box": [-1680,-1072,704,1424],
+   "x": -1401,
+   "z": 1094,
+   "stronghold": null,
+   "subregions": [
+    {
+     "name": "Maltai Sewers",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -1583,
+     "z": 1179,
+     "box": [-1616,-1504,1120,1248],
+     "landmark": true
+    },
+    {
+     "name": "Dead Peaks Encampment",
+     "tier": 3,
+     "tiers": "3:Mid",
+     "safe": false,
+     "x": -1208,
+     "z": 936,
+     "box": [-1248,-1152,896,1168],
+     "samples": 38
+    },
+    {
+     "name": "Dead Peaks Mountain Camp",
+     "tier": 3,
+     "tiers": "3:Mid",
+     "safe": true,
+     "x": -1160,
+     "z": 1003,
+     "box": [-1200,-1120,960,1088],
+     "samples": 30
+    },
+    {
+     "name": "Deadwater Clearing",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid",
+     "safe": false,
+     "x": -1592,
+     "z": 809,
+     "box": [-1664,-1520,736,912],
+     "samples": 16
+    },
+    {
+     "name": "Steelpeak Crevasse",
+     "tier": 3,
+     "tiers": "3:Mid,3:High",
+     "safe": false,
+     "x": -1569,
+     "z": 968,
+     "box": [-1616,-1392,928,1024],
+     "samples": 35
+    },
+    {
+     "name": "Twin Arches",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid",
+     "safe": false,
+     "x": -1344,
+     "z": 900,
+     "box": [-1376,-1312,864,1008],
+     "samples": 9
+    },
+    {
+     "name": "Frozen Atoll",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": -1264,
+     "z": 1024,
+     "box": [-1312,-1216,976,1104],
+     "samples": 32
+    },
+    {
+     "name": "Hallowburg Gate",
+     "tier": 4,
+     "tiers": "4:Very Low",
+     "safe": false,
+     "x": -1176,
+     "z": 1368,
+     "box": [-1200,-1104,1344,1392],
+     "samples": 7
+    },
+    {
+     "name": "Merchant's Pass",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": -1524,
+     "z": 1064,
+     "box": [-1552,-1328,1040,1136],
+     "samples": 40
+    },
+    {
+     "name": "Miner's Pass",
+     "tier": 4,
+     "tiers": "3:Very Low,3:Low,3:Mid,4:Low",
+     "safe": false,
+     "x": -1521,
+     "z": 897,
+     "box": [-1616,-1408,832,944],
+     "samples": 54
+    },
+    {
+     "name": "Steelpeak Mines",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": -1640,
+     "z": 984,
+     "box": [-1680,-1552,944,1072],
+     "samples": 13
+    },
+    {
+     "name": "The Last Watch",
+     "tier": 4,
+     "tiers": "4:High",
+     "safe": false,
+     "x": -1608,
+     "z": 1096,
+     "box": [-1632,-1584,1072,1120],
+     "samples": 4
+    },
+    {
+     "name": "Dead Peaks Quarry",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid,5:High",
+     "safe": false,
+     "x": -1301,
+     "z": 1320,
+     "box": [-1360,-1232,1264,1376],
+     "samples": 60
+    },
+    {
+     "name": "Ember Pass",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": -1408,
+     "z": 1152,
+     "box": [-1552,-1360,1072,1200],
+     "samples": 10
+    },
+    {
+     "name": "Maltai Library",
+     "tier": 5,
+     "tiers": "5:High,5:Highest",
+     "safe": false,
+     "x": -1583,
+     "z": 1216,
+     "box": [-1616,-1536,1184,1248],
+     "samples": 31
+    },
+    {
+     "name": "Maltai Outskirts",
+     "tier": 5,
+     "tiers": "5:Mid,5:High",
+     "safe": false,
+     "x": -1480,
+     "z": 1288,
+     "box": [-1536,-1440,1184,1392],
+     "samples": 86
+    },
+    {
+     "name": "Maltai Throne",
+     "tier": 5,
+     "tiers": "5:High,5:Highest",
+     "safe": false,
+     "x": -1582,
+     "z": 1326,
+     "box": [-1648,-1504,1248,1392],
+     "samples": 50
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Dead Peaks Encampment",
+     "tier": 3,
+     "size": "2v2",
+     "x": -1184,
+     "y": 51,
+     "z": 1050,
+     "tablets": ["Fortis Murus"],
+     "subregion": "Dead Peaks Encampment"
+    },
+    {
+     "name": "Deadwater Clearing",
+     "tier": 3,
+     "size": "1v1",
+     "x": -1564,
+     "y": 56,
+     "z": 818,
+     "tablets": ["Abandoned Wealth"],
+     "subregion": "Deadwater Clearing"
+    },
+    {
+     "name": "Merchant's Pass",
+     "tier": 4,
+     "size": "3v3",
+     "x": -1285,
+     "y": 116,
+     "z": 1044,
+     "tablets": ["Capital Sin"],
+     "subregion": "Frozen Atoll"
+    },
+    {
+     "name": "Steelpeak Mines",
+     "tier": 4,
+     "size": "2v2",
+     "x": -1614,
+     "y": 97,
+     "z": 1098,
+     "tablets": ["The Paladin"],
+     "subregion": "The Last Watch"
+    },
+    {
+     "name": "Dead Peaks Quarry",
+     "tier": 5,
+     "size": "4v4",
+     "x": -1289,
+     "y": 4,
+     "z": 1306,
+     "tablets": ["The Warrior"],
+     "subregion": "Dead Peaks Quarry"
+    },
+    {
+     "name": "Ember Pass",
+     "tier": 5,
+     "size": "2v2",
+     "x": -1437,
+     "y": 39,
+     "z": 1138,
+     "tablets": ["Capital Sin"],
+     "subregion": "Ember Pass"
+    },
+    {
+     "name": "Maltai",
+     "tier": 5,
+     "size": "5v5",
+     "x": -1504,
+     "y": 63,
+     "z": 1312,
+     "tablets": ["The Unshaped"],
+     "subregion": "Maltai Outskirts"
+    }
+   ],
+   "elites": [
+    {
+     "name": "Collector of Treasure",
+     "x": -1256,
+     "y": 144,
+     "z": 1027,
+     "sightings": 0,
+     "subregion": "Frozen Atoll",
+     "source": "database"
+    },
+    {
+     "name": "Xul'Grath, The Champion",
+     "x": -1629,
+     "y": 79,
+     "z": 1312,
+     "sightings": 0,
+     "subregion": "Maltai Throne",
+     "source": "database"
+    },
+    {
+     "name": "The Blood Butcher",
+     "x": -1228,
+     "y": 67,
+     "z": 1319,
+     "sightings": 0,
+     "subregion": "Dead Peaks Quarry",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High,4:Very Low,4:Low,4:Mid,4:High,5:Low,5:Mid,5:High",
+     "samples": 260,
+     "x": -1477,
+     "z": 1214,
+     "box": [-1680,-1072,704,1424]
+    }
+   ]
+  },
+  {
+   "name": "Dreadwood Swamp",
+   "tier": 2,
+   "box": [-880,32,-400,384],
+   "x": -234,
+   "z": -106,
+   "stronghold": {
+    "name": "Dreadwood Swamp Stronghold",
+    "tier": 2,
+    "x": -318,
+    "y": 62,
+    "z": -9,
+    "rewards": ["+12% Vs. Monsters","+30% Portal Shards"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Gloomy Hollows Well",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -592,
+     "z": -48,
+     "box": [-624,-496,-80,-16],
+     "landmark": true
+    },
+    {
+     "name": "Vinerot Woods Cave",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -632,
+     "z": 248,
+     "box": [-672,-592,208,304],
+     "landmark": true
+    },
+    {
+     "name": "Vinerot Woods",
+     "tier": 1,
+     "tiers": "1:Very Low,1:Low,1:Mid,1:High",
+     "safe": false,
+     "x": -660,
+     "z": 145,
+     "box": [-800,-560,-96,208],
+     "samples": 59
+    },
+    {
+     "name": "Dreadwood Bluffs",
+     "tier": 2,
+     "tiers": "2:Very Low,2:Low,2:Mid",
+     "safe": false,
+     "x": -301,
+     "z": 96,
+     "box": [-352,-176,-96,160],
+     "samples": 38
+    },
+    {
+     "name": "Dreadwood Thicket",
+     "tier": 2,
+     "tiers": "1:Low,1:Mid,1:High,2:Very Low,2:Low",
+     "safe": false,
+     "x": -512,
+     "z": 24,
+     "box": [-704,-416,-96,96],
+     "samples": 153
+    },
+    {
+     "name": "Highland Pass",
+     "tier": 2,
+     "tiers": "1:Mid,1:High,2:Very Low,2:Low",
+     "safe": false,
+     "x": -776,
+     "z": 232,
+     "box": [-832,-720,96,288],
+     "samples": 37
+    },
+    {
+     "name": "Stronghold of Dreadwood",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": -336,
+     "z": -32,
+     "box": [-368,-304,-64,32],
+     "samples": 45
+    },
+    {
+     "name": "Witchwood Marshes",
+     "tier": 2,
+     "tiers": "2:Very Low,2:Low,2:High",
+     "safe": false,
+     "x": -728,
+     "z": -152,
+     "box": [-848,-560,-224,-80],
+     "samples": 24
+    },
+    {"name":"Gloomy Hollows","tier":3,"tiers":"","safe":true,"x":-608,"z":-50,"box":[-656,-512,-128,16]},
+    {
+     "name": "Naga Temples",
+     "tier": 3,
+     "tiers": "3:Mid,3:High",
+     "safe": false,
+     "x": -64,
+     "z": -274,
+     "box": [-224,16,-384,-144],
+     "samples": 96
+    },
+    {
+     "name": "Blayshan's Tree",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": -272,
+     "z": -176,
+     "box": [-320,-224,-224,-128],
+     "samples": 26
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Vinerot Woods",
+     "tier": 1,
+     "size": "4v4",
+     "x": -710,
+     "y": 41,
+     "z": 159,
+     "tablets": ["Ancestral Protector"],
+     "subregion": "Vinerot Woods"
+    },
+    {
+     "name": "Dreadwood Bluffs",
+     "tier": 2,
+     "size": "2v2",
+     "x": -213,
+     "y": 50,
+     "z": -34,
+     "tablets": ["Abandoned Wealth"],
+     "subregion": null
+    },
+    {
+     "name": "Witchwood Marshes",
+     "tier": 2,
+     "size": "2v2",
+     "x": -643,
+     "y": 44,
+     "z": -174,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Witchwood Marshes"
+    },
+    {
+     "name": "Naga Temples",
+     "tier": 3,
+     "size": "4v4",
+     "x": -94,
+     "y": 31,
+     "z": -252,
+     "tablets": ["The Reaver"],
+     "subregion": "Naga Temples"
+    },
+    {
+     "name": "Blayshan's Tree",
+     "tier": 4,
+     "size": "5v5",
+     "x": -289,
+     "y": 87,
+     "z": -208,
+     "tablets": ["The Unshaped"],
+     "subregion": "Blayshan's Tree"
+    }
+   ],
+   "elites": [
+    {"name":"Adra, The Shrine Guardian","x":-711,"y":44,"z":17,"sightings":2,"subregion":null,"source":"seen"},
+    {
+     "name": "Siora, The Shaman",
+     "x": -78,
+     "y": 31,
+     "z": -255,
+     "sightings": 1,
+     "subregion": "Naga Temples",
+     "source": "seen"
+    },
+    {
+     "name": "Blayshan, The Naga",
+     "x": -282,
+     "y": 86,
+     "z": -210,
+     "sightings": 0,
+     "subregion": "Blayshan's Tree",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "1:Low,1:Mid,1:High,2:Very Low,2:Low,2:Mid,2:High,3:Very Low,3:Low,3:Mid",
+     "samples": 229,
+     "x": -183,
+     "z": 19,
+     "box": [-880,32,-400,384]
+    }
+   ]
+  },
+  {
+   "name": "Frozen North",
+   "tier": 4,
+   "box": [-1888,432,-928,-96],
+   "x": -1115,
+   "z": -477,
+   "stronghold": {
+    "name": "Frozen North Stronghold",
+    "tier": 4,
+    "x": 87,
+    "y": 56,
+    "z": -601,
+    "rewards": ["+15% Gem Find","-15% Repair Costs","-33% Durability Loss (On Death)"],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Crestguard Keep Caverns",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -1375,
+     "z": -265,
+     "box": [-1440,-1328,-352,-192],
+     "landmark": true
+    },
+    {
+     "name": "Frostspire Peak",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -587,
+     "z": -800,
+     "box": [-640,-480,-848,-752],
+     "landmark": true
+    },
+    {
+     "name": "Primordial Glacier",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": -80,
+     "z": -688,
+     "box": [-128,-32,-736,-640],
+     "landmark": true
+    },
+    {
+     "name": "Bandit Tundra",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid",
+     "safe": false,
+     "x": -341,
+     "z": -588,
+     "box": [-480,-224,-720,-368],
+     "samples": 185
+    },
+    {"name":"Crestwatch","tier":3,"tiers":"","safe":true,"x":-528,"z":-414,"box":[-576,-448,-480,-336]},
+    {
+     "name": "Kona Lake Vantage",
+     "tier": 3,
+     "tiers": "3:Very Low",
+     "safe": false,
+     "x": -600,
+     "z": -312,
+     "box": [-624,-576,-336,-288],
+     "samples": 5
+    },
+    {
+     "name": "Redeye's Hideout",
+     "tier": 3,
+     "tiers": "3:Mid,3:High",
+     "safe": false,
+     "x": 168,
+     "z": -581,
+     "box": [112,224,-640,-512],
+     "samples": 22
+    },
+    {
+     "name": "Glacial Spires",
+     "tier": 4,
+     "tiers": "4:Low",
+     "safe": false,
+     "x": -696,
+     "z": -656,
+     "box": [-880,-592,-752,-496],
+     "samples": 58
+    },
+    {
+     "name": "Infernal Caverns",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low,4:Mid",
+     "safe": false,
+     "x": -112,
+     "z": -457,
+     "box": [-368,144,-544,-336],
+     "samples": 103
+    },
+    {
+     "name": "Shattered Chasm",
+     "tier": 4,
+     "tiers": "4:Very Low",
+     "safe": false,
+     "x": -1160,
+     "z": -320,
+     "box": [-1296,-1024,-448,-192],
+     "samples": 145
+    },
+    {
+     "name": "Stronghold of Frozen North",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": 40,
+     "z": -616,
+     "box": [16,112,-640,-592],
+     "samples": 19
+    },
+    {
+     "name": "The Glass Forest",
+     "tier": 4,
+     "tiers": "4:Low",
+     "safe": false,
+     "x": -1015,
+     "z": -568,
+     "box": [-1104,-800,-656,-480],
+     "samples": 110
+    },
+    {
+     "name": "The Iron Isles",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": 288,
+     "z": -393,
+     "box": [192,384,-496,-272],
+     "samples": 64
+    },
+    {
+     "name": "Avalon Peaks",
+     "tier": 5,
+     "tiers": "4:Low,4:Mid,5:Very Low,5:Low,5:Mid",
+     "safe": false,
+     "x": -1096,
+     "z": -695,
+     "box": [-1168,-1024,-768,-592],
+     "samples": 89
+    },
+    {
+     "name": "Crestguard Keep",
+     "tier": 5,
+     "tiers": "",
+     "safe": true,
+     "x": -1491,
+     "z": -504,
+     "box": [-1808,-1264,-688,-320]
+    },
+    {
+     "name": "Frozen Abyss",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": -930,
+     "z": -202,
+     "box": [-1040,-864,-272,-160],
+     "samples": 58
+    },
+    {
+     "name": "Shimmering Grotto",
+     "tier": 5,
+     "tiers": "4:Low,4:Mid,5:Very Low,5:Low,5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": -880,
+     "z": -721,
+     "box": [-1312,-736,-880,-608],
+     "samples": 236
+    },
+    {
+     "name": "Sleetstone Temple",
+     "tier": 5,
+     "tiers": "5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": 353,
+     "z": -528,
+     "box": [320,400,-560,-496],
+     "samples": 29
+    },
+    {
+     "name": "The Forgotten Library",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": -976,
+     "z": -846,
+     "box": [-1040,-912,-912,-768],
+     "samples": 28
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Bandit Tundra",
+     "tier": 3,
+     "size": "2v2",
+     "x": -374,
+     "y": 58,
+     "z": -501,
+     "tablets": ["The Warrior"],
+     "subregion": "Bandit Tundra"
+    },
+    {
+     "name": "Kona Lake Vantage",
+     "tier": 3,
+     "size": "3v3",
+     "x": -605,
+     "y": 97,
+     "z": -343,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Kona Lake Vantage"
+    },
+    {
+     "name": "Redeye's Hideout",
+     "tier": 3,
+     "size": "3v3",
+     "x": 190,
+     "y": 86,
+     "z": -612,
+     "tablets": ["The Archer"],
+     "subregion": "Redeye's Hideout"
+    },
+    {
+     "name": "Glacial Spires",
+     "tier": 4,
+     "size": "2v2",
+     "x": -758,
+     "y": 71,
+     "z": -705,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "Glacial Spires"
+    },
+    {
+     "name": "Infernal Caverns",
+     "tier": 4,
+     "size": "2v2",
+     "x": -160,
+     "y": -21,
+     "z": -473,
+     "tablets": ["The Veil"],
+     "subregion": "Infernal Caverns"
+    },
+    {
+     "name": "Shattered Chasm",
+     "tier": 4,
+     "size": "2v2",
+     "x": -1463,
+     "y": 66,
+     "z": -279,
+     "tablets": ["Fortis Murus"],
+     "subregion": "Shattered Chasm"
+    },
+    {
+     "name": "The Iron Isles",
+     "tier": 4,
+     "size": "2v2",
+     "x": 285,
+     "y": 50,
+     "z": -443,
+     "tablets": ["Fortis Murus"],
+     "subregion": "The Iron Isles"
+    },
+    {
+     "name": "Avalon Peaks",
+     "tier": 5,
+     "size": "4v4",
+     "x": -1270,
+     "y": 43,
+     "z": -678,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "Avalon Peaks"
+    },
+    {
+     "name": "Crestguard Keep",
+     "tier": 5,
+     "size": "1v1",
+     "x": -1782,
+     "y": 115,
+     "z": -498,
+     "tablets": ["Ancestral Protector"],
+     "subregion": "Crestguard Keep"
+    },
+    {
+     "name": "Frozen Abyss",
+     "tier": 5,
+     "size": "3v3",
+     "x": -880,
+     "y": 23,
+     "z": -193,
+     "tablets": ["Abandoned Wealth"],
+     "subregion": "Frozen Abyss"
+    }
+   ],
+   "elites": [
+    {"name":"The Dark One","x":-1109,"y":80,"z":-159,"sightings":1,"subregion":null,"source":"seen"},
+    {
+     "name": "Redeye, The Exiled Bandit",
+     "x": 184,
+     "y": 87,
+     "z": -619,
+     "sightings": 0,
+     "subregion": "Redeye's Hideout",
+     "source": "database"
+    },
+    {
+     "name": "Larith, The Guardian",
+     "x": 291,
+     "y": 106,
+     "z": -465,
+     "sightings": 0,
+     "subregion": "The Iron Isles",
+     "source": "database"
+    },
+    {
+     "name": "Abyssal Fire Lord",
+     "x": -274,
+     "y": 23,
+     "z": -478,
+     "sightings": 0,
+     "subregion": "Infernal Abyss",
+     "source": "dungeon"
+    },
+    {
+     "name": "Abyssal Ice Lord",
+     "x": -274,
+     "y": 23,
+     "z": -478,
+     "sightings": 0,
+     "subregion": "Infernal Abyss",
+     "source": "dungeon"
+    },
+    {
+     "name": "Daeyner, The Infernal Lord",
+     "x": -274,
+     "y": 23,
+     "z": -478,
+     "sightings": 0,
+     "subregion": "Infernal Abyss",
+     "source": "dungeon"
+    },
+    {
+     "name": "Pyro, The Crazed Bandit",
+     "x": -322,
+     "y": 48,
+     "z": -394,
+     "sightings": 0,
+     "subregion": "Bandit Tundra",
+     "source": "database"
+    },
+    {
+     "name": "The Forgotten Librarian",
+     "x": -982,
+     "y": 108,
+     "z": -843,
+     "sightings": 0,
+     "subregion": "The Forgotten Library",
+     "source": "database"
+    },
+    {
+     "name": "Priscilla, The Ice Queen",
+     "x": -1275,
+     "y": 47,
+     "z": -673,
+     "sightings": 0,
+     "subregion": "Avalon Peaks",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "3:Very Low,3:Low,3:Mid,3:High,4:Very Low,4:Low,4:Mid,4:High,5:Very Low,5:Low",
+     "samples": 456,
+     "x": -709,
+     "z": -400,
+     "box": [-1888,432,-928,-96]
+    }
+   ]
+  },
+  {
+   "name": "Jagged Rocks",
+   "tier": 5,
+   "box": [288,1568,480,1440],
+   "x": 1035,
+   "z": 960,
+   "stronghold": {
+    "name": "Jagged Rocks Stronghold",
+    "tier": 5,
+    "x": 766,
+    "y": 157,
+    "z": 884,
+    "rewards": [
+     "+20% Profession Experience",
+     "+1% Treasure Find (Mining)",
+     "+5% Gem Find (Mining)",
+     "+1% Treasure Find (Fishing)",
+     "+5% Junk Find (Fishing)"
+    ],
+    "tablets": ["Unrivaled Power"]
+   },
+   "subregions": [
+    {
+     "name": "Crystal Gorge",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": 1061,
+     "z": 899,
+     "box": [816,1184,768,992],
+     "landmark": true
+    },
+    {
+     "name": "Desolate Plains Cave",
+     "tier": 0,
+     "tiers": "",
+     "safe": false,
+     "x": 408,
+     "z": 872,
+     "box": [384,432,848,896],
+     "landmark": true
+    },
+    {
+     "name": "Cragstone Ridge",
+     "tier": 2,
+     "tiers": "2:Mid,2:High",
+     "safe": false,
+     "x": 476,
+     "z": 1136,
+     "box": [336,560,1056,1248],
+     "samples": 37
+    },
+    {
+     "name": "Cragstone Pass",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid",
+     "safe": false,
+     "x": 696,
+     "z": 1159,
+     "box": [576,864,1056,1280],
+     "samples": 44
+    },
+    {
+     "name": "Ferrous Gorge",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": 818,
+     "z": 992,
+     "box": [752,896,928,1056],
+     "samples": 40
+    },
+    {
+     "name": "Goblindor",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low,3:Mid",
+     "safe": false,
+     "x": 556,
+     "z": 1349,
+     "box": [400,688,1280,1408],
+     "samples": 45
+    },
+    {
+     "name": "Skullneck Caverns",
+     "tier": 3,
+     "tiers": "3:Low,3:Mid,3:High",
+     "safe": false,
+     "x": 616,
+     "z": 824,
+     "box": [528,704,720,912],
+     "samples": 201
+    },
+    {
+     "name": "Skullneck Encampment",
+     "tier": 3,
+     "tiers": "3:Very Low,3:Low",
+     "safe": false,
+     "x": 640,
+     "z": 976,
+     "box": [576,704,912,1040],
+     "samples": 78
+    },
+    {
+     "name": "Tomb of Champions",
+     "tier": 3,
+     "tiers": "3:Mid,3:High",
+     "safe": false,
+     "x": 754,
+     "z": 1374,
+     "box": [688,864,1264,1440],
+     "samples": 35
+    },
+    {
+     "name": "Trollingor",
+     "tier": 3,
+     "tiers": "3:Mid,3:High",
+     "safe": false,
+     "x": 946,
+     "z": 1264,
+     "box": [880,1024,1200,1328],
+     "samples": 26
+    },
+    {
+     "name": "Chief's Glory Encampment",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": 1084,
+     "z": 730,
+     "box": [880,1168,640,784],
+     "samples": 35
+    },
+    {
+     "name": "Crown Fissure",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": 456,
+     "z": 808,
+     "box": [432,528,784,832],
+     "samples": 45
+    },
+    {
+     "name": "Stonecarved Coast",
+     "tier": 4,
+     "tiers": "4:Mid,4:High",
+     "safe": false,
+     "x": 1337,
+     "z": 1157,
+     "box": [1120,1520,784,1344],
+     "samples": 141
+    },
+    {
+     "name": "Chief's Glory",
+     "tier": 5,
+     "tiers": "5:Low,5:Mid",
+     "safe": false,
+     "x": 971,
+     "z": 632,
+     "box": [912,1040,576,688],
+     "samples": 56
+    },
+    {
+     "name": "Crystal Cave",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": 891,
+     "z": 895,
+     "box": [816,1040,816,1088],
+     "samples": 526
+    },
+    {
+     "name": "Crystal Peak Tower",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low,5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": 979,
+     "z": 944,
+     "box": [928,1040,896,992],
+     "samples": 129
+    },
+    {
+     "name": "Crystal Void",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low,5:Mid",
+     "safe": false,
+     "x": 941,
+     "z": 1056,
+     "box": [1008,1104,816,896],
+     "y": 34,
+     "exact": true,
+     "source": "db-2026-10-23"
+    },
+    {
+     "name": "Desolate Plains",
+     "tier": 5,
+     "tiers": "4:Very Low,4:Low,4:Mid,4:High,5:Low,5:Mid",
+     "safe": false,
+     "x": 488,
+     "z": 824,
+     "box": [416,704,752,896],
+     "samples": 68
+    },
+    {
+     "name": "Stronghold of Jagged Rocks",
+     "tier": 5,
+     "tiers": "5:Mid,5:High,5:Highest",
+     "safe": false,
+     "x": 760,
+     "z": 796,
+     "box": [704,816,736,896],
+     "samples": 67
+    },
+    {"name":"Trollsbane Tavern","tier":5,"tiers":"","safe":true,"x":955,"z":1048,"box":[912,1040,1008,1088]}
+   ],
+   "outposts": [
+    {
+     "name": "Cragstone Ridge",
+     "tier": 2,
+     "size": "2v2",
+     "x": 463,
+     "y": 66,
+     "z": 1126,
+     "tablets": ["Fortis Murus"],
+     "subregion": "Cragstone Ridge"
+    },
+    {
+     "name": "Cragstone Pass",
+     "tier": 3,
+     "size": "2v2",
+     "x": 608,
+     "y": 68,
+     "z": 1175,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Cragstone Pass"
+    },
+    {
+     "name": "Goblindor",
+     "tier": 3,
+     "size": "3v3",
+     "x": 559,
+     "y": 66,
+     "z": 1357,
+     "tablets": ["Ancestral Protector"],
+     "subregion": "Goblindor"
+    },
+    {
+     "name": "Skullneck Caverns",
+     "tier": 3,
+     "size": "4v4",
+     "x": 602,
+     "y": 88,
+     "z": 888,
+     "tablets": ["Goblin's Hoard"],
+     "subregion": "Skullneck Caverns"
+    },
+    {
+     "name": "Tomb of Champions",
+     "tier": 3,
+     "size": "5v5",
+     "x": 839,
+     "y": 62,
+     "z": 1313,
+     "tablets": ["The Unshaped"],
+     "subregion": "Tomb of Champions"
+    },
+    {
+     "name": "Trollingor",
+     "tier": 3,
+     "size": "3v3",
+     "x": 911,
+     "y": 88,
+     "z": 1307,
+     "tablets": ["The Unshaped"],
+     "subregion": "Trollingor"
+    },
+    {
+     "name": "Chief's Glory Encampment",
+     "tier": 4,
+     "size": "2v2",
+     "x": 973,
+     "y": 126,
+     "z": 699,
+     "tablets": ["Spoils of War"],
+     "subregion": "Chief's Glory Encampment"
+    },
+    {
+     "name": "Crown Fissure",
+     "tier": 4,
+     "size": "4v4",
+     "x": 457,
+     "y": 61,
+     "z": 800,
+     "tablets": ["The Unshaped"],
+     "subregion": "Crown Fissure"
+    },
+    {
+     "name": "Stonecarved Coast",
+     "tier": 4,
+     "size": "3v3",
+     "x": 1257,
+     "y": 50,
+     "z": 931,
+     "tablets": ["Abandoned Wealth"],
+     "subregion": "Stonecarved Coast"
+    },
+    {
+     "name": "Chief's Glory",
+     "tier": 5,
+     "size": "1v1",
+     "x": 972,
+     "y": 169,
+     "z": 585,
+     "tablets": ["The Paladin"],
+     "subregion": "Chief's Glory"
+    },
+    {
+     "name": "Crystal Peak Tower",
+     "tier": 5,
+     "size": "2v2",
+     "x": 983,
+     "y": 159,
+     "z": 939,
+     "tablets": ["The Veil"],
+     "subregion": "Crystal Peak Tower"
+    }
+   ],
+   "elites": [
+    {
+     "name": "The King of Greed",
+     "x": 657,
+     "y": 122,
+     "z": 836,
+     "sightings": 0,
+     "subregion": "Skullneck Caverns",
+     "source": "database"
+    },
+    {
+     "name": "Azemar, The Great Knight",
+     "x": 849,
+     "y": 63,
+     "z": 1313,
+     "sightings": 0,
+     "subregion": "Tomb of Champions",
+     "source": "database"
+    },
+    {
+     "name": "Mother of Doom",
+     "x": 450,
+     "y": 62,
+     "z": 809,
+     "sightings": 0,
+     "subregion": "Crown Fissure",
+     "source": "database"
+    },
+    {
+     "name": "Harbinger of Chaos",
+     "x": 941,
+     "y": 34,
+     "z": 1056,
+     "sightings": 0,
+     "subregion": "Crystal Void",
+     "source": "dungeon"
+    },
+    {
+     "name": "Harbinger of Carnage",
+     "x": 941,
+     "y": 34,
+     "z": 1056,
+     "sightings": 0,
+     "subregion": "Crystal Void",
+     "source": "dungeon"
+    },
+    {
+     "name": "The Void Watcher",
+     "x": 941,
+     "y": 34,
+     "z": 1056,
+     "sightings": 0,
+     "subregion": "Crystal Void",
+     "source": "dungeon"
+    },
+    {
+     "name": "Atzeil, The Crystal King",
+     "x": 941,
+     "y": 34,
+     "z": 1056,
+     "sightings": 0,
+     "subregion": "Crystal Void",
+     "source": "dungeon"
+    },
+    {
+     "name": "Skarr, The Chieftain",
+     "x": 972,
+     "y": 135,
+     "z": 580,
+     "sightings": 0,
+     "subregion": "Chief's Glory",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "2:Mid,2:High,3:Very Low,3:Low,3:Mid,3:High,4:Very Low,4:Low,4:Mid,4:High,5:Low,5:Mid",
+     "samples": 409,
+     "x": 1088,
+     "z": 944,
+     "box": [288,1568,480,1440]
+    }
+   ]
+  },
+  {
+   "name": "Primeval Forest",
+   "tier": 4,
+   "box": [208,1120,1376,2048],
+   "x": 892,
+   "z": 1600,
+   "stronghold": null,
+   "subregions": [
+    {"name":"Andleheim Pier","tier":0,"tiers":"","safe":true,"x":864,"z":1584,"box":[784,944,1504,1696]},
+    {
+     "name": "Fae Ruins",
+     "tier": 4,
+     "tiers": "4:Low",
+     "safe": false,
+     "x": 616,
+     "z": 1512,
+     "box": [576,656,1472,1552],
+     "samples": 17
+    },
+    {
+     "name": "Nymph Waters",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid",
+     "safe": false,
+     "x": 568,
+     "z": 1608,
+     "box": [528,608,1568,1648],
+     "samples": 20
+    },
+    {
+     "name": "Siren Headwaters",
+     "tier": 4,
+     "tiers": "4:Low,4:Mid,4:High",
+     "safe": false,
+     "x": 424,
+     "z": 1720,
+     "box": [368,592,1664,1776],
+     "samples": 44
+    },
+    {
+     "name": "Smuggler's Docks",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low",
+     "safe": false,
+     "x": 924,
+     "z": 1736,
+     "box": [784,1008,1664,1808],
+     "samples": 71
+    },
+    {
+     "name": "The Wildwood",
+     "tier": 4,
+     "tiers": "4:Mid",
+     "safe": false,
+     "x": 472,
+     "z": 1544,
+     "box": [432,512,1504,1584],
+     "samples": 25
+    },
+    {
+     "name": "Toadstool Vale",
+     "tier": 4,
+     "tiers": "4:Very Low,4:Low,4:Mid",
+     "safe": false,
+     "x": 648,
+     "z": 1720,
+     "box": [592,784,1664,1776],
+     "samples": 74
+    },
+    {
+     "name": "Spire of Storms",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": 344,
+     "z": 1896,
+     "box": [320,368,1872,1920],
+     "samples": 19
+    },
+    {
+     "name": "Stone Forest",
+     "tier": 5,
+     "tiers": "5:Very Low,5:Low",
+     "safe": false,
+     "x": 388,
+     "z": 1904,
+     "box": [256,544,1776,2032],
+     "samples": 116
+    }
+   ],
+   "outposts": [
+    {
+     "name": "Fae Ruins",
+     "tier": 4,
+     "size": "2v2",
+     "x": 634,
+     "y": 104,
+     "z": 1485,
+     "tablets": ["Ancestral Protector"],
+     "subregion": "Fae Ruins"
+    },
+    {
+     "name": "Smuggler's Docks",
+     "tier": 4,
+     "size": "2v2",
+     "x": 902,
+     "y": 36,
+     "z": 1748,
+     "tablets": ["Height of Mediocrity"],
+     "subregion": "Smuggler's Docks"
+    },
+    {
+     "name": "The Wildwood",
+     "tier": 4,
+     "size": "2v2",
+     "x": 471,
+     "y": 77,
+     "z": 1530,
+     "tablets": ["The Archer"],
+     "subregion": "The Wildwood"
+    },
+    {
+     "name": "Toadstool Vale",
+     "tier": 4,
+     "size": "3v3",
+     "x": 629,
+     "y": 78,
+     "z": 1720,
+     "tablets": ["The Reaver"],
+     "subregion": "Toadstool Vale"
+    },
+    {
+     "name": "Stone Forest",
+     "tier": 5,
+     "size": "3v3",
+     "x": 430,
+     "y": 102,
+     "z": 1925,
+     "tablets": ["The Rogue"],
+     "subregion": "Stone Forest"
+    }
+   ],
+   "elites": [
+    {
+     "name": "Sylasia, The Mender",
+     "x": 611,
+     "y": 87,
+     "z": 1753,
+     "sightings": 0,
+     "subregion": "Toadstool Vale",
+     "source": "database"
+    },
+    {
+     "name": "Valkir, The Storm Caller",
+     "x": 346,
+     "y": 158,
+     "z": 1901,
+     "sightings": 0,
+     "subregion": "Spire of Storms",
+     "source": "database"
+    }
+   ],
+   "approx": true,
+   "areas": [
+    {
+     "alignment": "Wilderness",
+     "tiers": "4:Very Low,4:Low,4:Mid,5:Very Low",
+     "samples": 228,
+     "x": 493,
+     "z": 1538,
+     "box": [208,1120,1376,2048]
+    }
+   ]
+  },
+  {
+   "name": "Birch Forest",
+   "tier": 0,
+   "box": [-1232,-768,1440,2336],
+   "x": -1019,
+   "z": 2075,
+   "subregions": [],
+   "outposts": [],
+   "elites": [],
+   "approx": false,
+   "areas": [{"alignment":"Wilderness","tiers":"","x":-1019,"z":2075,"box":[-1232,-768,1440,2336]}]
+  },
+  {
+   "name": "Weferi",
+   "tier": 1,
+   "box": [2608,3168,2800,3232],
+   "x": 2841,
+   "z": 3016,
+   "subregions": [
+    {
+     "name": "Weferi Docks",
+     "tier": 1,
+     "tiers": "1:Very Low",
+     "safe": false,
+     "x": 2752,
+     "z": 3104,
+     "box": [2704,2832,3056,3152],
+     "samples": 20
+    },
+    {
+     "name": "Weferi Stonehenge",
+     "tier": 1,
+     "tiers": "1:Very Low",
+     "safe": false,
+     "x": 2796,
+     "z": 2904,
+     "box": [2736,2896,2848,2960],
+     "samples": 3
+    }
+   ],
+   "outposts": [],
+   "elites": [],
+   "approx": false
+  }
+ ],
+ "tablets": [
+  {
+   "name": "The Scourge",
+   "reward": ["Equipment","Mythic"],
+   "flavor": "Many foul creatures plague these lands.",
+   "maxStack": "16",
+   "chance": "6.3%"
+  },
+  {
+   "name": "Abandoned Wealth",
+   "reward": ["Orb","Random Type"],
+   "flavor": "Fortune left behind by unknown hands.",
+   "maxStack": "3",
+   "chance": "33.3%"
+  },
+  {
+   "name": "The Unshaped",
+   "reward": ["Orb of Duplication"],
+   "flavor": "Beyond the veil lies infinite possibilities.",
+   "maxStack": "52",
+   "chance": "1.9%"
+  },
+  {
+   "name": "Spoils of War",
+   "reward": ["Equipment","Random Rarity"],
+   "flavor": "An armory lost to countless battles, waiting to be reclaimed.",
+   "maxStack": "3",
+   "chance": "33.3%"
+  },
+  {
+   "name": "Ancestral Protector",
+   "reward": ["Weapon","Transmuted Epic"],
+   "flavor": "A remnant of Andalucia's ancient past.",
+   "maxStack": "9",
+   "chance": "11.1%"
+  },
+  {
+   "name": "The Reaver",
+   "reward": ["Scythe","Legendary"],
+   "flavor": "He reaped what he sowed, and the harvest was plentiful.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "The Paladin",
+   "reward": ["Mace","Legendary"],
+   "flavor": "With enough force, I could bring the world to heel.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "The Rogue",
+   "reward": ["Sword","Legendary"],
+   "flavor": "His blade remained rigid and unwavering as the flesh gave way to ruin.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "The Warrior",
+   "reward": ["Axe","Legendary"],
+   "flavor": "Even the strongest fall swiftly to the head of the axe.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "The Archer",
+   "reward": ["Crossbow","Legendary"],
+   "flavor": "Each bolt loosed carries death with it, and those it finds hear its whisper.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "Fortis Murus",
+   "reward": ["Armor","Legendary"],
+   "flavor": "Forged in trials where blades shatter and wills endure.",
+   "maxStack": "36",
+   "chance": "2.8%"
+  },
+  {
+   "name": "Empowerment",
+   "reward": ["Ability Artifact","Legendary"],
+   "flavor": "Eldritch horrors lend their powers.",
+   "maxStack": "32",
+   "chance": "3.1%"
+  },
+  {
+   "name": "Height of Mediocrity",
+   "reward": ["+4 Equipment","Uncommon","Maximum Modifiers"],
+   "flavor": "Sometimes, looks can be deceiving... Not today.",
+   "maxStack": "4",
+   "chance": "25%"
+  },
+  {
+   "name": "Goblin's Hoard",
+   "reward": ["+6 Equipment","Rare","Maximum Modifiers"],
+   "flavor": "Greed, practiced to perfection.",
+   "maxStack": "9",
+   "chance": "11.1%"
+  },
+  {
+   "name": "Capital Sin",
+   "reward": ["Armor","Rare","Item Find","Gem Find","Key Find"],
+   "flavor": "An insatiable greed digs its tendrils deap into the wearer.",
+   "maxStack": "9",
+   "chance": "11.1%"
+  },
+  {
+   "name": "Unrivaled Power",
+   "reward": ["Equipment","Legendary","Maximum Legendary Augmented Modifiers"],
+   "flavor": "Power once thought impossible. Now, it is inevitable.",
+   "maxStack": "52",
+   "chance": "1.9%"
+  },
+  {
+   "name": "The Veil",
+   "reward": ["Realm Beacon"],
+   "flavor": "It calls across the bounds of this world; something answers from the other side.",
+   "maxStack": "8",
+   "chance": "12.5%"
+  },
+  {
+   "name": "The Turning Key",
+   "reward": ["Dungeon Key"],
+   "flavor": "Every lock is a question. This one prefers dangerous answers.",
+   "maxStack": "11",
+   "chance": "9.1%"
+  },
+  {
+   "name": "Unbound Fate",
+   "reward": ["Fated Tablet Reward"],
+   "flavor": "A destiny yet to take shape.",
+   "maxStack": "1",
+   "chance": "100%"
+  }
+ ],
+ "eliteItems": {
+  "Old Carrot Farmer": {
+   "short": "Carrot Farmer",
+   "level": 12,
+   "items": [
+    {
+     "name": "Bloodstained Farmer's Hat",
+     "id": "minecraft:copper_helmet",
+     "colour": "f",
+     "base": ["HP: +100 (98-106)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +4.93/s (4.92-5.2)"],
+     "bonus": ["STR: +191 (175-200)","VIT: +249 (219-250)","BLOCK: +3% (3-4)","THORNS: +6% (4-6)"],
+     "rarity": "Mythic [Lv 12]",
+     "flavor": "The carrot farmer's cap. Instead of sweat, blood drips from your cheek."
+    },
+    {
+     "name": "The Shovel of Harvest",
+     "id": "minecraft:copper_shovel",
+     "colour": "f",
+     "base": ["DMG: +16 - 17 (15-16, 16-18)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +17% (14-22)","CRUSHING: +23% (18-27)","PIERCING: +4 (3-5)","POISON DMG: +5 (4-6)"],
+     "rarity": "Mythic [Lv 12]",
+     "flavor": "The well-used shovel of a wretched carrot farmer."
+    }
+   ]
+  },
+  "Old Wheat Farmer": {
+   "short": "Wheat Farmer",
+   "level": 13,
+   "items": [
+    {
+     "name": "The Scythe of Harvest",
+     "id": "minecraft:copper_hoe",
+     "colour": "f",
+     "base": ["DMG: +13 - 14 (13-14, 14-15)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +13% (10-16)","CLEAVE: +11% (8-12)","ICE DMG: +6 (5-6)"],
+     "rarity": "Mythic [Lv 13]",
+     "flavor": "The dull blade of a wheat farmer's scythe."
+    },
+    {
+     "name": "Tattered Farmer's Boots",
+     "id": "minecraft:copper_boots",
+     "colour": "f",
+     "base": ["HP: +97 (91-99)","ARMOR: +4 - 5 (4, 4-5)","ENERGY REGEN: +4.95/s (4.78-5.06)"],
+     "bonus": ["VIT: +199 (175-200)","INT: +236 (219-250)","HEALING: +5% (4-6)","MOVEMENT SPEED: +9% (8-10)"],
+     "rarity": "Mythic [Lv 13]",
+     "flavor": "A wheat farmer's old boots that barely hold themselves together."
+    }
+   ]
+  },
+  "Adra, The Shrine Guardian": {
+   "short": "Adra",
+   "level": 15,
+   "items": [
+    {
+     "name": "Adra's Cloak",
+     "id": "minecraft:copper_leggings",
+     "colour": "f",
+     "base": ["HP: +104 (101-109)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +4.92/s (4.92-5.2)"],
+     "bonus": ["STR: +239 (219-250)","INT: +225 (219-250)","THORNS: +3% (3-4)","ELEMENTAL RESISTANCE: +12% (11-18)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "A weathered cloak that appears to have water damage."
+    },
+    {
+     "name": "Shrinekeeper",
+     "id": "minecraft:copper_axe",
+     "colour": "f",
+     "base": ["DMG: +15 - 16 (15-16, 16-17)","SHATTER: +5% (5)"],
+     "bonus": ["SHATTER: +8% (6-9)","ICE DMG: +4 (4-6)","PURE DMG: +4 (4-6)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "The magically infused axe of a naga shrine keeper."
+    }
+   ]
+  },
+  "Mad Bandit Pyromancer": {
+   "short": "Mad Bandit",
+   "level": 15,
+   "items": [
+    {
+     "name": "The Mad Pyromancer's Cracked Goggles",
+     "id": "minecraft:copper_helmet",
+     "colour": "f",
+     "base": ["HP: +115 (109-118)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.3/s (5.06-5.34)"],
+     "bonus": ["DEX: +224 (219-250)","VIT: +231 (219-250)","REFLECT: +3% (3-4)","GEM FIND: +17% (10-17)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "Goggles crafted to withstand explosions and flames."
+    },
+    {
+     "name": "Wildfire",
+     "id": "minecraft:crossbow",
+     "colour": "f",
+     "base": ["DMG: +18 - 19 (18-19, 19-20)","ACCURACY: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +7% (6-8)","CHAIN: +21% (14-22)","MULTISHOT: +8% (5-9)","FIRE DMG: +4 (4-5)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "A crossbow strung together with wicked magic and explosives."
+    }
+   ]
+  },
+  "Mayel, The Cruel": {
+   "short": "Mayel",
+   "level": 15,
+   "items": [
+    {
+     "name": "Mayel's Battle Platemail",
+     "id": "minecraft:copper_chestplate",
+     "colour": "f",
+     "base": ["HP: +120 (118-126)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.39/s (5.2-5.49)"],
+     "bonus": ["STR: +272 (263-300)","DEX: +194 (175-200)","BLOCK: +4% (3-4)","ITEM FIND: +9% (6-10)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "Dented, battle-scarred, and yet highly protective platemail."
+    },
+    {
+     "name": "Mayel's Crackling Hatchet",
+     "id": "minecraft:copper_axe",
+     "colour": "f",
+     "base": ["DMG: +18 - 19 (17-18, 18-20)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +6% (4-6)","SHATTER: +5% (4-7)","LIGHTNING DMG: +9 (7-9)"],
+     "rarity": "Mythic [Lv 15]",
+     "flavor": "A sharpened hatchet that crackles with stolen lightning, suited for a thieving captain."
+    }
+   ]
+  },
+  "Mitsuki, The Dominator": {
+   "short": "Mitsuki",
+   "level": 17,
+   "items": [
+    {
+     "name": "Mitsuki's Tarnished Copper Plate",
+     "id": "minecraft:copper_chestplate",
+     "colour": "f",
+     "base": ["HP: +118 (111-120)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.13/s (5.06-5.34)"],
+     "bonus": ["DEX: +241 (219-250)","INT: +180 (175-200)","REFLECT: +4% (3-4)","DODGE: +4% (3-4)"],
+     "rarity": "Mythic [Lv 17]",
+     "flavor": "Blood stained, green-tarnished plate that reeks of rotten flesh."
+    },
+    {
+     "name": "Mitsuki's Sword of Bloodthirst",
+     "id": "minecraft:copper_sword",
+     "colour": "f",
+     "base": ["DMG: +16 - 16 (15-16, 16-17)","EXECUTE: +5% (5)"],
+     "bonus": ["EXECUTE: +10% (7-11)","VOID DMG: +4 (3-4)","LIFE STEAL: +15% (14-21)"],
+     "rarity": "Mythic [Lv 17]",
+     "flavor": "Mitsuki's blood-stained, rigid sword."
+    }
+   ]
+  },
+  "Raelynn, The Crimson Sorceress": {
+   "short": "Crimson Sorceress",
+   "level": 28,
+   "items": [
+    {
+     "name": "Robes of the Deceased",
+     "id": "minecraft:chainmail_chestplate",
+     "colour": "a",
+     "base": ["HP: +263 (260-279)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.52/s (6.33-6.61)"],
+     "bonus": ["DEX: +272 (250-281)","INT: +281 (250-281)","REFLECT: +6% (5-6)","ELEMENTAL RESISTANCE: +14% (10-16)"],
+     "rarity": "Mythic [Lv 28]",
+     "flavor": "Even though they easily fit over the body, these robes feel slightly suffocating to wear."
+    },
+    {
+     "name": "Vindicta Requia",
+     "id": "minecraft:stone_sword",
+     "colour": "a",
+     "base": ["DMG: +33 - 37 (33-35, 35-37)","EXECUTE: +5% (5)"],
+     "bonus": ["CLEAVE: +8% (8-10)","VOID DMG: +9 (8-10)","LIFE STEAL: +15% (9-15)"],
+     "rarity": "Mythic [Lv 28]",
+     "flavor": "The symbols engraved on this blade glow a deep red, fueled by its enemies' flesh."
+    }
+   ]
+  },
+  "Captain Redbeard": {
+   "short": "Redbeard",
+   "level": 34,
+   "items": [
+    {
+     "name": "Redbeard's Captain Hat",
+     "id": "minecraft:chainmail_helmet",
+     "colour": "a",
+     "base": ["HP: +274 (255-276)","ARMOR: +6 - 6 (6, 6-7)","ENERGY REGEN: +6.39/s (6.19-6.47)"],
+     "bonus": ["STR: +211 (200-225)","DEX: +270 (250-281)","DODGE: +3% (3-4)","GEM FIND: +15% (11-19)"],
+     "rarity": "Mythic [Lv 34]",
+     "flavor": "A worn-out hat, suited for a pirate captain."
+    },
+    {
+     "name": "The Rival's Saber",
+     "id": "minecraft:stone_sword",
+     "colour": "a",
+     "base": ["DMG: +33 - 36 (33-35, 35-37)","EXECUTE: +5% (5)"],
+     "bonus": ["EXECUTE: +8% (8-10)","PIERCING: +8 (7-11)","ICE DMG: +8 (8-10)"],
+     "rarity": "Mythic [Lv 34]",
+     "flavor": "The blade of Mayel's rival."
+    }
+   ]
+  },
+  "Rihker, The Lady of Blood": {
+   "short": "Rihker",
+   "level": 35,
+   "items": [
+    {
+     "name": "Lady Rihker's Blistering Crown",
+     "id": "minecraft:chainmail_helmet",
+     "colour": "a",
+     "base": ["HP: +327 (320-341)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.64/s (6.61-6.89)"],
+     "bonus": ["STR: +211 (200-225)","INT: +317 (300-338)","REFLECT: +4% (3-4)","HEALING: +4% (4-5)"],
+     "rarity": "Mythic [Lv 35]",
+     "flavor": "An intricate iron diadem whose metal is persistently red-hot."
+    },
+    {
+     "name": "Gladia Sangura",
+     "id": "minecraft:stone_hoe",
+     "colour": "a",
+     "base": ["DMG: +44 - 45 (42-44, 44-46)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +8% (8-10)","FIRE DMG: +12 (9-13)","LIFE STEAL: +11% (9-15)"],
+     "rarity": "Mythic [Lv 35]",
+     "flavor": "A scorched scythe etched with sapping runes."
+    }
+   ]
+  },
+  "Mistress Sibyl": {
+   "short": "Sibyl",
+   "level": 35,
+   "items": [
+    {
+     "name": "Mistress' Hexed Breastplate",
+     "id": "minecraft:chainmail_chestplate",
+     "colour": "a",
+     "base": ["HP: +302 (299-320)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.6/s (6.47-6.75)"],
+     "bonus": ["DEX: +268 (250-281)","INT: +266 (250-281)","REFLECT: +4% (3-4)","THORNS: +5% (3-6)"],
+     "rarity": "Mythic [Lv 35]",
+     "flavor": "The crimson hexed breastplate of The Mistress."
+    },
+    {
+     "name": "Eternal Agony",
+     "id": "minecraft:crossbow",
+     "colour": "a",
+     "base": ["DMG: +46 - 48 (45-48, 48-50)","ACCURACY: +5% (5)"],
+     "bonus": ["PIERCING: +10 (7-11)","MULTISHOT: +7% (6-12)","SLOW: +11% (9-13)","POISON DMG: +10 (9-12)"],
+     "rarity": "Mythic [Lv 35]",
+     "flavor": "The gnarled, accursed crossbow of Mistress Sibyl."
+    }
+   ]
+  },
+  "Merida, The Huntress": {
+   "short": "Merida",
+   "level": 36,
+   "items": [
+    {
+     "name": "Merida's Thorned Slippers",
+     "id": "minecraft:chainmail_boots",
+     "colour": "a",
+     "base": ["HP: +300 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.45/s (6.33-6.61)"],
+     "bonus": [
+      "DEX: +276 (250-281)",
+      "VIT: +214 (200-225)",
+      "DODGE: +5% (4-5)",
+      "ITEM FIND: +6% (5-8)",
+      "MOVEMENT SPEED: +9% (8-10)"
+     ],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "A punishment to insubordinate bandits."
+    },
+    {
+     "name": "Death's Whisper",
+     "id": "minecraft:crossbow",
+     "colour": "a",
+     "base": ["DMG: +45 - 48 (43-46, 46-48)","ACCURACY: +5% (5)"],
+     "bonus": ["EXECUTE: +8% (8-10)","IMPALE: +25% (24-40)","SLOW: +10% (8-12)","LIGHTNING DMG: +12 (11-14)"],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "The accurate, deadly crossbow of Merida."
+    }
+   ]
+  },
+  "The Nest Queen": {
+   "short": "Nest Queen",
+   "level": 36,
+   "items": [
+    {
+     "name": "Queen's Looted Leggings",
+     "id": "minecraft:chainmail_leggings",
+     "colour": "a",
+     "base": ["HP: +285 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.53/s (6.33-6.61)"],
+     "bonus": ["VIT: +225 (200-225)","INT: +280 (250-281)","ITEM FIND: +7% (6-10)","THORNS: +5% (3-6)"],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "The leggings of an ancient adventurer, gifted to the Nest Queen."
+    },
+    {
+     "name": "The Nest Queen's Fang",
+     "id": "minecraft:stone_hoe",
+     "colour": "a",
+     "base": ["DMG: +38 - 41 (38-40, 40-42)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +11% (9-13)","PIERCING: +10 (9-13)","POISON DMG: +9 (8-11)"],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "The sharp fang of a powerful spider queen, tipped with poison."
+    }
+   ]
+  },
+  "Shog, The Overseer": {
+   "short": "Shog",
+   "level": 36,
+   "items": [
+    {
+     "name": "Overseer's Engraved Waraxe",
+     "id": "minecraft:stone_axe",
+     "colour": "a",
+     "base": ["DMG: +38 - 40 (37-40, 40-42)","SHATTER: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +16% (12-18)","CRITICAL HIT: +8% (6-8)","FIRE DMG: +10 (8-11)"],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "A waraxe faceted with marvelous gems mined by hundreds of lost souls."
+    },
+    {
+     "name": "Overseer's Sabatons",
+     "id": "minecraft:chainmail_boots",
+     "colour": "a",
+     "base": ["HP: +271 (260-281)","ARMOR: +6 - 6 (6, 6-7)","ENERGY REGEN: +6.2/s (6.19-6.47)"],
+     "bonus": ["STR: +269 (250-281)","VIT: +209 (200-225)","BLOCK: +4% (3-4)","MOVEMENT SPEED: +9% (8-10)"],
+     "rarity": "Mythic [Lv 36]",
+     "flavor": "Heavy boots, fit for the Overseer."
+    }
+   ]
+  },
+  "Cop'Jak": {
+   "short": "Copjak",
+   "level": 38,
+   "items": [
+    {
+     "name": "Cop'Jak's Chainlinked Leggings",
+     "id": "minecraft:chainmail_leggings",
+     "colour": "a",
+     "base": ["HP: +323 (308-329)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.71/s (6.47-6.75)"],
+     "bonus": ["STR: +271 (250-281)","VIT: +213 (200-225)","BLOCK: +3% (3-4)","THORNS: +6% (3-6)"],
+     "rarity": "Mythic [Lv 38]",
+     "flavor": "Large leggings that have been worn in many wars."
+    },
+    {
+     "name": "Cop'Jak's Deadly War Axe",
+     "id": "minecraft:stone_axe",
+     "colour": "a",
+     "base": ["DMG: +45 - 47 (43-45, 45-48)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +11% (9-13)","CRUSHING: +12% (9-13)","SHATTER: +12% (9-12)"],
+     "rarity": "Mythic [Lv 38]",
+     "flavor": "The axe made to unite Dark Oak."
+    }
+   ]
+  },
+  "Taylor, The Helmchen Lord": {
+   "short": "Taylor",
+   "level": 38,
+   "items": [
+    {
+     "name": "Royal Helm of Helmchen",
+     "id": "minecraft:chainmail_helmet",
+     "colour": "a",
+     "base": ["HP: +316 (308-329)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.57/s (6.47-6.75)"],
+     "bonus": ["VIT: +259 (250-281)","INT: +215 (200-225)","BLOCK: +3% (3-4)","DODGE: +3% (3-4)"],
+     "rarity": "Mythic [Lv 38]",
+     "flavor": "A regal helmet passed down by The Lords of Helmchen."
+    },
+    {
+     "name": "Helmchen Family Mace",
+     "id": "minecraft:stone_shovel",
+     "colour": "a",
+     "base": ["DMG: +46 - 49 (45-47, 47-50)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +12% (11-16)","CRITICAL HIT: +9% (8-10)","CRUSHING: +8% (8-10)","PURE DMG: +14 (10-14)"],
+     "rarity": "Mythic [Lv 38]",
+     "flavor": "A timeless morningstar, forged by a legendary blacksmith."
+    }
+   ]
+  },
+  "Ragnar, The Commander": {
+   "short": "Ragnar",
+   "level": 48,
+   "items": [
+    {
+     "name": "Fearstriker",
+     "id": "minecraft:iron_shovel",
+     "colour": "b",
+     "base": ["DMG: +87 - 92 (83-88, 88-92)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +19% (14-20)","ACCURACY: +19% (12-20)","CRUSHING: +15% (11-16)","PURE DMG: +19 (17-23)"],
+     "rarity": "Mythic [Lv 48]",
+     "flavor": "Wielded by the great Ragnar. This mace has ended many that dared to question him."
+    },
+    {
+     "name": "Ironclad Walkers",
+     "id": "minecraft:iron_boots",
+     "colour": "b",
+     "base": ["HP: +656 (637-686)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.7/s (7.59-7.88)"],
+     "bonus": ["STR: +232 (225-250)","VIT: +297 (281-313)","BLOCK: +5% (5-6)","MOVEMENT SPEED: +10% (8-10)"],
+     "rarity": "Mythic [Lv 48]",
+     "flavor": "These boots offer a sturdy foundation to tread across the entire savannah."
+    }
+   ]
+  },
+  "Pyro, The Crazed Bandit": {
+   "short": "Pyro",
+   "level": 50,
+   "items": [
+    {
+     "name": "Pyro's Loaded Leggings",
+     "id": "minecraft:iron_leggings",
+     "colour": "b",
+     "base": ["HP: +698 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.85/s (7.59-7.88)"],
+     "bonus": ["STR: +301 (281-313)","INT: +229 (225-250)","REFLECT: +3% (3-4)","ELEMENTAL RESISTANCE: +14% (14-23)"],
+     "rarity": "Mythic [Lv 50]",
+     "flavor": "Each pocket has some sort of explosive remnant patched inside."
+    },
+    {
+     "name": "Pyro Bandit's Molten Axe",
+     "id": "minecraft:iron_axe",
+     "colour": "b",
+     "base": ["DMG: +83 - 88 (81-86, 86-90)","SHATTER: +5% (5)"],
+     "bonus": [
+      "vs. MONSTERS: +8% (7-10)",
+      "CRITICAL HIT: +11% (10-15)",
+      "GLOWING: +113% (75-150)",
+      "FIRE DMG: +29 (23-31)"
+     ],
+     "rarity": "Mythic [Lv 50]",
+     "flavor": "A molten axe which never seems to cool."
+    }
+   ]
+  },
+  "Yakhel, The Ravager": {
+   "short": "Yakhel",
+   "level": 50,
+   "items": [
+    {
+     "name": "Yakhel's Dusty Footwear",
+     "id": "minecraft:iron_boots",
+     "colour": "b",
+     "base": ["HP: +672 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.69/s (7.59-7.88)"],
+     "bonus": [
+      "STR: +245 (225-250)",
+      "DEX: +302 (281-313)",
+      "DODGE: +4% (4-5)",
+      "KEY FIND: +9% (6-10)",
+      "MOVEMENT SPEED: +9% (8-10)"
+     ],
+     "rarity": "Mythic [Lv 50]",
+     "flavor": "Hundreds of skeletons have been laid to rest underneath these boots."
+    },
+    {
+     "name": "Yakhel's Haunted Crossbow",
+     "id": "minecraft:crossbow",
+     "colour": "b",
+     "base": ["DMG: +92 - 94 (89-94, 94-98)","ACCURACY: +5% (5)"],
+     "bonus": ["EXECUTE: +10% (7-11)","PIERCING: +14 (10-16)","CHAIN: +18% (15-22)","LIGHTNING DMG: +22 (22-29)"],
+     "rarity": "Mythic [Lv 50]",
+     "flavor": "The cries of the battlefield still ring within the bowstring."
+    }
+   ]
+  },
+  "The King of Greed": {
+   "short": "Kog",
+   "level": 52,
+   "items": [
+    {
+     "name": "The Crown of Greed",
+     "id": "minecraft:iron_helmet",
+     "colour": "b",
+     "base": ["HP: +749 (714-765)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.79/s (7.74-8.02)"],
+     "bonus": ["DEX: +247 (225-250)","VIT: +307 (281-313)","ITEM FIND: +6% (6-9)","GEM FIND: +19% (11-19)"],
+     "rarity": "Mythic [Lv 52]",
+     "flavor": "The encrusted crown of the Goblin King."
+    },
+    {
+     "name": "The Thieving Mace of Greed",
+     "id": "minecraft:iron_shovel",
+     "colour": "b",
+     "base": ["DMG: +95 - 99 (91-96, 96-101)","CRUSHING: +5% (5)"],
+     "bonus": [
+      "CRITICAL HIT: +9% (8-12)",
+      "FIRE DMG: +15 (14-19)",
+      "LIGHTNING DMG: +15 (14-19)",
+      "LIFE STEAL: +10% (7-11)"
+     ],
+     "rarity": "Mythic [Lv 52]",
+     "flavor": "A broad leeching mace once wielded by the King of Greed."
+    }
+   ]
+  },
+  "Burick, The Fanatic": {
+   "short": "Burick",
+   "level": 55,
+   "items": [
+    {
+     "name": "Burick's Black Full Helmet",
+     "id": "minecraft:iron_helmet",
+     "colour": "b",
+     "base": ["HP: +880 (840-893)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.05/s (8.02-8.3)"],
+     "bonus": ["STR: +363 (338-375)","INT: +232 (225-250)","REFLECT: +3% (3-4)","BLOCK: +4% (3-4)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "A dented and bloodstained helmet."
+    },
+    {
+     "name": "Burick's Cruel Axe",
+     "id": "minecraft:iron_axe",
+     "colour": "b",
+     "base": ["DMG: +101 - 106 (99-104, 104-109)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +13% (10-15)","CRUSHING: +8% (6-9)","SHATTER: +8% (6-9)","FIRE DMG: +17 (15-19)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "An axe stained crimson red with the blood of fallen innocents."
+    }
+   ]
+  },
+  "Burick's High Priest": {
+   "short": "Burick High Priest",
+   "level": 55,
+   "items": [
+    {
+     "name": "The High Priest's Gilded Robe",
+     "id": "minecraft:iron_chestplate",
+     "colour": "b",
+     "base": ["HP: +818 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.14/s (7.88-8.16)"],
+     "bonus": ["VIT: +231 (225-250)","INT: +295 (281-313)","ELEMENTAL RESISTANCE: +29% (19-31)","HEALING: +9% (6-9)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "Golden threads line The High Priest’s Robe."
+    },
+    {
+     "name": "Sickened Restoration",
+     "id": "minecraft:iron_hoe",
+     "colour": "b",
+     "base": ["DMG: +95 - 97 (90-95, 95-99)","CLEAVE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +10% (8-12)","POISON DMG: +20 (16-21)","LIFE STEAL: +14% (10-16)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "The High Priest's scythe, which sickens his foes as readily as it mends his flock."
+    }
+   ]
+  },
+  "The Warden": {
+   "short": "Burick Warden",
+   "level": 55,
+   "items": [
+    {
+     "name": "Warden's Legguards",
+     "id": "minecraft:iron_leggings",
+     "colour": "b",
+     "base": ["HP: +799 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.12/s (7.88-8.16)"],
+     "bonus": ["STR: +293 (281-313)","VIT: +289 (281-313)","BLOCK: +5% (4-5)","ELEMENTAL RESISTANCE: +17% (14-23)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "Unstoppable resilience against those dwelling."
+    },
+    {
+     "name": "Mace of Malice",
+     "id": "minecraft:iron_shovel",
+     "colour": "b",
+     "base": ["DMG: +100 - 104 (99-104, 104-109)","CRUSHING: +5% (5)"],
+     "bonus": ["CRUSHING: +6% (5-8)","SHATTER: +8% (7-11)","ICE DMG: +16 (14-18)","PURE DMG: +16 (14-18)"],
+     "rarity": "Mythic [Lv 55]",
+     "flavor": "Forged with malevolent energy, leaving victims in a state of despair."
+    }
+   ]
+  },
+  "Zion, The Skeleton King": {
+   "short": "Zion",
+   "level": 57,
+   "items": [
+    {
+     "name": "Zion's Soul-Fused Armor",
+     "id": "minecraft:iron_chestplate",
+     "colour": "b",
+     "base": ["HP: +789 (749-803)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.98/s (7.74-8.02)"],
+     "bonus": ["DEX: +244 (225-250)","VIT: +282 (281-313)","DODGE: +4% (3-4)","HEALING: +8% (8-12)"],
+     "rarity": "Mythic [Lv 57]",
+     "flavor": "Armor possessed with the spirits of the Skeleton King's servants."
+    },
+    {
+     "name": "Zion's Sword of Banishment",
+     "id": "minecraft:iron_sword",
+     "colour": "b",
+     "base": ["DMG: +85 - 91 (83-88, 88-92)","EXECUTE: +5% (5)"],
+     "bonus": ["PIERCING: +8 (8-12)","PURE DMG: +29 (24-32)","LIFE STEAL: +10% (8-12)"],
+     "rarity": "Mythic [Lv 57]",
+     "flavor": "A powerful sword enhanced with the soul of the Skeleton King."
+    }
+   ]
+  },
+  "Azemar, The Great Knight": {
+   "short": "Azemar",
+   "level": 58,
+   "items": [
+    {
+     "name": "Full Helmet of the Damned",
+     "id": "minecraft:iron_helmet",
+     "colour": "b",
+     "base": ["HP: +847 (810-864)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +7.92/s (7.88-8.16)"],
+     "bonus": ["STR: +229 (225-250)","DEX: +306 (281-313)","BLOCK: +3% (2-3)","DODGE: +3% (2-3)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "The horned skull of an abyssal being."
+    },
+    {
+     "name": "Lightsbane",
+     "id": "minecraft:iron_sword",
+     "colour": "b",
+     "base": ["DMG: +91 - 93 (89-93, 93-97)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +10% (8-13)","CRITICAL HIT: +6% (6-9)","EXECUTE: +6% (6-9)","VOID DMG: +11 (10-13)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "The cursed blade of a legendary warrior."
+    }
+   ]
+  },
+  "Redeye, The Exiled Bandit": {
+   "short": "Redeye",
+   "level": 58,
+   "items": [
+    {
+     "name": "Redeye's Plate of the North",
+     "id": "minecraft:iron_chestplate",
+     "colour": "b",
+     "base": ["HP: +842 (810-864)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +8.1/s (7.88-8.16)"],
+     "bonus": ["DEX: +282 (281-313)","INT: +296 (281-313)","DODGE: +4% (4-5)","ITEM FIND: +6% (6-10)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "A frosty platemail with Priscilla's Crest."
+    },
+    {
+     "name": "Redeye's Frigid Crossbow",
+     "id": "minecraft:crossbow",
+     "colour": "b",
+     "base": ["DMG: +110 - 112 (106-111, 111-117)","ACCURACY: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +10% (7-11)","MULTISHOT: +10% (9-15)","SLOW: +11% (9-14)","ICE DMG: +20 (18-24)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "The chilled crossbow of a secluded bandit."
+    }
+   ]
+  },
+  "Siora, The Shaman": {
+   "short": "Siora",
+   "level": 58,
+   "items": [
+    {
+     "name": "Harvester of Life",
+     "id": "minecraft:iron_hoe",
+     "colour": "b",
+     "base": ["DMG: +89 - 96 (88-93, 93-98)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. ELITES: +42% (32-45)","CLEAVE: +11% (8-12)","PURE DMG: +18 (17-23)","LIFE STEAL: +13% (9-14)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "A mystical weapon, capable of sapping the life out of anything it touches."
+    },
+    {
+     "name": "Rustic Treads",
+     "id": "minecraft:iron_boots",
+     "colour": "b",
+     "base": ["HP: +791 (756-810)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.84/s (7.74-8.02)"],
+     "bonus": ["VIT: +249 (225-250)","INT: +305 (281-313)","HEALING: +5% (5-8)","MOVEMENT SPEED: +10% (8-10)"],
+     "rarity": "Mythic [Lv 58]",
+     "flavor": "These lightweight boots make traversing through treacherous terrain almost effortless."
+    }
+   ]
+  },
+  "Collector of Treasure": {
+   "short": "Cot",
+   "level": 70,
+   "items": [
+    {
+     "name": "The Collector's Shimmering Garbs",
+     "id": "minecraft:diamond_leggings",
+     "colour": "d",
+     "base": ["HP: +1717 (1620-1740)","ARMOR: +12 - 14 (11-12, 13-14)","ENERGY REGEN: +9.24/s (9-9.28)"],
+     "bonus": ["STR: +243 (225-248)","VIT: +318 (313-344)","ITEM FIND: +7% (5-8)","GEM FIND: +15% (10-17)"],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "Rumors say that these pockets can expand to hold any amount of treasure."
+    },
+    {
+     "name": "The Collector's Shiny Mace",
+     "id": "minecraft:diamond_shovel",
+     "colour": "d",
+     "base": ["DMG: +183 - 197 (183-192, 192-201)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +23% (22-30)","CRITICAL HIT: +12% (8-12)","ICE DMG: +39 (35-46)"],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "A jewel encrusted mace which glimmers in the sunlight."
+    }
+   ]
+  },
+  "Drak'Thul, The Scourge": {
+   "short": "Drakthul",
+   "level": 70,
+   "items": [
+    {
+     "name": "Cleaver of Abaddon",
+     "id": "minecraft:diamond_axe",
+     "colour": "d",
+     "base": ["DMG: +190 - 195 (184-193, 193-201)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +10% (8-12)","SHATTER: +11% (8-12)","FIRE DMG: +53 (53-70)"],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "A flaming cleaver forged from the great hellfires of the underworld."
+    },
+    {
+     "name": "Hellfire Stompers",
+     "id": "minecraft:diamond_boots",
+     "colour": "d",
+     "base": ["HP: +1812 (1740-1860)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.15/s (9.14-9.42)"],
+     "bonus": ["STR: +328 (313-344)","INT: +265 (250-275)","BLOCK: +4% (3-4)","MOVEMENT SPEED: +9% (8-10)"],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "With every step taken, the ground trembles in fear of immense power."
+    }
+   ]
+  },
+  "Impa, The Impaler": {
+   "short": "Impa",
+   "level": 70,
+   "items": [
+    {
+     "name": "Impa's Dreaded Longsword",
+     "id": "minecraft:diamond_sword",
+     "colour": "d",
+     "base": ["DMG: +167 - 168 (159-167, 167-175)","EXECUTE: +5% (5)"],
+     "bonus": [
+      "vs. ELITES: +46% (36-50)",
+      "ACCURACY: +14% (14-21)",
+      "PIERCING: +19 (13-22)",
+      "LIGHTNING DMG: +30 (26-35)"
+     ],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "The legendary sword which led in the siege of Avalon."
+    },
+    {
+     "name": "Skeletal Death Walkers",
+     "id": "minecraft:diamond_boots",
+     "colour": "d",
+     "base": ["HP: +1730 (1620-1740)","ARMOR: +12 - 13 (11-12, 13-14)","ENERGY REGEN: +9.16/s (9-9.28)"],
+     "bonus": ["DEX: +335 (313-344)","VIT: +254 (250-275)","DODGE: +4% (4-5)","MOVEMENT SPEED: +10% (8-10)"],
+     "rarity": "Mythic [Lv 70]",
+     "flavor": "The boots with which Impa stood among the throne of the underworld."
+    }
+   ]
+  },
+  "Sylasia, The Mender": {
+   "short": "Sylasia",
+   "level": 72,
+   "items": [
+    {
+     "name": "Fairysilk Robes",
+     "id": "minecraft:diamond_chestplate",
+     "colour": "d",
+     "base": ["HP: +1692 (1652-1775)","ARMOR: +11 - 13 (11-12, 13-14)","ENERGY REGEN: +9.16/s (9-9.28)"],
+     "bonus": ["VIT: +258 (250-275)","INT: +322 (313-344)","REFLECT: +4% (4-5)","HEALING: +5% (4-5)"],
+     "rarity": "Mythic [Lv 72]",
+     "flavor": "Radiant robes that give off a faint fluorescent glow, enriched by the essence of life."
+    },
+    {
+     "name": "The Earthweaver",
+     "id": "minecraft:diamond_hoe",
+     "colour": "d",
+     "base": ["DMG: +175 - 183 (170-179, 179-187)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +12% (10-16)","PURE DMG: +41 (32-42)","LIFE STEAL: +11% (8-12)"],
+     "rarity": "Mythic [Lv 72]",
+     "flavor": "A fabled scythe which manipulates growth and decay."
+    }
+   ]
+  },
+  "Zephyr, The Grand Wizard": {
+   "short": "Zephyr",
+   "level": 72,
+   "items": [
+    {
+     "name": "Zephyr's Hood of Illusion",
+     "id": "minecraft:diamond_helmet",
+     "colour": "d",
+     "base": ["HP: +1837 (1775-1897)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.25/s (9.14-9.42)"],
+     "bonus": ["DEX: +251 (250-275)","INT: +327 (313-344)","REFLECT: +5% (4-5)","COOLDOWN RECOVERY: +11% (11-15)"],
+     "rarity": "Mythic [Lv 72]",
+     "flavor": "Zephyr's relic, aiding in the work of dark magic."
+    },
+    {
+     "name": "Zephyr's Arcane Scythe",
+     "id": "minecraft:diamond_hoe",
+     "colour": "d",
+     "base": ["DMG: +187 - 192 (179-187, 187-196)","CLEAVE: +5% (5)"],
+     "bonus": ["ICE DMG: +25 (23-30)","FIRE DMG: +29 (23-30)","LIGHTNING DMG: +26 (23-30)","VOID DMG: +33 (25-34)"],
+     "rarity": "Mythic [Lv 72]",
+     "flavor": "A prismatic silver scythe infused with the magic of a powerful mage."
+    }
+   ]
+  },
+  "Larith, The Guardian": {
+   "short": "Larith",
+   "level": 74,
+   "items": [
+    {
+     "name": "Crown of Everlasting Prestige",
+     "id": "minecraft:diamond_helmet",
+     "colour": "d",
+     "base": ["HP: +1915 (1810-1934)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.34/s (9.14-9.42)"],
+     "bonus": ["STR: +256 (250-275)","DEX: +330 (313-344)","DODGE: +4% (4-5)","ITEM FIND: +7% (6-10)"],
+     "rarity": "Mythic [Lv 74]",
+     "flavor": "A magnificent crown, worn by great rulers of the past."
+    },
+    {
+     "name": "Crossbow of Eternal Glory",
+     "id": "minecraft:crossbow",
+     "colour": "d",
+     "base": ["DMG: +212 - 223 (208-218, 218-228)","ACCURACY: +5% (5)"],
+     "bonus": ["ACCURACY: +15% (14-21)","IMPALE: +44% (34-51)","SLOW: +16% (11-19)","ICE DMG: +44 (36-48)"],
+     "rarity": "Mythic [Lv 74]",
+     "flavor": "A powerful crossbow which radiates an energy reminiscent of the great peaks of the Frozen North."
+    }
+   ]
+  },
+  "Daeyner, The Infernal Lord": {
+   "short": "Daeyner",
+   "level": 75,
+   "items": [
+    {
+     "name": "Abyssal Accursed Leggings",
+     "id": "minecraft:diamond_leggings",
+     "colour": "d",
+     "base": ["HP: +2192 (2079-2205)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.56/s (9.42-9.7)"],
+     "bonus": ["STR: +272 (250-275)","INT: +403 (375-413)","REFLECT: +5% (4-5)","ELEMENTAL RESISTANCE: +17% (13-21)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "The fiery leggings of The Infernal Abyss."
+    },
+    {
+     "name": "Abyssal Accursed Scythe",
+     "id": "minecraft:diamond_hoe",
+     "colour": "d",
+     "base": ["DMG: +204 - 217 (202-211, 211-219)","CLEAVE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +9% (8-12)","EXECUTE: +10% (7-11)","CLEAVE: +8% (8-12)","FIRE DMG: +39 (38-50)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "The great scythe of The Infernal Abyss."
+    }
+   ]
+  },
+  "Abyssal Fire Lord": {
+   "short": "Fire Lord",
+   "level": 75,
+   "items": [
+    {
+     "name": "Molten Anguish",
+     "id": "minecraft:diamond_chestplate",
+     "colour": "d",
+     "base": ["HP: +1983 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.28/s (9.28-9.56)"],
+     "bonus": ["DEX: +326 (313-344)","INT: +321 (313-344)","REFLECT: +3% (3-4)","DODGE: +5% (4-5)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "The molten chestpiece of a greater demon."
+    },
+    {
+     "name": "Flamehawk",
+     "id": "minecraft:crossbow",
+     "colour": "d",
+     "base": ["DMG: +226 - 232 (221-231, 231-241)","ACCURACY: +5% (5)"],
+     "bonus": ["ACCURACY: +12% (9-13)","CHAIN: +17% (13-20)","MULTISHOT: +13% (12-18)","FIRE DMG: +54 (43-58)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "When a bolt is loosed from this crossbow, you can hear a hawk's cry."
+    }
+   ]
+  },
+  "Abyssal Ice Lord": {
+   "short": "Ice Lord",
+   "level": 75,
+   "items": [
+    {
+     "name": "Ice Lord's Unbreakable Chestpiece",
+     "id": "minecraft:diamond_chestplate",
+     "colour": "d",
+     "base": ["HP: +2051 (1953-2079)","ARMOR: +12 - 15 (12-13, 14-15)","ENERGY REGEN: +9.29/s (9.28-9.56)"],
+     "bonus": ["STR: +263 (250-275)","VIT: +318 (313-344)","BLOCK: +4% (4-5)","HEALING: +5% (4-6)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "The unbreakable icy chestpiece of a greater demon."
+    },
+    {
+     "name": "Moarri",
+     "id": "minecraft:diamond_shovel",
+     "colour": "d",
+     "base": ["DMG: +215 - 221 (211-221, 221-231)","CRUSHING: +5% (5)"],
+     "bonus": ["ACCURACY: +15% (11-16)","CRUSHING: +12% (9-14)","SHATTER: +9% (9-14)","ICE DMG: +43 (35-46)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "The mace aged through generations of a cruel war."
+    }
+   ]
+  },
+  "Rim'Dol, The Blight Augur": {
+   "short": "Rimdol",
+   "level": 75,
+   "items": [
+    {
+     "name": "Rim'Dol's Decaying Blight Blade",
+     "id": "minecraft:diamond_sword",
+     "colour": "d",
+     "base": ["DMG: +176 - 188 (175-184, 184-192)","EXECUTE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +14% (10-16)","POISON DMG: +31 (30-40)","LIFE STEAL: +9% (8-12)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "A corroded blade infused with both disease and famine."
+    },
+    {
+     "name": "Rim'Dol's Ritualistic Boots",
+     "id": "minecraft:diamond_boots",
+     "colour": "d",
+     "base": ["HP: +1932 (1827-1953)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.16/s (9.14-9.42)"],
+     "bonus": ["DEX: +335 (313-344)","VIT: +258 (250-275)","BLOCK: +5% (4-5)","MOVEMENT SPEED: +8% (8-10)"],
+     "rarity": "Mythic [Lv 75]",
+     "flavor": "A lightweight pair of ornate boots, dyed to a deep crimson."
+    }
+   ]
+  },
+  "Duranor, The Enslaver": {
+   "short": "Duranor",
+   "level": 76,
+   "items": [
+    {
+     "name": "Duranor's Robust Crown",
+     "id": "minecraft:diamond_helmet",
+     "colour": "d",
+     "base": ["HP: +1984 (1972-2099)","ARMOR: +12 - 15 (12-13, 14-15)","ENERGY REGEN: +9.5/s (9.28-9.56)"],
+     "bonus": ["STR: +255 (250-275)","VIT: +334 (313-344)","BLOCK: +5% (4-5)","HEALING: +5% (4-6)"],
+     "rarity": "Mythic [Lv 76]",
+     "flavor": "A shimmering crown that strikes great fear upon Avalon."
+    },
+    {
+     "name": "Duranor's Mace of Torture",
+     "id": "minecraft:diamond_shovel",
+     "colour": "d",
+     "base": ["DMG: +217 - 226 (213-223, 223-233)","CRUSHING: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +7% (5-8)","CRUSHING: +8% (6-10)","FIRE DMG: +36 (29-39)","PURE DMG: +36 (35-46)"],
+     "rarity": "Mythic [Lv 76]",
+     "flavor": "Duranor's sledge of slavery, forged at the heart of Avalon."
+    }
+   ]
+  },
+  "Blayshan, The Naga": {
+   "short": "Blayshan",
+   "level": 78,
+   "items": [
+    {
+     "name": "Blayshan's Thorned Leggings",
+     "id": "minecraft:diamond_leggings",
+     "colour": "d",
+     "base": ["HP: +2113 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.51/s (9.28-9.56)"],
+     "bonus": ["STR: +394 (375-413)","INT: +254 (250-275)","THORNS: +5% (4-6)"],
+     "rarity": "Mythic [Lv 78]",
+     "flavor": "Thorny leggings with graceful vitality from the great tree of dreadwood."
+    },
+    {
+     "name": "Blayshan's Wicked Axe",
+     "id": "minecraft:diamond_axe",
+     "colour": "d",
+     "base": ["DMG: +213 - 219 (208-217, 217-227)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +8% (5-8)","SHATTER: +7% (5-8)","ICE DMG: +53 (53-70)","PURE DMG: +25 (20-26)"],
+     "rarity": "Mythic [Lv 78]",
+     "flavor": "An axe with the face of the cursed Blayshan carved into it."
+    }
+   ]
+  },
+  "Mother of Doom": {
+   "short": "Mod",
+   "level": 78,
+   "items": [
+    {
+     "name": "Mother of Doom's Crystalhide Plate",
+     "id": "minecraft:diamond_chestplate",
+     "colour": "d",
+     "base": ["HP: +2136 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.42/s (9.28-9.56)"],
+     "bonus": ["DEX: +317 (313-344)","INT: +261 (250-275)","REFLECT: +5% (4-5)","THORNS: +6% (4-6)"],
+     "rarity": "Mythic [Lv 78]",
+     "flavor": "Crystal-encrusted exoskeleton once worn by the Mother."
+    },
+    {
+     "name": "Mother of Doom's Poisonous Fang",
+     "id": "minecraft:diamond_sword",
+     "colour": "d",
+     "base": ["DMG: +196 - 205 (189-198, 198-206)","EXECUTE: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +15% (12-17)","EXECUTE: +16% (10-16)","PIERCING: +13 (9-15)","POISON DMG: +50 (42-56)"],
+     "rarity": "Mythic [Lv 78]",
+     "flavor": "A fang ripped from the Mother's mouth, oozing with venom."
+    }
+   ]
+  },
+  "The Forgotten Librarian": {
+   "short": "Forgotten Librarian",
+   "level": 87,
+   "items": [
+    {
+     "name": "Heavy Book Platemail",
+     "id": "minecraft:golden_chestplate",
+     "colour": "e",
+     "base": ["HP: +3509 (3482-3715)","ARMOR: +16 - 17 (15-16, 17-18)","ENERGY REGEN: +10.57/s (10.41-10.69)"],
+     "bonus": ["STR: +282 (275-300)","VIT: +370 (344-375)","BLOCK: +5% (4-5)","GEM FIND: +15% (11-19)"],
+     "rarity": "Mythic [Lv 87]",
+     "flavor": "Armor fashioned out of enchanted books. It's really heavy, but impervious to most damage."
+    },
+    {
+     "name": "The Golden Glaive",
+     "id": "minecraft:golden_shovel",
+     "colour": "e",
+     "base": ["DMG: +372 - 385 (364-382, 382-399)","CRUSHING: +5% (5)"],
+     "bonus": ["CRUSHING: +11% (8-13)","SHATTER: +11% (8-13)","PURE DMG: +122 (110-147)"],
+     "rarity": "Mythic [Lv 87]",
+     "flavor": "A brilliant golden glaive with an unbreakable crystal head."
+    }
+   ]
+  },
+  "The Dark One": {
+   "short": "Dark One",
+   "level": 88,
+   "items": [
+    {
+     "name": "Void Striders",
+     "id": "minecraft:golden_boots",
+     "colour": "e",
+     "base": ["HP: +3691 (3518-3753)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.66/s (10.41-10.69)"],
+     "bonus": [
+      "DEX: +354 (344-375)",
+      "INT: +288 (275-300)",
+      "DODGE: +6% (5-6)",
+      "ITEM FIND: +6% (5-8)",
+      "MOVEMENT SPEED: +8% (8-10)"
+     ],
+     "rarity": "Mythic [Lv 88]",
+     "flavor": "These boots seem to float over open space, if only for a moment."
+    },
+    {
+     "name": "Weaver of Shadows",
+     "id": "minecraft:crossbow",
+     "colour": "e",
+     "base": ["DMG: +385 - 411 (383-402, 402-421)","ACCURACY: +5% (5)"],
+     "bonus": [
+      "CRITICAL HIT: +13% (8-14)",
+      "PIERCING: +12 (11-16)",
+      "CHAIN: +19% (18-26)",
+      "MULTISHOT: +21% (15-23)",
+      "VOID DMG: +84 (63-84)"
+     ],
+     "rarity": "Mythic [Lv 88]",
+     "flavor": "An ancient weapon rumored to devour the soul of any being pierced by its arrow."
+    }
+   ]
+  },
+  "Valkir, The Storm Caller": {
+   "short": "Storm Caller",
+   "level": 88,
+   "items": [
+    {
+     "name": "Storm Caller's Platemail",
+     "id": "minecraft:golden_chestplate",
+     "colour": "e",
+     "base": ["HP: +3521 (3518-3753)","ARMOR: +16 - 17 (15-16, 17-18)","ENERGY REGEN: +10.5/s (10.41-10.69)"],
+     "bonus": ["STR: +276 (275-300)","DEX: +352 (344-375)","KEY FIND: +6% (6-10)","ELEMENTAL RESISTANCE: +20% (14-23)"],
+     "rarity": "Mythic [Lv 88]",
+     "flavor": "An orcish platemail chestplate that has withstood many attacks from Renegade soldiers."
+    },
+    {
+     "name": "The Stormweaver",
+     "id": "minecraft:golden_sword",
+     "colour": "e",
+     "base": ["DMG: +328 - 336 (319-335, 335-351)","EXECUTE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +9% (7-12)","EXECUTE: +8% (7-12)","PIERCING: +12 (9-14)","LIGHTNING DMG: +110 (96-128)"],
+     "rarity": "Mythic [Lv 88]",
+     "flavor": "By the power of this weapon, those who are worthy can bend the sky to their will."
+    }
+   ]
+  },
+  "Arethusa, The Empress": {
+   "short": "Arethusa",
+   "level": 90,
+   "items": [
+    {
+     "name": "Fungi Robe",
+     "id": "minecraft:golden_chestplate",
+     "colour": "e",
+     "base": ["HP: +3687 (3590-3830)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.68/s (10.41-10.69)"],
+     "bonus": ["VIT: +297 (275-300)","INT: +365 (344-375)","THORNS: +7% (6-8)","HEALING: +6% (4-6)"],
+     "rarity": "Mythic [Lv 90]",
+     "flavor": "A vibrant cloth robe, made of resilient and colorful shrooms."
+    },
+    {
+     "name": "The Harvester",
+     "id": "minecraft:golden_hoe",
+     "colour": "e",
+     "base": ["DMG: +348 - 372 (342-359, 359-376)","CLEAVE: +5% (5)"],
+     "bonus": ["ACCURACY: +17% (15-24)","CRITICAL HIT: +11% (8-13)","CLEAVE: +15% (9-15)","POISON DMG: +69 (63-84)"],
+     "rarity": "Mythic [Lv 90]",
+     "flavor": "A scythe covered in mushrooms from the harvest of years long past."
+    }
+   ]
+  },
+  "Skarr, The Chieftain": {
+   "short": "Skarr",
+   "level": 92,
+   "items": [
+    {
+     "name": "Heart of Rebellion",
+     "id": "minecraft:golden_shovel",
+     "colour": "e",
+     "base": ["DMG: +409 - 438 (401-420, 420-439)","CRUSHING: +5% (5)"],
+     "bonus": [
+      "ACCURACY: +27% (18-28)",
+      "CRITICAL HIT: +13% (8-14)",
+      "SHATTER: +12% (8-14)",
+      "LIGHTNING DMG: +78 (75-99)"
+     ],
+     "rarity": "Mythic [Lv 92]",
+     "flavor": "A single, well-placed strike triumphs any foe."
+    },
+    {
+     "name": "Conqueror's War-stained Boots",
+     "id": "minecraft:golden_boots",
+     "colour": "e",
+     "base": ["HP: +3979 (3907-4151)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.81/s (10.55-10.83)"],
+     "bonus": ["DEX: +298 (275-300)","VIT: +361 (344-375)","DODGE: +6% (5-6)","MOVEMENT SPEED: +10% (8-10)"],
+     "rarity": "Mythic [Lv 92]",
+     "flavor": "With agile steps, these boots are the only piece to be dirtied."
+    }
+   ]
+  },
+  "Ben, The Undead Chef": {
+   "short": "Chef",
+   "level": 93,
+   "items": [
+    {
+     "name": "Chef's Legendary Toque Blanche",
+     "id": "minecraft:golden_helmet",
+     "colour": "e",
+     "base": ["HP: +3966 (3945-4192)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.68/s (10.55-10.83)"],
+     "bonus": ["DEX: +356 (344-375)","VIT: +293 (275-300)","DODGE: +5% (5-6)","HEALING: +4% (4-5)"],
+     "rarity": "Mythic [Lv 93]",
+     "flavor": "A legendary toque blanche, ripped and well worn."
+    },
+    {
+     "name": "Cursed Filet Knife",
+     "id": "minecraft:golden_sword",
+     "colour": "e",
+     "base": ["DMG: +362 - 385 (352-369, 369-385)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +19% (15-24)","PIERCING: +16 (12-18)","POISON DMG: +56 (48-64)","LIFE STEAL: +7% (6-10)"],
+     "rarity": "Mythic [Lv 93]",
+     "flavor": "A razor sharp blade, cursed by the undead skeleton chef."
+    }
+   ]
+  },
+  "Krell, The General": {
+   "short": "Krell",
+   "level": 93,
+   "items": [
+    {
+     "name": "Krell's Peaked Helm",
+     "id": "minecraft:golden_helmet",
+     "colour": "e",
+     "base": ["HP: +4437 (4192-4439)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.78/s (10.69-10.97)"],
+     "bonus": ["STR: +291 (275-300)","VIT: +368 (344-375)","BLOCK: +4% (4-5)","COOLDOWN RECOVERY: +13% (11-15)"],
+     "rarity": "Mythic [Lv 93]",
+     "flavor": "Once the key to the throne, owned by one who cannot claim it alone."
+    },
+    {
+     "name": "Siegebreaker",
+     "id": "minecraft:golden_shovel",
+     "colour": "e",
+     "base": ["DMG: +437 - 462 (424-443, 443-462)","CRUSHING: +5% (5)"],
+     "bonus": ["EXECUTE: +14% (11-18)","CLEAVE: +9% (8-13)","CRUSHING: +17% (11-18)","PURE DMG: +83 (83-110)"],
+     "rarity": "Mythic [Lv 93]",
+     "flavor": "A heavy war maul capable of obliterating defenders."
+    }
+   ]
+  },
+  "The Blood Butcher": {
+   "short": "Butcher",
+   "level": 95,
+   "items": [
+    {
+     "name": "The Butcher's Apron",
+     "id": "minecraft:golden_leggings",
+     "colour": "e",
+     "base": ["HP: +3964 (3770-4022)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.52/s (10.41-10.69)"],
+     "bonus": ["STR: +362 (344-375)","INT: +295 (275-300)","BLOCK: +6% (5-6)","ELEMENTAL RESISTANCE: +16% (15-25)"],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "The butcher's once white apron cannot be recognized anymore."
+    },
+    {
+     "name": "The Butcher's Cleaver",
+     "id": "minecraft:golden_axe",
+     "colour": "e",
+     "base": ["DMG: +386 - 405 (377-395, 395-413)","SHATTER: +5% (5)"],
+     "bonus": [
+      "vs. MONSTERS: +12% (9-12)",
+      "CRITICAL HIT: +11% (9-15)",
+      "FIRE DMG: +94 (79-106)",
+      "LIFE STEAL: +8% (5-8)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "The butcher's bloody cleaver that can cut human bone in a single chop."
+    }
+   ]
+  },
+  "Harbinger of Carnage": {
+   "short": "Carnage Harbinger",
+   "level": 95,
+   "items": [
+    {
+     "name": "Nadiri's Revenge",
+     "id": "minecraft:golden_chestplate",
+     "colour": "e",
+     "base": ["HP: +4315 (4274-4526)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.9/s (10.69-10.97)"],
+     "bonus": ["STR: +345 (344-375)","VIT: +278 (275-300)","REFLECT: +4% (3-4)","BLOCK: +3% (3-4)"],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "Halas likes to bang his axe against it, so all challengers will hear him."
+    },
+    {
+     "name": "Flamebind",
+     "id": "minecraft:golden_axe",
+     "colour": "e",
+     "base": ["DMG: +418 - 445 (413-432, 432-450)","SHATTER: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +12% (9-12)","CRITICAL HIT: +13% (8-14)","SHATTER: +11% (8-14)","FIRE DMG: +102 (92-123)"],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "Radiant energy pulses off the head of the axe. The only safe part is the hilt."
+    }
+   ]
+  },
+  "Harbinger of Chaos": {
+   "short": "Chaos Harbinger",
+   "level": 95,
+   "items": [
+    {
+     "name": "Frostbind",
+     "id": "minecraft:golden_hoe",
+     "colour": "e",
+     "base": ["DMG: +396 - 413 (395-412, 412-430)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +12% (9-12)","EXECUTE: +10% (8-14)","CLEAVE: +10% (8-14)","ICE DMG: +111 (88-118)"],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "The chilling edge cuts through shadow just as well as flesh."
+    },
+    {
+     "name": "Glacial Sliders",
+     "id": "minecraft:golden_boots",
+     "colour": "e",
+     "base": ["HP: +4387 (4274-4526)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.72/s (10.69-10.97)"],
+     "bonus": [
+      "VIT: +289 (275-300)",
+      "INT: +351 (344-375)",
+      "DODGE: +6% (5-6)",
+      "HEALING: +6% (4-6)",
+      "MOVEMENT SPEED: +10% (8-10)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "Coated with ice, slipping with these boots results in more good than harm."
+    }
+   ]
+  },
+  "Atzeil, The Crystal King": {
+   "short": "Crystal King",
+   "level": 95,
+   "items": [
+    {
+     "name": "Crystal Crown",
+     "id": "minecraft:golden_helmet",
+     "colour": "e",
+     "base": ["HP: +4603 (4526-4778)","ARMOR: +17 - 19 (17-18, 19-20)","ENERGY REGEN: +10.91/s (10.83-11.11)"],
+     "bonus": [
+      "STR: +454 (454-495)",
+      "DEX: +492 (454-495)",
+      "VIT: +461 (454-495)",
+      "INT: +470 (454-495)",
+      "ELEMENTAL RESISTANCE: +48% (30-50)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "In an empty world, the only thing it needed was one who could mold it."
+    },
+    {
+     "name": "Omniscient Fury",
+     "id": "minecraft:golden_sword",
+     "colour": "e",
+     "base": ["DMG: +406 - 420 (393-410, 410-426)","EXECUTE: +5% (5)"],
+     "bonus": [
+      "vs. ELITES: +48% (41-54)",
+      "EXECUTE: +9% (9-15)",
+      "ICE DMG: +77 (72-96)",
+      "FIRE DMG: +88 (72-96)",
+      "VOID DMG: +87 (72-96)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "This brilliant blade flashes a spectrum of colors from its crystalline edge, with the void at its heart."
+    }
+   ]
+  },
+  "The Void Watcher": {
+   "short": "Void Watcher",
+   "level": 95,
+   "items": [
+    {
+     "name": "Crystalthorn Monocle",
+     "id": "minecraft:golden_helmet",
+     "colour": "e",
+     "base": ["HP: +4514 (4274-4526)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.74/s (10.69-10.97)"],
+     "bonus": [
+      "DEX: +362 (344-375)",
+      "VIT: +284 (275-300)",
+      "REFLECT: +6% (5-6)",
+      "THORNS: +7% (6-8)",
+      "ELEMENTAL RESISTANCE: +21% (14-23)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "The energy from the crystals flows directly into your skull."
+    },
+    {
+     "name": "Voidseeker",
+     "id": "minecraft:crossbow",
+     "colour": "e",
+     "base": ["DMG: +461 - 481 (451-471, 471-491)","ACCURACY: +5% (5)"],
+     "bonus": [
+      "CRITICAL HIT: +10% (8-14)",
+      "IMPALE: +40% (32-49)",
+      "MULTISHOT: +19% (15-23)",
+      "SLOW: +14% (11-16)",
+      "VOID DMG: +87 (66-88)"
+     ],
+     "rarity": "Mythic [Lv 95]",
+     "flavor": "A crystalline crossbow. The string hums with energy."
+    }
+   ]
+  },
+  "Priscilla, The Ice Queen": {
+   "short": "Priscilla",
+   "level": 96,
+   "items": [
+    {
+     "name": "Frozen Silk Pants",
+     "id": "minecraft:golden_leggings",
+     "colour": "e",
+     "base": ["HP: +4395 (4314-4569)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.86/s (10.69-10.97)"],
+     "bonus": ["DEX: +357 (344-375)","INT: +293 (275-300)","REFLECT: +6% (5-6)","DODGE: +5% (4-5)"],
+     "rarity": "Mythic [Lv 96]",
+     "flavor": "A pair of incredibly soft pants made to keep Priscilla agile in the northern frost."
+    },
+    {
+     "name": "Priscilla's Frozen Longsword",
+     "id": "minecraft:golden_sword",
+     "colour": "e",
+     "base": ["DMG: +395 - 401 (379-396, 396-413)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +20% (14-22)","CRITICAL HIT: +9% (9-15)","EXECUTE: +12% (8-14)","ICE DMG: +69 (62-83)"],
+     "rarity": "Mythic [Lv 96]",
+     "flavor": "A cold steel blade so sharp it can split snowflakes."
+    }
+   ]
+  },
+  "Kilatan, The Daemon Lord": {
+   "short": "Kilatan",
+   "level": 100,
+   "items": [
+    {
+     "name": "Kilatan's Legendary Platelegs",
+     "id": "minecraft:golden_leggings",
+     "colour": "e",
+     "base": ["HP: +4704 (4477-4741)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.8/s (10.69-10.97)"],
+     "bonus": ["STR: +300 (275-300)","INT: +345 (344-375)","DODGE: +5% (5-6)","HEALING: +6% (5-8)"],
+     "rarity": "Mythic [Lv 100]",
+     "flavor": "Plates that protect the foundation of Gorgath's empire."
+    },
+    {
+     "name": "Kilatan's Reaver of Destruction",
+     "id": "minecraft:golden_hoe",
+     "colour": "e",
+     "base": ["DMG: +415 - 448 (413-432, 432-450)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +12% (8-13)","PIERCING: +15 (10-15)","FIRE DMG: +85 (76-101)","LIFE STEAL: +9% (8-12)"],
+     "rarity": "Mythic [Lv 100]",
+     "flavor": "Kilatan's most prized creation, imbued with the essence of the underworld."
+    }
+   ]
+  },
+  "Xul'Grath, The Champion": {
+   "short": "Xulgrath",
+   "level": 105,
+   "items": [
+    {
+     "name": "Xul'Grath's Warded Leggings of the Underworld",
+     "id": "minecraft:golden_leggings",
+     "colour": "e",
+     "base": ["HP: +4825 (4750-4957)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.77/s (10.76-10.97)"],
+     "bonus": [
+      "STR: +363 (352-375)",
+      "DEX: +293 (281-300)",
+      "BLOCK: +4% (3-4)",
+      "DODGE: +4% (3-4)",
+      "ELEMENTAL RESISTANCE: +15% (14-20)"
+     ],
+     "rarity": "Mythic [Lv 105]",
+     "flavor": "The tough leggings of Maltai's defender, infused with the might of Gorgath."
+    },
+    {
+     "name": "Xul'Grath's Axe of Banishment",
+     "id": "minecraft:golden_axe",
+     "colour": "e",
+     "base": ["DMG: +467 - 493 (458-473, 478-493)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +12% (11-16)","CRUSHING: +11% (9-13)","SHATTER: +10% (9-13)","PURE DMG: +78 (72-88)"],
+     "rarity": "Mythic [Lv 105]",
+     "flavor": "The axe of Gorgath's champion. It banishes foes to the underworld immediately after death."
+    }
+   ]
+  }
+ },
+ "trinkets": [
+  {"name":"Sturdy Glove","kind":"Glove","rarity":"Common","effects":["DURABILITY: +18% (15-20)"]},
+  {"name":"Ample Glove","kind":"Glove","rarity":"Common","effects":["DOUBLE FIND: +4% (3-4)"]},
+  {"name":"Abundant Glove","kind":"Glove","rarity":"Uncommon","effects":["DOUBLE FIND: +7% (6-8)"]},
+  {"name":"Trusty Glove","kind":"Glove","rarity":"Common","effects":["SUCCESS CHANCE: +6% (5-6)"]},
+  {"name":"Unfailing Glove","kind":"Glove","rarity":"Uncommon","effects":["SUCCESS CHANCE: +10% (8-10)"]},
+  {"name":"Plentiful Glove","kind":"Glove","rarity":"Uncommon","effects":["TRIPLE FIND: +2% (2-3)"]},
+  {"name":"Bountiful Glove","kind":"Glove","rarity":"Rare","effects":["TRIPLE FIND: +4% (4-5)"]},
+  {"name":"Opulent Glove","kind":"Glove","rarity":"Uncommon","effects":["GEM FIND: +4% (4-5)"]},
+  {"name":"Luxurious Glove","kind":"Glove","rarity":"Rare","effects":["GEM FIND: +7% (6-7)"]},
+  {"name":"Efficient Glove","kind":"Glove","rarity":"Rare","effects":["RESURGENCE: +34% (25-35)"]},
+  {"name":"Crumbling Glove","kind":"Glove","rarity":"Epic","effects":["FRACTURING: +10% (8-10)"]},
+  {"name":"Lucky Glove","kind":"Glove","rarity":"Epic","effects":["TREASURE FIND: +1% (1-1)"]},
+  {
+   "name": "Haste Glove",
+   "kind": "Glove",
+   "rarity": "Legendary",
+   "effects": ["Gain Mining Haste and Speed for 5 seconds after mining ore."]
+  },
+  {"name":"Sturdy Lure","kind":"Lure","rarity":"Common","effects":["DURABILITY: +20% (15-20)"]},
+  {"name":"Ample Lure","kind":"Lure","rarity":"Common","effects":["DOUBLE FIND: +4% (3-4)"]},
+  {"name":"Abundant Lure","kind":"Lure","rarity":"Uncommon","effects":["DOUBLE FIND: +8% (6-8)"]},
+  {"name":"Trusty Lure","kind":"Lure","rarity":"Common","effects":["CATCH SUCCESS: +6% (5-6)"]},
+  {"name":"Unfailing Lure","kind":"Lure","rarity":"Uncommon","effects":["CATCH SUCCESS: +8% (8-10)"]},
+  {"name":"Plentiful Lure","kind":"Lure","rarity":"Uncommon","effects":["TRIPLE FIND: +3% (2-3)"]},
+  {"name":"Bountiful Lure","kind":"Lure","rarity":"Rare","effects":["TRIPLE FIND: +4% (4-5)"]},
+  {"name":"Spelunker Lure","kind":"Lure","rarity":"Uncommon","effects":["JUNK FIND: +5% (4-5)"]},
+  {"name":"Discarded Lure","kind":"Lure","rarity":"Rare","effects":["JUNK FIND: +7% (6-7)"]},
+  {"name":"Enticing Lure","kind":"Lure","rarity":"Rare","effects":["LURE: +31% (25-35)"]},
+  {"name":"Picky Lure","kind":"Lure","rarity":"Epic","effects":["FORTUNE: +20% (20-25)"]},
+  {"name":"Lucky Lure","kind":"Lure","rarity":"Epic","effects":["TREASURE FIND: +1% (1-1)"]},
+  {
+   "name": "Piercing Lure",
+   "kind": "Lure",
+   "rarity": "Legendary",
+   "effects": ["Your spear pierces through to catch one extra fish per throw."]
+  },
+  {"name":"Keen Ring","kind":"Ring","rarity":"Common","effects":["PIERCING: +4 (4-5)"]},
+  {"name":"Sharp Ring","kind":"Ring","rarity":"Uncommon","effects":["PIERCING: +7 (6-7)"]},
+  {"name":"Smashing Ring","kind":"Ring","rarity":"Uncommon","effects":["CRUSHING: +4% (4-5)"]},
+  {"name":"Precise Ring","kind":"Ring","rarity":"Uncommon","effects":["ACCURACY: +5% (5-6)"]},
+  {"name":"Ring of Slaughter","kind":"Ring","rarity":"Uncommon","effects":["vs. MONSTERS: +4% (4-5)"]},
+  {"name":"Ring of Butchering","kind":"Ring","rarity":"Rare","effects":["vs. MONSTERS: +6% (6-7)"]},
+  {"name":"Chaotic Ring","kind":"Ring","rarity":"Uncommon","effects":["vs. PLAYERS: +5% (4-5)"]},
+  {"name":"Murderous Ring","kind":"Ring","rarity":"Rare","effects":["vs. PLAYERS: +7% (6-7)"]},
+  {"name":"Chilling Ring","kind":"Ring","rarity":"Rare","effects":["ICE DMG: +2^TIER"]},
+  {"name":"Burning Ring","kind":"Ring","rarity":"Rare","effects":["FIRE DMG: +2^TIER"]},
+  {"name":"Toxic Ring","kind":"Ring","rarity":"Rare","effects":["POISON DMG: +2^TIER"]},
+  {"name":"Holy Ring","kind":"Ring","rarity":"Rare","effects":["PURE DMG: +2^TIER"]},
+  {"name":"Shocking Ring","kind":"Ring","rarity":"Rare","effects":["LIGHTNING DMG: +2^TIER"]},
+  {"name":"Abyssal Ring","kind":"Ring","rarity":"Rare","effects":["VOID DMG: +2^TIER"]},
+  {"name":"Ruptured Ring","kind":"Ring","rarity":"Rare","effects":["SHATTER: +5% (5-6)"]},
+  {"name":"Splintered Ring","kind":"Ring","rarity":"Epic","effects":["SHATTER: +7% (7-8)"]},
+  {"name":"Carved Ring","kind":"Ring","rarity":"Rare","effects":["CLEAVE: +5% (5-6)"]},
+  {"name":"Slicing Ring","kind":"Ring","rarity":"Epic","effects":["CLEAVE: +7% (7-8)"]},
+  {"name":"Brutal Ring","kind":"Ring","rarity":"Rare","effects":["EXECUTE: +5% (5-6)"]},
+  {"name":"Ruthless Ring","kind":"Ring","rarity":"Epic","effects":["EXECUTE: +8% (7-8)"]},
+  {"name":"Vampyric Ring","kind":"Ring","rarity":"Epic","effects":["LIFE STEAL: +6% (5-6)"]},
+  {"name":"Supernatural Ring","kind":"Ring","rarity":"Legendary","effects":["LIFE STEAL: +7% (7-8)"]},
+  {"name":"Dangerous Ring","kind":"Ring","rarity":"Epic","effects":["CRITICAL HIT: +6% (5-6)"]},
+  {"name":"Treacherous Ring","kind":"Ring","rarity":"Legendary","effects":["CRITICAL HIT: +8% (7-8)"]},
+  {
+   "name": "Ring of Unbreaking",
+   "kind": "Ring",
+   "rarity": "Legendary",
+   "effects": ["Weapons never lose durability."]
+  },
+  {"name":"Amulet of Health","kind":"Amulet","rarity":"Common","effects":["HP: 5% (4-5)"]},
+  {"name":"Amulet of Damage Reduction","kind":"Amulet","rarity":"Common","effects":["ARMOR: +5 (5-6)"]},
+  {"name":"Amulet of Damage","kind":"Amulet","rarity":"Common","effects":["DPS: +3% (3-3)"]},
+  {"name":"Amulet of Power","kind":"Amulet","rarity":"Uncommon","effects":["DPS: +5% (4-5)"]},
+  {
+   "name": "Amulet of Resistance",
+   "kind": "Amulet",
+   "rarity": "Common",
+   "effects": ["ELEMENTAL RESISTANCE: +21% (20-25)"]
+  },
+  {"name":"Amulet of Luck","kind":"Amulet","rarity":"Uncommon","effects":["ITEM FIND: +5% (5-6)"]},
+  {"name":"Amulet of Fortune","kind":"Amulet","rarity":"Rare","effects":["ITEM FIND: +7% (7-8)"]},
+  {"name":"Amulet of Healing","kind":"Amulet","rarity":"Uncommon","effects":["HEALING: +4% (3-4)"]},
+  {"name":"Amulet of Greed","kind":"Amulet","rarity":"Uncommon","effects":["GEM FIND: +8% (8-10)"]},
+  {"name":"Amulet of Wealth","kind":"Amulet","rarity":"Rare","effects":["GEM FIND: +12% (12-14)"]},
+  {"name":"Amulet of Fortitude","kind":"Amulet","rarity":"Rare","effects":["ENERGY REGEN: +5/s (5-6)"]},
+  {"name":"Amulet of Casting","kind":"Amulet","rarity":"Rare","effects":["COOLDOWN RECOVERY: +7% (7-10)"]},
+  {"name":"Amulet of Impeding","kind":"Amulet","rarity":"Uncommon","effects":["BLOCK: +4% (3-4)"]},
+  {"name":"Amulet of Blocking","kind":"Amulet","rarity":"Rare","effects":["BLOCK: +5% (5-6)"]},
+  {"name":"Amulet of Avoiding","kind":"Amulet","rarity":"Uncommon","effects":["DODGE: +4% (3-4)"]},
+  {"name":"Amulet of Evasion","kind":"Amulet","rarity":"Rare","effects":["DODGE: +5% (5-6)"]},
+  {"name":"Amulet of Agility","kind":"Amulet","rarity":"Rare","effects":["DEX: +194 (175-200)"]},
+  {"name":"Amulet of Dexterity","kind":"Amulet","rarity":"Epic","effects":["DEX: +229 (225-250)"]},
+  {"name":"Amulet of the Rogue","kind":"Amulet","rarity":"Legendary","effects":["DEX: +278 (275-300)"]},
+  {"name":"Amulet of Vigor","kind":"Amulet","rarity":"Rare","effects":["STR: +188 (175-200)"]},
+  {"name":"Amulet of Strength","kind":"Amulet","rarity":"Epic","effects":["STR: +226 (225-250)"]},
+  {"name":"Amulet of the Warrior","kind":"Amulet","rarity":"Legendary","effects":["STR: +283 (275-300)"]},
+  {"name":"Amulet of Reason","kind":"Amulet","rarity":"Rare","effects":["INT: +181 (175-200)"]},
+  {"name":"Amulet of Intelligence","kind":"Amulet","rarity":"Epic","effects":["INT: +227 (225-250)"]},
+  {"name":"Amulet of the Reaver","kind":"Amulet","rarity":"Legendary","effects":["INT: +283 (275-300)"]},
+  {"name":"Amulet of Life","kind":"Amulet","rarity":"Rare","effects":["VIT: +184 (175-200)"]},
+  {"name":"Amulet of Vitality","kind":"Amulet","rarity":"Epic","effects":["VIT: +226 (225-250)"]},
+  {"name":"Amulet of the Paladin","kind":"Amulet","rarity":"Legendary","effects":["VIT: +283 (275-300)"]},
+  {"name":"Amulet of Recovery","kind":"Amulet","rarity":"Legendary","effects":["HP RECOVERY: +15% (15-20)"]},
+  {
+   "name": "Relic of Refitting",
+   "kind": "Relic",
+   "rarity": "Common",
+   "effects": ["40% chance to convert armor drops to your weakest armor piece (25-50)"]
+  },
+  {
+   "name": "Relic of Reforging",
+   "kind": "Relic",
+   "rarity": "Common",
+   "effects": ["42% chance to convert weapon drops to match your highest attribute (25-50)"]
+  },
+  {
+   "name": "Relic of the Rift",
+   "kind": "Relic",
+   "rarity": "Uncommon",
+   "effects": ["43% increased Portal Shards from Elites (25-50)"]
+  },
+  {
+   "name": "Relic of Empowerment",
+   "kind": "Relic",
+   "rarity": "Uncommon",
+   "effects": ["30% chance for equipment to drop with +3 enchant levels (20-40)"]
+  },
+  {
+   "name": "Relic of the Hunt",
+   "kind": "Relic",
+   "rarity": "Rare",
+   "effects": ["32% increased Named Elite spawn progression (25-50)"]
+  },
+  {
+   "name": "Relic of Realmbinding",
+   "kind": "Relic",
+   "rarity": "Rare",
+   "effects": ["25% increased chance to spawn a Mystic Realmbinder (25-50)"]
+  },
+  {
+   "name": "Relic of Plundering",
+   "kind": "Relic",
+   "rarity": "Rare",
+   "effects": ["41% increased chance to spawn a Loot Slime (25-50)"]
+  },
+  {
+   "name": "Relic of Duplication",
+   "kind": "Relic",
+   "rarity": "Epic",
+   "effects": ["8% chance to duplicate equipment drops (6-12)"]
+  },
+  {
+   "name": "Relic of Hoarding",
+   "kind": "Relic",
+   "rarity": "Epic",
+   "effects": ["28% chance for a Fated Tablet drop to bring another of a random type (20-40)"]
+  },
+  {
+   "name": "Relic of Ascension",
+   "kind": "Relic",
+   "rarity": "Legendary",
+   "effects": ["6% chance for equipment to drop a rarity higher (3-6)"]
+  }
+ ],
+ "orbs": [
+  {
+   "name": "Orb of Alteration",
+   "id": "minecraft:firework_star",
+   "lines": [
+    "Place on equipment of the same tier to randomize all bonus modifiers.",
+    "Rolls between 1 and 3-5 modifiers, depending on rarity."
+   ]
+  },
+  {
+   "name": "Orb of Wisdom",
+   "id": "minecraft:paper",
+   "lines": ["Place on equipment of the same tier to increase its level by 1."]
+  },
+  {
+   "name": "Orb of Augmentation",
+   "id": "minecraft:slime_ball",
+   "lines": ["Place on equipment of the same tier to add a random modifier."]
+  },
+  {
+   "name": "Orb of Nullification",
+   "id": "minecraft:paper",
+   "lines": ["Place on equipment of the same tier to remove a random modifier."]
+  },
+  {
+   "name": "Orb of Duplication",
+   "id": "minecraft:chorus_flower",
+   "lines": [
+    "Place on equipment of the same tier to create an identical copy of the item.",
+    "Duplicated items cannot be duplicated again."
+   ]
+  },
+  {
+   "name": "Orb of Transcendence",
+   "id": "minecraft:firework_star",
+   "lines": [
+    "Place on mythic equipment of the same tier to raise its rarity by half and its level by 5.",
+    "Each mythic can transcend once."
+   ]
+  },
+  {
+   "name": "Orb of Chaos",
+   "id": "minecraft:paper",
+   "lines": [
+    "Place on equipment of the same tier to modify it unpredictably.",
+    "The item will either be destroyed or improved in a special way.",
+    "Chaotic items cannot have orbs applied to them."
+   ]
+  },
+  {
+   "name": "Orb of Divinity",
+   "id": "minecraft:paper",
+   "lines": [
+    "Place on equipment to randomize the values of all bonus stats.",
+    "This orb will not change any of the stat types on the item."
+   ]
+  },
+  {
+   "name": "Orb of Reforging",
+   "id": "minecraft:magma_cream",
+   "lines": [
+    "Place on equipment to randomize the values of all permanent stats.",
+    "This orb will not change any of the stat types on the item."
+   ]
+  },
+  {
+   "name": "Scroll: Enchant Weapon",
+   "id": "minecraft:map",
+   "lines": [
+    "Place on a same-tier weapon or artifact to enchant it.",
+    "+5% DMG",
+    "Weapon has a chance to be DESTROYED after +3."
+   ],
+   "variants": [
+    "Enchant Golden Weapon",
+    "Enchant Copper Weapon",
+    "Enchant Stone Weapon",
+    "Enchant Iron Weapon",
+    "Enchant Diamond Weapon"
+   ]
+  },
+  {
+   "name": "Scroll: Enchant Armor",
+   "id": "minecraft:map",
+   "lines": [
+    "Place on a same-tier armor piece to enchant it.",
+    "+5% HP",
+    "+5% ENERGY REGEN",
+    "Armor has a chance to be DESTROYED after +3."
+   ],
+   "variants": [
+    "Enchant Golden Armor",
+    "Enchant Copper Armor",
+    "Enchant Chain Armor",
+    "Enchant Iron Armor",
+    "Enchant Diamond Armor"
+   ]
+  },
+  {
+   "name": "Scroll: Protect Equipment",
+   "id": "minecraft:paper",
+   "lines": [
+    "Place on equipment of the same tier to protect the next enchantment.",
+    "Protected items cannot be destroyed from failed enchantments."
+   ],
+   "variants": [
+    "Protect Golden Equipment",
+    "Protect Copper Equipment",
+    "Protect Chain Equipment",
+    "Protect Iron Equipment",
+    "Protect Diamond Equipment"
+   ]
+  }
+ ],
+ "affixes": [
+  {
+   "name": "Warrior's Proficient Alteration",
+   "id": "minecraft:player_head",
+   "lines": ["Place on equipment of the same tier to convert a DEX / VIT / INT modifier into STR."]
+  },
+  {
+   "name": "Rogue's Proficient Alteration",
+   "id": "minecraft:player_head",
+   "lines": ["Place on equipment of the same tier to convert a STR / VIT / INT modifier into DEX."]
+  },
+  {
+   "name": "Reaver's Proficient Alteration",
+   "id": "minecraft:player_head",
+   "lines": ["Place on equipment of the same tier to convert a STR / DEX / VIT modifier into INT."]
+  },
+  {
+   "name": "Paladin's Proficient Alteration",
+   "id": "minecraft:player_head",
+   "lines": ["Place on equipment of the same tier to convert a STR / DEX / INT modifier into VIT."]
+  },
+  {
+   "name": "Prismatic Alteration",
+   "id": "minecraft:player_head",
+   "lines": [
+    "Place on equipment of the same tier to convert a modifier into a different type: ICE DMG / FIRE DMG / POISON DMG / PURE DMG / LIGHTNING DMG / VOID DMG."
+   ]
+  },
+  {
+   "name": "Polaric Alteration",
+   "id": "minecraft:player_head",
+   "lines": [
+    "Place on equipment of the same tier to convert a modifier into a different type: vs. MONSTERS / vs. PLAYERS / vs. ELITES."
+   ]
+  },
+  {
+   "name": "Unwavering Alteration",
+   "id": "minecraft:player_head",
+   "lines": [
+    "Place on equipment of the same tier to convert a modifier into a different type: BLOCK / DODGE / REFLECT."
+   ]
+  },
+  {
+   "name": "Alluring Alteration",
+   "id": "minecraft:player_head",
+   "lines": [
+    "Place on equipment of the same tier to convert a modifier into a different type: ITEM FIND / GEM FIND / KEY FIND."
+   ]
+  },
+  {
+   "name": "Greater Nullification",
+   "id": "minecraft:player_head",
+   "lines": ["Place on equipment of the same tier to remove an imprinted modifier."]
+  }
+ ],
+ "foods": [
+  {
+   "name": "Exquisite Elixir of Singular Healing",
+   "id": "minecraft:potion",
+   "lines": ["An elixir that heals for 6000 HP over 5 seconds."]
+  },
+  {
+   "name": "Exquisite Elixir of Splash Healing",
+   "id": "minecraft:splash_potion",
+   "lines": ["An elixir that heals for 4000 HP in a 4x4 area."]
+  },
+  {"name":"Rations","id":"minecraft:bread","lines":["Reduces structure build time by 30 minutes."]},
+  {"name":"Enchanted Rations","id":"minecraft:bread","lines":["Reduces structure build time by 45 minutes."]},
+  {"name":"Beetroot Soup","id":"minecraft:beetroot_soup","lines":["+3% LIFE STEAL","Duration: 4m"]},
+  {"name":"Enchanted Beetroot Soup","id":"minecraft:beetroot_soup","lines":["+5% LIFE STEAL","Duration: 6m"]},
+  {
+   "name": "Cooked Beef",
+   "id": "minecraft:cooked_beef",
+   "lines": ["20% STR MULTIPLIER","+2% SHATTER","Duration: 8m"]
+  },
+  {
+   "name": "Enchanted Cooked Beef",
+   "id": "minecraft:cooked_beef",
+   "lines": ["30% STR MULTIPLIER","+3% SHATTER","Duration: 12m"]
+  },
+  {
+   "name": "Cooked Mutton",
+   "id": "minecraft:cooked_mutton",
+   "lines": ["20% INT MULTIPLIER","+2% CLEAVE","Duration: 8m"]
+  },
+  {
+   "name": "Enchanted Cooked Mutton",
+   "id": "minecraft:cooked_mutton",
+   "lines": ["30% INT MULTIPLIER","+3% CLEAVE","Duration: 12m"]
+  },
+  {
+   "name": "Cooked Porkchop",
+   "id": "minecraft:cooked_porkchop",
+   "lines": ["20% VIT MULTIPLIER","+2% CRUSHING","Duration: 8m"]
+  },
+  {
+   "name": "Enchanted Cooked Porkchop",
+   "id": "minecraft:cooked_porkchop",
+   "lines": ["30% VIT MULTIPLIER","+3% CRUSHING","Duration: 12m"]
+  },
+  {
+   "name": "Cooked Rabbit",
+   "id": "minecraft:cooked_rabbit",
+   "lines": ["20% DEX MULTIPLIER","+2% EXECUTE","Duration: 8m"]
+  },
+  {
+   "name": "Enchanted Cooked Rabbit",
+   "id": "minecraft:cooked_rabbit",
+   "lines": ["30% DEX MULTIPLIER","+3% EXECUTE","Duration: 12m"]
+  },
+  {"name":"Cookie","id":"minecraft:cookie","lines":["+20% PASSIVE MOVEMENT SPEED","Duration: 8m"]},
+  {"name":"Enchanted Cookie","id":"minecraft:cookie","lines":["+30% PASSIVE MOVEMENT SPEED","Duration: 12m"]},
+  {"name":"Golden Apple","id":"minecraft:golden_apple","lines":["40% HP REGEN MULTIPLIER","Duration: 4m"]},
+  {
+   "name": "Enchanted Golden Apple",
+   "id": "minecraft:golden_apple",
+   "lines": ["60% HP REGEN MULTIPLIER","Duration: 6m"]
+  },
+  {"name":"Golden Carrot","id":"minecraft:golden_carrot","lines":["+3/s ENERGY REGEN","Duration: 4m"]},
+  {
+   "name": "Enchanted Golden Carrot",
+   "id": "minecraft:golden_carrot",
+   "lines": ["+5/s ENERGY REGEN","Duration: 6m"]
+  },
+  {"name":"Melon Slice","id":"minecraft:melon_slice","lines":["+6 PIERCING","Duration: 4m"]},
+  {"name":"Enchanted Melon Slice","id":"minecraft:melon_slice","lines":["+9 PIERCING","Duration: 6m"]},
+  {"name":"Mushroom Stew","id":"minecraft:mushroom_stew","lines":["+3% vs. MONSTERS","Duration: 4m"]},
+  {
+   "name": "Enchanted Mushroom Stew",
+   "id": "minecraft:mushroom_stew",
+   "lines": ["+5% vs. MONSTERS","Duration: 6m"]
+  },
+  {"name":"Pumpkin Pie","id":"minecraft:pumpkin_pie","lines":["+2% BLOCK","+2% DODGE","Duration: 4m"]},
+  {
+   "name": "Enchanted Pumpkin Pie",
+   "id": "minecraft:pumpkin_pie",
+   "lines": ["+3% BLOCK","+3% DODGE","Duration: 6m"]
+  },
+  {"name":"Rabbit Stew","id":"minecraft:rabbit_stew","lines":["+3% vs. PLAYERS","Duration: 4m"]},
+  {"name":"Enchanted Rabbit Stew","id":"minecraft:rabbit_stew","lines":["+5% vs. PLAYERS","Duration: 6m"]},
+  {
+   "name": "Lingering Health Potion",
+   "id": "minecraft:splash_potion",
+   "lines": ["Players in range heal 5% of their max HP,","split among themselves."]
+  },
+  {
+   "name": "Lingering Strength Potion",
+   "id": "minecraft:splash_potion",
+   "lines": ["Players and allies in range gain Strength."]
+  },
+  {
+   "name": "Lingering Haste Potion",
+   "id": "minecraft:splash_potion",
+   "lines": ["Players and allies in range gain Haste."]
+  },
+  {
+   "name": "Lingering Resistance Potion",
+   "id": "minecraft:splash_potion",
+   "lines": ["Players and allies in range gain Resistance."]
+  },
+  {
+   "name": "Lingering Invulnerability Potion",
+   "id": "minecraft:splash_potion",
+   "lines": ["Players in range cannot be attacked unless they are in combat."]
+  }
+ ],
+ "ores": [
+  {
+   "name": "Copper Ore",
+   "tier": 1,
+   "id": "minecraft:deepslate_coal_ore",
+   "kind": "Metal",
+   "desc": "A rusted chunk of conductive minerals."
+  },
+  {
+   "name": "Coal Ore",
+   "tier": 1,
+   "id": "minecraft:coal_ore",
+   "kind": "Gemstone",
+   "desc": "Essential for fuel and smelting."
+  },
+  {
+   "name": "Tin Ore",
+   "tier": 2,
+   "id": "minecraft:deepslate_emerald_ore",
+   "kind": "Metal",
+   "desc": "A soft, common metal."
+  },
+  {
+   "name": "Emerald Ore",
+   "tier": 2,
+   "id": "minecraft:emerald_ore",
+   "kind": "Gemstone",
+   "desc": "Raw gemstone, prized all across Andalucia."
+  },
+  {
+   "name": "Iron Ore",
+   "tier": 3,
+   "id": "minecraft:deepslate_iron_ore",
+   "kind": "Metal",
+   "desc": "Strong and versatile."
+  },
+  {
+   "name": "Amethyst Ore",
+   "tier": 3,
+   "id": "minecraft:iron_ore",
+   "kind": "Gemstone",
+   "desc": "Crystal clusters that hum when struck."
+  },
+  {
+   "name": "Mithril Ore",
+   "tier": 4,
+   "id": "minecraft:deepslate_diamond_ore",
+   "kind": "Metal",
+   "desc": "Lightweight and exceptionally strong."
+  },
+  {
+   "name": "Lapis Lazuli Ore",
+   "tier": 4,
+   "id": "minecraft:diamond_ore",
+   "kind": "Gemstone",
+   "desc": "A deep blue stone steeped in magic."
+  },
+  {
+   "name": "Orichalcum Ore",
+   "tier": 5,
+   "id": "minecraft:deepslate_gold_ore",
+   "kind": "Metal",
+   "desc": "Golden ore of legend, warm to the touch."
+  },
+  {
+   "name": "Hellstar Ore",
+   "tier": 5,
+   "id": "minecraft:gold_ore",
+   "kind": "Gemstone",
+   "desc": "Almost hostile in nature."
+  }
+ ],
+ "fish": [
+  {
+   "name": "Sardine",
+   "tier": 1,
+   "id": "minecraft:cod",
+   "desc": "A silvery baitfish of the shallows.",
+   "variants": [
+    {"variant":"Plain","lines":["-10% HUNGER"]},
+    {"variant":"of Agility","lines":["+12% MOVEMENT SPEED","+6% COOLDOWN RECOVERY","Duration: 20s"]},
+    {"variant":"of Luck","lines":["+24% GEM FIND","+12% ITEM FIND","Duration: 20s"]}
+   ]
+  },
+  {
+   "name": "Herring",
+   "tier": 2,
+   "id": "minecraft:cod",
+   "desc": "A humble staple of the cold coasts.",
+   "variants": [
+    {"variant":"Plain","lines":["-20% HUNGER"]},
+    {"variant":"of Agility","lines":["+14% MOVEMENT SPEED","+7% COOLDOWN RECOVERY","Duration: 30s"]},
+    {"variant":"of Luck","lines":["+28% GEM FIND","+14% ITEM FIND","Duration: 30s"]}
+   ]
+  },
+  {
+   "name": "Cod",
+   "tier": 3,
+   "id": "minecraft:cod",
+   "desc": "A speckled workhorse of the deep shelf.",
+   "variants": [
+    {"variant":"Plain","lines":["-30% HUNGER"]},
+    {"variant":"of Agility","lines":["+16% MOVEMENT SPEED","+8% COOLDOWN RECOVERY","Duration: 40s"]},
+    {"variant":"of Luck","lines":["+32% GEM FIND","+16% ITEM FIND","Duration: 40s"]}
+   ]
+  },
+  {
+   "name": "Tuna",
+   "tier": 4,
+   "id": "minecraft:cod",
+   "desc": "A swift, prized ocean heavyweight.",
+   "variants": [
+    {"variant":"Plain","lines":["-40% HUNGER"]},
+    {"variant":"of Agility","lines":["+18% MOVEMENT SPEED","+9% COOLDOWN RECOVERY","Duration: 50s"]},
+    {"variant":"of Luck","lines":["+36% GEM FIND","+18% ITEM FIND","Duration: 50s"]}
+   ]
+  },
+  {
+   "name": "Swordfish",
+   "tier": 5,
+   "id": "minecraft:cod",
+   "desc": "A bladed duelist, the angler's trophy.",
+   "variants": [
+    {"variant":"Plain","lines":["-50% HUNGER"]},
+    {"variant":"of Agility","lines":["+20% MOVEMENT SPEED","+10% COOLDOWN RECOVERY","Duration: 1m"]},
+    {"variant":"of Luck","lines":["+40% GEM FIND","+20% ITEM FIND","Duration: 1m"]}
+   ]
+  }
+ ],
+ "treasure": [
+  {"objective":"Destroy N beacons","min":8,"max":12,"category":"Combat"},
+  {"objective":"Kill N elite monsters","min":6,"max":10,"category":"Combat"},
+  {"objective":"Kill N monsters","min":201,"max":215,"category":"Combat"},
+  {"objective":"Kill N realm event monsters","min":33,"max":39,"category":"Combat"},
+  {"objective":"Activate 'double find' while mining N times","min":7,"max":11,"category":"Mining"},
+  {"objective":"Activate 'gem find' while mining N times","min":4,"max":12,"category":"Mining"},
+  {"objective":"Activate 'treasure find' while mining N times","min":1,"max":3,"category":"Mining"},
+  {"objective":"Activate 'triple find' while mining N times","min":7,"max":11,"category":"Mining"},
+  {"objective":"Mine N ore","min":181,"max":225,"category":"Mining"},
+  {"objective":"Mine ore while riding a mount N times","min":5,"max":8,"category":"Mining"},
+  {"objective":"Trade N ore with a vendor for scrap","min":36,"max":59,"category":"Mining"},
+  {"objective":"Activate 'double find' while fishing N times","min":6,"max":12,"category":"Fishing"},
+  {"objective":"Activate 'junk find' while fishing N times","min":6,"max":11,"category":"Fishing"},
+  {"objective":"Activate 'treasure find' while fishing N times","min":3,"max":5,"category":"Fishing"},
+  {"objective":"Activate 'triple find' while fishing N times","min":5,"max":8,"category":"Fishing"},
+  {"objective":"Catch N buff fish","min":8,"max":12,"category":"Fishing"},
+  {"objective":"Catch N fish","min":182,"max":221,"category":"Fishing"},
+  {"objective":"Cook N fish","min":37,"max":59,"category":"Fishing"},
+  {"objective":"Level up a fishing spear while under water","min":null,"max":null,"category":"Fishing"},
+  {"objective":"Enchant a weapon N times","min":2,"max":4,"category":"Other"},
+  {"objective":"Enchant an armor piece N times","min":2,"max":4,"category":"Other"},
+  {"objective":"Loot N chests","min":20,"max":25,"category":"Other"},
+  {"objective":"Purchase an affix from a vendor","min":null,"max":null,"category":"Other"},
+  {"objective":"Scrap N pieces of equipment","min":2,"max":4,"category":"Other"}
+ ],
+ "artifacts": [
+  {
+   "name": "Smite",
+   "stats": {"Cost":"45 Mana","Cooldown":"5.0s","Range":"15","Damage Multiplier":"450%","Max Targets":"1"},
+   "description": "Strike lightning at the target location, dealing damage to the nearest enemy within 5 blocks."
+  },
+  {
+   "name": "Arcane Beam",
+   "stats": {"Cost":"30 Mana","Cooldown":"3.0s","Range":"12","Damage Multiplier":"250%","Max Targets":"3"},
+   "description": "Fire a beam that damages all enemies it contacts."
+  },
+  {
+   "name": "Chained Shot",
+   "stats": {"Cost":"40 Mana","Cooldown":"5.0s","Range":"15","Damage Multiplier":"350%","Max Targets":"4"},
+   "description": "Fire an arcing spectral arrow. 50% damage is also dealt to up to 3 enemies within 5 blocks. An arrow that hits a wall bounces onto an enemy near it."
+  },
+  {
+   "name": "Fan Of Knives",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"5","Damage Multiplier":"125%","Max Targets":"9"},
+   "description": "Fire 3 waves of knives. Each knife damages the first enemy it contacts."
+  },
+  {
+   "name": "Flame Blast",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"10","Damage Multiplier":"250%","Max Targets":"3"},
+   "description": "A ring of fire spreads from the targeted spot. As it reaches its edge, the area inside detonates, damaging all enemies within it."
+  },
+  {
+   "name": "Shriek",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"5","Damage Multiplier":"225%","Max Targets":"3"},
+   "description": "Screech loudly, damaging and slowing nearby enemies for 1 second."
+  },
+  {
+   "name": "Shoulder Bash",
+   "stats": {"Cost":"40 Mana","Cooldown":"5.0s","Range":"4","Damage Multiplier":"300%","Max Targets":"3"},
+   "description": "Lunge forward, damaging and knocking away enemies you hit."
+  },
+  {
+   "name": "Cannonball",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"20","Damage Multiplier":"250%","Max Targets":"3"},
+   "description": "Fire a projectile which explodes on contact, damaging and knocking away surrounding enemies."
+  },
+  {
+   "name": "Glacial Whirlwind",
+   "stats": {"Cost":"45 Mana","Cooldown":"5.0s","Range":"10","Damage Multiplier":"250%","Max Targets":"3"},
+   "description": "Targeted area becomes marked. After a brief delay, the marked area is hit by a gust of icy wind, damaging and knocking up all enemies within it."
+  },
+  {
+   "name": "Zephyr Slash",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"10","Damage Multiplier":"450%","Max Targets":"1"},
+   "description": "Slash the air to deal damage to the nearest enemy."
+  },
+  {
+   "name": "Explosive Shot",
+   "stats": {"Cost":"40 Mana","Cooldown":"4.0s","Range":"12","Damage Multiplier":"250%","Max Targets":"1"},
+   "description": "Launch a firework which explodes 3 times along a path, dealing area damage."
+  },
+  {
+   "name": "Flame Wave",
+   "stats": {"Cost":"40 Mana","Cooldown":"10.0s","Range":"10","Damage Multiplier":"200%","Max Targets":"5"},
+   "description": "Create a wave of fire, dealing damage to all enemies in its path."
+  },
+  {
+   "name": "Homing Fireballs",
+   "stats": {"Cost":"40 Mana","Cooldown":"20.0s","Range":"10","Damage Multiplier":"100%","Max Targets":"5"},
+   "description": "Summon a barrage of homing fireballs which will fly at nearby enemies."
+  }
+ ]
+}

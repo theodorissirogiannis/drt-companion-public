@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "_doc": "The named elites DR has, with their tier: the seed of state/named-elites.json (NamedElites, core/config). The player's own file grows when a new one is seen.",
+  "elites": [
+    {
+      "name": "Adra, The Shrine Guardian",
+      "tier": 1
+    },
+    {
+      "name": "Mad Bandit Pyromancer",
+      "tier": 1
+    },
+    {
+      "name": "Mayel, The Cruel",
+      "tier": 1
+    },
+    {
+      "name": "Mitsuki, The Dominator",
+      "tier": 1
+    },
+    {
+      "name": "Old Carrot Farmer",
+      "tier": 1
+    },
+    {
+      "name": "Old Wheat Farmer",
+      "tier": 1
+    },
+    {
+      "name": "Captain Redbeard",
+      "tier": 2
+    },
+    {
+      "name": "Cop'Jak",
+      "tier": 2
+    },
+    {
+      "name": "Merida, The Huntress",
+      "tier": 2
+    },
+    {
+      "name": "Mistress Sibyl",
+      "tier": 2
+    },
+    {
+      "name": "Raelynn, The Crimson Sorceress",
+      "tier": 2
+    },
+    {
+      "name": "Rihker, The Lady of Blood",
+      "tier": 2
+    },
+    {
+      "name": "Shog, The Overseer",
+      "tier": 2
+    },
+    {
+      "name": "Taylor, The Helmchen Lord",
+      "tier": 2
+    },
+    {
+      "name": "The Nest Queen",
+      "tier": 2
+    },
+    {
+      "name": "Azemar, The Great Knight",
+      "tier": 3
+    },
+    {
+      "name": "Burick's High Priest",
+      "tier": 3
+    },
+    {
+      "name": "Burick, The Fanatic",
+      "tier": 3
+    },
+    {
+      "name": "Pyro, The Crazed Bandit",
+      "tier": 3
+    },
+    {
+      "name": "Ragnar, The Commander",
+      "tier": 3
+    },
+    {
+      "name": "Redeye, The Exiled Bandit",
+      "tier": 3
+    },
+    {
+      "name": "Siora, The Shaman",
+      "tier": 3
+    },
+    {
+      "name": "The King of Greed",
+      "tier": 3
+    },
+    {
+      "name": "The Warden",
+      "tier": 3
+    },
+    {
+      "name": "Yakhel, The Ravager",
+      "tier": 3
+    },
+    {
+      "name": "Zion, The Skeleton King",
+      "tier": 3
+    },
+    {
+      "name": "Abyssal Fire Lord",
+      "tier": 4
+    },
+    {
+      "name": "Abyssal Ice Lord",
+      "tier": 4
+    },
+    {
+      "name": "Blayshan, The Naga",
+      "tier": 4
+    },
+    {
+      "name": "Collector of Treasure",
+      "tier": 4
+    },
+    {
+      "name": "Daeyner, The Infernal Lord",
+      "tier": 4
+    },
+    {
+      "name": "Drak'Thul, The Scourge",
+      "tier": 4
+    },
+    {
+      "name": "Duranor, The Enslaver",
+      "tier": 4
+    },
+    {
+      "name": "Impa, The Impaler",
+      "tier": 4
+    },
+    {
+      "name": "Larith, The Guardian",
+      "tier": 4
+    },
+    {
+      "name": "Mother of Doom",
+      "tier": 4
+    },
+    {
+      "name": "Rim'Dol, The Blight Augur",
+      "tier": 4
+    },
+    {
+      "name": "Sylasia, The Mender",
+      "tier": 4
+    },
+    {
+      "name": "Zephyr, The Grand Wizard",
+      "tier": 4
+    },
+    {
+      "name": "Arethusa, The Empress",
+      "tier": 5
+    },
+    {
+      "name": "Atzeil, The Crystal King",
+      "tier": 5
+    },
+    {
+      "name": "Ben, The Undead Chef",
+      "tier": 5
+    },
+    {
+      "name": "Harbinger of Carnage",
+      "tier": 5
+    },
+    {
+      "name": "Harbinger of Chaos",
+      "tier": 5
+    },
+    {
+      "name": "Kilatan, The Daemon Lord",
+      "tier": 5
+    },
+    {
+      "name": "Krell, The General",
+      "tier": 5
+    },
+    {
+      "name": "Priscilla, The Ice Queen",
+      "tier": 5
+    },
+    {
+      "name": "Skarr, The Chieftain",
+      "tier": 5
+    },
+    {
+      "name": "The Blood Butcher",
+      "tier": 5
+    },
+    {
+      "name": "The Dark One",
+      "tier": 5
+    },
+    {
+      "name": "The Forgotten Librarian",
+      "tier": 5
+    },
+    {
+      "name": "The Void Watcher",
+      "tier": 5
+    },
+    {
+      "name": "Valkir, The Storm Caller",
+      "tier": 5
+    },
+    {
+      "name": "Xul'Grath, The Champion",
+      "tier": 5
+    }
+  ]
+}

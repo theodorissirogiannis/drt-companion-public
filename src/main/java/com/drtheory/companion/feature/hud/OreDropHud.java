@@ -1,0 +1,127 @@
+package com.drtheory.companion.feature.hud;
+
+import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.domain.ItemKind;
+import com.drtheory.companion.platform.item.DrItem;
+import com.drtheory.companion.platform.item.DrTags;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
+
+/**
+ * The ore and drop counters beside the gem pouch and hearthstone. Ores: every ore item in the inventory, all tiers
+ * summed. Drops: every weapon, crossbow and armour piece in the inventory (worn pieces live in the equipment slots,
+ * not in the inventory list) except the one in hotbar slot 1, which is the weapon in use. The ore icon is an ore of the tier the
+ * player holds most of ({@link TierTally#predominant()}); the drop icon is always the sword of that tier, whatever the drops are.
+ */
+final class OreDropHud {
+
+    private static final float ICON = 0.75F;
+    private static final int SCAN_TICKS = 10;
+    private static long scanAt = -1;
+    private static int ores, drops;
+    private static ItemStack oreIcon = ItemStack.EMPTY, dropIcon = ItemStack.EMPTY;
+    private static ItemStack placeholderOre, placeholderDrop;
+
+    /** On disconnect: the sums are forgotten and the next frame rescans. */
+    static void reset() {
+        scanAt = -1;
+        ores = 0;
+        drops = 0;
+        oreIcon = ItemStack.EMPTY;
+        dropIcon = ItemStack.EMPTY;
+    }
+
+    /** Draws the switched-on counters from {@code x}; returns the x after them. */
+    static int render(GuiGraphicsExtractor g, Minecraft mc, Player p, int x, int y) {
+        boolean showOres = Settings.ORE_HUD.get(), showDrops = Settings.DROP_HUD.get();
+        if (!showOres && !showDrops) return x;
+        scan(p, mc.level != null ? mc.level.getGameTime() : 0);
+        if (showOres && (ores > 0 || HudPos.editing())) {
+            if (placeholderOre == null) placeholderOre = new ItemStack(Items.COAL_ORE);
+            x = one(g, mc, x, y, oreIcon.isEmpty() ? placeholderOre : oreIcon, "Ore", ores);
+        }
+        if (showDrops && (drops > 0 || HudPos.editing())) {
+            if (placeholderDrop == null) placeholderDrop = new ItemStack(sword(3));
+            x = one(g, mc, x, y, dropIcon.isEmpty() ? placeholderDrop : dropIcon, "Drops", drops);
+        }
+        return x;
+    }
+
+    private static int one(GuiGraphicsExtractor g, Minecraft mc, int x, int y, ItemStack icon, String label, int n) {
+        StatPanel.icon(g, icon, x, y, ICON);
+        GearHud.text(g, mc, "§7" + label, x + 15, y, 0xFFAAAAAA);
+        String v = String.format("%,d", n);
+        GearHud.text(g, mc, "§f" + v, x + 15, y + 6, 0xFFFFFFFF);
+        int w = Math.max(mc.font.width(label), mc.font.width(v));
+        return x + 15 + Math.max(16, (int) Math.ceil(w * 0.6F)) + 8;
+    }
+
+    /** Twice a second: count the ores and the drops and pick the icons. */
+    private static void scan(Player p, long now) {
+        if (scanAt >= 0 && now - scanAt < SCAN_TICKS && now >= scanAt) return;
+        scanAt = now;
+        TierTally oreTally = new TierTally(), dropTally = new TierTally();
+        ItemStack[] oreSample = new ItemStack[TierTally.MAX_TIER + 1];
+        List<ItemStack> items = new ArrayList<>(Inventory.INVENTORY_SIZE);
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < inv.getNonEquipmentItems().size(); i++)
+            items.add(inv.getNonEquipmentItems().get(i));
+        List<String> types = new ArrayList<>(items.size());
+        for (ItemStack st : items) types.add(st.isEmpty() ? null : DrItem.str(st, DrTags.TYPE));
+        boolean[] counted = DropRule.counted(types);
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack st = items.get(i);
+            if (st.isEmpty()) continue;
+            String type = types.get(i);
+            ItemKind kind = ItemKind.of(type);
+            if (kind == ItemKind.ORE) {
+                int tier = OreTier.of(DrItem.str(st, DrTags.ORE_TYPE), lore(st));
+                oreTally.add(tier, st.getCount());
+                if (tier >= 1 && oreSample[tier] == null) oreSample[tier] = st;
+            } else if (counted[i]) {
+                int tier = DrItem.num(st, DrTags.TIER, 0);
+                dropTally.add(tier, 1);
+            }
+        }
+        ores = oreTally.total();
+        drops = dropTally.total();
+        oreIcon = sample(oreSample, oreTally.predominant());
+        int dropTier = dropTally.predominant();
+        dropIcon = dropTier >= 1 ? new ItemStack(sword(dropTier)) : ItemStack.EMPTY;
+    }
+
+    /** The sword of a tier: copper 1, stone 2, iron 3, diamond 4, golden 5 (the weapon materials DR uses; any other tier counts as 1). */
+    static Item sword(int tier) {
+        return switch (tier) {
+            case 2 -> Items.STONE_SWORD;
+            case 3 -> Items.IRON_SWORD;
+            case 4 -> Items.DIAMOND_SWORD;
+            case 5 -> Items.GOLDEN_SWORD;
+            default -> Items.COPPER_SWORD;
+        };
+    }
+
+    private static ItemStack sample(ItemStack[] byTier, int tier) {
+        return tier >= 1 && byTier[tier] != null ? byTier[tier].copyWithCount(1) : ItemStack.EMPTY;
+    }
+
+    private static List<String> lore(ItemStack st) {
+        ItemLore lore = st.get(DataComponents.LORE);
+        if (lore == null) return List.of();
+        List<String> out = new ArrayList<>();
+        for (Component l : lore.lines()) out.add(l.getString());
+        return out;
+    }
+
+    private OreDropHud() {}
+}

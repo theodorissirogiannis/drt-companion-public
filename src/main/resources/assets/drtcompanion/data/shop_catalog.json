@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "_doc": "The shop filters (ShopCatalog, feature/shopping): rarities, orb and tablet-reward ids with display names, and the tier of each ore and fish type (used when the lore has none).",
+  "rarities": [
+    {
+      "id": "COMMON",
+      "name": "Common"
+    },
+    {
+      "id": "UNCOMMON",
+      "name": "Uncommon"
+    },
+    {
+      "id": "RARE",
+      "name": "Rare"
+    },
+    {
+      "id": "EPIC",
+      "name": "Epic"
+    },
+    {
+      "id": "LEGENDARY",
+      "name": "Legendary"
+    },
+    {
+      "id": "MYTHIC",
+      "name": "Mythic"
+    }
+  ],
+  "orbs": [
+    {
+      "id": "ALTERATION_ORB",
+      "name": "Orb of Alteration"
+    },
+    {
+      "id": "AUGMENT_ORB",
+      "name": "Orb of Augmentation"
+    },
+    {
+      "id": "CHAOS_ORB",
+      "name": "Orb of Chaos"
+    },
+    {
+      "id": "NULLIFY_ORB",
+      "name": "Orb of Nullification"
+    },
+    {
+      "id": "DUPE_ORB",
+      "name": "Orb of Duplication"
+    },
+    {
+      "id": "WISDOM_ORB",
+      "name": "Orb of Wisdom"
+    },
+    {
+      "id": "TRANSCENDENT_ORB",
+      "name": "Orb of Transcendence"
+    },
+    {
+      "id": "DIVINE_ORB",
+      "name": "Orb of Divinity"
+    },
+    {
+      "id": "REFORGING_ORB",
+      "name": "Orb of Reforging"
+    },
+    {
+      "id": "FLIGHT_ORB",
+      "name": "Orb of Flight"
+    }
+  ],
+  "tablets": [
+    {
+      "id": "ABILITY_EPIC",
+      "name": "Ability (Legendary)"
+    },
+    {
+      "id": "ARMOR_EPIC",
+      "name": "Armor (Legendary)"
+    },
+    {
+      "id": "AXE_EPIC",
+      "name": "Axe (Legendary)"
+    },
+    {
+      "id": "CROSSBOW_EPIC",
+      "name": "Crossbow (Legendary)"
+    },
+    {
+      "id": "DUNGEON_KEY",
+      "name": "Dungeon Key"
+    },
+    {
+      "id": "DUPE_ORB",
+      "name": "Orb of Duplication"
+    },
+    {
+      "id": "LEGENDARY_AUGMENTED_GEAR",
+      "name": "Legendary Augmented Gear"
+    },
+    {
+      "id": "MACE_EPIC",
+      "name": "Mace (Legendary)"
+    },
+    {
+      "id": "MYTHIC_ITEM",
+      "name": "Mythic Item"
+    },
+    {
+      "id": "RANDOM_GEAR",
+      "name": "Random Gear"
+    },
+    {
+      "id": "RANDOM_ORB",
+      "name": "Random Orb"
+    },
+    {
+      "id": "RANDOM_TABLET",
+      "name": "Random Tablet"
+    },
+    {
+      "id": "RARE_ENCHANTED_GEAR",
+      "name": "Rare Enchanted Gear"
+    },
+    {
+      "id": "RARE_STAT_FIND_GEAR",
+      "name": "Rare Stat Find Gear"
+    },
+    {
+      "id": "REALM_BEACON",
+      "name": "Realm Beacon"
+    },
+    {
+      "id": "SCYTHE_EPIC",
+      "name": "Scythe (Legendary)"
+    },
+    {
+      "id": "SWORD_EPIC",
+      "name": "Sword (Legendary)"
+    },
+    {
+      "id": "UNCOMMON_ENCHANTED_GEAR",
+      "name": "Uncommon Enchanted Gear"
+    },
+    {
+      "id": "WEAPON_TRANSMUTED_EPIC",
+      "name": "Transmuted Weapon (Epic)"
+    }
+  ],
+  "oreTiers": {
+    "COPPER": 1,
+    "COAL": 1,
+    "TIN": 2,
+    "EMERALD": 2,
+    "IRON": 3,
+    "AMETHYST": 3,
+    "MITHRIL": 4,
+    "LAPIS_LAZULI": 4,
+    "ORICHALCUM": 5,
+    "HELLSTAR": 5
+  },
+  "fishTiers": {
+    "SARDINE": 1,
+    "HERRING": 2,
+    "COD": 3,
+    "TUNA": 4,
+    "SWORDFISH": 5
+  }
+}

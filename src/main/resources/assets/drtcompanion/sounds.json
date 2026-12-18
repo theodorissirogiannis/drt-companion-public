@@ -1,0 +1,14 @@
+{
+  "proc.item_find": {
+    "sounds": [{ "name": "drtcompanion:effects/item_find", "type": "file" }]
+  },
+  "proc.gem_find": {
+    "sounds": [{ "name": "drtcompanion:effects/gem_find", "type": "file" }]
+  },
+  "proc.key_find": {
+    "sounds": [{ "name": "drtcompanion:effects/key_find", "type": "file" }]
+  },
+  "proc.loot_buff": {
+    "sounds": [{ "name": "drtcompanion:effects/loot_buff", "type": "file" }]
+  }
+}

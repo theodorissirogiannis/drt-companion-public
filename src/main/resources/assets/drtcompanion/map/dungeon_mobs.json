@@ -1,0 +1,4 @@
+{
+  "_comment": "Mobs a dungeon map does not record, per map key (dungeon-<slug>). 'ignore' = lower-case parts of the mob's name (colour codes and case ignored). Areas of these mobs recorded earlier are dropped on load. Map only: run kill counting is unchanged.",
+  "dungeon-towers-of-the-crystalline-void": {"ignore": ["void rat"]}
+}

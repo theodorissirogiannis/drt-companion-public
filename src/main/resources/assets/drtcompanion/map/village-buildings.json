@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "buildings": [
+    { "name": "Weaponsmith", "npcs": ["Igor Smith"] },
+    { "name": "Armorsmith", "npcs": ["Kygor Smith"] },
+    { "name": "Enchanter", "npcs": ["Kashi The Grand Wizard"] },
+    { "name": "Refining Forge", "npcs": ["Kaulgan Ironfist"] },
+    { "name": "Lumber Mill", "npcs": ["Lumbermill Assistant", "Splintr"] },
+    { "name": "Marketplace", "npcs": ["Marketplace Assistant", "Guild Treasurer"] },
+    { "name": "Bakery", "npcs": ["Bakery Assistant", "Julie", "Ramsay", "Olaf"] },
+    { "name": "Stable", "npcs": ["Stable Assistant", "Horse Tamer Jakob"] },
+    { "name": "University", "npcs": ["University Assistant", "Master Ugwei"] },
+    { "name": "Headhunter Hq", "npcs": ["Headhunter Assistant", "Slash, The Shadow", "Dominique, The Scholar"] },
+    { "name": "Arena", "npcs": ["Spiculus", "Crixus"] },
+    { "name": "Quarry", "npcs": ["Quarrymaster"] },
+    { "name": "Masonry", "npcs": ["Masonry Assistant", "Arnold Stonefist"] },
+    { "name": "Grain Silo", "npcs": ["Palsey"], "multiple": true },
+    { "name": "Headquarters", "npcs": ["Cartographer", "Mithral", "Blueprint Merchant", "Storehouse Manager", "Village Merchant", "Quartermaster", "Stat Tracker"] },
+    { "name": "Timber Yard", "npcs": ["Bastion"], "multiple": true },
+    { "name": "Clay Yard", "npcs": ["Veroith"], "multiple": true },
+    { "name": "Lumber Yard", "npcs": ["Statton"], "multiple": true },
+    { "name": "Stone Brick Yard", "npcs": ["Balboa"] },
+    { "name": "Ceramic Yard", "npcs": ["Mike"] },
+    { "name": "Logging Camp", "npcs": ["Lumberjack Dieter"] },
+    { "name": "Farm", "npcs": ["Farmer John"] },
+    { "name": "Stone Yard", "npcs": ["Gandorf"], "multiple": true },
+    { "name": "Ceramic Workshop", "npcs": ["Richard", "Workshop Assistant"] }
+  ]
+}

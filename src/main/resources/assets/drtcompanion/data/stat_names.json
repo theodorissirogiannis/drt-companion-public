@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "_doc": "DR stat keys (dr:...) and the label the tooltip prints (StatNames, feature/augment); from 703 items captured on 26.3, 2026-11-28.",
+  "stats": [
+    {
+      "key": "dr:strength",
+      "label": "STR"
+    },
+    {
+      "key": "dr:dexterity",
+      "label": "DEX"
+    },
+    {
+      "key": "dr:intellect",
+      "label": "INT"
+    },
+    {
+      "key": "dr:vitality",
+      "label": "VIT"
+    },
+    {
+      "key": "dr:dodge",
+      "label": "DODGE"
+    },
+    {
+      "key": "dr:block",
+      "label": "BLOCK"
+    },
+    {
+      "key": "dr:reflection",
+      "label": "REFLECT"
+    },
+    {
+      "key": "dr:thorns",
+      "label": "THORNS"
+    },
+    {
+      "key": "dr:healing",
+      "label": "HEALING"
+    },
+    {
+      "key": "dr:gem_find",
+      "label": "GEM FIND"
+    },
+    {
+      "key": "dr:item_find",
+      "label": "ITEM FIND"
+    },
+    {
+      "key": "dr:key_find",
+      "label": "KEY FIND"
+    },
+    {
+      "key": "dr:movement_speed",
+      "label": "MOVEMENT SPEED"
+    },
+    {
+      "key": "dr:elemental_resistance",
+      "label": "ELEMENTAL RESISTANCE"
+    },
+    {
+      "key": "dr:energy_drain",
+      "label": "ENERGY DRAIN"
+    },
+    {
+      "key": "dr:cooldown_recovery",
+      "label": "COOLDOWN RECOVERY"
+    },
+    {
+      "key": "dr:mana_recovery",
+      "label": "MANA RECOVERY"
+    },
+    {
+      "key": "dr:hp_recovery",
+      "label": "HP RECOVERY"
+    },
+    {
+      "key": "dr:absorption",
+      "label": "ABSORPTION"
+    },
+    {
+      "key": "dr:accuracy",
+      "label": "ACCURACY"
+    },
+    {
+      "key": "dr:execute",
+      "label": "EXECUTE"
+    },
+    {
+      "key": "dr:vs_monsters",
+      "label": "vs. MONSTERS"
+    },
+    {
+      "key": "dr:vs_players",
+      "label": "vs. PLAYERS"
+    },
+    {
+      "key": "dr:vs_elites",
+      "label": "vs. ELITES"
+    },
+    {
+      "key": "dr:void_damage",
+      "label": "VOID DMG"
+    },
+    {
+      "key": "dr:fire_damage",
+      "label": "FIRE DMG"
+    },
+    {
+      "key": "dr:ice_damage",
+      "label": "ICE DMG"
+    },
+    {
+      "key": "dr:poison_damage",
+      "label": "POISON DMG"
+    },
+    {
+      "key": "dr:lightning_damage",
+      "label": "LIGHTNING DMG"
+    },
+    {
+      "key": "dr:pure_damage",
+      "label": "PURE DMG"
+    },
+    {
+      "key": "dr:life_steal",
+      "label": "LIFE STEAL"
+    },
+    {
+      "key": "dr:critical_hit",
+      "label": "CRITICAL HIT"
+    },
+    {
+      "key": "dr:piercing",
+      "label": "PIERCING"
+    },
+    {
+      "key": "dr:shatter",
+      "label": "SHATTER"
+    },
+    {
+      "key": "dr:crushing",
+      "label": "CRUSHING"
+    },
+    {
+      "key": "dr:cleave",
+      "label": "CLEAVE"
+    },
+    {
+      "key": "dr:glowing",
+      "label": "GLOWING"
+    },
+    {
+      "key": "dr:slow",
+      "label": "SLOW"
+    },
+    {
+      "key": "dr:blinding",
+      "label": "BLINDING"
+    },
+    {
+      "key": "dr:multishot",
+      "label": "MULTISHOT"
+    },
+    {
+      "key": "dr:chain",
+      "label": "CHAIN"
+    },
+    {
+      "key": "dr:impale",
+      "label": "IMPALE"
+    },
+    {
+      "key": "dr:health_points",
+      "label": "HP"
+    },
+    {
+      "key": "dr:energy_regen",
+      "label": "ENERGY REGEN"
+    },
+    {
+      "key": "dr:armor",
+      "label": "ARMOR"
+    },
+    {
+      "key": "dr:melee_damage",
+      "label": "DMG"
+    },
+    {
+      "key": "dr:range_damage",
+      "label": "DMG"
+    }
+  ]
+}

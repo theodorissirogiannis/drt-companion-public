@@ -1,0 +1,6649 @@
+{
+ "source": "https://drtheorywebappnode.vercel.app/api/v1",
+ "generated": "2026-12-11",
+ "config": {
+  "rationMinutesPer": 30,
+  "rationBreadCost": 10000,
+  "rationUnlockHqTier": 4
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "minX": 0,
+   "minY": 0,
+   "maxX": 8,
+   "maxY": 5,
+   "buildings": [
+    {
+     "id": "HQ_1",
+     "name": "HQ",
+     "x": 3,
+     "y": 0,
+     "w": 3,
+     "h": 3,
+     "tier": 1
+    },
+    {
+     "id": "House_2",
+     "name": "House",
+     "x": 6,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_4",
+     "name": "House",
+     "x": 7,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_5",
+     "name": "House",
+     "x": 8,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_1",
+     "name": "Road",
+     "x": 6,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_1",
+     "name": "Road",
+     "x": 7,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_1",
+     "name": "Road",
+     "x": 8,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_2",
+     "name": "Road",
+     "x": 6,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_1",
+     "name": "House",
+     "x": 7,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_1",
+     "name": "Clay Yard",
+     "x": 8,
+     "y": 2,
+     "w": 1,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Road_0_3",
+     "name": "Road",
+     "x": 0,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_1_3",
+     "name": "Road",
+     "x": 1,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_3",
+     "name": "Road",
+     "x": 2,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_3",
+     "name": "Road",
+     "x": 3,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_4_3",
+     "name": "Road",
+     "x": 4,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_3",
+     "name": "Road",
+     "x": 5,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_3",
+     "name": "Road",
+     "x": 6,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_3",
+     "name": "House",
+     "x": 7,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Marketplace_1",
+     "name": "Marketplace",
+     "x": 0,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Armorsmith_1",
+     "name": "Armorsmith",
+     "x": 2,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Weaponsmith_1",
+     "name": "Weaponsmith",
+     "x": 4,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Lumber Yard_1",
+     "name": "Lumber Yard",
+     "x": 6,
+     "y": 4,
+     "w": 1,
+     "h": 2,
+     "tier": 1
+    }
+   ],
+   "path": [
+    {
+     "name": "Clay Yard",
+     "count": 1,
+     "tier": 1,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Lumber Yard",
+     "count": 1,
+     "tier": 1,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "House",
+     "count": 5,
+     "tier": 1,
+     "action": "build",
+     "newCount": 5
+    },
+    {
+     "name": "Marketplace",
+     "count": 1,
+     "tier": 1,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Armorsmith",
+     "count": 1,
+     "tier": 1,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Weaponsmith",
+     "count": 1,
+     "tier": 1,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "HQ",
+     "count": 1,
+     "tier": 2,
+     "action": "upgrade",
+     "newCount": 0
+    }
+   ],
+   "label": "Leather"
+  },
+  {
+   "tier": 2,
+   "minX": 0,
+   "minY": 0,
+   "maxX": 9,
+   "maxY": 6,
+   "buildings": [
+    {
+     "id": "Logging Camp_1",
+     "name": "Logging Camp",
+     "x": 0,
+     "y": 0,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_2_0",
+     "name": "Road",
+     "x": 2,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Grain Silo_1",
+     "name": "Grain Silo",
+     "x": 9,
+     "y": 0,
+     "w": 1,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_2_1",
+     "name": "Road",
+     "x": 2,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "HQ_1",
+     "name": "HQ",
+     "x": 3,
+     "y": 1,
+     "w": 3,
+     "h": 3,
+     "tier": 2
+    },
+    {
+     "id": "House_2",
+     "name": "House",
+     "x": 6,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_3",
+     "name": "House",
+     "x": 7,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_1",
+     "name": "House",
+     "x": 8,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Stable_1",
+     "name": "Stable",
+     "x": 0,
+     "y": 2,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_2_2",
+     "name": "Road",
+     "x": 2,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_2",
+     "name": "Road",
+     "x": 6,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_2",
+     "name": "Road",
+     "x": 7,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_2",
+     "name": "Road",
+     "x": 8,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_2",
+     "name": "Road",
+     "x": 9,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_3",
+     "name": "Road",
+     "x": 2,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_3",
+     "name": "Road",
+     "x": 6,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_4",
+     "name": "House",
+     "x": 7,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_1",
+     "name": "Clay Yard",
+     "x": 8,
+     "y": 3,
+     "w": 1,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_0_4",
+     "name": "Road",
+     "x": 0,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_1_4",
+     "name": "Road",
+     "x": 1,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_4",
+     "name": "Road",
+     "x": 2,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_4",
+     "name": "Road",
+     "x": 3,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_4_4",
+     "name": "Road",
+     "x": 4,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_4",
+     "name": "Road",
+     "x": 5,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_4",
+     "name": "Road",
+     "x": 6,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_5",
+     "name": "House",
+     "x": 7,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Marketplace_1",
+     "name": "Marketplace",
+     "x": 0,
+     "y": 5,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Armorsmith_1",
+     "name": "Armorsmith",
+     "x": 2,
+     "y": 5,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Weaponsmith_1",
+     "name": "Weaponsmith",
+     "x": 4,
+     "y": 5,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Lumber Yard_1",
+     "name": "Lumber Yard",
+     "x": 6,
+     "y": 5,
+     "w": 1,
+     "h": 2,
+     "tier": 2
+    }
+   ],
+   "path": [
+    {
+     "name": "Clay Yard",
+     "count": 1,
+     "tier": 2,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Lumber Yard",
+     "count": 1,
+     "tier": 2,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Logging Camp",
+     "count": 1,
+     "tier": 2,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Grain Silo",
+     "count": 1,
+     "tier": 2,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Stable",
+     "count": 1,
+     "tier": 2,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Armorsmith",
+     "count": 1,
+     "tier": 2,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Weaponsmith",
+     "count": 1,
+     "tier": 2,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "HQ",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    }
+   ],
+   "label": "Chainmail"
+  },
+  {
+   "tier": 3,
+   "minX": 0,
+   "minY": 0,
+   "maxX": 10,
+   "maxY": 8,
+   "buildings": [
+    {
+     "id": "Road_2_0",
+     "name": "Road",
+     "x": 2,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_0",
+     "name": "Road",
+     "x": 3,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_4_0",
+     "name": "Road",
+     "x": 4,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_0",
+     "name": "Road",
+     "x": 5,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_0",
+     "name": "Road",
+     "x": 6,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_0",
+     "name": "Road",
+     "x": 7,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_0",
+     "name": "Road",
+     "x": 8,
+     "y": 0,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_1",
+     "name": "Road",
+     "x": 2,
+     "y": 1,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Enchanter_1",
+     "name": "Enchanter",
+     "x": 3,
+     "y": 1,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Timber Yard_1",
+     "name": "Timber Yard",
+     "x": 5,
+     "y": 1,
+     "w": 1,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Stone Yard_1",
+     "name": "Stone Yard",
+     "x": 6,
+     "y": 1,
+     "w": 1,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Lumber Mill_1",
+     "name": "Lumber Mill",
+     "x": 7,
+     "y": 1,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Logging Camp_1",
+     "name": "Logging Camp",
+     "x": 0,
+     "y": 2,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Road_2_2",
+     "name": "Road",
+     "x": 2,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Grain Silo_1",
+     "name": "Grain Silo",
+     "x": 9,
+     "y": 2,
+     "w": 1,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Road_2_3",
+     "name": "Road",
+     "x": 2,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "HQ_1",
+     "name": "HQ",
+     "x": 3,
+     "y": 3,
+     "w": 3,
+     "h": 3,
+     "tier": 3
+    },
+    {
+     "id": "House_1",
+     "name": "House",
+     "x": 6,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_2",
+     "name": "House",
+     "x": 7,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_3",
+     "name": "House",
+     "x": 8,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Stable_1",
+     "name": "Stable",
+     "x": 0,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_2_4",
+     "name": "Road",
+     "x": 2,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_4",
+     "name": "Road",
+     "x": 6,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_4",
+     "name": "Road",
+     "x": 7,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_4",
+     "name": "Road",
+     "x": 8,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_4",
+     "name": "Road",
+     "x": 9,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_5",
+     "name": "Road",
+     "x": 2,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_5",
+     "name": "Road",
+     "x": 6,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_4",
+     "name": "House",
+     "x": 7,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_1",
+     "name": "Clay Yard",
+     "x": 8,
+     "y": 5,
+     "w": 1,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Farm_1",
+     "name": "Farm",
+     "x": 9,
+     "y": 5,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Road_0_6",
+     "name": "Road",
+     "x": 0,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_6",
+     "name": "Road",
+     "x": 2,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_6",
+     "name": "Road",
+     "x": 3,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_4_6",
+     "name": "Road",
+     "x": 4,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_6",
+     "name": "Road",
+     "x": 5,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_6",
+     "name": "Road",
+     "x": 6,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_5",
+     "name": "House",
+     "x": 7,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Marketplace_1",
+     "name": "Marketplace",
+     "x": 0,
+     "y": 7,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Armorsmith_1",
+     "name": "Armorsmith",
+     "x": 2,
+     "y": 7,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Weaponsmith_1",
+     "name": "Weaponsmith",
+     "x": 4,
+     "y": 7,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Lumber Yard_1",
+     "name": "Lumber Yard",
+     "x": 6,
+     "y": 7,
+     "w": 1,
+     "h": 2,
+     "tier": 3
+    }
+   ],
+   "path": [
+    {
+     "name": "Clay Yard",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Lumber Yard",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Grain Silo",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Logging Camp",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Farm",
+     "count": 1,
+     "tier": 3,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Lumber Mill",
+     "count": 1,
+     "tier": 3,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Stone Yard",
+     "count": 1,
+     "tier": 3,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Timber Yard",
+     "count": 1,
+     "tier": 3,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Enchanter",
+     "count": 1,
+     "tier": 3,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Armorsmith",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Weaponsmith",
+     "count": 1,
+     "tier": 3,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "HQ",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    }
+   ],
+   "label": "Iron"
+  },
+  {
+   "tier": 4,
+   "minX": 0,
+   "minY": 0,
+   "maxX": 14,
+   "maxY": 10,
+   "buildings": [
+    {
+     "id": "Masonry_1",
+     "name": "Masonry",
+     "x": 5,
+     "y": 0,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Quarry_1",
+     "name": "Quarry",
+     "x": 3,
+     "y": 1,
+     "w": 2,
+     "h": 3,
+     "tier": 4
+    },
+    {
+     "id": "Road_5_2",
+     "name": "Road",
+     "x": 5,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_2",
+     "name": "Road",
+     "x": 6,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_2",
+     "name": "Road",
+     "x": 7,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_2",
+     "name": "Road",
+     "x": 8,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_2",
+     "name": "Road",
+     "x": 9,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_2",
+     "name": "Road",
+     "x": 10,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_11_2",
+     "name": "Road",
+     "x": 11,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_12_2",
+     "name": "Road",
+     "x": 12,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_13_2",
+     "name": "Road",
+     "x": 13,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_14_2",
+     "name": "Road",
+     "x": 14,
+     "y": 2,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_3",
+     "name": "Road",
+     "x": 5,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Enchanter_1",
+     "name": "Enchanter",
+     "x": 6,
+     "y": 3,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Timber Yard_1",
+     "name": "Timber Yard",
+     "x": 8,
+     "y": 3,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Stone Yard_1",
+     "name": "Stone Yard",
+     "x": 9,
+     "y": 3,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Lumber Mill_1",
+     "name": "Lumber Mill",
+     "x": 10,
+     "y": 3,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Bakery_1",
+     "name": "Bakery",
+     "x": 13,
+     "y": 3,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Logging Camp_1",
+     "name": "Logging Camp",
+     "x": 3,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Road_5_4",
+     "name": "Road",
+     "x": 5,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Grain Silo_1",
+     "name": "Grain Silo",
+     "x": 12,
+     "y": 4,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Road_5_5",
+     "name": "Road",
+     "x": 5,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "HQ_1",
+     "name": "HQ",
+     "x": 6,
+     "y": 5,
+     "w": 3,
+     "h": 3,
+     "tier": 4
+    },
+    {
+     "id": "House_3",
+     "name": "House",
+     "x": 9,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_4",
+     "name": "House",
+     "x": 10,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_5",
+     "name": "House",
+     "x": 11,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Stable_1",
+     "name": "Stable",
+     "x": 3,
+     "y": 6,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_5_6",
+     "name": "Road",
+     "x": 5,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_6",
+     "name": "Road",
+     "x": 9,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_6",
+     "name": "Road",
+     "x": 10,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_11_6",
+     "name": "Road",
+     "x": 11,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_12_6",
+     "name": "Road",
+     "x": 12,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_13_6",
+     "name": "Road",
+     "x": 13,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_14_6",
+     "name": "Road",
+     "x": 14,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_7",
+     "name": "Road",
+     "x": 5,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_7",
+     "name": "Road",
+     "x": 9,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_1",
+     "name": "House",
+     "x": 10,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_1",
+     "name": "Clay Yard",
+     "x": 11,
+     "y": 7,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Farm_1",
+     "name": "Farm",
+     "x": 12,
+     "y": 7,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Road_0_8",
+     "name": "Road",
+     "x": 0,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_1_8",
+     "name": "Road",
+     "x": 1,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_8",
+     "name": "Road",
+     "x": 2,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_8",
+     "name": "Road",
+     "x": 3,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_8",
+     "name": "Road",
+     "x": 5,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_8",
+     "name": "Road",
+     "x": 6,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_8",
+     "name": "Road",
+     "x": 7,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_8",
+     "name": "Road",
+     "x": 8,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_8",
+     "name": "Road",
+     "x": 9,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_2",
+     "name": "House",
+     "x": 10,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_2",
+     "name": "Clay Yard",
+     "x": 0,
+     "y": 9,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Lumber Yard_2",
+     "name": "Lumber Yard",
+     "x": 1,
+     "y": 9,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Stone Brick Yard_1",
+     "name": "Stone Brick Yard",
+     "x": 2,
+     "y": 9,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Marketplace_1",
+     "name": "Marketplace",
+     "x": 3,
+     "y": 9,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Armorsmith_1",
+     "name": "Armorsmith",
+     "x": 5,
+     "y": 9,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Weaponsmith_1",
+     "name": "Weaponsmith",
+     "x": 7,
+     "y": 9,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Lumber Yard_1",
+     "name": "Lumber Yard",
+     "x": 9,
+     "y": 9,
+     "w": 1,
+     "h": 2,
+     "tier": 4
+    }
+   ],
+   "path": [
+    {
+     "name": "Clay Yard",
+     "count": 2,
+     "tier": 4,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Lumber Yard",
+     "count": 2,
+     "tier": 4,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Grain Silo",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Logging Camp",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Stone Yard",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Timber Yard",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Quarry",
+     "count": 1,
+     "tier": 4,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Stone Brick Yard",
+     "count": 1,
+     "tier": 4,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Masonry",
+     "count": 1,
+     "tier": 4,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Bakery",
+     "count": 1,
+     "tier": 4,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Armorsmith",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Weaponsmith",
+     "count": 1,
+     "tier": 4,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "HQ",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    }
+   ],
+   "label": "Diamond"
+  },
+  {
+   "tier": 5,
+   "minX": 0,
+   "minY": 0,
+   "maxX": 16,
+   "maxY": 12,
+   "buildings": [
+    {
+     "id": "Refinery_1",
+     "name": "Refinery",
+     "x": 10,
+     "y": 0,
+     "w": 2,
+     "h": 3,
+     "tier": 5
+    },
+    {
+     "id": "Masonry_1",
+     "name": "Masonry",
+     "x": 6,
+     "y": 1,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Ceramic Workshop_1",
+     "name": "Ceramic Workshop",
+     "x": 8,
+     "y": 1,
+     "w": 2,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Headhunter HQ_1",
+     "name": "Headhunter HQ",
+     "x": 12,
+     "y": 1,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "University_1",
+     "name": "University",
+     "x": 14,
+     "y": 1,
+     "w": 3,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Quarry_1",
+     "name": "Quarry",
+     "x": 4,
+     "y": 2,
+     "w": 2,
+     "h": 3,
+     "tier": 5
+    },
+    {
+     "id": "Road_6_3",
+     "name": "Road",
+     "x": 6,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_3",
+     "name": "Road",
+     "x": 7,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_3",
+     "name": "Road",
+     "x": 8,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_3",
+     "name": "Road",
+     "x": 9,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_3",
+     "name": "Road",
+     "x": 10,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_11_3",
+     "name": "Road",
+     "x": 11,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_12_3",
+     "name": "Road",
+     "x": 12,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_13_3",
+     "name": "Road",
+     "x": 13,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_14_3",
+     "name": "Road",
+     "x": 14,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_15_3",
+     "name": "Road",
+     "x": 15,
+     "y": 3,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Ceramic Yard_1",
+     "name": "Ceramic Yard",
+     "x": 16,
+     "y": 3,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Arena_1",
+     "name": "Arena",
+     "x": 0,
+     "y": 4,
+     "w": 4,
+     "h": 5,
+     "tier": 5
+    },
+    {
+     "id": "Road_6_4",
+     "name": "Road",
+     "x": 6,
+     "y": 4,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Enchanter_1",
+     "name": "Enchanter",
+     "x": 7,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Timber Yard_1",
+     "name": "Timber Yard",
+     "x": 9,
+     "y": 4,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Stone Yard_1",
+     "name": "Stone Yard",
+     "x": 10,
+     "y": 4,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Lumber Mill_1",
+     "name": "Lumber Mill",
+     "x": 11,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 3
+    },
+    {
+     "id": "Bakery_1",
+     "name": "Bakery",
+     "x": 14,
+     "y": 4,
+     "w": 2,
+     "h": 2,
+     "tier": 4
+    },
+    {
+     "id": "Logging Camp_1",
+     "name": "Logging Camp",
+     "x": 4,
+     "y": 5,
+     "w": 2,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Road_6_5",
+     "name": "Road",
+     "x": 6,
+     "y": 5,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Grain Silo_1",
+     "name": "Grain Silo",
+     "x": 13,
+     "y": 5,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Road_6_6",
+     "name": "Road",
+     "x": 6,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "HQ_1",
+     "name": "HQ",
+     "x": 7,
+     "y": 6,
+     "w": 3,
+     "h": 3,
+     "tier": 5
+    },
+    {
+     "id": "House_1",
+     "name": "House",
+     "x": 10,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_2",
+     "name": "House",
+     "x": 11,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_3",
+     "name": "House",
+     "x": 12,
+     "y": 6,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Stable_1",
+     "name": "Stable",
+     "x": 4,
+     "y": 7,
+     "w": 2,
+     "h": 2,
+     "tier": 2
+    },
+    {
+     "id": "Road_6_7",
+     "name": "Road",
+     "x": 6,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_7",
+     "name": "Road",
+     "x": 10,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_11_7",
+     "name": "Road",
+     "x": 11,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_12_7",
+     "name": "Road",
+     "x": 12,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_13_7",
+     "name": "Road",
+     "x": 13,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_14_7",
+     "name": "Road",
+     "x": 14,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_15_7",
+     "name": "Road",
+     "x": 15,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_16_7",
+     "name": "Road",
+     "x": 16,
+     "y": 7,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_8",
+     "name": "Road",
+     "x": 6,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_8",
+     "name": "Road",
+     "x": 10,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_4",
+     "name": "House",
+     "x": 11,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Clay Yard_1",
+     "name": "Clay Yard",
+     "x": 12,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Farm_1",
+     "name": "Farm",
+     "x": 13,
+     "y": 8,
+     "w": 2,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Clay Yard_3",
+     "name": "Clay Yard",
+     "x": 15,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Road_16_8",
+     "name": "Road",
+     "x": 16,
+     "y": 8,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_0_9",
+     "name": "Road",
+     "x": 0,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_1_9",
+     "name": "Road",
+     "x": 1,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_2_9",
+     "name": "Road",
+     "x": 2,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_3_9",
+     "name": "Road",
+     "x": 3,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_4_9",
+     "name": "Road",
+     "x": 4,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_5_9",
+     "name": "Road",
+     "x": 5,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_6_9",
+     "name": "Road",
+     "x": 6,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_7_9",
+     "name": "Road",
+     "x": 7,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_8_9",
+     "name": "Road",
+     "x": 8,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_9_9",
+     "name": "Road",
+     "x": 9,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_10_9",
+     "name": "Road",
+     "x": 10,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "House_5",
+     "name": "House",
+     "x": 11,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_16_9",
+     "name": "Road",
+     "x": 16,
+     "y": 9,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Grain Silo_2",
+     "name": "Grain Silo",
+     "x": 0,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Clay Yard_2",
+     "name": "Clay Yard",
+     "x": 1,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Lumber Yard_2",
+     "name": "Lumber Yard",
+     "x": 2,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Stone Brick Yard_1",
+     "name": "Stone Brick Yard",
+     "x": 3,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Marketplace_1",
+     "name": "Marketplace",
+     "x": 4,
+     "y": 10,
+     "w": 2,
+     "h": 2,
+     "tier": 1
+    },
+    {
+     "id": "Armorsmith_1",
+     "name": "Armorsmith",
+     "x": 6,
+     "y": 10,
+     "w": 2,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Weaponsmith_1",
+     "name": "Weaponsmith",
+     "x": 8,
+     "y": 10,
+     "w": 2,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Lumber Yard_1",
+     "name": "Lumber Yard",
+     "x": 10,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Stone Yard_2",
+     "name": "Stone Yard",
+     "x": 13,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Lumber Yard_3",
+     "name": "Lumber Yard",
+     "x": 14,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Timber Yard_2",
+     "name": "Timber Yard",
+     "x": 15,
+     "y": 10,
+     "w": 1,
+     "h": 2,
+     "tier": 5
+    },
+    {
+     "id": "Road_16_10",
+     "name": "Road",
+     "x": 16,
+     "y": 10,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_16_11",
+     "name": "Road",
+     "x": 16,
+     "y": 11,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_13_12",
+     "name": "Road",
+     "x": 13,
+     "y": 12,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_14_12",
+     "name": "Road",
+     "x": 14,
+     "y": 12,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_15_12",
+     "name": "Road",
+     "x": 15,
+     "y": 12,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    },
+    {
+     "id": "Road_16_12",
+     "name": "Road",
+     "x": 16,
+     "y": 12,
+     "w": 1,
+     "h": 1,
+     "tier": 1
+    }
+   ],
+   "path": [
+    {
+     "name": "Clay Yard",
+     "count": 3,
+     "tier": 5,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Lumber Yard",
+     "count": 3,
+     "tier": 5,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Grain Silo",
+     "count": 2,
+     "tier": 5,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Stone Yard",
+     "count": 2,
+     "tier": 5,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Timber Yard",
+     "count": 2,
+     "tier": 5,
+     "action": "build_upgrade",
+     "newCount": 1
+    },
+    {
+     "name": "Stone Brick Yard",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Logging Camp",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Quarry",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Ceramic Yard",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Ceramic Workshop",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Armorsmith",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Weaponsmith",
+     "count": 1,
+     "tier": 5,
+     "action": "upgrade",
+     "newCount": 0
+    },
+    {
+     "name": "Refinery",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Headhunter HQ",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "University",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    },
+    {
+     "name": "Arena",
+     "count": 1,
+     "tier": 5,
+     "action": "build",
+     "newCount": 1
+    }
+   ],
+   "label": "Gold"
+  }
+ ],
+ "structures": [
+  {
+   "id": 1,
+   "name": "Headquarters",
+   "type": "Headquarters",
+   "dimensions": "3x3",
+   "description": "Evolves from a few basic tents to a large, imposing stone structure with overhead connecting bridges and banners.",
+   "functionality": "The default center of the Guild Village. Must be placed to start building other structures.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 0,
+     "maxBuilds": 1,
+     "effect": "Unlocks: Roads, Houses, Clay Yard, Lumber Yard, Armorsmith, Weaponsmith, and Marketplace. +1000 CLAY and LOGS storage."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 2000
+      },
+      {
+       "material": "Logs",
+       "amount": 500
+      },
+      {
+       "material": "Clay",
+       "amount": 500
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Unlocks: Grain Silo, Logging Camp, and Stable. +1000 GRAIN storage."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 4000
+      },
+      {
+       "material": "Logs",
+       "amount": 2500
+      },
+      {
+       "material": "Clay",
+       "amount": 2500
+      },
+      {
+       "material": "Grain",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 1800,
+     "maxBuilds": 1,
+     "effect": "Unlocks: Bridges, Rivers, Stone Yard, Timber Yard, Farm, Lumber Mill, and Headhunter HQ. +1000 STONE and PLANKS storage."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 10000
+      },
+      {
+       "material": "Logs",
+       "amount": 15000
+      },
+      {
+       "material": "Clay",
+       "amount": 15000
+      },
+      {
+       "material": "Grain",
+       "amount": 7500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 3500
+      },
+      {
+       "material": "Planks",
+       "amount": 7500
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Unlocks: Stone Brick Yard, Quarry, Masonry, Bakery, and Enchanter. +1000 STONEBRICK and BREAD storage."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 30000
+      },
+      {
+       "material": "Logs",
+       "amount": 85000
+      },
+      {
+       "material": "Clay",
+       "amount": 85000
+      },
+      {
+       "material": "Grain",
+       "amount": 27500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 13750
+      },
+      {
+       "material": "Planks",
+       "amount": 27500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 10500
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 21600,
+     "maxBuilds": 1,
+     "effect": "Unlocks: Transportation Pad, Ceramic Yard, Ceramic Workshop, Refining Forge, Arena, and University. +1000 CERAMIC storage."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 9,
+   "name": "Armorsmith",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a medium wooden structure with ingots to a stone-walled ring with a basement.",
+   "functionality": "Allows the Augmentation of Armor to apply bonuses to a gear item's Bonus Stats. Offers purchasable perks to buff members.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 300
+      },
+      {
+       "material": "Clay",
+       "amount": 300
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 1,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 1,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment armor, randomly increasing its stats. Can roll up to 2 uncommon augments."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 1500
+      },
+      {
+       "material": "Clay",
+       "amount": 1500
+      },
+      {
+       "material": "Grain",
+       "amount": 600
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 2,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 2,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment armor, randomly increasing its stats. Can roll up to 2 rare augments."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 9000
+      },
+      {
+       "material": "Clay",
+       "amount": 9000
+      },
+      {
+       "material": "Grain",
+       "amount": 4500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 2100
+      },
+      {
+       "material": "Planks",
+       "amount": 4500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment armor, randomly increasing its stats. Can roll up to 2 epic augments."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 10000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 25000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 12500
+      },
+      {
+       "material": "Planks",
+       "amount": 25000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 9000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment armor, randomly increasing its stats. Can roll up to 2 legendary augments."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 40000
+      },
+      {
+       "material": "Logs",
+       "amount": 500000
+      },
+      {
+       "material": "Clay",
+       "amount": 500000
+      },
+      {
+       "material": "Grain",
+       "amount": 175000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 80000
+      },
+      {
+       "material": "Planks",
+       "amount": 150000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 45000
+      },
+      {
+       "material": "Ceramic",
+       "amount": 75000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Ceramic Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 2
+      }
+     ],
+     "buildSeconds": 43200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment armor, randomly increasing its stats. Can roll up to 4 legendary augments."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Cooldown Recovery",
+     "level": 1,
+     "value": "2%",
+     "cost": 3000
+    },
+    {
+     "name": "Damage Reduction",
+     "level": 1,
+     "value": "1%",
+     "cost": 4000
+    },
+    {
+     "name": "Dodge",
+     "level": 1,
+     "value": "1%",
+     "cost": 4000
+    },
+    {
+     "name": "Energy Recovery",
+     "level": 1,
+     "value": "1%",
+     "cost": 3000
+    },
+    {
+     "name": "Key Find Bonus",
+     "level": 1,
+     "value": "2%",
+     "cost": 3000
+    },
+    {
+     "name": "Movement Speed",
+     "level": 1,
+     "value": "2%",
+     "cost": 3000
+    },
+    {
+     "name": "Named Elite Drop Rate",
+     "level": 1,
+     "value": "3%",
+     "cost": 2000
+    },
+    {
+     "name": "Cooldown Recovery",
+     "level": 2,
+     "value": "4%",
+     "cost": 6000
+    },
+    {
+     "name": "Damage Reduction",
+     "level": 2,
+     "value": "2%",
+     "cost": 8000
+    },
+    {
+     "name": "Dodge",
+     "level": 2,
+     "value": "2%",
+     "cost": 8000
+    },
+    {
+     "name": "Energy Recovery",
+     "level": 2,
+     "value": "2%",
+     "cost": 6000
+    },
+    {
+     "name": "Key Find Bonus",
+     "level": 2,
+     "value": "4%",
+     "cost": 6000
+    },
+    {
+     "name": "Movement Speed",
+     "level": 2,
+     "value": "4%",
+     "cost": 6000
+    },
+    {
+     "name": "Named Elite Drop Rate",
+     "level": 2,
+     "value": "6%",
+     "cost": 4000
+    },
+    {
+     "name": "Cooldown Recovery",
+     "level": 3,
+     "value": "6%",
+     "cost": 12000
+    },
+    {
+     "name": "Damage Reduction",
+     "level": 3,
+     "value": "3%",
+     "cost": 16000
+    },
+    {
+     "name": "Dodge",
+     "level": 3,
+     "value": "3%",
+     "cost": 16000
+    },
+    {
+     "name": "Energy Recovery",
+     "level": 3,
+     "value": "3%",
+     "cost": 12000
+    },
+    {
+     "name": "Key Find Bonus",
+     "level": 3,
+     "value": "6%",
+     "cost": 12000
+    },
+    {
+     "name": "Movement Speed",
+     "level": 3,
+     "value": "6%",
+     "cost": 12000
+    },
+    {
+     "name": "Named Elite Drop Rate",
+     "level": 3,
+     "value": "9%",
+     "cost": 8000
+    },
+    {
+     "name": "Cooldown Recovery",
+     "level": 4,
+     "value": "8%",
+     "cost": 24000
+    },
+    {
+     "name": "Damage Reduction",
+     "level": 4,
+     "value": "4%",
+     "cost": 32000
+    },
+    {
+     "name": "Dodge",
+     "level": 4,
+     "value": "4%",
+     "cost": 32000
+    },
+    {
+     "name": "Energy Recovery",
+     "level": 4,
+     "value": "4%",
+     "cost": 24000
+    },
+    {
+     "name": "Key Find Bonus",
+     "level": 4,
+     "value": "8%",
+     "cost": 24000
+    },
+    {
+     "name": "Movement Speed",
+     "level": 4,
+     "value": "8%",
+     "cost": 24000
+    },
+    {
+     "name": "Named Elite Drop Rate",
+     "level": 4,
+     "value": "12%",
+     "cost": 16000
+    },
+    {
+     "name": "Cooldown Recovery",
+     "level": 5,
+     "value": "10%",
+     "cost": 48000
+    },
+    {
+     "name": "Damage Reduction",
+     "level": 5,
+     "value": "5%",
+     "cost": 64000
+    },
+    {
+     "name": "Dodge",
+     "level": 5,
+     "value": "5%",
+     "cost": 64000
+    },
+    {
+     "name": "Energy Recovery",
+     "level": 5,
+     "value": "5%",
+     "cost": 48000
+    },
+    {
+     "name": "Key Find Bonus",
+     "level": 5,
+     "value": "10%",
+     "cost": 48000
+    },
+    {
+     "name": "Movement Speed",
+     "level": 5,
+     "value": "10%",
+     "cost": 48000
+    },
+    {
+     "name": "Named Elite Drop Rate",
+     "level": 5,
+     "value": "15%",
+     "cost": 32000
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Guild Marketplace",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a small wooden building to a large stone building.",
+   "functionality": "Community storage system. Allows members to store/take items from colored shulker boxes, access the guild bank, and holds Taxation gems from Outposts.",
+   "levelSynced": true,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 200
+      },
+      {
+       "material": "Logs",
+       "amount": 300
+      },
+      {
+       "material": "Clay",
+       "amount": 300
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 1,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 1,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Unlocks the marketplace containers and bank, allowing access to shared storage of items between members."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 2,
+   "name": "House",
+   "type": "Functionality",
+   "dimensions": "1x1",
+   "description": "Evolves from a small orange tent to a small wooden, then stone building.",
+   "functionality": "Stores players, allowing the guild to hold 2 extra members per house.",
+   "levelSynced": true,
+   "hqBasis": true,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 150
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 5,
+     "effect": "Increases guild capacity by +1 member."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 150
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 5,
+     "effect": "Increases guild capacity by +1 member."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 150
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 5,
+     "effect": "Increases guild capacity by +1 member."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 150
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 5,
+     "effect": "Increases guild capacity by +1 member."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 150
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 5,
+     "effect": "Increases guild capacity by +1 member."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 8,
+   "name": "Weaponsmith",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a medium wooden structure with ingots to a stone-walled ring with a parkour setup and basement.",
+   "functionality": "Allows the Augmentation of Weapons to apply bonuses to a gear item's Bonus Stats. Offers purchasable perks to buff members.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 300
+      },
+      {
+       "material": "Clay",
+       "amount": 300
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 1,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 1,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment weapons, randomly increasing their stats. Can roll up to 2 uncommon augments."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 1500
+      },
+      {
+       "material": "Clay",
+       "amount": 1500
+      },
+      {
+       "material": "Grain",
+       "amount": 600
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 2,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 2,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment weapons, randomly increasing their stats. Can roll up to 2 rare augments."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 9000
+      },
+      {
+       "material": "Clay",
+       "amount": 9000
+      },
+      {
+       "material": "Grain",
+       "amount": 4500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 2100
+      },
+      {
+       "material": "Planks",
+       "amount": 4500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment weapons, randomly increasing their stats. Can roll up to 2 epic augments."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 10000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 25000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 12500
+      },
+      {
+       "material": "Planks",
+       "amount": 25000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 9000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment weapons, randomly increasing their stats. Can roll up to 2 legendary augments."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 40000
+      },
+      {
+       "material": "Logs",
+       "amount": 500000
+      },
+      {
+       "material": "Clay",
+       "amount": 500000
+      },
+      {
+       "material": "Grain",
+       "amount": 175000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 80000
+      },
+      {
+       "material": "Planks",
+       "amount": 150000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 45000
+      },
+      {
+       "material": "Ceramic",
+       "amount": 75000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Ceramic Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 2
+      }
+     ],
+     "buildSeconds": 43200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to augment weapons, randomly increasing their stats. Can roll up to 4 legendary augments."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Block",
+     "level": 1,
+     "value": "1%",
+     "cost": 4000
+    },
+    {
+     "name": "DPS Bonus",
+     "level": 1,
+     "value": "1%",
+     "cost": 4000
+    },
+    {
+     "name": "Gem Find Bonus",
+     "level": 1,
+     "value": "3%",
+     "cost": 3000
+    },
+    {
+     "name": "Item Find Bonus",
+     "level": 1,
+     "value": "2%",
+     "cost": 3000
+    },
+    {
+     "name": "Player Experience Bonus",
+     "level": 1,
+     "value": "4%",
+     "cost": 2000
+    },
+    {
+     "name": "Reduced Energy Cost",
+     "level": 1,
+     "value": "1%",
+     "cost": 3000
+    },
+    {
+     "name": "Reduced Repair Cost",
+     "level": 1,
+     "value": "3%",
+     "cost": 3000
+    },
+    {
+     "name": "Tattered Parchment Drop Rate",
+     "level": 1,
+     "value": "4%",
+     "cost": 1500
+    },
+    {
+     "name": "Block",
+     "level": 2,
+     "value": "2%",
+     "cost": 8000
+    },
+    {
+     "name": "DPS Bonus",
+     "level": 2,
+     "value": "2%",
+     "cost": 8000
+    },
+    {
+     "name": "Gem Find Bonus",
+     "level": 2,
+     "value": "6%",
+     "cost": 6000
+    },
+    {
+     "name": "Item Find Bonus",
+     "level": 2,
+     "value": "4%",
+     "cost": 6000
+    },
+    {
+     "name": "Player Experience Bonus",
+     "level": 2,
+     "value": "8%",
+     "cost": 4000
+    },
+    {
+     "name": "Reduced Energy Cost",
+     "level": 2,
+     "value": "2%",
+     "cost": 6000
+    },
+    {
+     "name": "Reduced Repair Cost",
+     "level": 2,
+     "value": "6%",
+     "cost": 6000
+    },
+    {
+     "name": "Tattered Parchment Drop Rate",
+     "level": 2,
+     "value": "8%",
+     "cost": 3000
+    },
+    {
+     "name": "Block",
+     "level": 3,
+     "value": "3%",
+     "cost": 16000
+    },
+    {
+     "name": "DPS Bonus",
+     "level": 3,
+     "value": "3%",
+     "cost": 16000
+    },
+    {
+     "name": "Gem Find Bonus",
+     "level": 3,
+     "value": "9%",
+     "cost": 12000
+    },
+    {
+     "name": "Item Find Bonus",
+     "level": 3,
+     "value": "6%",
+     "cost": 12000
+    },
+    {
+     "name": "Player Experience Bonus",
+     "level": 3,
+     "value": "12%",
+     "cost": 8000
+    },
+    {
+     "name": "Reduced Energy Cost",
+     "level": 3,
+     "value": "3%",
+     "cost": 12000
+    },
+    {
+     "name": "Reduced Repair Cost",
+     "level": 3,
+     "value": "9%",
+     "cost": 12000
+    },
+    {
+     "name": "Tattered Parchment Drop Rate",
+     "level": 3,
+     "value": "12%",
+     "cost": 6000
+    },
+    {
+     "name": "Block",
+     "level": 4,
+     "value": "4%",
+     "cost": 32000
+    },
+    {
+     "name": "DPS Bonus",
+     "level": 4,
+     "value": "4%",
+     "cost": 32000
+    },
+    {
+     "name": "Gem Find Bonus",
+     "level": 4,
+     "value": "12%",
+     "cost": 24000
+    },
+    {
+     "name": "Item Find Bonus",
+     "level": 4,
+     "value": "8%",
+     "cost": 24000
+    },
+    {
+     "name": "Player Experience Bonus",
+     "level": 4,
+     "value": "16%",
+     "cost": 16000
+    },
+    {
+     "name": "Reduced Energy Cost",
+     "level": 4,
+     "value": "4%",
+     "cost": 24000
+    },
+    {
+     "name": "Reduced Repair Cost",
+     "level": 4,
+     "value": "12%",
+     "cost": 24000
+    },
+    {
+     "name": "Tattered Parchment Drop Rate",
+     "level": 4,
+     "value": "16%",
+     "cost": 12000
+    },
+    {
+     "name": "Block",
+     "level": 5,
+     "value": "5%",
+     "cost": 64000
+    },
+    {
+     "name": "DPS Bonus",
+     "level": 5,
+     "value": "5%",
+     "cost": 64000
+    },
+    {
+     "name": "Gem Find Bonus",
+     "level": 5,
+     "value": "15%",
+     "cost": 48000
+    },
+    {
+     "name": "Item Find Bonus",
+     "level": 5,
+     "value": "10%",
+     "cost": 48000
+    },
+    {
+     "name": "Player Experience Bonus",
+     "level": 5,
+     "value": "20%",
+     "cost": 32000
+    },
+    {
+     "name": "Reduced Energy Cost",
+     "level": 5,
+     "value": "5%",
+     "cost": 48000
+    },
+    {
+     "name": "Reduced Repair Cost",
+     "level": 5,
+     "value": "15%",
+     "cost": 48000
+    },
+    {
+     "name": "Tattered Parchment Drop Rate",
+     "level": 5,
+     "value": "20%",
+     "cost": 24000
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Stable",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a medium wooden structure to a large stone structure, both featuring animal stalls.",
+   "functionality": "Allows Mounts to be ridden in the Guild Village. Purchasable perks buff mounts (faster speed, higher jump, better damage resistance, and increased storage).",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 1500
+      },
+      {
+       "material": "Clay",
+       "amount": 1500
+      },
+      {
+       "material": "Grain",
+       "amount": 600
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 2,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 2,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Unlocks mount usage in the guild village, as well as purchasable mount upgrades."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 7,
+   "name": "Enchanter",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a large wooden structure to a medium stone structure, containing small bookcases.",
+   "functionality": "Allows the Imprinting of gear (locking in Bonus Stats through an Orb of Alteration's randomization effect for up to 3 Orbs). Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 14000
+      },
+      {
+       "material": "Clay",
+       "amount": 14000
+      },
+      {
+       "material": "Grain",
+       "amount": 7500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 3000
+      },
+      {
+       "material": "Planks",
+       "amount": 5000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to imprint gear, locking stats from being rerolled."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Orb of Divinity Buff",
+     "level": 1,
+     "value": "15% Minimum",
+     "cost": 30000
+    },
+    {
+     "name": "Orb of Reforging Buff",
+     "level": 1,
+     "value": "15% Minimum",
+     "cost": 30000
+    },
+    {
+     "name": "Orb of Divinity Buff",
+     "level": 2,
+     "value": "30% Minimum",
+     "cost": 100000
+    },
+    {
+     "name": "Orb of Reforging Buff",
+     "level": 2,
+     "value": "30% Minimum",
+     "cost": 100000
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Headhunter Headquarters",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "A large wooden or stone structure featuring a glass window in the back.",
+   "functionality": "Assigns Headhunter Objectives. Offers a way to obtain Scraps and Trinkets, and allows the purchase of Trinket Boxes and Tattered Parchments using Headhunter Coins.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 14000
+      },
+      {
+       "material": "Clay",
+       "amount": 14000
+      },
+      {
+       "material": "Grain",
+       "amount": 7500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 3000
+      },
+      {
+       "material": "Planks",
+       "amount": 5000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Unlock access to daily guild tasks, which can be completed for village materials."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 6,
+   "name": "Bakery",
+   "type": "Functionality",
+   "dimensions": "2x2",
+   "description": "Evolves from a medium building with hay bales to a large stone building surrounded by tables.",
+   "functionality": "Allows the creation of Bread from Grain. Provides Buff Foods to help members in combat, alongside purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 10000
+      },
+      {
+       "material": "Logs",
+       "amount": 45000
+      },
+      {
+       "material": "Clay",
+       "amount": 45000
+      },
+      {
+       "material": "Grain",
+       "amount": 25000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 11250
+      },
+      {
+       "material": "Planks",
+       "amount": 22500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 5000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Unlocks access to buying food which gives buffs, as well as producing bread."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Fast Cooking",
+     "level": 1,
+     "value": "105",
+     "cost": 10000
+    },
+    {
+     "name": "Larger Baking Trays",
+     "level": 1,
+     "value": "6",
+     "cost": 5000
+    },
+    {
+     "name": "Magical Bakery",
+     "level": 1,
+     "value": "15%",
+     "cost": 7500
+    },
+    {
+     "name": "Fast Cooking",
+     "level": 2,
+     "value": "90",
+     "cost": 20000
+    },
+    {
+     "name": "Larger Baking Trays",
+     "level": 2,
+     "value": "7",
+     "cost": 10000
+    },
+    {
+     "name": "Magical Bakery",
+     "level": 2,
+     "value": "20%",
+     "cost": 15000
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Arena",
+   "type": "Functionality",
+   "dimensions": "4x5",
+   "description": "A circular arena covered by red tenting. Warps players to a massive 7x6 chunk structure with 8 mob gates and an invisible roof.",
+   "functionality": "Allows members to participate in Arena campaigns (fighting waves of mobs) for glory, Enchantments, and Arena supply crates. Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 40000
+      },
+      {
+       "material": "Logs",
+       "amount": 500000
+      },
+      {
+       "material": "Clay",
+       "amount": 500000
+      },
+      {
+       "material": "Grain",
+       "amount": 175000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 80000
+      },
+      {
+       "material": "Planks",
+       "amount": 150000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 45000
+      },
+      {
+       "material": "Ceramic",
+       "amount": 75000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Ceramic Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 2
+      }
+     ],
+     "buildSeconds": 43200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the grand colosseum, allowing guilds to battle against endless waves of monsters."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 11,
+   "name": "Refinery",
+   "type": "Functionality",
+   "dimensions": "2x3",
+   "description": "A tall structure containing a lava forge with ore piles outside of it.",
+   "functionality": "Creates Orbs of Divinity and Reforging (using T5 Orbs/Weapons). Converts Iron, Diamond, and Gold Ore into Scraps at a beneficial 3:2 ratio. Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 40000
+      },
+      {
+       "material": "Logs",
+       "amount": 500000
+      },
+      {
+       "material": "Clay",
+       "amount": 500000
+      },
+      {
+       "material": "Grain",
+       "amount": 175000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 80000
+      },
+      {
+       "material": "Planks",
+       "amount": 150000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 45000
+      },
+      {
+       "material": "Ceramic",
+       "amount": 75000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Ceramic Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 2
+      }
+     ],
+     "buildSeconds": 43200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the refining forge, increasing the amount of scrap gained from ore and enabling the production of orbs of reforging/divinity."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Max Ore Storage",
+     "level": 1,
+     "value": "240+",
+     "cost": 25000
+    },
+    {
+     "name": "Ore Processing Speed",
+     "level": 1,
+     "value": "165+",
+     "cost": 50000
+    },
+    {
+     "name": "Max Ore Storage",
+     "level": 2,
+     "value": "288+",
+     "cost": 50000
+    },
+    {
+     "name": "Ore Processing Speed",
+     "level": 2,
+     "value": "150+",
+     "cost": 100000
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "University",
+   "type": "Functionality",
+   "dimensions": "3x2",
+   "description": "A large stone structure furnished with bookcases, tables, and a sleeping area.",
+   "functionality": "Stores bonus profession experience (Mining/Fishing) which can be applied as level-ups to Profession Items. Offers purchasable perks for additional bonuses.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 40000
+      },
+      {
+       "material": "Logs",
+       "amount": 500000
+      },
+      {
+       "material": "Clay",
+       "amount": 500000
+      },
+      {
+       "material": "Grain",
+       "amount": 175000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 80000
+      },
+      {
+       "material": "Planks",
+       "amount": 150000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 45000
+      },
+      {
+       "material": "Ceramic",
+       "amount": 75000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Ceramic Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 3
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 2
+      }
+     ],
+     "buildSeconds": 43200,
+     "maxBuilds": 1,
+     "effect": "Unlocks the university, greatly increasing the potential of profession items."
+    }
+   ],
+   "perks": [
+    {
+     "name": "Double Catch Find",
+     "level": 1,
+     "value": "5%",
+     "cost": 50000
+    },
+    {
+     "name": "Durability",
+     "level": 1,
+     "value": "15%",
+     "cost": 50000
+    },
+    {
+     "name": "Experience Buff",
+     "level": 1,
+     "value": "25%",
+     "cost": 10000
+    },
+    {
+     "name": "Gem/Junk Find",
+     "level": 1,
+     "value": "5%",
+     "cost": 25000
+    },
+    {
+     "name": "Parchment Drop Rates",
+     "level": 1,
+     "value": "15%",
+     "cost": 15000
+    },
+    {
+     "name": "Success Rate",
+     "level": 1,
+     "value": "3%",
+     "cost": 10000
+    },
+    {
+     "name": "Treasure Find",
+     "level": 1,
+     "value": "1%",
+     "cost": 50000
+    },
+    {
+     "name": "Double Catch Find",
+     "level": 2,
+     "value": "10%",
+     "cost": 100000
+    },
+    {
+     "name": "Durability",
+     "level": 2,
+     "value": "25%",
+     "cost": 100000
+    },
+    {
+     "name": "Experience Buff",
+     "level": 2,
+     "value": "50%",
+     "cost": 20000
+    },
+    {
+     "name": "Gem/Junk Find",
+     "level": 2,
+     "value": "10%",
+     "cost": 50000
+    },
+    {
+     "name": "Parchment Drop Rates",
+     "level": 2,
+     "value": "25%",
+     "cost": 30000
+    },
+    {
+     "name": "Success Rate",
+     "level": 2,
+     "value": "6%",
+     "cost": 20000
+    },
+    {
+     "name": "Treasure Find",
+     "level": 2,
+     "value": "2%",
+     "cost": 100000
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Clay Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from a small blue and white tent to a tall stone structure with a crane and clay pile outside it.",
+   "functionality": "Increases the Guild's Clay storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 100
+      },
+      {
+       "material": "Clay",
+       "amount": 100
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Increases village CLAY capacity by 250."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 200
+      },
+      {
+       "material": "Logs",
+       "amount": 750
+      },
+      {
+       "material": "Clay",
+       "amount": 750
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Increases village CLAY capacity by 1500."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 5000
+      },
+      {
+       "material": "Clay",
+       "amount": 5000
+      },
+      {
+       "material": "Grain",
+       "amount": 2500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Increases village CLAY capacity by 10000."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 2,
+     "effect": "Increases village CLAY capacity by 30000."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 3,
+     "effect": "Increases village CLAY capacity by 150000."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 14,
+   "name": "Lumber Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from a small blue and white tent to a tall stone structure with log piles covered by a tent.",
+   "functionality": "Increases the Guild's Logs storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 100
+      },
+      {
+       "material": "Clay",
+       "amount": 100
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 300,
+     "maxBuilds": 1,
+     "effect": "Increases village LOGS capacity by 250."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 200
+      },
+      {
+       "material": "Logs",
+       "amount": 750
+      },
+      {
+       "material": "Clay",
+       "amount": 750
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Increases village LOGS capacity by 1500."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 5000
+      },
+      {
+       "material": "Clay",
+       "amount": 5000
+      },
+      {
+       "material": "Grain",
+       "amount": 2500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Increases village LOGS capacity by 10000."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 2,
+     "effect": "Increases village LOGS capacity by 30000."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 3,
+     "effect": "Increases village LOGS capacity by 150000."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 15,
+   "name": "Grain Silo",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from small wooden buildings with hay bales to a tall stone structure with a stone silo next to it.",
+   "functionality": "Increases the Guild's Grain storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 200
+      },
+      {
+       "material": "Logs",
+       "amount": 1000
+      },
+      {
+       "material": "Clay",
+       "amount": 1000
+      },
+      {
+       "material": "Grain",
+       "amount": 200
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 1200,
+     "maxBuilds": 1,
+     "effect": "Increases village GRAIN capacity by 750."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 5000
+      },
+      {
+       "material": "Clay",
+       "amount": 5000
+      },
+      {
+       "material": "Grain",
+       "amount": 2500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Increases village GRAIN capacity by 5000."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Increases village GRAIN capacity by 15000."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 2,
+     "effect": "Increases village GRAIN capacity by 75000."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 16,
+   "name": "Stone Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from a small wooden building with a crane to a tall stone structure with cobble piles covered by a tent.",
+   "functionality": "Increases the Guild's Stone/Cobblestone storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 5000
+      },
+      {
+       "material": "Clay",
+       "amount": 5000
+      },
+      {
+       "material": "Grain",
+       "amount": 2500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Increases village STONE capacity by 2500."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Increases village STONE capacity by 7500."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 2,
+     "effect": "Increases village STONE capacity by 37500."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 17,
+   "name": "Timber Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from a small wooden building to a tall stone structure with plank piles covered by a tent.",
+   "functionality": "Increases the Guild's Planks storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 400
+      },
+      {
+       "material": "Logs",
+       "amount": 5000
+      },
+      {
+       "material": "Clay",
+       "amount": 5000
+      },
+      {
+       "material": "Grain",
+       "amount": 2500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Increases village PLANKS capacity by 5000."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Increases village PLANKS capacity by 15000."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 2,
+     "effect": "Increases village PLANKS capacity by 75000."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 18,
+   "name": "Stone Brick Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "Evolves from a tall wooden structure to a tall stone structure with stone bricks covered by a tent.",
+   "functionality": "Increases the Guild's Stone Bricks storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 30000
+      },
+      {
+       "material": "Clay",
+       "amount": 30000
+      },
+      {
+       "material": "Grain",
+       "amount": 15000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 7500
+      },
+      {
+       "material": "Planks",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "effect": "Increases village STONEBRICK capacity by 7500."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 37500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 18750
+      },
+      {
+       "material": "Planks",
+       "amount": 37500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 15000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Increases village STONEBRICK capacity by 37500."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 19,
+   "name": "Ceramic Yard",
+   "type": "Material Storage",
+   "dimensions": "1x2",
+   "description": "A tall stone structure with brick block piles covered by a tent.",
+   "functionality": "Increases the Guild's Ceramic storage capacity.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 3000
+      },
+      {
+       "material": "Logs",
+       "amount": 100000
+      },
+      {
+       "material": "Clay",
+       "amount": 100000
+      },
+      {
+       "material": "Grain",
+       "amount": 50000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 25000
+      },
+      {
+       "material": "Planks",
+       "amount": 50000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 20000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Increases village CERAMIC capacity by 100000."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 20,
+   "name": "Logging Camp",
+   "type": "Material Related",
+   "dimensions": "2x2",
+   "description": "Evolves from a small wooden structure surrounded by trees to a stone structure with log piles around it.",
+   "functionality": "Applies a drop multiplier to all guild members' gathering of Logs.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 500
+      },
+      {
+       "material": "Logs",
+       "amount": 1500
+      },
+      {
+       "material": "Clay",
+       "amount": 1500
+      },
+      {
+       "material": "Grain",
+       "amount": 500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 2,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 2,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 1800,
+     "maxBuilds": 1,
+     "collector": 1.1,
+     "effect": "Increases the guild's collection of LOGS by 10%."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 10000
+      },
+      {
+       "material": "Clay",
+       "amount": 10000
+      },
+      {
+       "material": "Grain",
+       "amount": 5000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 2500
+      },
+      {
+       "material": "Planks",
+       "amount": 2500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "collector": 1.25,
+     "effect": "Increases the guild's collection of LOGS by 25%."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 2500
+      },
+      {
+       "material": "Logs",
+       "amount": 75000
+      },
+      {
+       "material": "Clay",
+       "amount": 75000
+      },
+      {
+       "material": "Grain",
+       "amount": 25000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 12500
+      },
+      {
+       "material": "Planks",
+       "amount": 25000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 9000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 2
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "collector": 1.5,
+     "effect": "Increases the guild's collection of LOGS by 50%."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 7500
+      },
+      {
+       "material": "Logs",
+       "amount": 300000
+      },
+      {
+       "material": "Clay",
+       "amount": 300000
+      },
+      {
+       "material": "Grain",
+       "amount": 100000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 50000
+      },
+      {
+       "material": "Planks",
+       "amount": 100000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 20000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 2
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "collector": 1.75,
+     "effect": "Increases the guild's collection of LOGS by 100%."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 21,
+   "name": "Farm",
+   "type": "Material Related",
+   "dimensions": "2x2",
+   "description": "Evolves from a large wooden structure with wheat to a large stone structure with a variety of crop farms.",
+   "functionality": "Applies a drop multiplier to all guild members' gathering of Grain.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 10000
+      },
+      {
+       "material": "Clay",
+       "amount": 10000
+      },
+      {
+       "material": "Grain",
+       "amount": 5000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 2500
+      },
+      {
+       "material": "Planks",
+       "amount": 2500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "collector": 1.1,
+     "effect": "Increases the guild's collection of GRAIN by 10%."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 2500
+      },
+      {
+       "material": "Logs",
+       "amount": 50000
+      },
+      {
+       "material": "Clay",
+       "amount": 50000
+      },
+      {
+       "material": "Grain",
+       "amount": 25000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 12500
+      },
+      {
+       "material": "Planks",
+       "amount": 25000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 6250
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "collector": 1.25,
+     "effect": "Increases the guild's collection of GRAIN by 25%."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 7500
+      },
+      {
+       "material": "Logs",
+       "amount": 250000
+      },
+      {
+       "material": "Clay",
+       "amount": 250000
+      },
+      {
+       "material": "Grain",
+       "amount": 75000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 35000
+      },
+      {
+       "material": "Planks",
+       "amount": 75000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 35000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "collector": 1.5,
+     "effect": "Increases the guild's collection of GRAIN by 50%."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 22,
+   "name": "Lumber Mill",
+   "type": "Material Related",
+   "dimensions": "2x2",
+   "description": "Evolves from a medium wood structure to a medium stone structure with a sawmill.",
+   "functionality": "Converts Logs into Planks. Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 9000
+      },
+      {
+       "material": "Clay",
+       "amount": 9000
+      },
+      {
+       "material": "Grain",
+       "amount": 3600
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 1800
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 3,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 3,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 3600,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to refine LOGS into PLANKS."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 24,
+   "name": "Masonry",
+   "type": "Material Related",
+   "dimensions": "2x2",
+   "description": "Evolves from a large wooden structure to a large stone structure with bound stone blocks around it.",
+   "functionality": "Converts Cobblestone into Stone Bricks. Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 2500
+      },
+      {
+       "material": "Logs",
+       "amount": 45000
+      },
+      {
+       "material": "Clay",
+       "amount": 45000
+      },
+      {
+       "material": "Grain",
+       "amount": 22500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 11250
+      },
+      {
+       "material": "Planks",
+       "amount": 22500
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to refine STONE to STONEBRICK."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 23,
+   "name": "Quarry",
+   "type": "Material Related",
+   "dimensions": "2x3",
+   "description": "Evolves from a large wooden structure next to a stone pit to a large stone structure with a minecart track and cranes.",
+   "functionality": "Applies a drop multiplier to all guild members' gathering of Stone.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 2500
+      },
+      {
+       "material": "Logs",
+       "amount": 45000
+      },
+      {
+       "material": "Clay",
+       "amount": 45000
+      },
+      {
+       "material": "Grain",
+       "amount": 22500
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 11250
+      },
+      {
+       "material": "Planks",
+       "amount": 22500
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 5000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 4,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 4,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 7200,
+     "maxBuilds": 1,
+     "collector": 1.1,
+     "effect": "Increases the guild's collection of STONE by 10%."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 7500
+      },
+      {
+       "material": "Logs",
+       "amount": 200000
+      },
+      {
+       "material": "Clay",
+       "amount": 200000
+      },
+      {
+       "material": "Grain",
+       "amount": 65000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 32500
+      },
+      {
+       "material": "Planks",
+       "amount": 60000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 25000
+      }
+     ],
+     "requires": [
+      {
+       "name": "Clay Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Grain Silo",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Lumber Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Brick Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Stone Yard",
+       "level": 5,
+       "count": 1
+      },
+      {
+       "name": "Timber Yard",
+       "level": 5,
+       "count": 1
+      }
+     ],
+     "buildSeconds": 14400,
+     "maxBuilds": 1,
+     "collector": 1.25,
+     "effect": "Increases the guild's collection of STONE by 25%."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 25,
+   "name": "Ceramic Workshop",
+   "type": "Material Related",
+   "dimensions": "2x2",
+   "description": "A medium stone structure with tented clay and brick piles outside of it.",
+   "functionality": "Converts Clay into Ceramic. Offers purchasable perks.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 7500
+      },
+      {
+       "material": "Logs",
+       "amount": 100000
+      },
+      {
+       "material": "Clay",
+       "amount": 100000
+      },
+      {
+       "material": "Grain",
+       "amount": 50000
+      },
+      {
+       "material": "Cobblestone",
+       "amount": 25000
+      },
+      {
+       "material": "Planks",
+       "amount": 50000
+      },
+      {
+       "material": "Stone Brick",
+       "amount": 10000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 28800,
+     "maxBuilds": 1,
+     "effect": "Unlocks the ability to refine CLAY to CERAMIC."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 26,
+   "name": "Road",
+   "type": "Miscellaneous",
+   "dimensions": "1x1",
+   "description": "A simple path.",
+   "functionality": "Connects the Guild Headquarters to other structures. Required for building placement.",
+   "levelSynced": true,
+   "hqBasis": true,
+   "levels": [
+    {
+     "level": 1,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 25
+      },
+      {
+       "material": "Logs",
+       "amount": 10
+      },
+      {
+       "material": "Clay",
+       "amount": 10
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "The fundamental building block of a guild village. Allows for the expansion of the guild village. All structures must be connected to a road."
+    },
+    {
+     "level": 2,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 50
+      },
+      {
+       "material": "Logs",
+       "amount": 25
+      },
+      {
+       "material": "Clay",
+       "amount": 30
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "The fundamental building block of a guild village. Allows for the expansion of the guild village. All structures must be connected to a road."
+    },
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 50
+      },
+      {
+       "material": "Clay",
+       "amount": 60
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "The fundamental building block of a guild village. Allows for the expansion of the guild village. All structures must be connected to a road."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 250
+      },
+      {
+       "material": "Logs",
+       "amount": 100
+      },
+      {
+       "material": "Clay",
+       "amount": 120
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "The fundamental building block of a guild village. Allows for the expansion of the guild village. All structures must be connected to a road."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 750
+      },
+      {
+       "material": "Logs",
+       "amount": 250
+      },
+      {
+       "material": "Clay",
+       "amount": 300
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "The fundamental building block of a guild village. Allows for the expansion of the guild village. All structures must be connected to a road."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 28,
+   "name": "Bridge",
+   "type": "Miscellaneous",
+   "dimensions": "1x1",
+   "description": "A small bridge extending over water.",
+   "functionality": "Acts as a Road that specifically crosses over River tiles (only goes straight).",
+   "levelSynced": true,
+   "hqBasis": true,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative bridge that connects with roads and rivers."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative bridge that connects with roads and rivers."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative bridge that connects with roads and rivers."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 27,
+   "name": "River",
+   "type": "Miscellaneous",
+   "dimensions": "1x1",
+   "description": "A small section of water, up to 3 blocks deep.",
+   "functionality": "Connects to other River tiles and to the sides of Bridge tiles.",
+   "levelSynced": false,
+   "hqBasis": true,
+   "levels": [
+    {
+     "level": 3,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative river that automatically connects in the same way roads connect."
+    },
+    {
+     "level": 4,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative river that automatically connects in the same way roads connect."
+    },
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 100
+      },
+      {
+       "material": "Logs",
+       "amount": 150
+      },
+      {
+       "material": "Clay",
+       "amount": 250
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 5,
+     "maxBuilds": -1,
+     "effect": "A decorative river that automatically connects in the same way roads connect."
+    }
+   ],
+   "perks": []
+  },
+  {
+   "id": 29,
+   "name": "Transportation Pad",
+   "type": "Miscellaneous",
+   "dimensions": "1x1",
+   "description": "A small pad made of Terracotta featuring a floating Ender Pearl.",
+   "functionality": "Allows permitted members to instantly warp to any other Transportation Pad located within the Guild Village.",
+   "levelSynced": false,
+   "hqBasis": false,
+   "levels": [
+    {
+     "level": 5,
+     "costs": [
+      {
+       "material": "Gems",
+       "amount": 1000
+      },
+      {
+       "material": "Logs",
+       "amount": 10000
+      },
+      {
+       "material": "Clay",
+       "amount": 10000
+      }
+     ],
+     "requires": [],
+     "buildSeconds": 1800,
+     "maxBuilds": -1,
+     "effect": "A structure that allows for transporting a player from one pad to another instantly. Fully configurable."
+    }
+   ],
+   "perks": []
+  }
+ ]
+}

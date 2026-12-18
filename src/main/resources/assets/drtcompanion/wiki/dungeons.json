@@ -1,0 +1,901 @@
+{
+ "source": "owner POIs + Dungeoneer menu capture 2026-12-03_02-47-32",
+ "dungeons": [
+  {
+   "key": "dungeon-bandit-trove",
+   "name": "The Bandit Trove",
+   "tier": 1,
+   "menuName": "Bandit Trove",
+   "keyCost": "30 Dungeon Key Fragments",
+   "entrance": {
+    "x": -977,
+    "y": 62,
+    "z": 742
+   },
+   "mount": "Sir Bones",
+   "challenges": [
+    {
+     "name": "Gate lock",
+     "kind": "lock",
+     "text": "Defeat the Mad Bandit Pyromancer. It drops Magical Dust, which has to be used on the hopper to open the gate.",
+     "x": 605,
+     "y": 58,
+     "z": -453
+    },
+    {
+     "name": "Final boss",
+     "kind": "boss",
+     "text": "Pull one of the four levers around the heel of the mainmast to spawn the boss. The boss spawns minions as it loses health.",
+     "x": 519,
+     "y": 82,
+     "z": -314
+    }
+   ]
+  },
+  {
+   "key": "dungeon-conjurers-chapel",
+   "name": "The Conjurer's Chapel",
+   "tier": 2,
+   "menuName": "Conjurers Chapel",
+   "keyCost": "30 Dungeon Key Fragments",
+   "entrance": {
+    "x": -1076,
+    "y": 72,
+    "z": 1001
+   },
+   "mount": "Mittens",
+   "challenges": [
+    {
+     "name": "Six buttons",
+     "kind": "puzzle",
+     "text": "Press all six buttons to continue to the next chapel's gates.",
+     "x": 250,
+     "y": 5,
+     "z": 113,
+     "spotName": "Button 1",
+     "points": [
+      {
+       "name": "Button 2",
+       "x": 236,
+       "y": 9,
+       "z": 135
+      },
+      {
+       "name": "Button 3",
+       "x": 285,
+       "y": 15,
+       "z": 113
+      },
+      {
+       "name": "Button 4",
+       "x": 299,
+       "y": 23,
+       "z": 72
+      },
+      {
+       "name": "Button 5",
+       "x": 330,
+       "y": 21,
+       "z": 138
+      },
+      {
+       "name": "Button 6",
+       "x": 328,
+       "y": 14,
+       "z": 113
+      }
+     ]
+    },
+    {
+     "name": "Sanctuary locks",
+     "kind": "lock",
+     "text": "Kill all the mobs in the sanctuary to get the Crimson Sigil and the Human Skull, and feed each one to its hopper (one lock for each item).",
+     "x": 96,
+     "y": 10,
+     "z": 66,
+     "spotName": "Lock 1",
+     "points": [
+      {
+       "name": "Lock 2",
+       "x": 96,
+       "y": 10,
+       "z": 63
+      }
+     ]
+    },
+    {
+     "name": "Chandeliers",
+     "kind": "puzzle",
+     "text": "Avoid being struck by the chandeliers. After the last chandelier has fallen, stairs appear.",
+     "x": 23,
+     "y": 3,
+     "z": 70
+    },
+    {
+     "name": "Boss gates",
+     "kind": "gate",
+     "text": "Kill the two elites that guard the boss room to open the gates.",
+     "x": 425,
+     "y": 49,
+     "z": 113
+    },
+    {
+     "name": "Lady Rihker",
+     "kind": "boss",
+     "text": "Lady Rihker (Rihker, The Lady of Blood) fights in three phases.",
+     "x": 471,
+     "y": 21,
+     "z": 110,
+     "spotName": "Phase 1",
+     "points": [
+      {
+       "name": "Phase 2",
+       "x": 471,
+       "y": 22,
+       "z": 113
+      },
+      {
+       "name": "Phase 3",
+       "x": 471,
+       "y": 21,
+       "z": 116
+      }
+     ],
+     "phases": [
+      "Lady Rihker spawns mobs as you fight her. At 60% health she goes into phase 2.",
+      "Avoid the circling flames and kill the 4 blazes as they spawn.",
+      "Lady Rihker spawns mobs as you fight her until she dies."
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dungeon-varenglade",
+   "name": "Varenglade",
+   "tier": 3,
+   "menuName": "Varenglade",
+   "keyCost": "30 Dungeon Key Fragments",
+   "entrance": {
+    "x": -818,
+    "y": 58,
+    "z": 1400
+   },
+   "mount": "Slimey Joe",
+   "challenges": [
+    {
+     "name": "Mystical Keys and gate locks",
+     "kind": "lock",
+     "text": "Kill the warden to get the 4 Mystical Keys. Place one Mystical Key into each of the four hoppers (the gate locks) to blast the walls of Varenglade.",
+     "x": 512,
+     "y": 39,
+     "z": 158,
+     "spotName": "Mystical Keys",
+     "points": [
+      {
+       "name": "Gate Lock 1",
+       "x": 535,
+       "y": 39,
+       "z": 135
+      },
+      {
+       "name": "Gate Lock 2",
+       "x": 535,
+       "y": 39,
+       "z": 180
+      },
+      {
+       "name": "Gate Lock 3",
+       "x": 489,
+       "y": 39,
+       "z": 181
+      },
+      {
+       "name": "Gate Lock 4",
+       "x": 489,
+       "y": 39,
+       "z": 134
+      }
+     ]
+    },
+    {
+     "name": "Three riddles",
+     "kind": "puzzle",
+     "text": "Three puzzles side by side, each with a fixed answer.",
+     "x": 225,
+     "y": 43,
+     "z": 132,
+     "spotName": "Puzzle 1",
+     "points": [
+      {
+       "name": "Puzzle 2",
+       "x": 233,
+       "y": 43,
+       "z": 132
+      },
+      {
+       "name": "Puzzle 3",
+       "x": 241,
+       "y": 43,
+       "z": 132
+      }
+     ],
+     "bullets": [
+      "Puzzle 1: the answer is Ice.",
+      "Puzzle 2: the answer is 6.",
+      "Puzzle 3: the answer is 4."
+     ]
+    },
+    {
+     "name": "The Priest",
+     "kind": "boss",
+     "text": "While the priest is alive he heals all mobs for 10% of their max health. When he dies he heals all mobs one last time, for 30% of their max health.",
+     "x": 102,
+     "y": 22,
+     "z": 150
+    },
+    {
+     "name": "Burick",
+     "kind": "boss",
+     "text": "Burick fights in five phases.",
+     "x": 118,
+     "y": 22,
+     "z": 150,
+     "spotName": "Burick Phase 1",
+     "points": [
+      {
+       "name": "Burick Phase 2",
+       "x": 120,
+       "y": 22,
+       "z": 150
+      },
+      {
+       "name": "Burick Phase 3",
+       "x": 122,
+       "y": 22,
+       "z": 150
+      },
+      {
+       "name": "Burick Phase 4",
+       "x": 124,
+       "y": 22,
+       "z": 150
+      },
+      {
+       "name": "Burick Phase 5",
+       "x": 126,
+       "y": 22,
+       "z": 150
+      }
+     ],
+     "phases": [
+      "The starting phase, until he reaches 50% health.",
+      "At 50% health Burick becomes a ghost and spawns minions. While they are alive he cannot be interacted with.",
+      "When he reaches 10% health he heals back to full health. When he reaches 50% health he switches phase.",
+      "The last transient phase: Burick becomes a ghost again and cannot be interacted with until all minions die.",
+      "When Burick reaches 10% health he gains 2x damage and 80% armor until he dies."
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dungeon-infernal-abyss",
+   "name": "The Infernal Abyss",
+   "tier": 4,
+   "menuName": "Infernal Abyss",
+   "keyCost": "30 Dungeon Key Fragments",
+   "entrance": {
+    "x": -295,
+    "y": -21,
+    "z": -475
+   },
+   "mount": "Sam the Spider",
+   "challenges": [
+    {
+     "name": "Annihilator and Door 1",
+     "kind": "lock",
+     "text": "Kill the Annihilator to obtain Doorkey 1, then use Doorkey 1 to open Door 1.",
+     "x": -208,
+     "y": 116,
+     "z": 691,
+     "spotName": "Doorkey 1",
+     "points": [
+      {
+       "name": "Door 1",
+       "x": 4,
+       "y": 120,
+       "z": 754
+      }
+     ]
+    },
+    {
+     "name": "Devastator and Door 2",
+     "kind": "lock",
+     "text": "Kill the Devastator to obtain Doorkey 2, then use Doorkey 2 to open Door 2.",
+     "x": 75,
+     "y": 116,
+     "z": 638,
+     "spotName": "Doorkey 2",
+     "points": [
+      {
+       "name": "Door 2",
+       "x": -74,
+       "y": 116,
+       "z": 752
+      }
+     ]
+    },
+    {
+     "name": "Abyssal Ice Lord",
+     "kind": "boss",
+     "text": "Kill the Abyssal Ice Lord to obtain the Heart of Ice.",
+     "x": 0,
+     "y": 129,
+     "z": 696
+    },
+    {
+     "name": "Abyssal Fire Lord",
+     "kind": "boss",
+     "text": "Kill the Abyssal Fire Lord to obtain the Heart of Fire.",
+     "x": -111,
+     "y": 129,
+     "z": 697
+    },
+    {
+     "name": "Heart of Ice and Fire",
+     "kind": "lock",
+     "text": "Place the Heart of Ice and the Heart of Fire into the hoppers to start the last boss encounter.",
+     "x": -55,
+     "y": 0,
+     "z": 660
+    },
+    {
+     "name": "Dayner",
+     "kind": "boss",
+     "text": "The final fight has two parts.",
+     "x": -62,
+     "y": 0,
+     "z": 660,
+     "spotName": "Pre-Boss Phase",
+     "points": [
+      {
+       "name": "Dayner Phase",
+       "x": -49,
+       "y": 0,
+       "z": 660
+      }
+     ],
+     "phases": [
+      "You enter a room of minions and Abyssal Lord Guards. One guard spawns per party member when you enter (3 players face 3, 5 players face 5), and never fewer than 2. When the last guard dies, Dayner jumps off his ghast.",
+      "Dayner leaves lava where he walks and spawns swaths of slimes as the fight goes on. When he reaches 10% health he becomes enraged and deals 50% more damage."
+     ]
+    }
+   ]
+  },
+  {
+   "key": "dungeon-towers-of-the-crystalline-void",
+   "name": "Towers of the Crystalline Void",
+   "tier": 5,
+   "menuName": "Crystal Void",
+   "keyCost": "30 Dungeon Key Fragments",
+   "entrance": {
+    "x": 938,
+    "y": 42,
+    "z": 1054
+   },
+   "mount": "Void Anomaly",
+   "challenges": [
+    {
+     "name": "Wool puzzle",
+     "kind": "puzzle",
+     "text": "Use the wool to teleport and flick all the levers to open the gate.",
+     "x": 228,
+     "y": 52,
+     "z": 509,
+     "spotName": "Wool Puzzle",
+     "points": [
+      {
+       "name": "Lever 1",
+       "x": 217,
+       "y": 54,
+       "z": 528
+      },
+      {
+       "name": "Lever 2",
+       "x": 222,
+       "y": 76,
+       "z": 526
+      },
+      {
+       "name": "Lever 3",
+       "x": 213,
+       "y": 76,
+       "z": 516
+      }
+     ]
+    },
+    {
+     "name": "Elytra puzzles",
+     "kind": "puzzle",
+     "text": "Elytra courses. Failing one sends you back to the start of the course; with the Flight Master modifier it kills you instead.",
+     "x": 211,
+     "y": 55,
+     "z": 326,
+     "source": "poi+modifiers"
+    },
+    {
+     "name": "Blue puzzle",
+     "kind": "puzzle",
+     "text": "Push the shulkers into the holes to complete the puzzles and obtain a Key of Apathy.",
+     "x": 70,
+     "y": 58,
+     "z": 74
+    },
+    {
+     "name": "Red puzzle",
+     "kind": "puzzle",
+     "text": "Watch in what sequence the pillars light up. After they stop, hit them in the same order until the puzzle completes, to obtain a Key of Apathy.",
+     "x": 419,
+     "y": 100,
+     "z": 73
+    },
+    {
+     "name": "Lever puzzle",
+     "kind": "puzzle",
+     "text": "All levers must be facing down to open the door.",
+     "x": 163,
+     "y": 53,
+     "z": 495
+    },
+    {
+     "name": "Green puzzle",
+     "kind": "puzzle",
+     "text": "Match the pattern on the screen to obtain a Key of Apathy.",
+     "x": 321,
+     "y": 55,
+     "z": 661
+    },
+    {
+     "name": "Redstone puzzle",
+     "kind": "puzzle",
+     "text": "Flip the redstone to pass the signal, with the redstone repeaters, from the observers into the beacon.",
+     "x": 179,
+     "y": 53,
+     "z": 471
+    },
+    {
+     "name": "End crystal puzzle",
+     "kind": "puzzle",
+     "text": "Complete the push-the-block and redstone signal puzzles.",
+     "x": 191,
+     "y": 76,
+     "z": 900
+    },
+    {
+     "name": "Harbinger of Chaos",
+     "kind": "boss",
+     "text": "Abilities and mechanics of the Harbinger of Chaos.",
+     "x": 213,
+     "y": 70,
+     "z": 141,
+     "bullets": [
+      "Soul Reap: the boss now and then spawns Glacial Skeletons. Kill them in time, or they explode and heal him.",
+      "Draining Cleave: he cleaves all around himself and covers most of the arena. Only one pie-shaped slice is safe; stand in it.",
+      "Portals glow and spawn minions. Shoot them down with a crossbow, or they keep spawning mobs."
+     ],
+     "source": "poi+modifiers"
+    },
+    {
+     "name": "Harbinger of Carnage",
+     "kind": "boss",
+     "text": "Abilities and mechanics of the Harbinger of Carnage.",
+     "x": 500,
+     "y": 123,
+     "z": 901,
+     "bullets": [
+      "Minion portals.",
+      "Cyclone: rotating axes lock onto one player. That player has to stand still so no one on the edge of the circle is hit.",
+      "Cyclone Throw: he drops the cyclone axes where his target was last standing.",
+      "Berserk: he picks a player, charges them again and again and hits twice as hard. If that player stands still he swings at normal speed; if they keep moving they are hit constantly.",
+      "Leap Slam: if a player hits him from far away, he jumps to a player."
+     ],
+     "source": "poi+modifiers"
+    },
+    {
+     "name": "The Void Watcher",
+     "kind": "boss",
+     "text": "Fight him with a ranged weapon.",
+     "x": 202,
+     "y": 0,
+     "z": 495,
+     "bullets": [
+      "Void Rats: every hit on him spawns rats that cover the floor in purple blocks. Standing on them gives you Blindness and Wither. Melee hits spawn proportionally more rats.",
+      "Void Gaze (every 5 seconds): he charges a gaze that cuts the arena into four equal squares, and only one of them is safe. Anyone outside it is blinded and withered and loses a percentage of their health for a few seconds.",
+      "Healing: at 75%, 50% and 25% health he starts healing himself. Press the buttons at all four end crystal corners to stop it."
+     ],
+     "source": "poi+modifiers"
+    },
+    {
+     "name": "Atzeil, The Crystal King",
+     "kind": "boss",
+     "text": "The final boss has all the mechanics of the previous bosses, plus crystal encapsulation.",
+     "x": 551,
+     "y": 0,
+     "z": 494,
+     "bullets": [
+      "Cyclone, as the Harbinger of Carnage.",
+      "Leap Slam, which leaves scorched ground.",
+      "Soul Reap, with explosions.",
+      "Draining Cleave, as the Harbinger of Chaos: only one slice of the arena is safe.",
+      "At 50% health the Crystal King spawns reflections of himself.",
+      "Imprison (crystal encapsulation), every 60 seconds and with beacons: a player is encased in a crystal. Another player has to break the crystal, otherwise the encased player's HP is siphoned."
+     ],
+     "source": "poi+modifiers"
+    }
+   ]
+  }
+ ],
+ "modifiers": {
+  "price": "1 Dungeon Key Fragment",
+  "common": [
+   {
+    "name": "Minion Armor Increase",
+    "loot": 0.05,
+    "effect": "Minions' armor is increased by 20.",
+    "damage": 5,
+    "stack": 5,
+    "rarity": "Common",
+    "difficulty": "low"
+   },
+   {
+    "name": "Minion Speed Increase",
+    "loot": 0.03,
+    "effect": "Minions' movement speed is increased by 3%.",
+    "damage": 3,
+    "stack": 5,
+    "rarity": "Common",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Minion Silence Chance",
+    "loot": 0.04,
+    "effect": "Minions have a 10% chance to inflict silence.",
+    "damage": 4,
+    "stack": 3,
+    "rarity": "Common",
+    "difficulty": "medium"
+   },
+   {
+    "name": "Minion Slow Chance",
+    "loot": 0.04,
+    "effect": "Minions have a 10% additional chance to inflict slow.",
+    "damage": 4,
+    "stack": 3,
+    "rarity": "Common",
+    "difficulty": "medium"
+   },
+   {
+    "name": "Miniboss Armor Increase",
+    "loot": 0.03,
+    "effect": "Each miniboss' armor is increased by 20.",
+    "damage": 3,
+    "stack": 5,
+    "rarity": "Common",
+    "difficulty": "low"
+   },
+   {
+    "name": "Miniboss Speed Increase",
+    "loot": 0.03,
+    "effect": "Each miniboss' movement speed is increased by 3%.",
+    "damage": 3,
+    "stack": 5,
+    "rarity": "Common",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Monster Shatter Chance",
+    "loot": 0.04,
+    "effect": "Monsters have a 25% additional chance to shatter.",
+    "damage": 4,
+    "stack": 4,
+    "rarity": "Common",
+    "difficulty": "medium"
+   },
+   {
+    "name": "Monster Critical Hit Chance",
+    "loot": 0.04,
+    "effect": "Monsters have a 25% additional chance to critically hit.",
+    "damage": 4,
+    "stack": 4,
+    "rarity": "Common",
+    "difficulty": "medium"
+   },
+   {
+    "name": "Otherworldly Infuence",
+    "loot": 0.03,
+    "effect": "Minions have a 5% chance to summon an entity from another realm upon death.",
+    "damage": 3,
+    "stack": 5,
+    "rarity": "Uncommon",
+    "difficulty": "low"
+   },
+   {
+    "name": "Monster Whirlwind On Death",
+    "loot": 0.04,
+    "effect": "Monsters have a 25% chance to whirlwind upon death, dealing a tenth of your maximum health as damage.",
+    "damage": 4,
+    "stack": 4,
+    "rarity": "Uncommon",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Clouded Mind",
+    "loot": 0.04,
+    "effect": "Players' mana regeneration is reduced by 10%.",
+    "damage": 4,
+    "stack": 5,
+    "rarity": "Uncommon",
+    "difficulty": "low"
+   },
+   {
+    "name": "Weakened Heart",
+    "loot": 0.04,
+    "effect": "Players' health regeneration is reduced by 10%.",
+    "damage": 4,
+    "stack": 5,
+    "rarity": "Uncommon",
+    "difficulty": "low"
+   },
+   {
+    "name": "Expired Brew",
+    "loot": 0.04,
+    "effect": "Potions are 20% weaker.",
+    "damage": 4,
+    "stack": 5,
+    "rarity": "Uncommon",
+    "difficulty": "low"
+   },
+   {
+    "name": "Miniboss Bodyguards",
+    "loot": 0.06,
+    "effect": "Each miniboss will be accompanied by 4 additional bodyguards.",
+    "damage": 6,
+    "stack": 1,
+    "rarity": "Rare",
+    "difficulty": "medium"
+   },
+   {
+    "name": "Final Boss Armor Increase",
+    "loot": 0.04,
+    "effect": "The Final Boss' armor is increased by 20.",
+    "damage": 4,
+    "stack": 5,
+    "rarity": "Rare",
+    "difficulty": "low"
+   },
+   {
+    "name": "Final Boss Speed Increase",
+    "loot": 0.03,
+    "effect": "The Final Boss' movement speed is increased by 2%.",
+    "damage": 3,
+    "stack": 5,
+    "rarity": "Rare",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Monster Rarity",
+    "loot": 0.15,
+    "effect": "Monsters wear equipment 1 rarity higher. (Full rare by default)",
+    "damage": 15,
+    "stack": 2,
+    "rarity": "Rare",
+    "difficulty": "low"
+   },
+   {
+    "name": "Phalanx",
+    "loot": 0.1,
+    "effect": "Minions take no knockback.",
+    "damage": 10,
+    "stack": 1,
+    "rarity": "Rare",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Glass Cannon",
+    "loot": 0.08,
+    "effect": "Players' maximum health is 10% lower.",
+    "damage": 8,
+    "stack": 5,
+    "rarity": "Rare",
+    "difficulty": "hard"
+   },
+   {
+    "name": "Final Boss Bodyguards",
+    "loot": 0.08,
+    "effect": "The Final Boss will be accompanied by 4 additional bodyguards.",
+    "damage": 8,
+    "stack": 1,
+    "rarity": "Epic",
+    "difficulty": "low"
+   },
+   {
+    "name": "Twinned",
+    "loot": 0.08,
+    "effect": "The Final Boss is accompanied by a weaker twin.",
+    "damage": 8,
+    "stack": 1,
+    "rarity": "Epic",
+    "difficulty": "low"
+   },
+   {
+    "name": "One For All",
+    "loot": 0.15,
+    "effect": "When one player dies, everyone dies.",
+    "damage": 15,
+    "stack": 1,
+    "rarity": "Epic",
+    "difficulty": "low"
+   },
+   {
+    "name": "Rejuvenation",
+    "loot": 0.06,
+    "effect": "Monsters heal 1% of their maximum health per second while not in combat.",
+    "damage": 6,
+    "stack": 5,
+    "rarity": "Epic",
+    "difficulty": "medium"
+   }
+  ],
+  "t5": [
+   {
+    "name": "Flight Master",
+    "loot": 0.15,
+    "effect": "Failing an elytra course results in death.",
+    "damage": 15,
+    "stack": 1,
+    "rarity": "Epic",
+    "difficulty": "medium",
+    "boss": "Elytra puzzles"
+   },
+   {
+    "name": "Frozen Army",
+    "loot": 0.05,
+    "effect": "The Harbinger of Chaos' Soul Reap spawns twice the number of Glacial Skeletons.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Harbinger of Chaos"
+   },
+   {
+    "name": "Empowered Cleave",
+    "loot": 0.05,
+    "effect": "The Harbinger of Chaos' Draining Cleave deals double damage.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Harbinger of Chaos"
+   },
+   {
+    "name": "Overwhelm",
+    "loot": 0.05,
+    "effect": "The Harbinger of Carnage's Cyclone has twice the number of axes, and Cyclone Throw deals 30% more damage.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Harbinger of Carnage"
+   },
+   {
+    "name": "Rage",
+    "loot": 0.05,
+    "effect": "The Harbinger of Carnage's Berserk lasts twice as long.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Harbinger of Carnage"
+   },
+   {
+    "name": "Impact",
+    "loot": 0.05,
+    "effect": "The Harbinger of Carnage's Leap Slam radius is increased by 1 block.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Harbinger of Carnage"
+   },
+   {
+    "name": "Voidspawn",
+    "loot": 0.08,
+    "effect": "The Void Watcher spawns twice as many Void Rats.",
+    "damage": 8,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "The Void Watcher"
+   },
+   {
+    "name": "Rapid Gaze",
+    "loot": 0.05,
+    "effect": "The Void Watcher's Void Gaze activates 50% faster (5s -> 3.3s).",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "The Void Watcher"
+   },
+   {
+    "name": "Typhoon",
+    "loot": 0.05,
+    "effect": "The Crystal King's Cyclone has an extra ring.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Linger",
+    "loot": 0.05,
+    "effect": "The Crystal King's Leap Slam leaves scorched ground for three times as long.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "medium",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Glacial Expansion",
+    "loot": 0.05,
+    "effect": "The Crystal King's Soul Reap explosions trigger 10 seconds faster and have double the area of effect.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Enhanced Cleave",
+    "loot": 0.05,
+    "effect": "The Crystal King's Draining Cleave has a 50% increased area of effect.",
+    "damage": 5,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Split",
+    "loot": 0.08,
+    "effect": "The Crystal King spawns four additional reflections at 50% HP.",
+    "damage": 8,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Imprisonment",
+    "loot": 0.06,
+    "effect": "The Crystal King's Imprison triggers 50% more often (60s -> 40s).",
+    "damage": 6,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   },
+   {
+    "name": "Reinforcement",
+    "loot": 0.06,
+    "effect": "The Crystal King's Imprison beacons have triple the health.",
+    "damage": 6,
+    "stack": 1,
+    "rarity": "Legendary",
+    "difficulty": "low",
+    "boss": "Atzeil, The Crystal King"
+   }
+  ]
+ }
+}

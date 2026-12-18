@@ -1,0 +1,134 @@
+package com.drtheory.companion.feature.hud;
+
+import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.Tier;
+import com.drtheory.companion.platform.item.DrItem;
+import com.drtheory.companion.platform.item.DrTags;
+import com.drtheory.companion.platform.text.Legacy;
+import com.drtheory.companion.ui.Theme;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantment;
+
+/**
+ * Top-left card for the item in your main hand when it is a weapon (WEAPON, CROSSBOW, …) or a profession tool (PICKAXE,
+ * FISHING_ROD): icon with rarity glow, name, DR enchant (+N), tier / rarity / level, durability, then its stats in the
+ * game's own format (lore lines) and vanilla enchantments (e.g. a pickaxe's Efficiency).
+ */
+public final class WeaponHud {
+
+    private static final Pattern RARITY_LEVEL_LINE =
+            Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Unique).*\\[Lv \\d+\\].*$");
+
+    private static final Set<String> TYPES = Set.of(
+            "WEAPON",
+            "CROSSBOW",
+            "STAFF",
+            "POLEARM",
+            "SWORD",
+            "AXE",
+            "OFFHAND",
+            "PICKAXE",
+            "FISHING_ROD",
+            "FISHING_SPEAR");
+    /** Widest the card gets; narrower when its text is shorter (no empty space). */
+    private static final int MAX_W = 170;
+
+    private static final float NAME_S = 0.75F, TXT_S = 0.6F;
+
+    public static void render(GuiGraphicsExtractor g, DeltaTracker dt) {
+        Minecraft mc = Minecraft.getInstance();
+        Player p = mc.player;
+        if (!Settings.WEAPON_HUD.get() || p == null || p.isSpectator() || HudPos.hiddenByScreen(mc)) return;
+        ItemStack st = p.getMainHandItem();
+        String type = DrItem.str(st, DrTags.TYPE);
+        if (st.isEmpty() || type == null || !TYPES.contains(type) || "OFFHAND".equals(type)) {
+            if (HudPos.editing()) HudPos.bounds("weapon", 6, 6, 120, 40);
+            return;
+        }
+        List<String> lines = new ArrayList<>();
+        int tier = DrItem.num(st, DrTags.TIER, 0),
+                level = DrItem.num(st, DrTags.LEVEL, 0),
+                ench = DrItem.num(st, DrTags.ENCHANT_LEVEL, 0);
+        String rarity = DrItem.rarity(st);
+        StringBuilder sub = new StringBuilder();
+        if (tier > 0)
+            sub.append('§')
+                    .append(Theme.tierCode(Tier.of(tier)))
+                    .append("T")
+                    .append(tier)
+                    .append(' ');
+        if (rarity != null)
+            sub.append('§')
+                    .append(Rarity.codeOf(rarity))
+                    .append(Rarity.displayOf(rarity))
+                    .append(' ');
+        if (level > 0) sub.append("§7Lv ").append(level).append(' ');
+        float d = DrItem.durability(st);
+        if (d >= 0)
+            sub.append(d > 0.5F ? "§a" : d > 0.2F ? "§e" : "§c")
+                    .append(Math.round(d * 100))
+                    .append("%");
+        // Stats exactly as the tooltip shows them, without the closing rarity line and the profession XP / level rows.
+        ItemLore lore = st.get(DataComponents.LORE);
+        if (lore != null) {
+            for (Component c : lore.lines()) {
+                String clean = c.getString().trim();
+                if (clean.isEmpty() || clean.startsWith("Level:") || clean.startsWith("XP:")) continue;
+                if (RARITY_LEVEL_LINE.matcher(clean).matches()) continue;
+                lines.add(Legacy.of(c));
+            }
+        }
+        // Vanilla enchantments (a pickaxe's Efficiency etc.).
+        for (Holder<Enchantment> h : st.getEnchantments().keySet()) {
+            lines.add("§d"
+                    + Enchantment.getFullname(h, st.getEnchantments().getLevel(h))
+                            .getString());
+        }
+        // Wrap long lore lines to the card (they ran past it), then size the card to its widest line.
+        String name = Legacy.of(st.getHoverName()) + (ench > 0 ? " §b+" + ench : "");
+        int textMax = (int) ((MAX_W - 12) / TXT_S);
+        List<String> wrapped = new ArrayList<>();
+        for (String l : lines) wrapped.addAll(StatPanel.wrap(mc.font, l, textMax));
+        // Name / sub line start at x + 25; keep 4 px after the longest one (the name was cut a few px short).
+        int content = Math.max((int) Math.ceil(mc.font.width(name) * NAME_S), (int)
+                        Math.ceil(mc.font.width(sub.toString().trim()) * TXT_S))
+                + 25
+                + 4;
+        for (String l : wrapped) content = Math.max(content, (int) Math.ceil(mc.font.width(l) * TXT_S) + 10);
+        int W = Math.min(MAX_W, content);
+        int lineH = 7, h = 22 + wrapped.size() * lineH + 3, x = 6, y = 6;
+        HudPos.push(g, "weapon");
+        g.fill(x, y, x + W, y + h, 0x70101318);
+        g.fill(x, y, x + 2, y + h, rarity != null ? 0xFF000000 | Theme.rarity(Rarity.parse(rarity)) : 0xFF94A3B8);
+        SlotOverlay.drawSized(g, st, x + 5, y + 3, 16);
+        g.item(st, x + 5, y + 3);
+        EnergyHud.label(
+                g,
+                mc.font,
+                mc.font.plainSubstrByWidth(name, (int) Math.floor((W - 27) / NAME_S)),
+                x + 25,
+                y + 4,
+                NAME_S,
+                false);
+        EnergyHud.label(g, mc.font, sub.toString().trim(), x + 25, y + 13, TXT_S, false);
+        for (int i = 0; i < wrapped.size(); i++)
+            EnergyHud.label(g, mc.font, wrapped.get(i), x + 6, y + 23 + i * lineH, TXT_S, false);
+        HudPos.pop(g);
+        HudPos.bounds("weapon", x, y, W, h);
+    }
+
+    private WeaponHud() {}
+}

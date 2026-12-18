@@ -1,0 +1,53 @@
+// DRT (Dungeon Realms Theory) Companion for Minecraft 26.3 — Fabric, client only.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version '8.12.0'
+}
+
+base {
+	archivesName = 'drt-companion'
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Nullness annotations (@NullMarked) are compile-time only; not shipped.
+	compileOnly "org.jspecify:jspecify:1.0.0"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	it.options.compilerArgs << "-Xlint:deprecation"
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+loom {
+	runs {
+		client {
+			jvmArguments.add("-Ddrt.selftest=true")
+		}
+	}
+}
+
+// Formatting: ./gradlew spotlessApply formats; spotlessCheck runs in `check`, so `build` fails on unformatted code.
+spotless {
+	java {
+		target 'src/main/java/**/*.java'
+		palantirJavaFormat('2.103.0').style('PALANTIR') // palantir-java-format wraps at 120 columns
+		removeUnusedImports()
+	}
+}

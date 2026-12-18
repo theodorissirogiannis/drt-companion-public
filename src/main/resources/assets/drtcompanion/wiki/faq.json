@@ -1,0 +1,413 @@
+{
+ "title": "Frequent questions",
+ "subtitle": "Quick answers to common questions about Dungeon Realms Theory",
+ "sections": [
+  {
+   "name": "Spawning & Bosses",
+   "questions": [
+    {
+     "q": "How do I spawn Named Elites?",
+     "a": [
+      "Players have a personal spawn counter that syncs to their player data and persists between shards.",
+      "Every player is guaranteed a personal spawn every 100 kills."
+     ]
+    },
+    {
+     "q": "How are mob respawn timers affected by players in the territory?",
+     "a": [
+      "Respawn timers are dynamic and speed up as more players enter the same territory.",
+      "Base speed (1.0x) applies when only 1 player is present.",
+      "Each additional player increases the respawn speed by 0.5x (e.g., 3 players = 2.0x speed, 5 players = 3.0x speed).",
+      "The multiplier scales up to a maximum of 4.5x speed when 8 or more players are in the territory."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Upgrading & Loot",
+   "questions": [
+    {
+     "q": "What are the Enchantment success rates and limits?",
+     "a": [
+      "Success rates: +1 to +3 (100%), +4 (75%), +5 (60%), +6 (50%), +7 (45%), +8 (40%).",
+      "Standard enchanting caps at +8. Reaching +9 is only possible via the use of a Chaos Orb."
+     ]
+    },
+    {
+     "q": "How do Altars work and what are the success rates?",
+     "a": [
+      "Altars upgrade items up to Epic.",
+      "You must place the item you wish to upgrade in the center node to start.",
+      "You can place up to 3 additional items in the outer nodes to increase your chances, up to a 100% success rate.",
+      "Upon a successful upgrade, the center item is upgraded while retaining all its modifiers, enchants, and augments.",
+      "A successful ritual also sets the item's level to the average of the inputs, repairs the item, and applies an Orb of Reforging.",
+      "Shields and armor can be used together in altars."
+     ]
+    },
+    {
+     "q": "How does the gear drop system work?",
+     "a": [
+      "Every drop is fully randomized based on a specific weight.",
+      "Gear drops are 30% melee weapons, 10% crossbows and 60% armor (15% for each armor piece).",
+      "Stat modifier limits are capped based on rarity: Common=3, Uncommon=3, Rare=4, Epic=4, and Legendary=5. Using a Chaos Orb can add +1 to the limit (e.g. Common can reach 4, Rare 5, Legendary 6)."
+     ]
+    },
+    {
+     "q": "How many augments can I get based on Armorsmith or Weaponsmith level?",
+     "a": [
+      "Level 1: Max uncommon with up to 2 augments.",
+      "Level 2: Max rare with up to 2 augments.",
+      "Level 3: Max epic with up to 2 augments.",
+      "Level 4: Max legendary with up to 2 augments.",
+      "Level 5: Max legendary with up to 4 augments."
+     ]
+    },
+    {
+     "q": "What are Loot Slimes and what do they drop?",
+     "a": [
+      "Loot slimes can spawn from killing monsters.",
+      "They drop enchanted rare, epic, legendary or mythic gear at +4.",
+      "They drop special tier-matched orbs, including the Orb of Augmentation, Nullification, Chaos, and Duplication.",
+      "Dungeon mythics cannot drop from loot slimes."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Augmenting",
+   "questions": [
+    {
+     "q": "What does one augment roll do?",
+     "a": [
+      "Each roll at the Weaponsmith or Armorsmith re-rolls the item's augments: 1 to 4 of its bonus stats get an augment, never the base DMG, HP or ARMOR.",
+      "A roll lands at most 4 augments. Items with 5 or 6 bonus stats can still be augmented, but only 4 of their stats at a time.",
+      "The augments go to different bonus stats, each one equally likely.",
+      "A Mythic item rolls only Mythic augments.",
+      "Full Legendary augments on all 5 stats are not possible at the smith; they only come from the Fated Tablet Unrivaled Power (Maximum Legendary Augmented Modifiers)."
+     ]
+    },
+    {
+     "q": "How likely is each augment rarity?",
+     "a": [
+      "Each augment's rarity is rolled on its own, from our runs (52,000+ rolls):",
+      "Common 50%, Uncommon 20%, Rare 15%, Epic 10%, Legendary 5%.",
+      "The split is the same whether a roll lands 1, 2 or 3 augments."
+     ]
+    },
+    {
+     "q": "How many augments does a roll land?",
+     "a": [
+      "1 augment 75%, 2 augments 20%, 3 augments 4%, 4 augments 1%.",
+      "This is the same for any item; a roll never lands more than 4 augments, and an item with fewer bonus stats cannot land more augments than it has stats.",
+      "On a Mythic item these are also the chances of Mythic ×1, ×2, ×3 and ×4."
+     ]
+    },
+    {
+     "q": "How do I work out the chance of a specific roll?",
+     "a": [
+      "Multiply three parts: how many augments land, whether they land on the stats you want, and their rarities.",
+      "Landing: with n bonus stats and m wanted stats, a roll of k augments covers all m with C(n−m, k−m) / C(n, k). Add that up over k, weighted 75/20/4/1%.",
+      "Rarity: each wanted stat needs its rarity or better. Legendary is 5%, Epic or better 15%, Rare or better 30%, Uncommon or better 50%. Multiply them together.",
+      "Example: 3 wanted stats out of 4, two Legendary and one Rare or better. Landing is 4% × 1/4 + 1% × 1 = 2%. Rarities are 5% × 5% × 30% = 0.075%. Total ≈ 0.0015% per roll, about 1 in 66,700.",
+      "Rolls to a hit follow a geometric distribution: about 1/P rolls on average, and ln(0.1) / ln(1 − P) rolls for a 90% chance.",
+      "The DRT Companion augment odds box beside the smith does this for your sets, including the chance of meeting any one of several sets."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "PvP & Alignment",
+   "questions": [
+    {
+     "q": "What are the differences between Alignments (Lawful, Neutral, Chaotic)?",
+     "a": [
+      "Alignments are semi-permanent settings managed via the /pvp command inside safe-zones.",
+      "Lawful: Cannot engage in open-world PvP and cannot access Chaotic or War zones.",
+      "Neutral: Flagged for PvP outside of safe zones and receives a passive 10% bonus to item find, gem yield, and village resources.",
+      "Chaotic: Flagged for PvP, but drops a piece of equipment upon dying to another Chaotic player. Chaotic players receive a 20% passive bonus to item find, gems, and resources, which increases to 30% inside Warzones."
+     ]
+    },
+    {
+     "q": "What is the Disarray mechanic in open-world PvP?",
+     "a": [
+      "While PvP-tagged in the open world, groups larger than 5 receive a new debuff called Disarray.",
+      "Being within 100 blocks of more than 4 allies applies 1 stack of Disarray for each extra ally. Allies are players in your guild or party.",
+      "Each stack reduces outgoing damage and incoming healing effectiveness.",
+      "Disarray scales as follows: 1–5 allies = 0 stacks / 100% power; 10 allies = 5 stacks / 50% power; 15 allies = 10 stacks / 33% power; 20 allies = 15 stacks / 25% power."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Stats & Progression",
+   "questions": [
+    {
+     "q": "How much Energy does each weapon swing cost per Tier?",
+     "a": [
+      "Sword: T1 (12.0), T2 (14.4), T3 (16.8), T4 (19.2), T5 (21.6)",
+      "Scythe: T1 (12.6), T2 (15.12), T3 (17.64), T4 (20.16), T5 (22.68)",
+      "Axe: T1 (13.2), T2 (15.84), T3 (18.48), T4 (21.12), T5 (23.76)",
+      "Mace: T1 (13.8), T2 (16.56), T3 (19.32), T4 (22.08), T5 (24.84)",
+      "Crossbow: T1 (14.4), T2 (17.28), T3 (20.16), T4 (23.04), T5 (25.92)",
+      "Sprinting costs no energy, but it slows down how fast your energy recovers."
+     ]
+    },
+    {
+     "q": "What do the main attributes (STR, DEX, INT, VIT) do?",
+     "a": [
+      "Strength: +20% Axe Damage, +5% Critical Hit Chance, +5% Block.",
+      "Dexterity: +20% Sword Damage, +35% Critical Hit Multiplier, +5% Dodge.",
+      "Intellect: +20% Scythe Damage, +16% Mana Recovery, +5% Life Steal.",
+      "Vitality: +20% Mace Damage, +6% Energy Recovery, +6% Health.",
+      "These values are the current per-1000-points scaling and represent the primary weapon and defensive bonuses for each attribute."
+     ]
+    },
+    {
+     "q": "What are the current armor stat caps?",
+     "a": [
+      "Each type of blodge is capped at 25%. Each type rolls independently, so effective total chance can still exceed 25%.",
+      "Thorns is capped at 50%. Healing is capped at 25%. Damage reduction has no cap.",
+      "Elemental Resistance is capped at 50% for its actual defensive effect and also lowers pure damage, but skills that scale from Elemental Resistance still use the total raw amount above that cap.",
+      "Caps limit direct combat effectiveness, while some passive or skill-based bonuses can continue to scale from the full reported stat value."
+     ]
+    },
+    {
+     "q": "How does mob level difference affect damage?",
+     "a": [
+      "Players lower level than mobs take increased damage and deal reduced damage.",
+      "0-3: 0% increased damage dealt, 0% reduced damage taken.",
+      "4: 12% increased damage dealt, 12% reduced damage taken.",
+      "5: 24% increased damage dealt, 24% reduced damage taken.",
+      "6: 36% increased damage dealt, 36% reduced damage taken.",
+      "7: 48% increased damage dealt, 48% reduced damage taken.",
+      "8: 60% increased damage dealt, 60% reduced damage taken.",
+      "9: 72% increased damage dealt, 72% reduced damage taken.",
+      "10: 84% increased damage dealt, 84% reduced damage taken.",
+      "15: 144% increased damage dealt, 144% reduced damage taken.",
+      "20: 204% increased damage dealt, 204% reduced damage taken."
+     ]
+    },
+    {
+     "q": "Is there an EXP catch-up mechanic if I start late in the wipe?",
+     "a": [
+      "Yes, players gain double XP while below a specific level threshold.",
+      "This threshold scales dynamically, starting at level 1 at the beginning of the wipe and rising to level 90 once Tier 5 has been unlocked for a week.",
+      "This catch-up bonus stacks multiplicatively with other XP sources."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Combat & Status Effects",
+   "questions": [
+    {
+     "q": "What are status effects?",
+     "a": [
+      "Buffs and debuffs are status effects. They show in your effects list with their own names and icons (this needs the resource pack), and colored particles show who has them.",
+      "Each effect has levels. A higher level replaces a lower one and adds its strength again, opposite effects cancel each other out, and an immunity blocks an effect from every source.",
+      "Status effects add to your stats while they last, and /stats shows them."
+     ]
+    },
+    {
+     "q": "What does each status effect do (per level)?",
+     "a": [
+      "Strength / Purify: +20% / -20% DMG DEALT.",
+      "Resistance / Scorch: -20% / +15% DMG TAKEN.",
+      "Haste / Chill: +30 / -30 COOLDOWN RECOVERY, ENERGY RECOVERY and MANA RECOVERY, so they speed up or slow your crossbow, abilities and Dash. A monster's attacks, reloads, casts and ability cooldowns follow its COOLDOWN RECOVERY. They never change movement.",
+      "Speed / Slowness: +20 / -15 MOVEMENT SPEED.",
+      "Poison: Stops every heal except health and splash potions: life steal, HP regen, skill and ally heals, and bosses' own heals do nothing on a poisoned target. Overhealth already gained doesn't turn into HP while poisoned.",
+      "Shock: Knocked back twice as far, before knockback resistance. Its ELEMENTAL RESISTANCE doesn't count against elemental damage (a weakness below 0 still counts), so an elemental monster takes double elemental damage while Shocked.",
+      "Void: Enemies' chance stats against it are 4/3 as likely, up to 100%: a 30% chance becomes 40%, and 50% becomes 66.7%. Its own chance stats, and allies' on it, roll as usual.",
+      "Silence: Can't cast abilities or Dash. A cast that already started still finishes.",
+      "Large / Small: 25% bigger / smaller.",
+      "Wither: Loses 5% of max HP a second."
+     ]
+    },
+    {
+     "q": "How do DPS, DMG DEALT and DMG TAKEN work?",
+     "a": [
+      "DPS counts for abilities as well as attacks. There is no SPELL POWER stat.",
+      "DMG DEALT changes all the damage you deal, after everything else. DMG TAKEN changes the damage you take. /stats shows both.",
+      "DMG REDUCTION has no cap."
+     ]
+    },
+    {
+     "q": "What do the weapon stats do (Accuracy, Crushing, Execute, Bleeding, Cleave, Chain, Impale and Reach)?",
+     "a": [
+      "Accuracy: Chance to ignore all forms of blodge.",
+      "Crushing: Deals 1.5% increased damage for every 1% of the enemy's current health relative to their max HP, additive with other modifiers such as Critical Hit.",
+      "Execute: Deals 1.5% increased damage for every 1% of health the enemy is currently missing relative to their maximum HP, additive with other modifiers such as Critical Hit.",
+      "Bleeding: Causes enemies to receive 50% less healing from all sources except potions for 3 seconds.",
+      "Cleave: Has a 1.5x damage multiplier and applies no knockback. Each enemy hit has a 30% chance, rolled individually, to receive Slow 1 for 3 seconds.",
+      "CHAIN (crossbows and wands): 7–24% chance for a bolt that hits an enemy to bounce to the nearest target within 6 blocks, rolled again at each bounce. A bolt that hits a block stops. A wand's bolt can bounce to allies.",
+      "IMPALE (crossbows and wands): 10–36% chance for a bolt to pass through each target to the next one. A wand's bolt passes through allies too.",
+      "REACH (wands): Adds 1–6 blocks of range.",
+      "Random gear rolls CHAIN or IMPALE, never both.",
+      "SILENCING is not on any gear: only the dungeon modifier that lets minions Silence you uses it. Voidseeker rolls SLOW instead."
+     ]
+    },
+    {
+     "q": "How do elements and ailments work?",
+     "a": [
+      "There are six elements: fire, ice, poison, pure, lightning and void. LIGHTNING DMG and VOID DMG roll on melee weapons and crossbows like the other elements, and the rare Shocking and Abyssal rings add them.",
+      "The elemental damage your attacks deal fills an ailment meter on the target. When it reaches 5% of the target's max HP, the meter empties and inflicts one ailment for 8 seconds, picked by each element's share of the damage that filled it.",
+      "Fire: Scorch. Ice: Chill. Poison: Poison. Pure: Purify. Lightning: Shock. Void: Void.",
+      "A new ailment takes effect from your next hit. Spells don't fill the meter, and it empties out of combat and on death.",
+      "The meter shows as a colored line under the target's health bar.",
+      "Armor applies to elemental damage like any other damage, and ELEMENTAL RESISTANCE lowers pure damage too. ELEMENTAL RESISTANCE is capped at 50%."
+     ]
+    },
+    {
+     "q": "What are elemental monsters?",
+     "a": [
+      "Any monster can spawn elemental, 15% of the time, witches included.",
+      "They have 1.5x health and 50% elemental resistance, and deal half of each attack again as their element. Their weapons, crossbows and drops carry it.",
+      "They give twice the EXP and drops, and swirl their element's color so they stand out.",
+      "Named elites and bosses always have their set's element. Every elite has 2x health and deals 1.5x damage."
+     ]
+    },
+    {
+     "q": "How do health, overhealth and guard show?",
+     "a": [
+      "Overhealth shows as golden hearts, scaled to your max HP: each heart is 10% of it. In chat, the overhealth total of a heal is gold.",
+      "The health bar under a name shows overhealth as gold lines after the health, and guard as white lines from the left. Once health and overhealth add up to more than max HP, the bar stands for both, so it never gets longer.",
+      "Other players' exact health, overhealth and guard don't reach your client. Their health bar in combat still shows it."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Guilds",
+   "questions": [
+    {
+     "q": "How many people can be in a Guild?",
+     "a": [
+      "The initial member cap for a guild is 8 players.",
+      "You can gain +2 additional player slots per house built in your village, allowing for a maximum of 16 players if you have 4 houses."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Travel",
+   "questions": [
+    {
+     "q": "How do I unlock new Hearthstone destinations?",
+     "a": [
+      "Walk to a city: reaching another city unlocks it as a Hearthstone destination."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "World Events",
+   "questions": [
+    {
+     "q": "What are Rifts and Infernal Gateways?",
+     "a": [
+      "When killing monsters, a Mystic Realmbinder has a chance to spawn, accompanied by either a Rift Tear or an Infernal Gateway.",
+      "Rift Tears: Monsters spawned from these tears wear full rare gear, grant double score (including XP, gems, and keys), and drop rift fragments. They also drop ability artifacts at double the rate.",
+      "Rift titan trinket drops scale their maximum rarity by tier: T1 = Common–Uncommon, T2 = Common–Rare, T3 = Common–Epic, T4 = Uncommon–Legendary, T5 = Rare–Legendary.",
+      "All tiers of Rift Tears give around 30 fragments on average. Rift Tears have a 1/1000 per kill chance to spawn for every tier.",
+      "Infernal Gateways: These spawn an endless wave of underworld monsters for 20 minutes, capped at ~10–30 monsters based on nearby players. After 20 minutes, an enderman boss spawns. Gateway monsters do not drop gear; instead, their score is accumulated and dropped as a single loot item when the boss dies."
+     ]
+    },
+    {
+     "q": "What are Fated Tablets?",
+     "a": [
+      "Fated Tablets are items dropped by monsters that represent a portion of a redeemable reward, which can be claimed via an altar ritual.",
+      "You need a maximum stack size for a guaranteed reward, but partial stacks offer a proportional success rate.",
+      "The drop tables for tablets are territory-dependent to allow for target farming, and you can view these tables by speaking to Maleck near the guild village portal."
+     ]
+    },
+    {
+     "q": "How do Hot Zones work?",
+     "a": [
+      "Hot zones activate hourly per region (e.g., the entirety of Jagged Rocks) at the same time across all shards.",
+      "They only spawn in regions that have at least one territory of the highest currently unlocked tier.",
+      "While inside a Hot Zone, you receive +50% world event chance, +25% dungeon key fragments, +25% guild resources, +25% mining/fishing yield, and a 5% chance for monsters to convert to elites."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Orbs & Upgrades",
+   "questions": [
+    {
+     "q": "What kinds of Orbs exist and what do they do?",
+     "a": [
+      "Orb of Augmentation: Adds a random modifier up to the maximum limit.",
+      "Orb of Nullification: Removes a random modifier from an item.",
+      "Orb of Chaos: Has a chance to add a modifier, increase the item's level by 5 and reroll stats to max, or increase the enchant by 3. However, it has a 33% chance to destroy the item and adds a 'Chaotic' tag, preventing further orb usage.",
+      "Orb of Duplication: Creates an exact copy of an item. The copy receives a 'Duplicated' tag and cannot be duplicated again. These only drop from loot monsters and fated tablets.",
+      "Orb of Alteration: Randomly rerolls an item's modifiers. It can roll up to the maximum modifiers without needing an Orb of Augmentation, and always rolls a minimum of 1 additional modifier if the item has an imprinted modifier.",
+      "Orb of Transcendence: Raises a mythic half a rarity step and 5 levels, once, and keeps its rolls: an Epic mythic goes halfway to Legendary, and one already halfway becomes Legendary. An Orb of Chaos that transcends a mythic does the same.",
+      "Orb of Reforging: Place on equipment to randomize the values of all permanent stats. This orb will not change any of the stat types on the item.",
+      "Orb of Divinity: Place on equipment to randomize the values of all bonus stats. This orb will not change any of the stat types on the item.",
+      "Orb of Wisdom: Place on equipment to increase its level by 1."
+     ]
+    },
+    {
+     "q": "Can mythic items be imprinted or orbbed?",
+     "a": [
+      "Mythic items cannot be imprinted.",
+      "Of the orbs, only the Orb of Chaos and the Orb of Transcendence work on mythic items."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Economy & Loot",
+   "questions": [
+    {
+     "q": "How does scrapping work?",
+     "a": [
+      "Scrap values are determined strictly by rarity: Common=4, Uncommon=8, Rare=16, Epic=32, and Legendary=64.",
+      "Tier 5 items have their scrap values tripled.",
+      "You can also scrap three trinkets of the same type to receive a new trinket of a random rarity."
+     ]
+    },
+    {
+     "q": "How do Loot Chests work?",
+     "a": [
+      "Keys drop from killing nearby monsters, which then float to the chest and generate items that are drop-protected for the killer.",
+      "Chests act as visual dispensers showing colored particles: green for food, white for loot, and purple for elite items. Opening them also has a chance to spawn Loot Slimes."
+     ]
+    },
+    {
+     "q": "Where can I find Ability Artifacts?",
+     "a": [
+      "Artifacts can be obtained as drops from Rift Tear monsters, which drop ability artifacts at double their standard rate (effectively 4× overall vs normal drops)."
+     ]
+    },
+    {
+     "q": "How do I get Loot Buffs or Experience Buffs?",
+     "a": [
+      "Either by purchasing them on the Dungeon Realms Store or from winning them from Mystery Crates!"
+     ]
+    },
+    {
+     "q": "What applies to loot bonus in the game?",
+     "a": [
+      "All sources of loot bonus apply to fated tablets, clue scrolls, kill score, and mythic drops.",
+      "Sources of loot bonus include loot buffs, item find, party loot bonus, and alignment bonus."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dungeons",
+   "questions": [
+    {
+     "q": "What are the limits and scaling rules for Dungeons?",
+     "a": [
+      "The maximum group size for all instanced content, including dungeons and conquests, is 5 players.",
+      "Dungeon monster HP scales dynamically from 0.67× to 2× based on the 1–5 player count.",
+      "If you fail a dungeon attempt, dungeon key fragments are refunded proportionally to the amount of monsters remaining in the dungeon.",
+      "Orbs of Transcendence drop from high-difficulty dungeons at a rate that scales with difficulty divided by the number of players."
+     ]
+    }
+   ]
+  }
+ ]
+}

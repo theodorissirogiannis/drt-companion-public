@@ -1,0 +1,217 @@
+{
+ "_doc": "The death messages, as the owner wrote them in his notes (lines 72 to 92): text, label and condition are verbatim. 'on' is death, kill or enchant (the third successful +4 / +5 / +6 enchant or Chaos orb since the last failure, none with a protection scroll; it needs no atom). 'when' is the implemented condition: every atom must hold (empty = any death). Atoms: everyTenthDeath, at:<region or sub-region>, atPrefix:<prefix of a region or sub-region>, dungeon, rift, outpost, pvp (a player killed you), killer:<player name>, namedWeapon (the killer's weapon has a name of its own or lore), tier1Killer (a white-named mob killed you), epicDrops (epic or better gear not worn and not in slot 1), spear, pickaxe, scythe (slot 1), kills:<n> (your nth player kill in the run), victimEndsWith:<suffix>.",
+ "version": 1,
+ "messages": [
+  {
+   "line": 72,
+   "label": "Generic",
+   "text": "Zilrim defenitely balanced this",
+   "condition": null,
+   "on": "death",
+   "when": []
+  },
+  {
+   "line": 73,
+   "label": "Generic",
+   "text": "Leon wouldn't have died here",
+   "condition": "Only appears after a multiple of ten deaths",
+   "on": "death",
+   "when": [
+    "everyTenthDeath"
+   ]
+  },
+  {
+   "line": 74,
+   "label": "Primeval Forest",
+   "text": "Zaadlobs veggy testicles slapped you hard",
+   "condition": null,
+   "on": "death",
+   "when": [
+    "at:Primeval Forest"
+   ]
+  },
+  {
+   "line": 75,
+   "label": "Generic",
+   "text": "You should of stashed those good drops before Poolio doomed you",
+   "condition": "Only if you are holding epic/legendary drops before you die",
+   "on": "death",
+   "when": [
+    "epicDrops"
+   ]
+  },
+  {
+   "line": 76,
+   "label": "Generic",
+   "text": "Now you lost Mitsukis fishing spear",
+   "condition": "Only when dying with a spear on you",
+   "on": "death",
+   "when": [
+    "spear"
+   ]
+  },
+  {
+   "line": 77,
+   "label": "Generic",
+   "text": "Stop trying to buy yourself to T5 legendary like Fightland",
+   "condition": "Only when dying with a pickaxe on you",
+   "on": "death",
+   "when": [
+    "pickaxe"
+   ]
+  },
+  {
+   "line": 78,
+   "label": "Dungeon",
+   "text": "Dark wouldn't have died with 10FPS here",
+   "condition": null,
+   "on": "death",
+   "when": [
+    "dungeon"
+   ]
+  },
+  {
+   "line": 79,
+   "label": "PvP",
+   "text": "You should have viewed if Boss is online",
+   "condition": "Only while farming in Maltai",
+   "on": "death",
+   "when": [
+    "pvp",
+    "atPrefix:Maltai"
+   ]
+  },
+  {
+   "line": 80,
+   "label": "Generic",
+   "text": "Fuck you Akis and your RNG",
+   "condition": "When you get 3 successful Chaos or +4, +5, +6 without a protection scroll",
+   "on": "enchant",
+   "when": []
+  },
+  {
+   "line": 81,
+   "label": "PvP",
+   "text": "Noice Win would be proud of you",
+   "condition": "When getting 3 player kills in one run",
+   "on": "kill",
+   "when": [
+    "kills:3"
+   ]
+  },
+  {
+   "line": 82,
+   "label": "PvP",
+   "text": "Run the BR swath will come after you",
+   "condition": "If you kill a player named that ends with BR",
+   "on": "kill",
+   "when": [
+    "victimEndsWith:BR"
+   ]
+  },
+  {
+   "line": 83,
+   "label": "Rift",
+   "text": "You shouldn't mess with the CollosarGinger",
+   "condition": null,
+   "on": "death",
+   "when": [
+    "rift"
+   ]
+  },
+  {
+   "line": 84,
+   "label": "Generic",
+   "text": "Maybe you should watch a Pizzahut tutorial",
+   "condition": "Only if you die to tier 1 mobs",
+   "on": "death",
+   "when": [
+    "tier1Killer"
+   ]
+  },
+  {
+   "line": 85,
+   "label": "PvP",
+   "text": "These Ultracash pay to win players",
+   "condition": "Only if you die from a player that has a named or lored",
+   "on": "death",
+   "when": [
+    "pvp",
+    "namedWeapon"
+   ]
+  },
+  {
+   "line": 86,
+   "label": "Generic",
+   "text": "Coffees events are dope",
+   "condition": "Only if dying while using a scythe as the main weapon",
+   "on": "death",
+   "when": [
+    "scythe"
+   ]
+  },
+  {
+   "line": 87,
+   "label": "PvP",
+   "text": "Maybe you should of used an auto clicker",
+   "condition": "Only if dying in Mure",
+   "on": "death",
+   "when": [
+    "pvp",
+    "at:Mure"
+   ]
+  },
+  {
+   "line": 88,
+   "label": "Outpost",
+   "text": "Maybe Legomaniacs collection strategy was good after all",
+   "condition": null,
+   "on": "death",
+   "when": [
+    "outpost"
+   ]
+  },
+  {
+   "line": 89,
+   "label": "PvP",
+   "text": "Maybe you'll be in the next pking idiots montage",
+   "condition": "Only if you die to Aristhena",
+   "on": "death",
+   "when": [
+    "killer:Aristhena"
+   ]
+  },
+  {
+   "line": 90,
+   "label": "PvP",
+   "text": "VK vs ZL typa shit",
+   "condition": "Only if you die on Avalon Stronghold",
+   "on": "death",
+   "when": [
+    "pvp",
+    "at:Stronghold of Avalon"
+   ]
+  },
+  {
+   "line": 91,
+   "label": "PvP",
+   "text": "Chukaboo would have escaped this lad",
+   "condition": "Only if you die in Jagged Rocks",
+   "on": "death",
+   "when": [
+    "pvp",
+    "at:Jagged Rocks"
+   ]
+  },
+  {
+   "line": 92,
+   "label": "PvP",
+   "text": "Fucking Camilito",
+   "condition": "Only if you die to Camilito2009",
+   "on": "death",
+   "when": [
+    "killer:Camilito2009"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "_doc": "Region and sub-region names the owner retired or moved (plan region-dev-view). Read by RegionRenames: 'remove' names leave the paint list and the development view (their chunks, attributes, declared names and reviews); 'rename' moves a name (its chunks merge into the target; a target with no subregion makes the chunks region-only); 'regions' declares regions per map world so they are in its paint list before anything is painted. Names compare ignoring case; the area is DR's region-tab spelling (the wiki's 'Plains of Cyrene' is 'Cyrene'). Observed samples (DR's region tab) are left as recorded.",
+ "remove": [
+  {"area": "Cyrene", "subregion": "cyren"},
+  {"area": "Cyrene", "subregion": "Cyrene Plains"},
+  {"area": "Cyrene", "subregion": "East Dark Thicket"},
+  {"area": "Cyrene", "subregion": "North Cyrene Outskirts"},
+  {"area": "Cyrene", "subregion": "South Cyrene Outskirts"},
+  {"area": "Cyrene", "subregion": "Cyrene's Stronghold"},
+  {"area": "Arid Expanse", "subregion": "Roughblood Reaches"},
+  {"area": "Al Sahra", "subregion": "Sandy Outcropping"},
+  {"area": "Dead Peaks", "subregion": "Maltai"},
+  {"area": "Dead Peaks", "subregion": "Mountain Camp"},
+  {"area": "Dark Oak Forest", "subregion": "Widow's Cove"},
+  {"area": "Dreadwood Swamp", "subregion": "Dreaded Wetlands"},
+  {"area": "Dreadwood Swamp", "subregion": "Dreadwood Falls"},
+  {"area": "Dreadwood Swamp", "subregion": "Dreadwood Roots"}
+ ],
+ "rename": [
+  {"from": {"area": "Frozen North", "subregion": "Crestguard"}, "to": {"area": "Frozen North", "subregion": "Crestguard Keep"}},
+  {"from": {"area": "Cyrene", "subregion": "Cyrennica Sewers"}, "to": {"area": "Conquest", "subregion": "Cyrennica Sewers"}},
+  {"from": {"area": "Dead Peaks", "subregion": "Birch Forest"}, "to": {"area": "Birch Forest"}},
+  {"from": {"area": "Dreadwood Swamp", "subregion": "Harrison's Field Well"}, "to": {"area": "Cyrene", "subregion": "Harrison's Field Well"}},
+  {"from": {"area": "Frozen North", "subregion": "Shimerring Grotto"}, "to": {"area": "Frozen North", "subregion": "Shimmering Grotto"}}
+ ],
+ "regions": {
+  "andalucia": ["Birch Forest"],
+  "weferi-island": ["Weferi"]
+ }
+}

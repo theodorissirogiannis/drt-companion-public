@@ -1,0 +1,8 @@
+{
+  "radius": 1,
+  "andalucia": [
+    { "x": -988, "y": 50, "z": 569, "note": "drops a Writable Book (owner)" },
+    { "x": -343, "y": 42, "z": -722, "note": "drops a Writable Book (owner)" }
+  ],
+  "avalon-city": []
+}

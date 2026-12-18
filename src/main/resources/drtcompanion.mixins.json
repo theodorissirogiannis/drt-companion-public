@@ -1,0 +1,27 @@
+{
+	"required": true,
+	"package": "com.drtheory.companion.platform.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientPacketListenerMixin",
+		"ClientCommonPacketListenerMixin",
+		"CustomPayloadMixin",
+		"BossHealthOverlayAccessor",
+		"PlayerTabOverlayAccessor",
+		"TextDisplayInvoker",
+		"TextDisplayMixin",
+		"ItemDisplayInvoker",
+		"AbstractContainerScreenMixin",
+		"AbstractContainerScreenAccessor",
+		"MultiPlayerGameModeMixin",
+		"BossHealthOverlayMixin",
+		"ChatScreenMixin",
+		"ScreenMixin",
+		"ChatComponentMixin",
+		"MinecraftGlowMixin",
+		"GuiGraphicsExtractorAccessor",
+		"ClientLevelMixin",
+		"HudMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

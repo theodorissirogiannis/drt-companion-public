@@ -1,0 +1,70 @@
+DRT Companion
+Copyright (c) 2025-2026 theodorissirogiannis
+
+The source code is released under the MIT licence (see LICENSE), with the
+exceptions below. Those files are bundled in the mod's jar but are not
+covered by the MIT licence.
+
+Not an official Minecraft product. Not approved by or associated with Mojang
+or Microsoft.
+Not affiliated with or endorsed by Dungeon Realms.
+
+1. Dungeon Realms data (not MIT)
+
+The data below describes the Dungeon Realms server and is Dungeon Realms'
+work. It is included in this project with the permission of a Dungeon Realms
+administrator. It is licensed to you for use with this mod only; no other
+right is granted. If Dungeon Realms asks for any of it to be removed, it will
+be removed.
+
+  src/main/resources/assets/drtcompanion/wiki/
+      The wiki data: regions, dungeons, the guild village, the FAQ, the
+      server's tip texts (tips.json) and the stat ranges of items
+      (item_ranges.json).
+  src/main/resources/assets/drtcompanion/data/
+      Mob types, named elites, relic perks, stat names and the shop item
+      catalog.
+  src/main/resources/assets/drtcompanion/map/
+      Map data: markers, NPCs, chests, ores, spawn levels, sub-regions,
+      region ranges and names, dungeon mobs and bosses, village buildings.
+  src/main/resources/assets/drtcompanion/aliases/
+      The names the server uses for regions.
+  src/main/resources/assets/drtcompanion/patchnotes.json
+      Links to the server's patch notes.
+
+The death messages (assets/drtcompanion/death/) and the mod's own texts
+(lang/ and changelog.json) are the author's own work and are under the MIT
+licence.
+
+2. Sounds
+
+The four Effects sounds (Item Find, Gem Find, Key Find and Loot Buff) are
+public sound resources that are free to distribute:
+
+  src/main/resources/assets/drtcompanion/sounds/effects/item_find.ogg
+  src/main/resources/assets/drtcompanion/sounds/effects/gem_find.ogg
+  src/main/resources/assets/drtcompanion/sounds/effects/key_find.ogg
+  src/main/resources/assets/drtcompanion/sounds/effects/loot_buff.ogg
+
+3. Icon
+
+src/main/resources/assets/drtcompanion/icon.png is a project icon made for DRT
+Companion by its author (an AI-generated image, the author's own). It may be
+redistributed with the mod. It is not licensed for other uses.
+
+4. Minecraft
+
+Minecraft assets are not included in this repository or in the jar. The mod
+draws the game's own textures and items at runtime, from the copy of Minecraft
+you have installed. "Minecraft" is a trademark of Mojang Synergies AB.
+
+5. Fabric
+
+The mod needs Fabric Loader and Fabric API at runtime. They are separate
+downloads, not part of this repository or of the jar. Fabric API and Fabric
+Loader are licensed under the Apache License 2.0.
+
+6. Build tools
+
+The build uses Fabric Loom and Spotless as Gradle plugins. They are not
+shipped in the jar.

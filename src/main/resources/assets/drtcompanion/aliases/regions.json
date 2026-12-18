@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "_doc": "Region names the wiki spells differently from DR's region tab (what samples record): wiki name in lower case -> the tab's spelling. region_renames.json is a different file: retired, renamed and merged names for the bake script.",
+  "aliases": {
+    "plains of cyrene": "Cyrene"
+  }
+}

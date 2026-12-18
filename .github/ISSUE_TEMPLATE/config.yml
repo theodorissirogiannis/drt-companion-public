@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dungeon Realms server problems
+    url: https://www.dungeonrealms.net
+    about: Problems with the server itself (lag, bans, game bugs) are for Dungeon Realms' own support, not this mod.
+  - name: Report a security problem privately
+    url: https://github.com/theodorissirogiannis/drt-companion-public/security/advisories/new
+    about: Use GitHub's private vulnerability reporting instead of a public issue.

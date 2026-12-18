@@ -1,0 +1,379 @@
+{
+ "title": "Tips",
+ "subtitle": "The server's \">> TIP\" chat messages, collected from chat logs since December 2025",
+ "sections": [
+  {
+   "name": "Guilds & territories",
+   "tips": [
+    {
+     "text": "A guild can only capture territories up to one tier above its village's level. Upgrade your village to reach further!"
+    },
+    {
+     "text": "After an attack, a guild's territory is safe for 1.5 to 3 hours. The fewer territories the guild holds, the longer it's safe!"
+    },
+    {"text":"Build a sense of community and create a guild by speaking to the Guild Registrar in Cyrennica."},
+    {
+     "text": "Conquests run twice a day, once in EU and once in NA hours: 15-minute guild fights with strong rewards! See yours with /conquest."
+    },
+    {"text":"Deposit guild resources at the Storehouse Manager in your village!"},
+    {"text":"Don't know what a guild village building does? Search our wiki with /wiki <search>!"},
+    {
+     "text": "Joining a guild gives you access to the Guild Village, filled with tons of ways to improve your gear!"
+    },
+    {
+     "text": "Looking for a guild, or recruiting? Say lfg or recruiting in chat to post in the Guild Recruiting channel!"
+    },
+    {
+     "text": "Need gems for your guild? Capture territories: your guild earns an extra 10% of the gems monsters drop inside them!"
+    },
+    {
+     "text": "Represent your guild in the wild: buy a guild banner from the Village Merchant in your guild village!"
+    },
+    {
+     "text": "Strongholds give powerful perks to every member of the guild holding them! See who holds each one with /stronghold."
+    },
+    {
+     "text": "Tired of going solo? Join a guild! Guilds are a great way to play Dungeon Realms. If you work as a team, you can overcome huge obstacles."
+    },
+    {
+     "text": "Your guild can attack a territory every 15 minutes, and less often the more territories it holds. Check with /outpost!"
+    },
+    {
+     "text": "Conquests run once a day and are massive guild fights with strong rewards!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Don't know what a guild village building does? Do a search on our wiki! /wiki <search>!",
+     "lastSeen": "Dec 2026"
+    },
+    {"text":"Need gems for your guild? Get a group together and attack some outposts!","lastSeen":"Dec 2026"},
+    {
+     "text": "Represent your guild in the wild by purchasing a guild banner in your guild village!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Strongholds can be captured by guilds, and give significant buffs to the guild that captures them!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Territories have a two and a half hour cooldown before they can be attacked again!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "You can purchase upgrades for your mounts through the Stables in your Guild Village!",
+     "lastSeen": "Dec 2026"
+    },
+    {"text":"Your guild can attack a territory once every 30 minutes!","lastSeen":"Dec 2026"}
+   ]
+  },
+  {
+   "name": "Dungeons & elites",
+   "tips": [
+    {"text":"Completing the dungeons can earn you an exclusive look for your mount!"},
+    {
+     "text": "Dungeons need a Dungeon Key, whose lore shows where to find the entrance. They can drop rare set gear!"
+    },
+    {
+     "text": "Elite mobs are much more powerful than the average mob, and they can perform special attacks that will cause massive damage, so be alert!"
+    },
+    {
+     "text": "Elites and dungeon clears give Portal Key Shards: spend them on Protection Scrolls at a Dungeoneer or on altar rituals!"
+    },
+    {
+     "text": "Everyone in your party needs a dungeon key and the dungeon's level (10/30/50/70/90), and nobody can bring gear above its tier!"
+    },
+    {
+     "text": "Monsters drop dungeon key fragments as you fight. Trade 30 of a dungeon's fragments to a Dungeoneer for its key!"
+    },
+    {
+     "text": "Slay 100 monsters where a named elite lives to call it out, just for you. It can drop pieces of its own mythic gear!"
+    },
+    {
+     "text": "Spend key fragments at a Dungeoneer on modifiers for your key. Only the party leader's key modifiers count!"
+    },
+    {
+     "text": "To play the next tier, clear a dungeon of your current one. See what's still needed with /tierlock!"
+    },
+    {"text":"Earn dungeon key fragments by slaying monsters throughout Andalucia!","lastSeen":"Dec 2026"},
+    {
+     "text": "Entering a dungeon requires everyone in your party to be able to wear equipment of that tier!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "If you travel Andalucia enough, you will likely run into a dungeon. Dungeons have the potential to give you some rare, exclusive equipment.",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Portal Key Shards are obtained from completing dungeons, and they can be traded to a Dungeoneer for great rewards.",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Thirty Dungeon Key fragments can be turned into a key by trading them to a Dungeoneer!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "To enter a dungeon, the party leader needs to be 10 levels above what is needed to wear equipment of that dungeon's tier!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Elites drop powerful gear with fixed stats! Explore the world to find and slay them all!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Completing the dungeons can earn you an exclusive mount that doesn't cost you any gems to purchase!",
+     "lastSeen": "Oct 2026"
+    }
+   ]
+  },
+  {
+   "name": "PvP & alignment",
+   "tips": [
+    {"text":"Duel other players in safe zones by sneaking and hitting them!"},
+    {
+     "text": "Going Chaotic with /pvp gives 20% more drops where PvP is on, but dying to another Chaotic player costs a random piece of your gear!"
+    },
+    {
+     "text": "Going Neutral with /pvp gives 10% more drops where PvP is on, but exposes you to attack from other players!"
+    },
+    {"text":"Stronghold warzones give 30% more drops and gems, but only Chaotic players may enter!"},
+    {"text":"Tired of fighting other players? Go Lawful with /pvp in a safe zone and stay out of the fight!"},
+    {"text":"Duel other players in Safezones by shift+left clicking them!","lastSeen":"Dec 2026"},
+    {
+     "text": "Going Chaotic with /pvp gives you a large boost on item drops, but at a high risk of lost items on death!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Going Neutral with /pvp gives a small boost to item drops, but exposes you to attack from other players!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Warzones give strong buffs to farming, but require you to be Chaotic to enter!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Tired of fighting other players? Change your Alignment to Lawful with /pvp and stay out of the fight!",
+     "lastSeen": "Dec 2026"
+    }
+   ]
+  },
+  {
+   "name": "Trading & shops",
+   "tips": [
+    {
+     "text": "Don't be afraid to sell your items. One man's trash is another man's treasure! If you have some low tiered equipment, someone might be looking for it!"
+    },
+    {"text":"Don't toss old gear! Scrap it at the Merchant, then trade the scrap for enchants and orbs."},
+    {
+     "text": "Got something to sell? Open your inventory and right-click the Journal to place a shop in a safe zone!"
+    },
+    {"text":"Lost track of your shop? /findshop shows where it is, and /closeshop closes it safely."},
+    {"text":"Need more room in your shop? Close it, then sneak-right-click it to upgrade!"},
+    {"text":"Start a message with wts or wtb to post it in Trade chat. Hide that channel in /settings!"},
+    {
+     "text": "Trade with other players by dropping an item on them, by sneak-right-clicking them, or with /trade <name>!"
+    },
+    {"text":"Want to show off your items? \"@i@\" will show your held item in chat."},
+    {
+     "text": "Don't be afraid to sell your items-like they say: One man's trash is another man's treasure! If you have some low tiered equipment, someone might be looking for it!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Feeling lucky? Casinos are hosted by players in Cyrennica that you can gamble at! Be warned, staff will not replace any lost items!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Got something to sell? Make a shop. Sneak-right-click with your character journal in hand at the ground.",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Have a lot of items to sell, but not enough room? Sneak right click your shop with the journal in hand to upgrade!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "The economy is a huge part of Dungeon Realms. Open up a shop and sell some wares to strike it rich!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Trade with other players by dropping an item on them, by shift+right clicking them, or with the command /trade <name>!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Some of your loot may be tradable to the Merchant for useful items, so don’t be too quick to throw away your items!",
+     "lastSeen": "Dec 2026"
+    }
+   ]
+  },
+  {
+   "name": "Gear & combat",
+   "tips": [
+    {
+     "text": "Altars can be used to create items of higher rarity. Adding more items of the same rarity increases your odds of success!"
+    },
+    {
+     "text": "Buy a pickaxe from any Merchant to mine ores of its tier or lower. Trade metal ores there for scrap or gem pouches, and gemstone ores for affixes!"
+    },
+    {"text":"Personalize your items with a Name Tag or Lore Book from the store, then use /rename or /lore!"},
+    {
+     "text": "Want to repair your gear while on the road? Bring a pile of scraps with you on your next adventure!"
+    },
+    {"text":"Watch the energy meter by your crosshair! Run out and you can't attack for a few seconds."},
+    {
+     "text": "Both pickaxes and ores have tiers that associate with them; you can mine ores and obtain scraps which will repair your armor, and also make some gems in the process!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Personalize your items with the Item Lore Book or Item Name Tag items from the shop.",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Use the pickaxe from the Skill Trainer to mine ores, and trade those ores at the Merchant for scraps to repair your armor, or affixes for your gear!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Watch your experience bar! If energy is used up, you won't be able to deal damage!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Use the pickaxe from the Skill Trainer to mine ores, and trade those ores for cool items at the Merchant, such as scrap, to repair your armor, or gem pouches, to hold your gems!",
+     "lastSeen": "Oct 2026"
+    }
+   ]
+  },
+  {
+   "name": "Fishing & food",
+   "tips": [
+    {
+     "text": "Buy a fishing spear from any Merchant and throw it at fish in ponds! Cook your catch on a fire or furnace to eat it."
+    },
+    {
+     "text": "Fish swim in ponds all around Andalucia. Your spear must be at least the fish's tier to catch them!"
+    },
+    {
+     "text": "Food can give buffs to tilt the battle in your favor! Look out for buff fish, and visit your guild village's Bakery."
+    },
+    {"text":"Got spare fish? Merchants trade 5 fish of a tier for a health potion of that tier!"},
+    {
+     "text": "Food can have many buffs to tilt the battle in your favor, make sure to check them out!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "There are many spots around Andalucia where you can fish. Find a fishing spot by looking for particles above the water-be sure to have them enabled!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Looking for food? Grab a fishing rod from the Skill Trainer and get fishing! Not only will it satisfy your hunger, it'll put some extra gems in your pocket.",
+     "lastSeen": "Dec 2026"
+    }
+   ]
+  },
+  {
+   "name": "Travel & mounts",
+   "tips": [
+    {
+     "text": "Buy a mount from any Merchant and upgrade its speed and jump there. Your guild village's Stable gives it more health!"
+    },
+    {"text":"Check out the world map! Click HERE or use /map."},
+    {
+     "text": "Need to get back? Open your inventory and left-click the Hearthstone to teleport. Right-click it to pick where!"
+    },
+    {"text":"Purchase SUB+ to ride your mount as a Traveler's Mule, a Camel and more!"},
+    {"text":"Summon your mount with /mount, and pick its look with /mounts!"},
+    {"text":"Visit new towns to unlock them for your Hearthstone, then travel back any time!"},
+    {"text":"Check out our online map HERE","lastSeen":"Dec 2026"},
+    {
+     "text": "Need to get somewhere in a hurry? Find it on the Dungeon Realms map, and then get there any way you fancy- Hearthstone, Teleport Book, or a Mount from a Merchant!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Stuck? Open your inventory and click the Hearthstone in your crafting table to teleport back to safety.",
+     "lastSeen": "Dec 2026"
+    },
+    {"text":"Upgrade your mount tier by tier at any Merchant.","lastSeen":"Dec 2026"},
+    {
+     "text": "Need to get somewhere in a hurry? Find it on the Dungeon Realms map, and then get there any way you fancy- Hearthstone, Teleport Book, or a Mount from the Animal Tamer!",
+     "lastSeen": "Oct 2026"
+    },
+    {
+     "text": "Upgrade your horse by purchasing the tiered upgrades and applying them in order by tier at the Animal Tamer.",
+     "lastSeen": "Oct 2026"
+    },
+    {
+     "text": "You can purchase a Storage Mule from the Animal Tamer and have additional storage on the road!",
+     "lastSeen": "Oct 2026"
+    }
+   ]
+  },
+  {
+   "name": "Realms & storage",
+   "tips": [
+    {
+     "text": "Keep spare items in a Realm Chest from the Merchant. Gear, gems, orbs, scrap and scrolls belong in your bank!"
+    },
+    {"text":"Right-click your realm portal and open the Realm Shop to buy building blocks with gems!"},
+    {
+     "text": "You can purchase realm building blocks while inside your realm! Open the shop with left-click, and click an item to buy it with Gems!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "You can use a realm storage chest to store miscellaneous items inside your realm, but use your bank for storing important items!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "You can purchase realm building blocks while inside your realm! Open the shop with left-click, and click the item you want to purchase with right-click to use Gems, or left-click to use Realm Cash!",
+     "lastSeen": "Oct 2026"
+    }
+   ]
+  },
+  {
+   "name": "Server & community",
+   "tips": [
+    {
+     "text": "Dungeon Realms is loaded with exciting areas for you to explore, and new ones are being added all the time. Get exploring!"
+    },
+    {"text":"Found a bug? Need to report a player? Use the /report command."},
+    {"text":"Have a question? Ask in Global Chat with /gl <message>, or ask the staff team with /ask!"},
+    {"text":"Play with Faithful 32x? Use /togglefaithfulhud for Faithful-style HUD art!"},
+    {
+     "text": "Players might activate a Loot or EXP buff from the store. It boosts everyone on the shard it was started on!"
+    },
+    {"text":"Resource pack looking wrong? Click HERE to reload it."},
+    {
+     "text": "SUB gets repair-all and bank shortcuts, SUB+ adds realm flight and cosmetics, and SUB++ is SUB+ for life! HERE"
+    },
+    {"text":"Team up with /pinvite <name> and talk to your party with /p. Parties hold up to 15 players!"},
+    {"text":"To see our rules, click HERE or use /rules."},
+    {"text":"Too much chat? Use /settings to choose which messages, alerts and combat numbers you see!"},
+    {"text":"Vote daily for a mystery crate! Click HERE or use /vote."},
+    {"text":"Want to get involved with the community, or talk to a developer? Join our Discord HERE"},
+    {"text":"Want to know more about Dungeon Realms? Click HERE to visit our wiki."},
+    {
+     "text": "Your inventory's crafting grid is a menu: your profile, journal and shop, realm, mount and hearthstone are all there!"
+    },
+    {
+     "text": "Have a question? Ask in Global Chat! \"/gl <message>\", or ask the staff team with “/ask”!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Players might activate a Loot or EXP buff from the store, it helps all online players!",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Players might activate a Loot or EXP buff from the store. It boosts everyone on every shard!",
+     "lastSeen": "Dec 2026"
+    },
+    {"text":"Purchase SUB, SUB+, or SUB++ to get snazzy effects and perks.","lastSeen":"Dec 2026"},
+    {"text":"To see our rules, click HERE","lastSeen":"Dec 2026"},
+    {"text":"Unable to see the resource pack? Click HERE or use /pack!","lastSeen":"Dec 2026"},
+    {"text":"Vote daily for unbelievable rewards HERE","lastSeen":"Dec 2026"},
+    {
+     "text": "Want to know more information on Dungeon Realms? Click HERE to visit our wiki.",
+     "lastSeen": "Dec 2026"
+    },
+    {
+     "text": "Players might activate a Global Loot or Profession item from the store, it helps all online players!",
+     "lastSeen": "Oct 2026"
+    }
+   ]
+  }
+ ]
+}
