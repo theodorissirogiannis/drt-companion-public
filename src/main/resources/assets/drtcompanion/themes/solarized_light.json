@@ -1,0 +1,25 @@
+{
+  "id": "solarized_light",
+  "name": "Solarized Light",
+  "dark": false,
+  "hudPair": "nord",
+  "roles": {
+    "bg": "#E0FDF6E3",
+    "bg_popup": "#F0FDF6E3",
+    "pane": "#C0EEE8D5",
+    "field": "#FFFDF6E3",
+    "row": "#FFEEE8D5",
+    "edge": "#FF93A1A1",
+    "text": "#FF586E75",
+    "text_dim": "#FF657B83",
+    "text_faint": "#FF93A1A1",
+    "accent": "#FF268BD2",
+    "accent_text": "#FF00161C",
+    "on": "#FF859900",
+    "off": "#FFD6CFBA",
+    "success": "#FF859900",
+    "warning": "#FFB58900",
+    "danger": "#FFDC322F"
+  },
+  "tokens": {}
+}

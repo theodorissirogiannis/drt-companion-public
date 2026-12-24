@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_doc": "Relic perks (StatPanel, feature/hud): kind counted by ChatEvents.relicKind, the stats-panel label and the relic that gives it.",
+  "_doc": "Relic perks (StatPanel, hud): kind counted by ChatEvents.relicKind, the stats-panel label and the relic that gives it.",
   "perks": [
     {
       "kind": "weaponConvert",

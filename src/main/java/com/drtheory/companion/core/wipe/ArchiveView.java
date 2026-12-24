@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.wipe;
 
+import com.drtheory.companion.core.io.DataLayout;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +14,9 @@ public final class ArchiveView {
     /** One archived wipe for a list: the wipe and how many rows of the list's file it holds. */
     public record Group(Wipe wipe, int count) {}
 
-    /** {@code archive/<wipe>/<name>}. */
+    /** {@code <module>/archive/<wipe>/<name>}, the module being the owner of {@code name}. */
     public static File file(File dir, String wipeId, String name) {
-        return new File(WipeMove.archiveDir(dir, wipeId), name);
+        return DataLayout.archived(dir, wipeId, name);
     }
 
     /** The archived wipes (newest first) with their row counts of {@code kind}; empty when the data folder is unknown. */

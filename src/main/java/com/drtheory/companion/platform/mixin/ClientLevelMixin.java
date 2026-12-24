@@ -1,5 +1,6 @@
 package com.drtheory.companion.platform.mixin;
 
+import com.drtheory.companion.platform.GameHooks;
 import com.drtheory.companion.platform.input.BlockChanged;
 import com.drtheory.companion.platform.input.Inputs;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -22,6 +23,8 @@ public abstract class ClientLevelMixin {
     @Inject(method = "sendBlockUpdated", at = @At("HEAD"))
     private void drt$mapBlockChanged(
             BlockPos pos, BlockState oldState, BlockState newState, int flags, CallbackInfo ci) {
-        Inputs.dispatch(new BlockChanged((ClientLevel) (Object) this, pos, oldState, newState));
+        GameHooks.run(
+                "blockChanged",
+                () -> Inputs.dispatch(new BlockChanged((ClientLevel) (Object) this, pos, oldState, newState)));
     }
 }

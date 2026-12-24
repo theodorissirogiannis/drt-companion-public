@@ -1,32 +1,28 @@
 package com.drtheory.companion.app.menu;
 
-import static com.drtheory.companion.ui.Theme.ACCENT;
-import static com.drtheory.companion.ui.Theme.OFF;
-import static com.drtheory.companion.ui.Theme.ON;
-
+import com.drtheory.companion.api.v0.Issue;
+import com.drtheory.companion.app.SafetyControl;
+import com.drtheory.companion.app.host.ModuleState;
+import com.drtheory.companion.app.host.ModuleStates;
 import com.drtheory.companion.app.menu.SettingsTable.Row;
-import com.drtheory.companion.core.config.Settings;
-import com.drtheory.companion.core.domain.ProcKind;
-import com.drtheory.companion.core.domain.ProcPlace;
+import com.drtheory.companion.core.config.ModuleSwitches;
+import com.drtheory.companion.core.diag.debug.DebugSessions;
+import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.text.ByteSize;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.core.text.TextFit;
 import com.drtheory.companion.core.wipe.Wipe;
-import com.drtheory.companion.feature.debug.DebugPrune;
-import com.drtheory.companion.feature.debug.DebugSessions;
-import com.drtheory.companion.feature.hud.HudLayout;
-import com.drtheory.companion.feature.hud.HudPos;
-import com.drtheory.companion.feature.hud.PlayerState;
-import com.drtheory.companion.feature.hud.StatPanel;
-import com.drtheory.companion.feature.map.CaveMode;
-import com.drtheory.companion.feature.map.NameMode;
-import com.drtheory.companion.feature.map.view.MiniMapConfig;
-import com.drtheory.companion.feature.orbing.OrbSettings;
-import com.drtheory.companion.feature.run.RunStore;
-import com.drtheory.companion.ui.Theme;
+import com.drtheory.companion.hud.HostLayout;
+import com.drtheory.companion.ui.CoreTokens;
+import com.drtheory.companion.ui.ModText;
+import com.drtheory.companion.ui.ScaledText;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.Nullable;
 
 /** Draws one row of the Settings list, by its kind. */
 final class SettingsRowPainter {
@@ -38,11 +34,18 @@ final class SettingsRowPainter {
     private final java.util.Map<Row, int[]> painted = new java.util.HashMap<>();
 
     private int lastLeft = -1, lastWidth;
+    private final ThemeRows themes;
 
     SettingsRowPainter(Font font, SettingsDebug debug, SettingsWipes wipes) {
         this.font = font;
         this.debug = debug;
         this.wipes = wipes;
+        this.themes = new ThemeRows(font);
+    }
+
+    /** The Theme tab's rows (cards, preview, hue slider). */
+    ThemeRows themes() {
+        return themes;
     }
 
     /** The row being drawn and the window's width: the text fitting ({@link #fit}) needs both. */
@@ -59,27 +62,32 @@ final class SettingsRowPainter {
 
     /** {@code text} cut to {@code maxPx} screen pixels at the panel text scale; the full text is kept for the row's tooltip. */
     private String fit(String text, int maxPx) {
-        TextFit.Fitted f = TextFit.trim(text, maxPx, s -> StatPanel.width(font, s));
+        TextFit.Fitted f = TextFit.trim(text, maxPx, s -> ScaledText.width(font, s));
         if (f.cut()) clipped.put(current, ChatFormatting.stripFormatting(text));
         return f.text();
     }
 
     /** Label (cut to the room left of the value), then the description in small print under it, wrapped to as many lines as it needs. */
     private void labelAndDesc(GuiGraphicsExtractor g, String label, String desc, int px, int y, int color) {
+        labelAndDesc(g, label, desc, px, y, color, 0);
+    }
+
+    private void labelAndDesc(GuiGraphicsExtractor g, String label, String desc, int px, int y, int color, int indent) {
         TextFit.Fitted l = TextFit.trim(label, windowW - 26 - 110, font::width);
         if (l.cut()) clipped.put(current, ChatFormatting.stripFormatting(label));
-        g.text(font, l.text(), px + 26, y + 2, color, false);
+        ModText.text(g, font, l.text(), px + 26, y + 2, color, false);
         g.pose().pushMatrix();
         g.pose().translate(px + 26, y + 12);
         g.pose().scale(SettingsLayout.DESC_SCALE, SettingsLayout.DESC_SCALE);
         int line = 0;
-        for (String d : SettingsLayout.descLines(desc, windowW, font::width))
-            g.text(
+        for (String d : SettingsLayout.descLines(desc, windowW - indent, font::width))
+            ModText.text(
+                    g,
                     font,
                     d,
                     0,
                     (int) (line++ * SettingsLayout.DESC_LINE_H / SettingsLayout.DESC_SCALE),
-                    0xFF7C8596,
+                    CoreTokens.DESC_TEXT.argb(),
                     false);
         g.pose().popMatrix();
     }
@@ -88,34 +96,8 @@ final class SettingsRowPainter {
     static String stepperValue(Row r) {
         String v;
         switch (r.kind()) {
-            case 5 -> v = Settings.PLATE_SCALE.get() + "%";
-            case 8 ->
-                v = r.key().equals("mmNames")
-                        ? NameMode.parse(Settings.MAP_NAMES.get()).label()
-                        : CaveMode.parse(Settings.MAP_CAVES.get()).id();
-            case 9 -> v = MiniMapConfig.choiceLabel(r.key());
-            case 10 -> v = HudPos.mode(r.key()).label();
-            case 11 ->
-                v = r.key().equals("defaultLimit")
-                        ? (OrbSettings.defaultLimit() == 0
-                                ? Lang.get("drtcompanion.menu.noLimit")
-                                : String.valueOf(OrbSettings.defaultLimit()))
-                        : OrbSettings.minimumPctOf(r.key()) + " %";
-            case 12 -> v = Settings.DEBUG_KEEP_DAYS.get() + " days";
-            case 17 -> v = "T" + Settings.EVENT_MIN_TIER.get();
-            case 18 -> v = Settings.combatFull() ? "Full" : "Basic";
-            case 20 ->
-                v = ProcPlace.parse(Settings.procLine(ProcKind.byId(r.key())).stored())
-                        .label();
-            case 21 -> v = Settings.DEBUG_RADIUS.get() + " blocks";
-            case 23 -> {
-                String f = Settings.procSoundFile(ProcKind.byId(r.key())).stored();
-                v = f == null || f.isEmpty() ? Lang.get("drtcompanion.menu.builtIn") : f;
-            }
-            case 22 -> {
-                int mb = Settings.DEBUG_MAX_MB.get();
-                v = mb == 0 ? Lang.get("drtcompanion.menu.noCap") : DebugPrune.human(mb * (1L << 20));
-            }
+            case 10 -> v = HostLayout.mode(r.key()).label();
+            case SettingsTable.STEPPER, SettingsTable.CHOICE, SettingsTable.CUSTOM -> v = SettingsActions.entryValue(r);
             default -> {
                 return null;
             }
@@ -129,157 +111,111 @@ final class SettingsRowPainter {
         if (v == null) return false;
         int[] at = painted.get(r);
         if (at != null) return SettingsLayout.onUpHalf(mx, at[0], at[1]);
-        return SettingsLayout.onUpSide(mx, px, pw, StatPanel.width(font, v));
+        return SettingsLayout.onUpSide(mx, px, pw, ScaledText.width(font, v));
     }
 
     /** A stepper's value at the right: "◀ value ▶". */
     private void value(GuiGraphicsExtractor g, String val, int px, int pw, int y, int color) {
-        lastWidth = StatPanel.width(font, val);
+        lastWidth = ScaledText.width(font, val);
         lastLeft = px + pw - 14 - lastWidth;
-        StatPanel.text(g, font, val, lastLeft, y + 3, color, false);
+        ScaledText.text(g, font, val, lastLeft, y + 3, color, false);
     }
 
     /**
      * @param px the window's left edge, @param pw its width, @param y the row's top, @param h its height
-     * @param modOn whether the tab's module is on, @param tab the open tab
+     * @param tab the open tab
      */
-    void draw(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h, boolean modOn, String tab) {
+    void draw(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h, String tab) {
         lastLeft = -1;
         current = r;
         windowW = pw;
         clipped.remove(r);
         try {
-            drawRow(g, r, px, pw, y, h, modOn, tab);
+            drawRow(g, r, px, pw, y, h, tab);
         } finally {
             if (lastLeft >= 0 && stepperValue(r) != null) painted.put(r, new int[] {lastLeft, lastWidth});
         }
     }
 
-    private void drawRow(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h, boolean modOn, String tab) {
-        int labelColor = modOn ? StatPanel.VALUE : StatPanel.MUTED;
-        int valueColor = modOn ? ACCENT : StatPanel.MUTED;
+    private void drawRow(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h, String tab) {
+        int labelColor = CoreTokens.VALUE.argb();
+        int valueColor = CoreTokens.ACCENT.argb();
         switch (r.kind()) {
             case 0 ->
-                StatPanel.text(
+                ScaledText.text(
                         g,
                         font,
                         (SettingsTable.folded(tab, r.key()) ? "§7▸ " : "§7▾ ") + "§l" + r.label(),
                         px + 10,
                         y + 3,
-                        StatPanel.MUTED,
+                        CoreTokens.FAINT.argb(),
                         false);
-            case 5 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
-            }
-            case 8 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
-            }
             case 10 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
-            }
-            case 11 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
-            }
-            case 9 -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
                 value(g, stepperValue(r), px, pw, y, valueColor);
             }
             case 6 -> session(g, r, px, pw, y);
             case 15 -> wipe(g, r, px, pw, y);
             case 16 ->
-                StatPanel.text(g, font, fit(wipes.statusLine(), pw - 26 - 12), px + 26, y + 1, StatPanel.MUTED, false);
-            case 19 -> {
-                boolean isOn = r.setting().stored();
-                checkbox(g, px + 12, y + 3, isOn, true);
-                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                String play = Lang.get("drtcompanion.menu.play");
-                value(g, play, px, pw, y, valueColor);
-                String state = isOn ? Lang.get("drtcompanion.menu.on") : Lang.get("drtcompanion.menu.off");
-                StatPanel.text(
-                        g,
-                        font,
-                        state,
-                        px + pw - 74 - StatPanel.width(font, state),
-                        y + 3,
-                        isOn ? ON : 0xFFF87171,
-                        false);
-            }
-            case 20 -> {
+                ScaledText.text(
+                        g, font, fit(wipes.statusLine(), pw - 26 - 12), px + 26, y + 1, CoreTokens.FAINT.argb(), false);
+            case SettingsTable.STEPPER, SettingsTable.CHOICE, SettingsTable.CUSTOM -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
                 value(g, stepperValue(r), px, pw, y, valueColor);
             }
-            case 23 -> {
+            case SettingsTable.BUG_REPORT -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, fit(stepperValue(r), pw / 2), px, pw, y, valueColor);
+                value(g, "[ " + Lang.get("drtcompanion.menu.run") + " ]", px, pw, y, valueColor);
             }
-            case 18 -> {
+            case SettingsTable.MOVE_HUD -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
+                value(g, "[ " + Lang.get("drtcompanion.menu.run") + " ]", px, pw, y, valueColor);
             }
-            case 17 -> {
+            case SettingsTable.DIAG_ACTION -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
+                value(g, "[ " + Lang.get("drtcompanion.menu.run") + " ]", px, pw, y, valueColor);
             }
-            case 21 -> {
+            case SettingsTable.VERBOSE -> {
                 labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
-                value(g, stepperValue(r), px, pw, y, valueColor);
-            }
-            case 22 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, StatPanel.VALUE);
-                value(g, stepperValue(r), px, pw, y, ACCENT);
-            }
-            case 12 -> {
-                labelAndDesc(g, r.label(), r.desc(), px, y, StatPanel.VALUE);
-                value(g, stepperValue(r), px, pw, y, ACCENT);
-            }
-            case 14 -> {
-                long now = System.currentTimeMillis();
-                boolean chat = r.key().equals("clearChatHistory");
-                boolean done =
-                        chat ? SettingsActions.chatClearedRecently(now) : SettingsActions.trinketsResetRecently(now);
-                labelAndDesc(
-                        g,
-                        r.label(),
-                        done
-                                ? "§a"
-                                        + (chat
-                                                ? Lang.get("drtcompanion.menu.chatHistoryDeleted")
-                                                : PlayerState.REFRESH_HINT)
-                                : r.desc(),
-                        px,
-                        y,
-                        labelColor);
                 value(
                         g,
-                        done ? Lang.get("drtcompanion.menu.cleared") : Lang.get("drtcompanion.menu.reset"),
+                        Lang.get(SafetyControl.verbose(r.key()) ? "drtcompanion.menu.on" : "drtcompanion.menu.off"),
                         px,
                         pw,
                         y,
                         valueColor);
             }
-            case 13 -> {
-                StatPanel.text(g, font, fit(debug.pruneLabel(), pw - 26 - 100), px + 26, y + 1, StatPanel.VALUE, false);
-                boolean armed = debug.pruneArmed(System.currentTimeMillis());
-                String act = debug.pruning()
-                        ? Lang.get("drtcompanion.menu.deleting")
-                        : armed ? Lang.get("drtcompanion.menu.confirm") : Lang.get("drtcompanion.menu.delete");
-                StatPanel.text(g, font, act, px + pw - 14 - StatPanel.width(font, act), y + 1, StatPanel.MUTED, false);
+            case SettingsTable.ACTION -> {
+                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
+                value(g, "[ " + Lang.get("drtcompanion.menu.run") + " ]", px, pw, y, valueColor);
+            }
+            case SettingsTable.TEXT, SettingsTable.COLOUR -> {
+                labelAndDesc(g, r.label(), r.desc(), px, y, labelColor);
+                String v = SettingsActions.entryValue(r);
+                if (SettingsActions.editing(r)) v = v + "_";
+                value(g, fit(v, pw / 2), px, pw, y, valueColor);
+                if (r.kind() == SettingsTable.COLOUR && SettingsActions.validColour(SettingsActions.entryValue(r))) {
+                    int rgb = SettingsActions.colourOf(r);
+                    int sx = lastLeft - 14;
+                    g.fill(sx, y + 2, sx + 10, y + 12, CoreTokens.MUTED.argb());
+                    g.fill(sx + 1, y + 3, sx + 9, y + 11, net.minecraft.util.ARGB.opaque(rgb));
+                }
             }
             case 7 ->
-                StatPanel.text(
+                ScaledText.text(
                         g,
                         font,
                         fit("§7" + (r.key().equals("usage") ? debug.usageLine() : r.label()), pw - 26 - 12),
                         px + 26,
                         y + 1,
-                        StatPanel.MUTED,
+                        CoreTokens.FAINT.argb(),
                         false);
-            case 1, 4 -> option(g, r, px, pw, y, h, modOn);
-            default -> statsRow(g, r, px, pw, y, modOn);
+            case 24 -> module(g, r, px, pw, y);
+            case SettingsTable.THEME_CARDS, SettingsTable.THEME_PREVIEW, SettingsTable.THEME_HUE ->
+                themes.draw(g, r, px, pw, y, h);
+            case SettingsTable.ISSUE -> issue(g, r, px, pw, y);
+            case 1 -> option(g, r, px, pw, y, h);
+            default -> {}
         }
     }
 
@@ -291,13 +227,14 @@ final class SettingsRowPainter {
                 + (si == null
                         ? ""
                         : SettingsLayout.duration(si, act, System.currentTimeMillis()) + "  ·  "
-                                + RunStore.human(si.bytes()));
-        StatPanel.text(g, font, fit(line, pw - 26 - 90), px + 26, y + 1, StatPanel.VALUE, false);
+                                + ByteSize.human(si.bytes()));
+        ScaledText.text(g, font, fit(line, pw - 26 - 90), px + 26, y + 1, CoreTokens.VALUE.argb(), false);
         boolean armed = debug.sessionArmed(r.key(), System.currentTimeMillis());
         String act2 = act
                 ? Lang.get("drtcompanion.menu.active")
                 : armed ? Lang.get("drtcompanion.menu.confirm") : Lang.get("drtcompanion.menu.delete");
-        StatPanel.text(g, font, act2, px + pw - 14 - StatPanel.width(font, act2), y + 1, StatPanel.MUTED, false);
+        ScaledText.text(
+                g, font, act2, px + pw - 14 - ScaledText.width(font, act2), y + 1, CoreTokens.FAINT.argb(), false);
     }
 
     /** A wipe: date and name, what it holds, and the two actions (Archive or Restore, Delete). */
@@ -308,13 +245,13 @@ final class SettingsRowPainter {
         String state = w.isArchived()
                 ? Lang.get("drtcompanion.menu.archivedRows", w.archived().total())
                 : "";
-        StatPanel.text(
+        ScaledText.text(
                 g,
                 font,
                 fit(w.date() + "  " + w.name() + state, pw - 170 - 26),
                 px + 26,
                 y + 1,
-                StatPanel.VALUE,
+                CoreTokens.VALUE.argb(),
                 false);
         boolean busy = wipes.busy();
         String main = w.isArchived()
@@ -328,53 +265,142 @@ final class SettingsRowPainter {
                         ? Lang.get("drtcompanion.menu.confirm")
                         : Lang.get("drtcompanion.menu.delete");
         if (busy) main = "§8" + net.minecraft.ChatFormatting.stripFormatting(main);
-        StatPanel.text(g, font, main, px + pw - 140, y + 1, StatPanel.MUTED, false);
-        StatPanel.text(g, font, del, px + pw - 14 - StatPanel.width(font, del), y + 1, StatPanel.MUTED, false);
+        ScaledText.text(g, font, main, px + pw - 140, y + 1, CoreTokens.FAINT.argb(), false);
+        ScaledText.text(
+                g, font, del, px + pw - 14 - ScaledText.width(font, del), y + 1, CoreTokens.FAINT.argb(), false);
     }
 
-    private void option(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h, boolean modOn) {
-        boolean master = r.kind() == 4,
-                isOn = SettingsActions.on(r),
-                // the clean-up of old sessions works with the Debug module off, so its switch does too
-                enabled =
-                        master
-                                || modOn
-                                || r.key().equals("debugPruneAuto")
-                                || r.key().equals("compressLogs");
-        if (master) g.fill(px + 6, y, px + pw - 6, y + h - 1, 0x30000000);
-        checkbox(g, px + 12, y + 3, isOn, enabled);
+    /** Whether the Re-enable button of a crashed module row was hit at {@code x} (the right edge of the row). */
+    static boolean onReenable(int x, int px, int pw) {
+        return x >= px + pw - 14 - REENABLE_W;
+    }
+
+    private static final int REENABLE_W = 70;
+
+    private static final int FIX_GAP = 6;
+
+    /** The fix buttons painted at the right of each issue row: left edge and width of each, in order. */
+    private final java.util.Map<Row, int[]> fixBoxes = new java.util.IdentityHashMap<>();
+
+    /** An open issue of the Diagnostics tab: its title and detail, and one "[ label ]" button for each fix at the right. */
+    private void issue(GuiGraphicsExtractor g, Row r, int px, int pw, int y) {
+        Issue is = ModuleStates.health().get(Id.parse(r.key()));
+        int color = is == null || is.severity() == Issue.Severity.INFO
+                ? CoreTokens.VALUE.argb()
+                : is.severity() == Issue.Severity.ERROR ? CoreTokens.RED_SOFT.argb() : CoreTokens.AMBER.argb();
+        labelAndDesc(g, r.label(), r.desc(), px, y, color);
+        List<Issue.Fix> fixes = is == null ? List.of() : is.fixes();
+        int[] boxes = new int[fixes.size() * 2];
+        int right = px + pw - 14;
+        for (int k = fixes.size() - 1; k >= 0; k--) {
+            Issue.Fix f = fixes.get(k);
+            String label = "[ " + Lang.get(f.labelKey(), f.labelArgs().toArray()) + " ]";
+            int w = ScaledText.width(font, label);
+            ScaledText.text(g, font, label, right - w, y + 3, CoreTokens.ACCENT.argb(), false);
+            boxes[k * 2] = right - w;
+            boxes[k * 2 + 1] = w;
+            right -= w + FIX_GAP;
+        }
+        fixBoxes.put(r, boxes);
+    }
+
+    /** The index of the fix button of the issue row {@code r} under {@code x} as last painted, or -1. */
+    int fixAt(Row r, double x) {
+        int[] b = fixBoxes.get(r);
+        if (b == null) return -1;
+        for (int k = 0; k < b.length / 2; k++) if (x >= b[k * 2] && x < b[k * 2] + b[k * 2 + 1]) return k;
+        return -1;
+    }
+
+    /** The Modules tab: the switch, the module's state and what it requires or uses; a crashed module has Re-enable. */
+    private void module(GuiGraphicsExtractor g, Row r, int px, int pw, int y) {
+        Id id = Id.parse(r.key());
+        ModuleState st = r.setting() == null ? ModuleStates.state(id) : null;
+        boolean on = r.setting() != null
+                ? r.setting().stored()
+                : ModuleSwitches.enabled(r.key(), ModuleStates.defaultEnabled(id));
+        String label;
+        int color;
+        boolean parentOff = r.section() != null && !ModuleTree.on(r.section());
+        if (!on || st == ModuleState.DISABLED) {
+            label = Lang.get("drtcompanion.menu.mod.off");
+            color = CoreTokens.FAINT.argb();
+        } else if (parentOff) {
+            label = Lang.get("drtcompanion.menu.mod.parentOff");
+            color = CoreTokens.FAINT.argb();
+        } else if (st == ModuleState.CRASHED) {
+            label = Lang.get("drtcompanion.menu.mod.crashed");
+            color = CoreTokens.RED_SOFT.argb();
+        } else if (st == ModuleState.UNSATISFIED) {
+            label = Lang.get("drtcompanion.menu.mod.missing");
+            color = CoreTokens.AMBER.argb();
+        } else {
+            label = Lang.get("drtcompanion.menu.mod.active");
+            color = CoreTokens.ON.argb();
+        }
+        int indent = SettingsLayout.moduleIndent(r);
+        checkbox(g, px + 12 + indent, y + 3, on, true);
         labelAndDesc(
                 g,
-                (master ? "§l" : "") + r.label() + (master ? Lang.get("drtcompanion.menu.moduleSuffix") : ""),
-                r.desc(),
-                px,
+                (indent > 0 ? "§8└ §r" : "") + r.label(),
+                moduleDesc(r),
+                px + indent,
                 y,
-                enabled ? StatPanel.VALUE : StatPanel.MUTED);
-        String state = !enabled
-                ? Lang.get("drtcompanion.menu.moduleOff")
-                : isOn ? Lang.get("drtcompanion.menu.on") : Lang.get("drtcompanion.menu.off");
-        value(g, state, px, pw, y, !enabled ? StatPanel.MUTED : isOn ? ON : 0xFFF87171);
+                parentOff ? CoreTokens.FAINT.argb() : CoreTokens.VALUE.argb(),
+                indent);
+        int right = px + pw - 14;
+        if (st == ModuleState.CRASHED) {
+            String re = Lang.get("drtcompanion.menu.modReenable");
+            ScaledText.text(g, font, re, right - ScaledText.width(font, re), y + 3, CoreTokens.ACCENT.argb(), false);
+            right -= REENABLE_W;
+        }
+        ScaledText.text(g, font, label, right - ScaledText.width(font, label), y + 3, color, false);
     }
 
-    private void statsRow(GuiGraphicsExtractor g, Row r, int px, int pw, int y, boolean modOn) {
-        boolean enabled = modOn && (r.kind() == 2 || HudLayout.sectionOn(r.section()));
-        boolean isOn = r.kind() == 2 ? HudLayout.sectionOn(r.key()) : HudLayout.itemSwitch(r.section(), r.key());
-        int indent = r.kind() == 3 ? 26 : 12;
-        checkbox(g, px + indent, y + 1, isOn, enabled);
-        g.text(
-                font,
-                TextFit.trim(r.kind() == 2 ? "§l" + r.label() : r.label(), pw - indent - 14 - 20, font::width)
-                        .text(),
-                px + indent + 14,
-                y + 1,
-                enabled ? StatPanel.VALUE : StatPanel.MUTED,
-                false);
+    /** The small print of a module row: its description, what it requires and uses, and the reason it is not active; null for none. */
+    static @Nullable String moduleDesc(Row r) {
+        Id id = Id.parse(r.key());
+        ModuleState st = r.setting() == null ? ModuleStates.state(id) : null;
+        List<String> parts = new ArrayList<>();
+        if (r.desc() != null) parts.add(r.desc());
+        List<Id> requires = ModuleStates.requires(id);
+        List<Id> uses = ModuleStates.uses(id);
+        if (!requires.isEmpty()) parts.add(Lang.get("drtcompanion.menu.modRequires", join(requires)));
+        if (!uses.isEmpty()) parts.add(Lang.get("drtcompanion.menu.modUses", join(uses)));
+        String reason = ModuleStates.reason(id);
+        if (st != null && st != ModuleState.ACTIVE && !reason.isEmpty()) parts.add(reason);
+        return parts.isEmpty() ? null : String.join(" · ", parts);
+    }
+
+    private static String join(List<Id> ids) {
+        List<String> out = new ArrayList<>();
+        for (Id i : ids) {
+            ModuleTree.Node nd = ModuleTree.node(i.toString());
+            String name = nd == null ? null : Lang.find("drtcompanion.settings.modules.m." + nd.name() + ".name");
+            out.add(name == null ? i.toString() : name);
+        }
+        return String.join(", ", out);
+    }
+
+    private void option(GuiGraphicsExtractor g, Row r, int px, int pw, int y, int h) {
+        boolean isOn = SettingsActions.on(r), needsOther = r.gated(), enabled = !needsOther;
+        checkbox(g, px + 12, y + 3, isOn, enabled);
+        labelAndDesc(g, r.label(), r.desc(), px, y, enabled ? CoreTokens.VALUE.argb() : CoreTokens.FAINT.argb());
+        String state =
+                needsOther ? r.needs() : isOn ? Lang.get("drtcompanion.menu.on") : Lang.get("drtcompanion.menu.off");
+        value(
+                g,
+                state,
+                px,
+                pw,
+                y,
+                !enabled ? CoreTokens.FAINT.argb() : isOn ? CoreTokens.ON.argb() : CoreTokens.RED_SOFT.argb());
     }
 
     private static void checkbox(GuiGraphicsExtractor g, int x, int y, boolean on, boolean enabled) {
-        int frame = enabled ? Theme.MUTED : Theme.OFF;
+        int frame = enabled ? CoreTokens.MUTED.argb() : CoreTokens.OFF.argb();
         g.fill(x, y, x + 9, y + 9, frame);
-        g.fill(x + 1, y + 1, x + 8, y + 8, Theme.FIELD);
-        if (on) g.fill(x + 2, y + 2, x + 7, y + 7, enabled ? ON : OFF);
+        g.fill(x + 1, y + 1, x + 8, y + 8, CoreTokens.FIELD.argb());
+        if (on) g.fill(x + 2, y + 2, x + 7, y + 7, enabled ? CoreTokens.ON.argb() : CoreTokens.OFF.argb());
     }
 }

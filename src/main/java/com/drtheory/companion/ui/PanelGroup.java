@@ -54,12 +54,20 @@ public final class PanelGroup<C> {
         return null;
     }
 
-    /** Whether {@code id} is drawn and clickable (its panel when expanded, else its handle): present, and no other panel is expanded. */
+    /**
+     * Whether {@code id} is drawn and clickable (its panel when expanded, else its handle): present, and no other panel is
+     * expanded, unless {@code tabsStay} (the tabs have a place of their own): then a collapsed panel's tab stays.
+     */
     public synchronized boolean visible(String id, C ctx) {
+        return visible(id, ctx, false);
+    }
+
+    /** As {@link #visible(String, Object)}; {@code tabsStay}: another panel being open does not hide this one's collapsed tab. */
+    public synchronized boolean visible(String id, C ctx, boolean tabsStay) {
         State s = state(id, ctx);
         if (s == null || !s.present()) return false;
         String open = expanded(ctx);
-        return open == null || open.equals(id);
+        return open == null || open.equals(id) || tabsStay && s.collapsed();
     }
 
     /** The handle's place in the stack (0 = top): its index among the present panels; 0 when a panel is expanded. */

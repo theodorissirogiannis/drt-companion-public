@@ -12,6 +12,9 @@ public final class ChatLimits {
     /** The most lines the guild section holds while the Chats module is on. */
     public static final int GUILD_KEPT = 2000;
 
+    /** The most lines the party and the messages section hold while the Chats module is on. */
+    public static final int OTHER_KEPT = 1000;
+
     /** The section's own limit for the other sections, and the guild section's when the Chats module is off. */
     public static final int SECTION = 200;
 
@@ -25,5 +28,10 @@ public final class ChatLimits {
     /** The line limit of the guild section. */
     public static int guild(boolean chatsOn) {
         return chatsOn ? GUILD_KEPT : SECTION;
+    }
+
+    /** The line limit of the party and the messages section. */
+    public static int other(boolean chatsOn) {
+        return chatsOn ? OTHER_KEPT : SECTION;
     }
 }

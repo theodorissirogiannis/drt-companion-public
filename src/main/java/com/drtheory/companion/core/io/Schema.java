@@ -9,7 +9,7 @@ import java.util.function.UnaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The version of one kind of JSON object file and the steps that bring an older file up to it (P-13). A file says its version in
+ * The version of one kind of JSON object file and the steps that bring an older file up to it. A file says its version in
  * a top-level {@code "version"}, written first. A file without one is version 0, or the value of the file kind's legacy field
  * ({@code format}, {@code v}) when the kind has one; that field keeps being written next to {@code version}, so an older jar
  * reads the file as before.

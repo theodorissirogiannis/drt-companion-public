@@ -1,0 +1,24 @@
+{
+  "id": "tokyo_night",
+  "name": "Tokyo Night",
+  "dark": true,
+  "roles": {
+    "bg": "#E01A1B26",
+    "bg_popup": "#F016161E",
+    "pane": "#C024283B",
+    "field": "#FF13141C",
+    "row": "#FF292E42",
+    "edge": "#FF3B4261",
+    "text": "#FFC0CAF5",
+    "text_dim": "#FFA9B1D6",
+    "text_faint": "#FF737AA2",
+    "accent": "#FF7AA2F7",
+    "accent_text": "#FF16161E",
+    "on": "#FF9ECE6A",
+    "off": "#FF414868",
+    "success": "#FF9ECE6A",
+    "warning": "#FFE0AF68",
+    "danger": "#FFF7768E"
+  },
+  "tokens": {}
+}

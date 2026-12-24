@@ -1,0 +1,24 @@
+{
+  "id": "sakura",
+  "name": "Sakura",
+  "dark": true,
+  "roles": {
+    "bg": "#E00F0A0D",
+    "bg_popup": "#F00A0608",
+    "pane": "#C01A0F14",
+    "field": "#FF0A0608",
+    "row": "#FF2A1620",
+    "edge": "#FF5C2A40",
+    "text": "#FFFBE9F0",
+    "text_dim": "#FFD8A9BF",
+    "text_faint": "#FF9A6A80",
+    "accent": "#FFFF4FA3",
+    "accent_text": "#FF14080F",
+    "on": "#FFFF7AB8",
+    "off": "#FF3A2330",
+    "success": "#FF5EE0A0",
+    "warning": "#FFFFB347",
+    "danger": "#FFFF4D4D"
+  },
+  "tokens": {}
+}

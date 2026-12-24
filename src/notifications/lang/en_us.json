@@ -1,0 +1,5 @@
+{
+  "drtcompanion.settings.modules.m.notifications.name": "Notifications",
+  "drtcompanion.settings.modules.m.notifications.desc": "Pop-up notices (toasts): mythic procs, guard notices and warnings",
+  "module.notifications": "Notifications"
+}

@@ -13,15 +13,26 @@
 		"ItemDisplayInvoker",
 		"AbstractContainerScreenMixin",
 		"AbstractContainerScreenAccessor",
+		"InventoryScreenMixin",
+		"AbstractRecipeBookScreenMixin",
+		"RecipeBookComponentMixin",
+		"SlotAccessor",
+		"GuiGraphicsExtractorMixin",
+		"FontGlyphMixin",
 		"MultiPlayerGameModeMixin",
 		"BossHealthOverlayMixin",
 		"ChatScreenMixin",
 		"ScreenMixin",
+		"ScreenInvoker",
+		"AbstractStringWidgetMixin",
+		"AbstractButtonMixin",
+		"DialogScreenMixin",
 		"ChatComponentMixin",
 		"MinecraftGlowMixin",
 		"GuiGraphicsExtractorAccessor",
 		"ClientLevelMixin",
-		"HudMixin"
+		"HudMixin",
+		"SystemReportMixin"
 	],
 	"injectors": { "defaultRequire": 1 }
 }

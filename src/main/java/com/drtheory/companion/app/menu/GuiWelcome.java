@@ -1,18 +1,16 @@
 package com.drtheory.companion.app.menu;
 
-import static com.drtheory.companion.ui.Theme.ACCENT;
-import static com.drtheory.companion.ui.Theme.ON;
-import static com.drtheory.companion.ui.Theme.PANE;
-
+import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.io.Lang;
-import com.drtheory.companion.feature.hud.StatPanel;
 import com.drtheory.companion.platform.ModVersion;
 import com.drtheory.companion.platform.input.KeyBindings;
+import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.MainTabs;
 import com.drtheory.companion.ui.MenuButtons;
+import com.drtheory.companion.ui.ModText;
+import com.drtheory.companion.ui.ScaledText;
 import com.drtheory.companion.ui.ScrollBar;
-import com.drtheory.companion.ui.Theme;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +29,9 @@ import org.jspecify.annotations.Nullable;
  * seconds after joining a world, once per game launch (the Changelog tab instead, once per new mod version), until "Don't show again" is ticked (config ui.hideWelcome). Reopen it from
  * the DRT window's Welcome tab.
  */
-public class GuiWelcome extends Screen {
+public class GuiWelcome extends Screen implements com.drtheory.companion.ui.MenuPage {
 
-    private static final int BG = Theme.POPUP;
+    private static final ColourToken BG = CoreTokens.POPUP;
 
     private static boolean shownThisLaunch = false;
     private static int joinTicks = 0;
@@ -113,7 +111,7 @@ public class GuiWelcome extends Screen {
 
     public GuiWelcome(Screen parent) {
         super(Component.literal(Lang.get("drtcompanion.welcomeScreen.welcomeToDrtCompanion")));
-        this.parent = parent;
+        this.parent = com.drtheory.companion.ui.MenuPage.resolve(parent);
         this.dontShow = CompanionConfig.getBool("ui", "hideWelcome", false);
     }
 
@@ -140,7 +138,7 @@ public class GuiWelcome extends Screen {
                     wrapped.add("");
                     continue;
                 }
-                wrapped.addAll(StatPanel.wrap(font, raw, wrapW));
+                wrapped.addAll(ScaledText.wrap(font, raw, wrapW));
             }
             wrappedFor = wrapW;
         }
@@ -169,6 +167,11 @@ public class GuiWelcome extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public Screen origin() {
+        return parent;
     }
 
     @Override
@@ -229,13 +232,13 @@ public class GuiWelcome extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
         bar.hide();
-        g.fill(px, py, px + pw, py + ph, BG);
-        g.fill(px, py, px + 2, py + ph, ACCENT);
+        g.fill(px, py, px + pw, py + ph, BG.argb());
+        g.fill(px, py, px + 2, py + ph, CoreTokens.ACCENT.argb());
         MainTabs.draw(g, font, px, py, pw, "welcome", mx, my);
         String ver = "§8v" + ModVersion.VERSION;
-        g.text(font, ver, px + pw - 96 - font.width(ver), py + ph - 21, StatPanel.MUTED, false);
-        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, PANE); // scrolls with the wheel
-        int top = py + 25, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / StatPanel.TEXT), lineH = 9, gapH = 4;
+        ModText.text(g, font, ver, px + pw - 96 - font.width(ver), py + ph - 21, CoreTokens.FAINT.argb(), false);
+        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, CoreTokens.PANE.argb()); // scrolls with the wheel
+        int top = py + 25, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / ScaledText.TEXT), lineH = 9, gapH = 4;
         List<String> lines = wrapped(wrapW);
         int total = 0;
         for (String l : lines) total += l.isEmpty() ? gapH : lineH;
@@ -248,26 +251,34 @@ public class GuiWelcome extends Screen {
                 y += gapH;
                 continue;
             }
-            if (y + lineH >= top && y <= bottom) StatPanel.text(g, font, l, px + 12, y, StatPanel.VALUE, false);
+            if (y + lineH >= top && y <= bottom)
+                ScaledText.text(g, font, l, px + 12, y, CoreTokens.VALUE.argb(), false);
             y += lineH;
         }
         g.disableScissor();
         bar.update(px + pw - 6 - ScrollBar.W - 1, top + 1, viewH, total, viewH, scroll);
         bar.draw(g, mx, my);
         if (bar.shown())
-            StatPanel.text(
+            ScaledText.text(
                     g,
                     font,
                     Lang.get("drtcompanion.welcomeScreen.scrollForMore"),
                     px + 130,
                     py + ph - 21,
-                    StatPanel.MUTED,
+                    CoreTokens.FAINT.argb(),
                     false);
         boolean hover = mx >= boxX && mx <= boxX + 120 && my >= boxY - 1 && my <= boxY + 10;
-        g.fill(boxX, boxY, boxX + 9, boxY + 9, hover ? 0xFFB0B8C8 : Theme.MUTED);
-        g.fill(boxX + 1, boxY + 1, boxX + 8, boxY + 8, Theme.FIELD);
-        if (dontShow) g.fill(boxX + 2, boxY + 2, boxX + 7, boxY + 7, ON);
-        g.text(font, Lang.get("drtcompanion.welcomeScreen.donTShowAgain"), boxX + 14, boxY + 1, StatPanel.VALUE, false);
+        g.fill(boxX, boxY, boxX + 9, boxY + 9, hover ? CoreTokens.CHECK_HOVER.argb() : CoreTokens.MUTED.argb());
+        g.fill(boxX + 1, boxY + 1, boxX + 8, boxY + 8, CoreTokens.FIELD.argb());
+        if (dontShow) g.fill(boxX + 2, boxY + 2, boxX + 7, boxY + 7, CoreTokens.ON.argb());
+        ModText.text(
+                g,
+                font,
+                Lang.get("drtcompanion.welcomeScreen.donTShowAgain"),
+                boxX + 14,
+                boxY + 1,
+                CoreTokens.VALUE.argb(),
+                false);
         super.extractRenderState(g, mx, my, pt);
     }
 }

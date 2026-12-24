@@ -2,6 +2,7 @@ package com.drtheory.companion.ui;
 
 import com.drtheory.companion.core.io.Failures;
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.io.Workers;
 import com.drtheory.companion.core.text.ByteSize;
 import com.drtheory.companion.core.text.Stamp;
 import java.util.ArrayList;
@@ -23,11 +24,12 @@ public final class CleanUpScreen extends Screen {
 
     private static final long ARM_MS = 4000L;
     private static final int MAX_DAYS = 3650, W = 340;
-    private static final ExecutorService WORK = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "drt-cleanup");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService WORK =
+            Workers.register("drt-cleanup", "cleanup", Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "drt-cleanup");
+                t.setDaemon(true);
+                return t;
+            }));
 
     private final Screen parent;
     private final CleanUpTarget target;
@@ -186,10 +188,17 @@ public final class CleanUpScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
-        g.fill(0, 0, width, height, 0x80000000);
-        g.fill(px, py, px + W, py + ph, Theme.POPUP);
-        g.fill(px, py, px + 2, py + ph, Theme.ACCENT);
-        g.text(font, FitText.cut(font, "§l" + target.title(), W - 24), px + 12, py + 8, Theme.VALUE, true);
+        g.fill(0, 0, width, height, CoreTokens.SCRIM_50.argb());
+        g.fill(px, py, px + W, py + ph, CoreTokens.POPUP.argb());
+        g.fill(px, py, px + 2, py + ph, CoreTokens.ACCENT.argb());
+        ModText.text(
+                g,
+                font,
+                FitText.cut(font, "§l" + target.title(), W - 24),
+                px + 12,
+                py + 8,
+                CoreTokens.VALUE.argb(),
+                true);
         CleanUpTarget.Summary s = summary;
         String line = s == null
                 ? (busy
@@ -199,16 +208,19 @@ public final class CleanUpScreen extends Screen {
                         + (s.oldestMs() > 0
                                 ? Lang.get("drtcompanion.cleanUp.oldest") + Stamp.dateTime(s.oldestMs())
                                 : "");
-        g.text(font, FitText.cut(font, line, W - 24), px + 12, py + 22, Theme.TEXT, false);
+        ModText.text(g, font, FitText.cut(font, line, W - 24), px + 12, py + 22, CoreTokens.TEXT.argb(), false);
         String keeps = target.keeps();
-        if (!keeps.isEmpty()) g.text(font, FitText.cut(font, keeps, W - 24), px + 12, py + 33, Theme.MUTED, false);
-        g.text(font, Lang.get("drtcompanion.cleanUp.olderThan"), px + 12, py + 55, Theme.MUTED, false);
-        g.text(
+        if (!keeps.isEmpty())
+            ModText.text(g, font, FitText.cut(font, keeps, W - 24), px + 12, py + 33, CoreTokens.MUTED.argb(), false);
+        ModText.text(
+                g, font, Lang.get("drtcompanion.cleanUp.olderThan"), px + 12, py + 55, CoreTokens.MUTED.argb(), false);
+        ModText.text(
+                g,
                 font,
                 "days",
                 px + 12 + font.width(Lang.get("drtcompanion.cleanUp.olderThan")) + 6 + 44,
                 py + 55,
-                Theme.MUTED,
+                CoreTokens.MUTED.argb(),
                 false);
         btnOlder.setMessage(Component.literal(
                 armedFor("older" + dayCount())
@@ -228,9 +240,17 @@ public final class CleanUpScreen extends Screen {
         btnOlder.active = btnAll.active = !busy;
         for (Button b : extraButtons) b.active = !busy;
         if (!status.isEmpty() && !busy)
-            g.text(font, FitText.cut(font, status, W - 24), px + 12, py + ph - 14, Theme.ON, false);
+            ModText.text(
+                    g, font, FitText.cut(font, status, W - 24), px + 12, py + ph - 14, CoreTokens.ON.argb(), false);
         else if (busy)
-            g.text(font, Lang.get("drtcompanion.cleanUp.working"), px + 12, py + ph - 14, Theme.ACCENT, false);
+            ModText.text(
+                    g,
+                    font,
+                    Lang.get("drtcompanion.cleanUp.working"),
+                    px + 12,
+                    py + ph - 14,
+                    CoreTokens.ACCENT.argb(),
+                    false);
         super.extractRenderState(g, mx, my, pt);
     }
 }

@@ -1,13 +1,11 @@
 package com.drtheory.companion.app;
 
-import com.drtheory.companion.feature.debug.DebugLogger;
-import com.drtheory.companion.feature.hud.ChatFeed;
-import com.drtheory.companion.feature.map.obs.PondObserver;
-import com.drtheory.companion.feature.map.obs.RegionLog;
-import com.drtheory.companion.feature.map.obs.SpawnObserver;
-import com.drtheory.companion.feature.run.RunTracker;
+import com.drtheory.companion.hud.chat.ChatFeed;
+import com.drtheory.companion.platform.debug.DebugStore;
 import com.drtheory.companion.platform.item.KeyCensus;
+import com.drtheory.companion.platform.session.RunRecorder;
 import com.drtheory.companion.platform.session.Session;
+import com.drtheory.companion.platform.session.SessionHooks;
 import net.minecraft.world.item.ItemStack;
 
 /** What the session needs from the features: the active run, the DRT chat section, resuming a pending run. */
@@ -22,29 +20,26 @@ public final class SessionHost implements Session.Host {
 
     @Override
     public String runId() {
-        return RunTracker.id();
+        return RunRecorder.id();
     }
 
     @Override
     public void sessionStarted() {
-        NewerConfigNotice.show();
-        MapPackNotice.show();
-        RunTracker.resumePending();
+        SessionHooks.started(); // what the modules start on a joined world
+        RunRecorder.resumePending();
     }
 
     @Override
     public void flushFeatures() {
-        RegionLog.flush();
-        PondObserver.flush();
-        SpawnObserver.flush();
-        DebugLogger.flush();
-        RunTracker.saveCurrent();
+        SessionHooks.flush(); // the modules' records (the map's region log, ponds and spawn areas)
+        DebugStore.flush();
+        RunRecorder.saveCurrent();
         KeyCensus.saveIfDirty(Session.keyCensusFile());
     }
 
     @Override
     public void count(String category, String key, long n) {
-        RunTracker.count(category, key, n);
+        RunRecorder.count(category, key, n);
     }
 
     @Override

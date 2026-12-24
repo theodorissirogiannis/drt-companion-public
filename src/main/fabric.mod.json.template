@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "drtcompanion",
+	"version": "${version}",
+	"name": "DRT Companion",
+	"description": "A companion for the Dungeon Realms server: run statistics, a cleaner HUD, a world map, a wiki, and helpers for augments, orbing and shopping. Everything stays on your PC. Not an official Minecraft product; not affiliated with Dungeon Realms.",
+	"authors": ["theodorissirogiannis"],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/drt-companion",
+		"sources": "https://github.com/theodorissirogiannis/drt-companion-public",
+		"issues": "https://github.com/theodorissirogiannis/drt-companion-public/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/drtcompanion/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.drtheory.companion.app.DrtCompanion"],
+		"modmenu": ["com.drtheory.companion.app.compat.ModMenuEntry"],
+		"drtcompanion:module": ["com.drtheory.companion.feature.uihost.UiHostDrtModule", "com.drtheory.companion.feature.qol.QolDrtModule", "com.drtheory.companion.feature.notifications.NotificationsDrtModule", "com.drtheory.companion.feature.map.MapDrtModule", "com.drtheory.companion.feature.capture.CaptureDrtModule", "com.drtheory.companion.feature.hud.HudDrtModule", "com.drtheory.companion.feature.protection.ProtectionDrtModule", "com.drtheory.companion.feature.dry.DryDrtModule", "com.drtheory.companion.feature.combat.CombatDrtModule", "com.drtheory.companion.feature.wiki.WikiDrtModule", "com.drtheory.companion.feature.debug.DebugDrtModule", "com.drtheory.companion.feature.shopping.ShoppingDrtModule", "com.drtheory.companion.feature.augment.AugmentDrtModule", "com.drtheory.companion.feature.orbing.OrbingDrtModule", "com.drtheory.companion.feature.maptools.MaptoolsDrtModule", "com.drtheory.companion.feature.dungeon.DungeonDrtModule"]
+	},
+	"mixins": ["drtcompanion.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

@@ -5,9 +5,8 @@ import com.drtheory.companion.core.wipe.StatsScope;
 import com.drtheory.companion.core.wipe.Wipe;
 import com.drtheory.companion.core.wipe.WipeJobs;
 import com.drtheory.companion.core.wipe.WipeMove;
+import com.drtheory.companion.core.wipe.WipeReloads;
 import com.drtheory.companion.core.wipe.Wipes;
-import com.drtheory.companion.feature.run.RunStore;
-import com.drtheory.companion.feature.shopping.ShopLog;
 import com.drtheory.companion.platform.session.Session;
 import java.io.File;
 import java.time.LocalDate;
@@ -130,8 +129,7 @@ final class SettingsWipes {
                 job,
                 out -> client.accept(() -> {
                     status = (out.ok() ? "§a" : "§c") + out.message();
-                    RunStore.clearCache();
-                    ShopLog.reload();
+                    WipeReloads.fire(); // the modules read their files again (the shop log)
                     Session.chat(status);
                     reload.run();
                 }));

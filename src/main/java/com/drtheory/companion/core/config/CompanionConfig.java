@@ -81,12 +81,24 @@ public final class CompanionConfig {
         if (!EXTENSIONS.contains(e)) EXTENSIONS.add(e);
     }
 
+    /**
+     * Registers a feature's part of the config from a module that starts after the file was read: the extension gets the
+     * {@link Extension#loaded} and {@link Extension#synced} calls it missed (once; registering the same one again does nothing).
+     */
+    public static void extendLoaded(Extension e) {
+        if (EXTENSIONS.contains(e)) return;
+        EXTENSIONS.add(e);
+        if (file == null) return; // not read yet: load() calls it
+        e.loaded(root);
+        e.synced();
+    }
+
     /** Whether {@code e} is registered (the wiring test). */
     public static boolean extended(Extension e) {
         return EXTENSIONS.contains(e);
     }
 
-    /** The config's file version (P-13); a file without one is version 0. */
+    /** The config's file version; a file without one is version 0. */
     public static final int VERSION = 4;
 
     /**
@@ -121,7 +133,7 @@ public final class CompanionConfig {
         return offscreenOffsetMarkers(buffsFromPlayer(root));
     }
 
-    /** The buffs sat inside the player frame's element, drawn at its offset and scale; the new "buffs" element starts there ({@code HudPos} ids). */
+    /** The buffs sat inside the player frame's element, drawn at its offset and scale; the new "buffs" element starts there (Move HUD ids). */
     private static final int BUFFS_BELOW_FRAME_TOP = 44;
 
     /**
@@ -153,7 +165,7 @@ public final class CompanionConfig {
      * it does depends on the GUI size, which a file cannot tell (so the offsets are not clamped here: at the smallest GUI size a valid
      * offset of a larger screen would be cut). The step leaves the marker {@code hud_offsets["<id>.settle"] = 1} for every element with a
      * non-zero offset; the element adds the shift that brings it inside the screen to its offset the first time it is drawn
-     * ({@code HudPos}), then clears the marker. The offsets themselves are never changed here.
+     * (the UI host's layout), then clears the marker. The offsets themselves are never changed here.
      */
     private static JsonObject offscreenOffsetMarkers(JsonObject root) {
         if (!root.has("hud_offsets") || !root.get("hud_offsets").isJsonObject()) return root;
@@ -201,6 +213,12 @@ public final class CompanionConfig {
     }
 
     private static File file;
+
+    /** Whether a config was loaded (a module that registers a setting later reads it at once). */
+    static boolean loaded() {
+        return file != null;
+    }
+
     private static JsonObject root = new JsonObject();
 
     /** A new document that starts with {@code version}: the key comes first, the others keep their order. */
@@ -213,25 +231,17 @@ public final class CompanionConfig {
         return out;
     }
 
-    private static boolean newerNoticePending;
     private static volatile boolean createdThisLaunch;
-    private static boolean newerNoticeShown;
+    private static volatile boolean newerFile;
 
-    /**
-     * Whether the player is still to be told that the file was written by a newer jar and is read-only (true once per session, after a load
-     * that froze it; the caller shows it where there is a player to tell).
-     */
-    public static synchronized boolean takeNewerFileNotice() {
-        if (!newerNoticePending) return false;
-        newerNoticePending = false;
-        newerNoticeShown = true;
-        return true;
+    /** Whether the file read last was written by a newer jar and is read-only this session (the Diagnostics issue follows it). */
+    public static boolean newerFile() {
+        return newerFile;
     }
 
-    /** For tests: a new session as far as the notice is concerned. */
-    public static synchronized void resetNewerFileNotice() {
-        newerNoticePending = false;
-        newerNoticeShown = false;
+    /** For tests: the file is an ordinary one again. */
+    public static void resetNewerFileNotice() {
+        newerFile = false;
     }
 
     /** Reads the config; the game data stays in memory only (tests that have no data folder). */
@@ -245,6 +255,7 @@ public final class CompanionConfig {
      */
     public static void load(File configFile, @Nullable File dataDir) {
         file = configFile;
+        newerFile = false;
         if (dataDir == null) GameState.unbindAll(); // memory only, and empty: one load is one fresh start
         boolean fresh = !file.exists();
         boolean unreadable = false;
@@ -255,7 +266,7 @@ public final class CompanionConfig {
                 root = JsonParser.parseString(up.text()).getAsJsonObject();
                 if (up.newer()) {
                     AtomicFiles.freeze(file, up.from()); // a newer jar's file: read-only this session
-                    newerNoticePending = !newerNoticeShown;
+                    newerFile = true;
                 } else {
                     if (up.rewrites()) AtomicFiles.keepVersionBackup(file, up.from()); // drtcompanion.json.v0.bak, once
                     root = versionFirst(root, VERSION);
@@ -275,6 +286,8 @@ public final class CompanionConfig {
             GameState.open(dataDir, file, fresh ? null : root, !unreadable);
             ReadableJson.run(dataDir);
         }
+        AdvancedMapSettings.reload(); // the cached map switches read the new file
+        MiniMapConfig.reload();
         for (Extension e : EXTENSIONS) e.loaded(root);
         sync();
         if (!unreadable) save(); // writes defaults for anything missing; never over a file that could not be read
@@ -344,6 +357,19 @@ public final class CompanionConfig {
         save();
     }
 
+    /** Several ints in one write, and {@code removed} dropped: a HUD offset settled and its unchecked marker cleared. */
+    public static void setIntsRemoving(String cat, String k1, int v1, String k2, int v2, String removed) {
+        cat(cat).addProperty(k1, v1);
+        cat(cat).addProperty(k2, v2);
+        cat(cat).remove(removed);
+        save();
+    }
+
+    /** Whether the category holds the key. */
+    public static boolean hasKey(String cat, String key) {
+        return cat(cat).has(key);
+    }
+
     /** Raw boolean with a default, written back if missing (hud_layout switches). */
     public static boolean getBool(String cat, String key, boolean def) {
         return bool(cat, key, def);
@@ -372,6 +398,11 @@ public final class CompanionConfig {
     public static void setString(String cat, String key, String v) {
         cat(cat).addProperty(key, v);
         save();
+    }
+
+    /** The category's JSON object, or null when the file has none (a read that must not create it). */
+    public static @Nullable JsonObject peek(String name) {
+        return root.has(name) && root.get(name).isJsonObject() ? root.getAsJsonObject(name) : null;
     }
 
     /** The category's JSON object, created when missing. */

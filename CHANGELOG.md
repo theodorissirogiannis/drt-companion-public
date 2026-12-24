@@ -1,5 +1,57 @@
 # Changelog
 
+## 3.2.1
+
+### Added
+- Themes. Settings → Theme has 14 light and dark themes, a custom accent colour and a live preview. The mod's menus, panels and HUD follow the theme.
+- Chests, the bank and merchants are drawn in the mod's look, with tabs for the bank and merchant tiers, Consumables, Scrap and Exchange. Turn it off with "Restyle containers".
+- Dungeon Realms menus and dialogs match the mod: buttons and tabs from DR's own art, and Buy, Price, Withdraw Gems and Make a Gem Note as small cards with quick amounts (1, 16, 32, 64 to buy; 1k to 100k gems).
+- The Price card has ×1k, ×10k and ×100k switches: with one on, type 9 for 9,000 (or 90,000, 900,000).
+- Dungeon module. Inside a tier 5 dungeon, warnings with a voice call for Glacials, Crystals, Rampage ("stay still") and Carnage Cyclone ("stay still", then "run away"). Beside the Dungeoneer's modifier page, a key builder: plan keys with each modifier's difficulty, loot and damage, start from a past run's key, see what you have and still need to buy (shown on the page's slots), and put the key into the chat box for your party.
+- The Runs screen has a page per dungeon run (time, loot multiplier, kill rank, the key's modifiers, kills, gems and drops) and per conquest run (the final standings and your kills and deaths).
+- Party and Messages chat sections.
+- Target crosshair (QoL): the crosshair turns into an X while it is on a mob within reach, with a size setting.
+
+### Changed
+- The mod menu's tab row scrolls when the tabs do not fit, and the Combat details have more room.
+- The Augment panel is one box with its odds card.
+- The wiki's named elite values are updated from the latest data.
+
+### Fixed
+- Text boxes in the mod's own menus take typed letters again (wiki search, settings text rows, names), not only backspace.
+- Items shown in party and private messages keep their hover in the Party and Messages sections.
+- Named elite frames no longer jump under the minimap while you target a mob.
+- Spacing of buttons and rows in the side panels.
+
+## 3.2.0
+
+### Added
+- DRT Companion is now made of modules. Turn whole features on or off in Settings → Modules: HUD, Map, Capture, Dry tracker, Combat, QoL, Wiki, Augment, Orbing, Protection, Shopping, Notifications and Debug. A module that is off stops its features and hides its HUD; its settings keep their values.
+- Settings are grouped by module in vertical tabs. Move HUD is the first row of Settings → HUD, and every HUD element can be moved there, the run panel included.
+- Notifications are their own module, with their own switch and settings.
+- The inventory panels (Orbing, Protection, Shopping, Augment) have a new look: one panel open at a time, buttons in even rows, and a panel taller than the screen scrolls with the mouse wheel.
+- On the armorsmith and weaponsmith, the Augment panel is one box under the "Augment for N gems" button, with its odds inside it. Orbing shows its odds inside its own panel.
+
+### Changed
+- Run capture is now called Capture: the module, its settings and its data folder (drt-companion/capture/). The Runs screen keeps its name.
+- Death messages are part of QoL. The Dry tracker is its own module (it needs Capture). Refinery, Events and the chat channel tag are part of HUD, with their settings in the HUD tab. Combat no longer needs Capture.
+- The rarity glow on inventory and chest slots is a QoL setting. The HUD's own item icons keep their outline under "Rarity outline on HUD icons".
+- Each module keeps its files in its own folder under drt-companion/. The first 3.2.0 launch moves your files there once, after the backup.
+- Esc closes a menu page in one press and goes back to where you opened it from.
+- In Augment and Orbing, pressing − or + while No cap is on turns the cap back on.
+- The map's region and party readout, and the boss-bar data other HUD parts use, keep updating when the HUD is hidden or boss-bar restyling is off.
+- Crash reports now have a DRT Companion section (version, which features stopped and why, the most frequent errors). After a crash, the next launch shows a notice at the title screen.
+- A small diag folder (drt-companion/core/diag) keeps one short file per game launch with warnings and start/stop lines; it is pruned automatically (10 launches, 14 days, 50 MB).
+- The first 3.2.0 launch backs up your config and the whole data folder to drt-companion-backup/pre-3.2.0-<date>, then upgrades your data once. If the disk is too full it changes nothing and tells you how much space is needed.
+
+### Fixed
+- Esc, Shift and the arrow keys work again in the mod's own screens.
+- A feature that crashes now stops on its own with a notice, instead of breaking the other features.
+- A HUD element that crashes is hidden with a notice, instead of crashing the game.
+- A game hook that fails now leaves the game's own behaviour instead of crashing it. The item lock cancels the action when its own check fails.
+- Log lines from DRT carry a [DRT/area] prefix, so they are easy to find in latest.log.
+- The underground band layers of the map download now appear (needs DRT Companion Map 0.1.1); the game log no longer fills with Invalid path errors.
+
 ## 3.1.4
 
 ### Changed

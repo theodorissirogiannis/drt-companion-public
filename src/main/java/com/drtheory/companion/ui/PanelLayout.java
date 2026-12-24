@@ -14,15 +14,20 @@ public final class PanelLayout {
 
     public record Rect(int x, int y, int w, int h) {}
 
-    /** What a frame's panel states are computed from: the screen size, the container's left edge, whether it is a shop screen and how tall Shopping's panel would be. */
-    public record Ctx(int w, int h, int left, boolean inShop, int shopPanelH) {}
+    /** What a frame's panel states are computed from: the screen size, the container's left edge, and whether it is a shop screen, and whether the collapsed tabs stay on screen while a panel is open (the restyled inventory). */
+    public record Ctx(int w, int h, int left, boolean inShop, boolean tabsStay) {
+
+        public Ctx(int w, int h, int left, boolean inShop) {
+            this(w, h, left, inShop, false);
+        }
+    }
 
     /** The panels beside the inventory and shop screens: Orbing, then Shopping; a new panel joins with one {@code register} line. */
     public static final PanelGroup<Ctx> PANELS = new PanelGroup<>();
 
-    private static Function<Screen, Ctx> ctxOf = s -> new Ctx(s.width, s.height, 0, false, 0);
+    private static Function<Screen, Ctx> ctxOf = s -> new Ctx(s.width, s.height, 0, false);
 
-    /** Sets how a frame's {@link Ctx} is taken from the screen (Shopping knows whether it is a shop and how tall its panel is). */
+    /** Sets how a frame's {@link Ctx} is taken from the screen (Shopping knows whether it is a shop). */
     public static void ctxProvider(Function<Screen, Ctx> provider) {
         ctxOf = provider;
         ctxInstalled = true;

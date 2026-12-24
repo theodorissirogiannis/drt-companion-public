@@ -1,0 +1,25 @@
+{
+  "id": "rose_pine_dawn",
+  "name": "Rosé Pine Dawn",
+  "dark": false,
+  "hudPair": "sakura",
+  "roles": {
+    "bg": "#E0FAF4ED",
+    "bg_popup": "#F0FFFAF3",
+    "pane": "#C0F2E9E1",
+    "field": "#FFFFFAF3",
+    "row": "#FFF2E9E1",
+    "edge": "#FFCECACD",
+    "text": "#FF575279",
+    "text_dim": "#FF6E6A86",
+    "text_faint": "#FF797593",
+    "accent": "#FFB4637A",
+    "accent_text": "#FF0A0810",
+    "on": "#FF286983",
+    "off": "#FFDFDAD9",
+    "success": "#FF286983",
+    "warning": "#FFB97A1C",
+    "danger": "#FFB4637A"
+  },
+  "tokens": {}
+}

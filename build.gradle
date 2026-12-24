@@ -8,21 +8,24 @@ base {
 	archivesName = 'drt-companion'
 }
 
+// Modular source sets, the generated fabric.mod.json, the jar contents and the duplicate-file check: gradle/modules.gradle.
+apply from: 'gradle/modules.gradle'
+
+repositories {
+	// Mod Menu (optional compat island, compile only; nothing of it is shipped).
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Mod Menu 21.0.3 (needs Minecraft >=26.3): only app.compat.ModMenuEntry uses it, loaded through the modmenu entrypoint.
+	compileOnly "com.terraformersmc:modmenu:21.0.3"
 	// Nullness annotations (@NullMarked) are compile-time only; not shipped.
 	compileOnly "org.jspecify:jspecify:1.0.0"
 }
 
-processResources {
-	def version = project.version
-	inputs.property "version", version
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
-}
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
@@ -43,11 +46,18 @@ loom {
 	}
 }
 
+
 // Formatting: ./gradlew spotlessApply formats; spotlessCheck runs in `check`, so `build` fails on unformatted code.
 spotless {
 	java {
-		target 'src/main/java/**/*.java'
+		target 'src/*/java/**/*.java'
 		palantirJavaFormat('2.103.0').style('PALANTIR') // palantir-java-format wraps at 120 columns
 		removeUnusedImports()
 	}
+}
+
+// Reproducible jars: no file times, a fixed entry order (the release is verifiable by rebuilding the tag).
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }

@@ -1,43 +1,162 @@
 package com.drtheory.companion.app.menu;
 
+import com.drtheory.companion.api.v0.Issue;
+import com.drtheory.companion.api.v0.SettingsEntry;
+import com.drtheory.companion.api.v0.SettingsPage;
+import com.drtheory.companion.app.SafetyControl;
+import com.drtheory.companion.app.host.Health;
+import com.drtheory.companion.app.host.ModuleHost;
+import com.drtheory.companion.app.host.ModuleInfo;
+import com.drtheory.companion.app.host.ModuleNames;
+import com.drtheory.companion.app.host.ModuleState;
+import com.drtheory.companion.app.host.ModuleStates;
+import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.config.Setting;
 import com.drtheory.companion.core.config.Settings;
-import com.drtheory.companion.core.domain.ProcKind;
+import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.io.Lang;
-import com.drtheory.companion.core.sound.CustomSounds;
-import com.drtheory.companion.feature.debug.DebugStreams;
-import com.drtheory.companion.feature.hud.StatPanel;
-import com.drtheory.companion.feature.map.AdvancedMapSettings;
-import com.drtheory.companion.feature.map.view.MapLayerToggles;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The rows of the Settings screen: one tab per module, each with its master switch and its rows (data only). */
+/** The rows of the Settings screen: one tab per module and its rows (data only). */
 final class SettingsTable {
 
     private SettingsTable() {}
 
-    /** kind 0 group header, 1 option (label + description), 2 stats section, 3 stats cell, 4 module master switch,
+    /** kind 0 group header, 1 option (label + description), 2 stats section, 3 stats cell, 4 (unused),
      *  5 percentage stepper (left click up, right click down; key = config "ui" int), 6 debug session (key = folder name,
      *  delete at the right, two clicks), 7 note line, 8 text choice (click: next, right-click: previous; key "mapCaves"), 9 minimap choice
-     *  (same clicks; key mmSize / mmZoom / mmLayer / mmOpacity, see MiniMapConfig), 11 Orbing number choice (key reforgeMin / divinityMin cycle 0 / 15 / 30 %, defaultLimit steps; config section "orbing"), 10 HUD element visibility (same clicks; key = the HudPos
-     *  element id: Always / Only chat / Preview), 21 debug entity radius stepper (click +8, right-click -8, Shift 4x; config capture.debugRadius),
-     *  12 debug session age stepper (click +1, right-click -1, Shift 7; config capture.debugKeepDays),
-     *  22 debug size cap stepper (click +256 MB, right-click -256, Shift 1 GB; config capture.debugMaxMb),
-     *  13 "delete debug sessions older than N days" (two clicks), 14 action button (key resetTrinkets: forget the worn trinkets; clearChatHistory: delete the kept chat),
+     *  (same clicks; key mmSize / mmZoom / mmLayer / mmOpacity, see MiniMapConfig), 10 HUD element visibility (same clicks; key = the Move HUD
+     *  element id: Always / Only chat / Preview),
+     *  24 a module of the Modules tab (key = module id; click: switch it, a crashed one has Re-enable at the right),
      *  15 a wipe (key = wipe id; Archive / Restore and Delete at the right). */
-    record Row(int kind, String key, String label, String desc, String section, Setting<Boolean> setting) {
+    record Row(
+            int kind,
+            String key,
+            String label,
+            String desc,
+            String section,
+            Setting<Boolean> setting,
+            SettingsEntry entry,
+            String needs) {
+        Row(int kind, String key, String label, String desc, String section, Setting<Boolean> setting) {
+            this(kind, key, label, desc, section, setting, null, null);
+        }
+
         Row(int kind, String key, String label, String desc, String section) {
-            this(kind, key, label, desc, section, null);
+            this(kind, key, label, desc, section, null, null, null);
+        }
+
+        Row(
+                int kind,
+                String key,
+                String label,
+                String desc,
+                String section,
+                Setting<Boolean> setting,
+                SettingsEntry entry) {
+            this(kind, key, label, desc, section, setting, entry, null);
+        }
+
+        /** Whether the switch this row needs (its {@code needs} text, "Needs Restyle boss bars") is off: the row is greyed. */
+        boolean gated() {
+            return needs != null
+                    && setting != null
+                    && setting.gate() != null
+                    && !setting.gate().get();
         }
     }
 
-    /** A settings tab: a module of the mod with its master switch (null = none) and its rows. */
-    record Category(String id, String title, String master, List<Row> rows) {}
+    /** The kinds of the rows a module's page declares beyond the toggle (the painter and the click handler switch on them). */
+    static final int STEPPER = 30, CHOICE = 31, ACTION = 32, TEXT = 33, COLOUR = 34, CUSTOM = 35;
+
+    /** An open health issue of the Diagnostics tab (key = the issue's id; its fix buttons are painted at the right). */
+    static final int ISSUE = 36;
+
+    /** The "Create bug report" button of the Diagnostics tab (opens the preview). */
+    static final int BUG_REPORT = 37;
+
+    /** A button of the Diagnostics tab that runs a safety action (key: {@code safe} or {@code bisect}). */
+    static final int DIAG_ACTION = 38;
+
+    /** A module's verbose-logging switch on the Diagnostics tab (key = the module id). */
+    static final int VERBOSE = 39;
+
+    /** The "Move HUD" button at the top of the HUD tab (opens the layout editor of the bound host). */
+    static final int MOVE_HUD = 40;
+
+    /** The Theme tab's own rows: the swatch cards of a group (key {@code darkCards} / {@code lightCards}), the preview, the hue slider. */
+    static final int THEME_CARDS = 41, THEME_PREVIEW = 42, THEME_HUE = 43;
+
+    /** Whether {@code kind} is one of the page-entry kinds drawn as "◀ value ▶" (or a text) at the right. */
+    static boolean entryKind(int kind) {
+        return kind >= STEPPER && kind <= CUSTOM;
+    }
+
+    /**
+     * A settings tab: a module of the mod and its rows. {@code module} is the switch id of the module the tab follows
+     * (null: the tab is always shown); a tab is hidden while the module, or a parent of it, is off. The switch itself is
+     * on the Modules tab only.
+     */
+    record Category(String id, String title, List<Row> rows, String module) {
+        Category(String id, String title, List<Row> rows) {
+            this(id, title, rows, null);
+        }
+    }
+
+    /** The group headings that belong to a child module: the group is hidden while that module does not run. */
+    private static final Map<String, String> GROUP_MODULE = new java.util.HashMap<>();
+
+    /** The rows of a module's page that need another module to run ({@code tab.key} to module id), from {@link SettingsEntry#requires}. */
+    private static final Map<String, String> ROW_REQUIRES = new java.util.HashMap<>();
+
+    /** The number of module pages the tabs were built from: a host that registered more since rebuilds them. */
+    private static int builtFromPages = -1;
+
+    /** The tabs the player sees: those whose module is on, and every tab that follows no module. */
+    static List<Category> visibleCategories() {
+        List<Category> out = new ArrayList<>();
+        for (Category c : categories()) if (tabShown(c)) out.add(c);
+        return out;
+    }
+
+    /** The tabs the player sees, each with the rows of the groups that run (what the search looks through). */
+    static List<Category> shownCategories() {
+        List<Category> out = new ArrayList<>();
+        for (Category c : visibleCategories()) out.add(shown(c));
+        return out;
+    }
+
+    static boolean tabShown(Category c) {
+        return c.module() == null || ModuleTree.on(c.module());
+    }
+
+    /** The tab {@code id} when it is shown, else the Modules tab (always shown). */
+    static Category shownCategory(String id) {
+        Category c = category(id);
+        return tabShown(c) ? c : category("modules");
+    }
+
+    /**
+     * The rows of a tab the player can see: a group of a child module that does not run is left out, . The tab itself when nothing is left out.
+     */
+    static Category shown(Category c) {
+        List<Row> rows = new ArrayList<>();
+        boolean hide = false;
+        for (Row r : c.rows()) {
+            if (r.kind() == 0) {
+                String m = GROUP_MODULE.get(c.id() + "." + r.key());
+                hide = m != null && !ModuleTree.on(m);
+            }
+            String need = ROW_REQUIRES.get(c.id() + "." + r.key());
+            if (need != null && !ModuleTree.on(need)) continue;
+            if (!hide) rows.add(r);
+        }
+        return rows.size() == c.rows().size() ? c : new Category(c.id(), c.title(), rows, c.module());
+    }
 
     private static final List<Category> CATEGORIES = new ArrayList<>();
     /** The folded groups, as {@code tab.group}; kept while the screen is closed. */
@@ -45,14 +164,114 @@ final class SettingsTable {
 
     /** The tabs, defined on first use. */
     static List<Category> categories() {
+        if (builtFromPages != ModuleStates.settingsPages().size()) reset();
         define();
+        refreshDiagnostics();
         return CATEGORIES;
+    }
+
+    private static Health shownHealth;
+    private static long shownHealthVersion = -1;
+    private static long shownStamp = -1;
+
+    /** Changes when the Diagnostics rows would: an issue opened or closed, or a module's state moved. */
+    static long diagnosticsStamp() {
+        Health h = ModuleStates.health();
+        long perf = Perf.measuring() ? Perf.last().seq() + 1 : 0;
+        long mode = (SafetyControl.safe() ? 1 : 0) + (SafetyControl.bisecting() ? 2 : 0);
+        return ((System.identityHashCode(h) * 31L + h.version()) * 1_000_003L + perf) * 4 + mode;
+    }
+
+    /** The Diagnostics tab lists what is open now: its rows are built again when {@link #diagnosticsStamp} moved. */
+    private static void refreshDiagnostics() {
+        Health h = ModuleStates.health();
+        long stamp = diagnosticsStamp();
+        if (h == shownHealth && h.version() == shownHealthVersion && stamp == shownStamp) return;
+        int at = indexOf("diagnostics");
+        if (at < 0) return;
+        shownHealth = h;
+        shownHealthVersion = h.version();
+        shownStamp = stamp;
+        String saved = tab;
+        tab = "diagnostics";
+        CATEGORIES.set(at, new Category("diagnostics", title("diagnostics"), diagnosticsRows(h)));
+        tab = saved;
+    }
+
+    private static List<Row> diagnosticsRows(Health h) {
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row(BUG_REPORT, "bugReport", n("bugReport"), d("bugReport"), null));
+        rows.add(opt("measurePerf", Settings.MEASURE_PERF));
+        if (SafetyControl.safe())
+            rows.add(new Row(7, "safeOn", Lang.get("drtcompanion.settings.diagnostics.safeOn.name"), null, null));
+        else rows.add(new Row(DIAG_ACTION, "safe", n("safe"), d("safe"), null));
+        rows.add(new Row(DIAG_ACTION, "bisect", n("bisect"), d("bisect"), null));
+        Row perfHead = head("performance");
+        String perfWait = n("performanceWait");
+        if (Perf.measuring()) {
+            rows.add(perfHead);
+            List<String> lines = Perf.topLines(10);
+            if (lines.isEmpty()) rows.add(new Row(7, "perf.wait", perfWait, null, null));
+            for (int i = 0; i < lines.size(); i++) rows.add(new Row(7, "perf." + i, lines.get(i), null, null));
+        }
+        List<Issue> open = h.open();
+        if (open.isEmpty()) rows.add(new Row(7, "none", n("none"), null, null));
+        for (Issue.Severity sev :
+                new Issue.Severity[] {Issue.Severity.ERROR, Issue.Severity.WARN, Issue.Severity.INFO}) {
+            boolean head = false;
+            for (Issue i : open) {
+                if (i.severity() != sev) continue;
+                if (!head) {
+                    rows.add(head(
+                            switch (sev) {
+                                case ERROR -> "errors";
+                                case WARN -> "warnings";
+                                case INFO -> "notes";
+                            }));
+                    head = true;
+                }
+                String detail = i.detailKey() == null
+                        ? null
+                        : Lang.get(i.detailKey(), i.detailArgs().toArray());
+                rows.add(new Row(
+                        ISSUE,
+                        i.id().toString(),
+                        Lang.get(i.titleKey(), i.titleArgs().toArray()),
+                        detail,
+                        "diagnostics"));
+            }
+        }
+        rows.add(head("modules"));
+        rows.add(new Row(7, "verboseNote", n("verboseNote"), null, null));
+        for (ModuleInfo m : ModuleStates.infos()) {
+            if (m.id() == null || ModuleHost.CORE.equals(m.id())) continue;
+            rows.add(new Row(VERBOSE, m.id().toString(), ModuleNames.of(m.id()) + ": " + n("verbose"), null, null));
+            String reason = m.reason().isEmpty() ? "" : " (" + m.reason() + ")";
+            rows.add(new Row(
+                    7, "m." + m.id(), ModuleNames.of(m.id()) + ": " + stateText(m.state()) + reason, null, null));
+        }
+        return rows;
+    }
+
+    private static String stateText(ModuleState s) {
+        return switch (s) {
+            case ACTIVE -> Lang.get("drtcompanion.menu.mod.active");
+            case CRASHED -> Lang.get("drtcompanion.menu.mod.crashed");
+            case UNSATISFIED -> Lang.get("drtcompanion.menu.mod.missing");
+            case DISABLED -> Lang.get("drtcompanion.menu.mod.off");
+            default -> s.name();
+        };
     }
 
     /** Forgets the tabs: they are built again, with the texts of the language now selected, at the next use. */
     static synchronized void reset() {
         CATEGORIES.clear();
         KEYS.clear();
+        ROW_REQUIRES.clear();
+        GROUP_MODULE.keySet().removeAll(PAGE_GROUPS);
+        PAGE_GROUPS.clear();
+        shownHealthVersion = -1;
+        builtFromPages = -1;
     }
 
     /** The tab with this id, the first one when there is none. */
@@ -68,30 +287,6 @@ final class SettingsTable {
     /** Folds a group, or opens it when it is folded. */
     static void toggleFold(String tab, String group) {
         if (!FOLDED.remove(tab + "." + group)) FOLDED.add(tab + "." + group);
-    }
-
-    /** The tabs whose module switch governs the rows that moved to the Quality of Life tab (a row not listed has no module). */
-    private static final Map<String, String> QOL_MODULE = Map.ofEntries(
-            Map.entry("slotOverlay", "hud"),
-            Map.entry("qualityRoll", "hud"),
-            Map.entry("durabilityPop", "hud"),
-            Map.entry("fishGlow", "hud"),
-            Map.entry("lowHpTint", "hud"),
-            Map.entry("lowEnergyTint", "hud"),
-            Map.entry("foodWarning", "hud"),
-            Map.entry("hideHeldName", "hud"),
-            Map.entry("toasts", "hud"),
-            Map.entry("hideEquipLines", "chats"),
-            Map.entry("chatPickup", "telemetry"));
-
-    /**
-     * The tab whose master switch decides whether a row is on or greyed "module off": its own tab, except for a row on the Quality of
-     * Life tab, which follows the module it came from (the HUD, Chats or Telemetry switch) and has none for the others.
-     */
-    static Category gateOf(Category tab, Row r) {
-        if (!"qol".equals(tab.id())) return tab;
-        String owner = QOL_MODULE.get(r.key());
-        return owner == null ? tab : category(owner);
     }
 
     /** The tab whose rows {@link #define} is building: row texts are looked up by {@code drtcompanion.settings.<tab>.<key>}. */
@@ -133,7 +328,13 @@ final class SettingsTable {
 
     /** A plain on/off row: the {@link Setting} is the one place that knows where the switch lives in the config. */
     private static Row opt(String key, Setting<Boolean> setting) {
-        return new Row(1, key, n(key), d(key), null, setting);
+        Setting<Boolean> gate = setting.gate();
+        String needs = gate == null || "modules".equals(gate.category())
+                ? null
+                : Lang.get(
+                        "drtcompanion.menu.needs",
+                        Lang.get("drtcompanion.settings." + tab + "." + gate.key() + ".name"));
+        return new Row(1, key, n(key), d(key), null, setting, null, needs);
     }
 
     /** A row whose texts come from an enum (the debug streams, the map layers and the advanced map settings), not from the lang file. */
@@ -145,247 +346,31 @@ final class SettingsTable {
         return new Row(1, key, label, desc, null, setting);
     }
 
+    /** A row of the Modules tab for an official module: its switch and, painted from the host, its state. */
+    private static Row moduleRow(ModuleTree.Node nd) {
+        String name = Lang.find("drtcompanion.settings.modules.m." + nd.name() + ".name") == null
+                ? nd.id()
+                : n("m." + nd.name());
+        String desc = Lang.find("drtcompanion.settings.modules.m." + nd.name() + ".desc") == null
+                ? null
+                : d("m." + nd.name());
+        return new Row(24, nd.id(), name, desc, nd.parent());
+    }
+
+    /** The keys of {@link #GROUP_MODULE} that came from a module's page, so a rebuild drops them. */
+    private static final Set<String> PAGE_GROUPS = new HashSet<>();
+
     private static void define() {
         if (!CATEGORIES.isEmpty()) return;
-        tab = "hud";
-        List<Row> hud = new ArrayList<>();
-        hud.add(new Row(4, "module.hud", n("module.hud"), d("module.hud"), null, Settings.MODULE_HUD));
-        hud.add(head("frame"));
-        hud.add(opt("hideVanillaStatus", Settings.HIDE_VANILLA_STATUS));
-        hud.add(opt("frameXp", Settings.FRAME_XP));
-        hud.add(opt("frameFood", Settings.FRAME_FOOD));
-        hud.add(opt("mountHud", Settings.MOUNT_HUD));
-        hud.add(opt("refineryHud", Settings.REFINERY_HUD));
-        hud.add(opt("refineryOres", Settings.REFINERY_ORES));
-        hud.add(head("combat"));
-        hud.add(opt("energyHud", Settings.ENERGY_HUD));
-        hud.add(opt("abilityBars", Settings.ABILITY_BARS));
-        hud.add(opt("readyHud", Settings.READY_HUD));
-        hud.add(opt("mobHealthHud", Settings.MOB_HEALTH_HUD));
-        hud.add(opt("partyNameColours", Settings.PARTY_NAME_COLOURS));
-        hud.add(opt("lightPvpNames", Settings.LIGHT_PVP_NAMES));
-        hud.add(new Row(5, "plateScale", n("plateScale"), d("plateScale"), null));
-        hud.add(opt("dpsHud", Settings.DPS_HUD));
-        hud.add(new Row(18, "combatDetail", n("combatDetail"), d("combatDetail"), null));
-        hud.add(opt("combatSounds", Settings.COMBAT_SOUNDS));
-        hud.add(opt("combatKeep", Settings.COMBAT_KEEP));
-        hud.add(head("items"));
-        hud.add(opt("restyleHotbar", Settings.RESTYLE_HOTBAR));
-        hud.add(opt("detach67", Settings.DETACH_67));
-        hud.add(opt("potionHud", Settings.POTION_HUD));
-        hud.add(opt("crossbowHud", Settings.CROSSBOW_HUD));
-        hud.add(opt("hideOffhandCrossbow", Settings.HIDE_OFFHAND_CROSSBOW));
-        hud.add(opt("gearHud", Settings.GEAR_HUD));
-        hud.add(opt("pouchHud", Settings.POUCH_HUD));
-        hud.add(opt("oreHud", Settings.ORE_HUD));
-        hud.add(opt("dropHud", Settings.DROP_HUD));
-        hud.add(opt("hearthHud", Settings.HEARTH_HUD));
-        hud.add(opt("trinketHud", Settings.TRINKET_HUD));
-        hud.add(new Row(14, "resetTrinkets", n("resetTrinkets"), d("resetTrinkets"), null));
-        hud.add(opt("weaponHud", Settings.WEAPON_HUD));
-        hud.add(head("dr"));
-        hud.add(opt("restyleBossBars", Settings.RESTYLE_BOSS_BARS));
-        hud.add(opt("partyHud", Settings.PARTY_HUD));
-        hud.add(new Row(10, "party", n("party"), d("party"), null));
-        hud.add(opt("objectivesHud", Settings.OBJECTIVES_HUD));
-        hud.add(new Row(10, "objectives", n("objectives"), d("objectives"), null));
-        hud.add(new Row(10, "elites", n("elites"), d("elites"), null));
-        hud.add(opt("miniQuests", Settings.MINI_QUESTS));
-        hud.add(head("objectivesGroup"));
-        hud.add(opt("objSpawnProgress", Settings.OBJ_SPAWN_PROGRESS));
-        hud.add(opt("objEliteCards", Settings.OBJ_ELITE_CARDS));
-        hud.add(opt("objQuestCards", Settings.OBJ_QUEST_CARDS));
-        hud.add(opt("objHeadhunter", Settings.OBJ_HEADHUNTER));
-        hud.add(opt("headhunterCoins", Settings.HEADHUNTER_COINS));
-        hud.add(opt("objHotZone", Settings.OBJ_HOT_ZONE));
-        hud.add(opt("objDungeon", Settings.OBJ_DUNGEON));
-        hud.add(opt("objConquest", Settings.OBJ_CONQUEST));
-        hud.add(opt("objRift", Settings.OBJ_RIFT));
-        hud.add(opt("objGateway", Settings.OBJ_GATEWAY));
-        hud.add(opt("objNamedElite", Settings.OBJ_NAMED_ELITE));
-        hud.add(opt("objTierlock", Settings.OBJ_TIERLOCK));
-        hud.add(head("panel"));
-        hud.add(opt("hud"));
-        for (StatPanel.Section s : StatPanel.sections(zeroSource(), 0, true)) {
-            hud.add(new Row(2, s.id, s.title, null, s.id));
-            for (StatPanel.Cell c : s.cells) hud.add(new Row(3, c.id, c.label, null, s.id));
-        }
-        CATEGORIES.add(new Category("hud", title("hud"), "module.hud", hud));
+        builtFromPages = ModuleStates.settingsPages().size();
+        tab = "modules";
+        List<Row> mods = new ArrayList<>();
+        mods.add(new Row(7, "modulesNote", n("modulesNote"), null, null));
+        mods.add(entryRow(CUSTOM, new SettingsEntry.Custom("uiHost", UiHostRow.running())));
+        for (ModuleTree.Node nd : ModuleTree.nodes()) mods.add(moduleRow(nd));
+        CATEGORIES.add(new Category("modules", title("modules"), mods));
 
-        tab = "qol";
-        List<Row> qol = new ArrayList<>();
-        qol.add(head("qolInventory"));
-        qol.add(opt("slotOverlay", Settings.SLOT_OVERLAY));
-        qol.add(opt("qualityRoll", Settings.QUALITY_ROLL));
-        qol.add(opt("nbtTooltip", Settings.NBT_TOOLTIP));
-        qol.add(opt("upgradePreview", Settings.UPGRADE_PREVIEW));
-        qol.add(opt("durabilityPop", Settings.DURABILITY_POP));
-        qol.add(head("qolWorld"));
-        qol.add(opt("fishGlow", Settings.FISH_GLOW));
-        qol.add(opt("deathWaypoint", Settings.DEATH_WAYPOINT));
-        qol.add(opt("riftWaypoints", Settings.RIFT_WAYPOINTS));
-        qol.add(opt("gatewayWaypoints", Settings.GATEWAY_WAYPOINTS));
-        qol.add(new Row(17, "eventMinTier", n("eventMinTier"), d("eventMinTier"), null));
-        qol.add(head("qolScreen"));
-        qol.add(opt("lowHpTint", Settings.LOW_HP_TINT));
-        qol.add(opt("lowEnergyTint", Settings.LOW_ENERGY_TINT));
-        qol.add(opt("foodWarning", Settings.FOOD_WARNING));
-        qol.add(opt("hideHeldName", Settings.HIDE_HELD_NAME));
-        qol.add(opt("toasts", Settings.HUD_TOASTS));
-        qol.add(head("qolChat"));
-        qol.add(opt("hideEquipLines", Settings.HIDE_EQUIP_LINES));
-        qol.add(opt("chatPickup", Settings.CHAT_ON_ACQUIRE));
-        qol.add(head("qolFun"));
-        qol.add(head("qolTrack"));
-        qol.add(opt("dryTracker", Settings.DRY_TRACKER));
-        qol.add(opt("refineryChat", Settings.REFINERY_CHAT));
-        CATEGORIES.add(new Category("qol", title("qol"), null, qol));
-
-        tab = "telemetry";
-        List<Row> tel = new ArrayList<>();
-        tel.add(new Row(4, "capture", n("capture"), d("capture"), null));
-        tel.add(head("runs"));
-        tel.add(opt("autoRuns", Settings.AUTO_RUNS));
-        tel.add(opt("dungeonRuns", Settings.DUNGEON_RUNS));
-        tel.add(opt("conquestRuns", Settings.CONQUEST_RUNS));
-        tel.add(opt("nameRuns", Settings.NAME_RUNS));
-        CATEGORIES.add(new Category("telemetry", title("telemetry"), "capture", tel));
-
-        tab = "chats";
-        List<Row> chats = new ArrayList<>();
-        chats.add(new Row(4, "module.chats", n("module.chats"), d("module.chats"), null, Settings.MODULE_CHATS));
-        chats.add(head("sections"));
-        chats.add(opt("chatSectionDrt", Settings.CHAT_SECTION_DRT));
-        chats.add(opt("chatSectionDmg", Settings.CHAT_SECTION_DMG));
-        chats.add(opt("chatSectionExp", Settings.CHAT_SECTION_EXP));
-        chats.add(opt("chatSectionGuild", Settings.CHAT_SECTION_GUILD));
-        chats.add(opt("chatKeepHistory", Settings.CHAT_KEEP_HISTORY));
-        chats.add(head("timestamps"));
-        chats.add(opt("chatTimestamps", Settings.CHAT_TIMESTAMPS));
-        chats.add(opt("chatTimestampSeconds", Settings.CHAT_TIMESTAMP_SECONDS));
-        chats.add(head("chatInput"));
-        chats.add(opt("chatChannelTag", Settings.CHAT_CHANNEL_TAG));
-        chats.add(new Row(14, "clearChatHistory", n("clearChatHistory"), d("clearChatHistory"), null));
-        CATEGORIES.add(new Category("chats", title("chats"), "module.chats", chats));
-
-        tab = "effects";
-        List<Row> procs = new ArrayList<>();
-        procs.add(head("procSounds"));
-        for (ProcKind k : new ProcKind[] {ProcKind.ITEM_FIND, ProcKind.GEM_FIND, ProcKind.KEY_FIND, ProcKind.LOOT_BUFF})
-            procs.add(new Row(
-                    19,
-                    k.id(),
-                    Lang.get("drtcompanion.settings.effects.sound", k.label()),
-                    Lang.get("drtcompanion.settings.effects.soundDesc", k.eventId()),
-                    null,
-                    Settings.procSound(k)));
-        procs.add(head("procFiles"));
-        for (ProcKind k : new ProcKind[] {ProcKind.ITEM_FIND, ProcKind.GEM_FIND, ProcKind.KEY_FIND, ProcKind.LOOT_BUFF})
-            procs.add(new Row(
-                    23,
-                    k.id(),
-                    Lang.get("drtcompanion.settings.effects.soundFile", k.label()),
-                    Lang.get("drtcompanion.settings.effects.soundFileDesc", CustomSounds.FOLDER),
-                    null));
-        procs.add(head("procTitle"));
-        procs.add(opt("itemFindTitle", Settings.PROC_ITEM_FIND_TITLE));
-        procs.add(head("procLines"));
-        for (ProcKind k : ProcKind.values())
-            procs.add(new Row(
-                    20,
-                    k.id(),
-                    Lang.get("drtcompanion.settings.effects.line", k.label()),
-                    k == ProcKind.OTHER
-                            ? Lang.get("drtcompanion.settings.effects.lineDescOther")
-                            : Lang.get("drtcompanion.settings.effects.lineDesc", k.label()),
-                    null));
-        procs.add(head("deathHead"));
-        procs.add(opt("deathMessages", Settings.DEATH_MESSAGES));
-        CATEGORIES.add(new Category("effects", title("effects"), null, procs));
-
-        tab = "augment";
-        List<Row> aug = new ArrayList<>();
-        aug.add(new Row(4, "module.augment", n("module.augment"), d("module.augment"), null, Settings.MODULE_AUGMENT));
-        CATEGORIES.add(new Category("augment", title("augment"), "module.augment", aug));
-
-        tab = "orbing";
-        List<Row> orb = new ArrayList<>();
-        orb.add(new Row(4, "module.orbing", n("module.orbing"), d("module.orbing"), null, Settings.MODULE_ORBING));
-        orb.add(head("minimums"));
-        orb.add(new Row(11, "reforgeMin", n("reforgeMin"), d("reforgeMin"), null));
-        orb.add(new Row(11, "divinityMin", n("divinityMin"), d("divinityMin"), null));
-        orb.add(head("limit"));
-        orb.add(new Row(11, "defaultLimit", n("defaultLimit"), d("defaultLimit"), null));
-        CATEGORIES.add(new Category("orbing", title("orbing"), "module.orbing", orb));
-
-        tab = "shopping";
-        List<Row> shop = new ArrayList<>();
-        shop.add(new Row(
-                4, "module.shopping", n("module.shopping"), d("module.shopping"), null, Settings.MODULE_SHOPPING));
-        shop.add(opt("shopFrames", Settings.SHOP_FRAMES));
-        shop.add(opt("shopPriceHelp", Settings.SHOP_PRICE_HELP));
-        shop.add(opt("shopTrades", Settings.SHOP_TRADES));
-        shop.add(opt("shopFlagPrices", Settings.SHOP_FLAG_PRICES));
-        CATEGORIES.add(new Category("shopping", title("shopping"), "module.shopping", shop));
-
-        tab = "protection";
-        List<Row> prot = new ArrayList<>();
-        prot.add(new Row(
-                4,
-                "module.protection",
-                n("module.protection"),
-                d("module.protection"),
-                null,
-                Settings.MODULE_PROTECTION));
-        prot.add(opt("itemLock", Settings.ITEM_LOCK));
-        CATEGORIES.add(new Category("protection", title("protection"), "module.protection", prot));
-
-        tab = "wiki";
-        List<Row> wiki = new ArrayList<>();
-        wiki.add(new Row(4, "module.wiki", n("module.wiki"), d("module.wiki"), null, Settings.MODULE_WIKI));
-        CATEGORIES.add(new Category("wiki", title("wiki"), "module.wiki", wiki));
-
-        tab = "debug";
-        List<Row> dbg = new ArrayList<>();
-        dbg.add(new Row(4, "module.debug", n("module.debug"), d("module.debug"), null, Settings.MODULE_DEBUG));
-        dbg.add(head("streams"));
-        for (DebugStreams.Stream st : DebugStreams.Stream.values())
-            dbg.add(opt(
-                    "debug." + st.name().toLowerCase(java.util.Locale.ROOT),
-                    st.setting(),
-                    st.label(),
-                    st.description()));
-        dbg.add(new Row(21, "debugRadius", n("debugRadius"), d("debugRadius"), null));
-        dbg.add(head("retention"));
-        dbg.add(opt("debugPruneAuto", Settings.DEBUG_PRUNE_AUTO));
-        dbg.add(new Row(12, "debugKeepDays", n("debugKeepDays"), d("debugKeepDays"), null));
-        dbg.add(new Row(22, "debugMaxMb", n("debugMaxMb"), d("debugMaxMb"), null));
-        dbg.add(opt("compressLogs", Settings.COMPRESS_LOGS));
-        dbg.add(new Row(13, "debugPruneNow", "", null, null));
-        CATEGORIES.add(new Category("debug", title("debug"), "module.debug", dbg));
-
-        tab = "map";
-        List<Row> map = new ArrayList<>();
-        map.add(head("layers"));
-        for (MapLayerToggles.Layer l : MapLayerToggles.Layer.values()) map.add(opt(l.rowKey(), l.label(), l.desc()));
-        map.add(new Row(8, "mapCaves", n("mapCaves"), d("mapCaves"), null));
-        map.add(opt("compassLetters", Settings.MAP_COMPASS));
-        map.add(opt("packWarning", Settings.MAP_PACK_WARNING));
-        map.add(opt("moveWithMap", Settings.MAP_MOVE));
-        map.add(opt("routesOnMinimap", Settings.MAP_ROUTES_MINI));
-        map.add(opt("eliteDrops", Settings.MAP_ELITE_DROPS));
-        map.add(head("minimap"));
-        map.add(opt("mm.on"));
-        map.add(new Row(9, "mmSize", n("mmSize"), d("mmSize"), null));
-        map.add(new Row(9, "mmZoom", n("mmZoom"), d("mmZoom"), null));
-        map.add(new Row(9, "mmLayer", n("mmLayer"), d("mmLayer"), null));
-        map.add(new Row(9, "mmOpacity", n("mmOpacity"), d("mmOpacity"), null));
-        map.add(new Row(8, "mmNames", n("mmNames"), d("mmNames"), null));
-        map.add(opt("mm.elites"));
-        map.add(opt("mm.coords"));
-        map.add(head("advancedMap"));
-        for (AdvancedMapSettings s : AdvancedMapSettings.values()) map.add(opt(s.rowKey(), s.label(), s.desc()));
-        CATEGORIES.add(new Category("map", title("map"), null, map));
+        CATEGORIES.add(themeTab());
 
         tab = "wipes";
         List<Row> wipes = new ArrayList<>();
@@ -394,7 +379,127 @@ final class SettingsTable {
         wipes.add(new Row(7, "wipesNote2", n("wipesNote2"), null, null));
         wipes.add(new Row(7, "wipesNote3", n("wipesNote3"), null, null));
         wipes.add(new Row(16, "wipeStatus", "", null, null));
-        CATEGORIES.add(new Category("wipes", title("wipes"), null, wipes));
+        CATEGORIES.add(new Category("wipes", title("wipes"), wipes));
+
+        tab = "diagnostics";
+        shownHealth = null;
+        for (String key : List.of("errors", "warnings", "notes", "modules", "none"))
+            n(key); // the rows are built per refresh
+        CATEGORIES.add(new Category("diagnostics", title("diagnostics"), new ArrayList<>()));
+        addPages();
+    }
+
+    /** The Theme tab: a base tab of the core (every jar has it), after Modules. */
+    private static Category themeTab() {
+        tab = "theme";
+        List<Row> rows = new ArrayList<>();
+        rows.add(new Row(THEME_PREVIEW, "preview", null, null, null));
+        rows.add(head("dark"));
+        rows.add(new Row(THEME_CARDS, "darkCards", null, null, null));
+        rows.add(head("light"));
+        rows.add(new Row(THEME_CARDS, "lightCards", null, null, null));
+        rows.add(head("accent"));
+        rows.add(new Row(THEME_HUE, "hue", n("hue"), null, null));
+        rows.add(entryRow(COLOUR, new SettingsEntry.Colour("accentHex", Settings.THEME_ACCENT)));
+        rows.add(entryRow(
+                ACTION,
+                new SettingsEntry.Action("accentReset", () -> CompanionConfig.update(Settings.THEME_ACCENT, ""))));
+        rows.add(opt("chroma", Settings.THEME_CHROMA));
+        return new Category("theme", title("theme"), rows);
+    }
+
+    /** The row of a page entry: the texts are {@code drtcompanion.settings.<page>.<key>.name / .desc}, read with {@link #tab} set to the page. */
+    @SuppressWarnings("unchecked")
+    private static Row pageRow(SettingsEntry e) {
+        return switch (e) {
+            case SettingsEntry.Header h -> head(h.key());
+            case SettingsEntry.Note n -> new Row(7, n.key(), n(n.key()), null, null);
+            case SettingsEntry.Toggle t -> {
+                if (!(t.setting() instanceof Setting<?> st) || !(st.stored() instanceof Boolean))
+                    throw new IllegalArgumentException("not a boolean host setting: " + t.key());
+                yield opt(t.key(), (Setting<Boolean>) st);
+            }
+            case SettingsEntry.Stepper st -> entryRow(STEPPER, st);
+            case SettingsEntry.Choice c -> entryRow(CHOICE, c);
+            case SettingsEntry.Action a -> entryRow(ACTION, a);
+            case SettingsEntry.Text t -> entryRow(TEXT, t);
+            case SettingsEntry.Colour c -> entryRow(COLOUR, c);
+            case SettingsEntry.Custom c -> entryRow(CUSTOM, c);
+        };
+    }
+
+    private static Row entryRow(int kind, SettingsEntry e) {
+        if (e instanceof SettingsEntry.Custom c && c.cell().label() != null)
+            return new Row(kind, e.key(), c.cell().label(), c.cell().desc(), tab, null, e);
+        return new Row(kind, e.key(), n(e.key()), d(e.key()), tab, null, e);
+    }
+
+    /**
+     * Adds what the modules' pages declare: a page without {@code joins} is a tab placed before the tab it names
+     * (before Modules when none), a page with {@code joins} is a group of that tab placed before its {@code beforeGroup}.
+     */
+    @SuppressWarnings("unchecked")
+    private static void addPages() {
+        List<SettingsPage> pages = new ArrayList<>(ModuleStates.settingsPages());
+        pages.sort(java.util.Comparator.comparingInt(SettingsPage::order)); // stable: ties keep registration order
+        String saved = tab;
+        for (SettingsPage p : pages) {
+            String name = p.id().module();
+            tab = name;
+            List<Row> rows = new ArrayList<>();
+            for (SettingsEntry e : p.entries()) {
+                rows.add(pageRow(e));
+                if (e.requires() != null)
+                    ROW_REQUIRES.put(
+                            joinsOrId(p, name) + "." + e.key(), e.requires().toString());
+            }
+            if (p.joins() == null) {
+                if (rows.isEmpty()) continue; // nothing to set: a module without settings has no tab
+                int at = indexOf(p.beforeGroup() != null ? p.beforeGroup() : "modules");
+                CATEGORIES.add(
+                        at < 0 ? CATEGORIES.size() : at,
+                        new Category(name, title(name), rows, p.owner().toString()));
+            } else {
+                int ci = indexOf(p.joins());
+                if (ci < 0) continue; // the host tab is not there (the core-only shape): the group has nowhere to go
+                Category c = CATEGORIES.get(ci);
+                List<Row> merged = new ArrayList<>(c.rows());
+                int at = merged.size();
+                for (int i = 0; i < merged.size(); i++)
+                    if (merged.get(i).kind() == 0 && merged.get(i).key().equals(p.beforeGroup())) at = i;
+                merged.addAll(at, rows);
+                for (SettingsEntry e : p.entries())
+                    if (e instanceof SettingsEntry.Header h) {
+                        GROUP_MODULE.put(c.id() + "." + h.key(), p.owner().toString());
+                        PAGE_GROUPS.add(c.id() + "." + h.key());
+                    }
+                CATEGORIES.set(ci, new Category(c.id(), c.title(), merged, c.module()));
+            }
+        }
+        tab = saved;
+        int hud = indexOf("hud");
+        if (hud >= 0) {
+            Category c = CATEGORIES.get(hud);
+            List<Row> rows = new ArrayList<>(c.rows());
+            rows.add(
+                    0,
+                    new Row(
+                            MOVE_HUD,
+                            "moveHud",
+                            Lang.get("drtcompanion.menuButtons.moveHud"),
+                            Lang.get("drtcompanion.settings.hud.moveHud.desc"),
+                            null));
+            CATEGORIES.set(hud, new Category(c.id(), c.title(), rows, c.module()));
+        }
+    }
+
+    private static String joinsOrId(SettingsPage p, String name) {
+        return p.joins() != null ? p.joins() : name;
+    }
+
+    private static int indexOf(String id) {
+        for (int i = 0; i < CATEGORIES.size(); i++) if (CATEGORIES.get(i).id().equals(id)) return i;
+        return -1;
     }
 
     /** The settings that have a plain on/off row on some tab (the settings test checks the rest are named). */
@@ -403,24 +508,5 @@ final class SettingsTable {
         List<Setting<Boolean>> out = new ArrayList<>();
         for (Category c : CATEGORIES) for (Row r : c.rows()) if (r.setting() != null) out.add(r.setting());
         return out;
-    }
-
-    static StatPanel.Source zeroSource() {
-        return new StatPanel.Source() {
-            @Override
-            public long get(String cat, String key) {
-                return 0;
-            }
-
-            @Override
-            public long total(String cat) {
-                return 0;
-            }
-
-            @Override
-            public Map<String, Long> map(String cat) {
-                return Collections.emptyMap();
-            }
-        };
     }
 }

@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.wipe;
 
+import com.drtheory.companion.core.io.Workers;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,11 +13,12 @@ import java.util.function.Supplier;
  */
 public final class WipeJobs {
 
-    private static final ExecutorService POOL = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "drt-wipe-move");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService POOL =
+            Workers.register("drt-wipe-move", "wipe", Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "drt-wipe-move");
+                t.setDaemon(true);
+                return t;
+            }));
     private static final AtomicInteger RUNNING = new AtomicInteger();
     private static final AtomicInteger FINISHED = new AtomicInteger();
 

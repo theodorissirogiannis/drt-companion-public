@@ -12,6 +12,9 @@ public enum Tier {
     T4(4),
     T5(5);
 
+    /** Tier colours in chat and on the HUD (RGB), indexed by number: DR's tier name colours (grey, white, green, aqua, light purple, yellow). */
+    private static final int[] TEXT_RGB = {0xAAAAAA, 0xFFFFFF, 0x55FF55, 0x55FFFF, 0xFF55FF, 0xFFFF55};
+
     private final int number;
 
     Tier(int number) {
@@ -21,6 +24,11 @@ public enum Tier {
     /** 0 for {@link #NONE}, else 1..5. */
     public int number() {
         return number;
+    }
+
+    /** The tier's chat / HUD colour (RGB); grey for {@link #NONE}. */
+    public int textRgb() {
+        return TEXT_RGB[number];
     }
 
     /** The tier with this number; {@link #NONE} for anything outside 1..5. */

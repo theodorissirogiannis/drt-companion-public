@@ -1,0 +1,25 @@
+{
+  "id": "tokyo_night_day",
+  "name": "Tokyo Night Day",
+  "dark": false,
+  "hudPair": "tokyo_night",
+  "roles": {
+    "bg": "#E0E1E2E7",
+    "bg_popup": "#F0D0D5E3",
+    "pane": "#C0C4C8DA",
+    "field": "#FFF0F1F5",
+    "row": "#FFC4C8DA",
+    "edge": "#FF8990B3",
+    "text": "#FF343B58",
+    "text_dim": "#FF3760BF",
+    "text_faint": "#FF6172B0",
+    "accent": "#FF2E7DE9",
+    "accent_text": "#FF101420",
+    "on": "#FF587539",
+    "off": "#FFA8AECB",
+    "success": "#FF587539",
+    "warning": "#FF8C6C3E",
+    "danger": "#FFF52A65"
+  },
+  "tokens": {}
+}

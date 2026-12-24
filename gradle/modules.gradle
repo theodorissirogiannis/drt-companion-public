@@ -1,0 +1,755 @@
+// Modular source sets (plan section 1.7), shared by the private and the public build (mirrored).
+// A module carved out of src/main lives in src/<module>, sees main and is not seen by it (main reaches it only
+// through the drtcompanion:module entrypoint). One jar holds them all. A new carved module adds its name to
+// `carvedModules` and a line under `drtcompanion:module` in src/main/fabric.mod.json.template; Loom, the jar, the
+// generated mod metadata, the tests and every quality tool follow.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+ext.carvedModules = ['protection', 'dry', 'combat', 'wiki', 'debug', 'shopping', 'augment', 'orbing', 'hud', 'capture', 'map', 'qol', 'notifications', 'ui_host', 'maptools', 'dungeon']
+// Maintainer-only modules: carved like the others but left out of the default (shipped) jar. `-Pdrt.modules=all` packs every
+// carved module except these; name one (`-Pdrt.modules=all,maptools`) to build it in. checkPackedJar fails when the default jar holds one.
+ext.optionalModules = ['maptools']
+// The package segment under com.drtheory.companion.feature of a module whose name differs from it (the entrypoint checks look
+// for `.feature.<segment>.`): the UI host is the module ui_host in the package feature.uihost.
+def modulePackages = [ui_host: 'uihost']
+def pkgSegment = { String m -> (modulePackages[m] ?: m).toString() }
+// A carved module that needs another carved module's classes: its compile and runtime classpath get that module's output
+// (a subset of the descriptors' `requires` plus `uses`, which ModuleDepsTest checks: every `requires` is declared; a module may
+// also compile against one it only `uses`, as it works without it at runtime). A dependency never points back (a cycle fails the
+// build) and only to a carved module; the core-only build packs none of them. The module selection builds its closure from
+// this map (so selecting a module also packs the modules it declares here, `uses` ones included).
+ext.moduleDeps = [dry: ['capture'], capture: ['map'], qol: ['map'], maptools: ['map'], dungeon: ['wiki', 'capture']]
+// A carved module that cannot run without another carved one: its descriptor's `parent` (the module it is shown under; a contribution such as hud/chat_feed counts as its module) and `requires`. A selected build packs these too.
+// ModuleDepsTest checks the map equals the carved descriptors' parent plus requires, so it cannot drift.
+ext.moduleNeeds = [dry: ['capture'], maptools: ['map']]
+// -Pdrt.modules=all (default) packs every carved module; -Pdrt.modules=none builds the core-only shape (api + main): no
+// carved module in the jar, the Loom mods or the generated fabric.mod.json; -Pdrt.modules=a,b packs the named modules plus
+// their closure over moduleDeps and moduleNeeds (the resolved set is logged when it differs from the request). A partial
+// build is shaped like none plus those modules; src/test (which needs every module) is skipped while coreTest runs.
+// Such a jar is for developers: the release tools refuse it.
+ext.moduleSelection = (findProperty('drt.modules') ?: 'all').toString().trim()
+def selectedModules = [] as List
+def defaultModules = carvedModules.findAll { !optionalModules.contains(it) }
+if (moduleSelection == 'all') {
+	selectedModules.addAll(defaultModules)
+} else if (moduleSelection != 'none') {
+	List requested = moduleSelection.split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+	// `all` inside a list stands for the default modules (so `all,maptools` is the default jar plus the maintainer tools).
+	if (requested.contains('all')) {
+		requested = (requested - 'all') + defaultModules
+	}
+	List unknown = requested.findAll { !carvedModules.contains(it) }
+	if (requested.isEmpty() || !unknown.isEmpty()) {
+		String problem = requested.isEmpty() ? 'no module named' : 'unknown module ' + unknown.join(', ')
+		throw new GradleException("-Pdrt.modules=${moduleSelection}: ${problem}. Use 'all' (default), 'none' or a comma list of: ${carvedModules.join(', ')}")
+	}
+	// The closure: each module's moduleDeps and moduleNeeds, repeated until nothing is added.
+	Set closure = new LinkedHashSet(requested)
+	closure.add('ui_host') // required: the host every contribution is drawn by
+	boolean grew = true
+	while (grew) {
+		grew = false
+		new ArrayList(closure).each { m ->
+			(moduleDeps[m] ?: []).each { if (closure.add(it)) grew = true }
+			(moduleNeeds[m] ?: []).each { if (closure.add(it)) grew = true }
+		}
+	}
+	selectedModules.addAll(carvedModules.findAll { closure.contains(it) })
+	if (new HashSet(selectedModules) != new HashSet(requested)) {
+		logger.lifecycle("-Pdrt.modules=${moduleSelection} resolves to: ${selectedModules.join(', ')}")
+	}
+}
+ext.packedModules = selectedModules
+// Whether the build packs every default module (the shipped shape, with or without the optional ones); false for none and a partial selection.
+ext.packsAllModules = packedModules.containsAll(defaultModules)
+// Whether it packs every carved module, the optional ones too.
+ext.packsEverything = packedModules.size() == carvedModules.size()
+// The module API version (gradle.properties drt_api_version), written to fabric.mod.json (custom."drtcompanion:build".api)
+// and to the api resource DrtApi.version() reads.
+ext.moduleApiVersion = project.property('drt_api_version').toString()
+
+// The api source set (src/api): the public API package and the id type it uses. main, the carved modules and the tests see
+// it; it sees only Minecraft and the loader (main's compile classpath as it is before the api output is added).
+sourceSets.create('api') {
+	compileClasspath = sourceSets.main.compileClasspath
+	runtimeClasspath = sourceSets.main.runtimeClasspath
+}
+sourceSets.main.compileClasspath += sourceSets.api.output
+sourceSets.main.runtimeClasspath += sourceSets.api.output
+sourceSets.test.compileClasspath += sourceSets.api.output
+sourceSets.test.runtimeClasspath += sourceSets.api.output
+
+// The testkit source set (src/testkit): the UI-host conformance kit (UiHostConformance, package api.v0.ui). It is for people who write
+// their own UI host, so it is never packed into the mod jar or a module jar; the tests use it, and `testkitJar` publishes it.
+sourceSets.create('testkit') {
+	compileClasspath = sourceSets.main.compileClasspath + sourceSets.api.output
+	runtimeClasspath = sourceSets.main.runtimeClasspath + sourceSets.api.output
+}
+sourceSets.test.compileClasspath += sourceSets.testkit.output
+sourceSets.test.runtimeClasspath += sourceSets.testkit.output
+
+carvedModules.each { name ->
+	sourceSets.create(name) {
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+		runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+	}
+	// The tests (and ArchUnit's class scan) see the carved classes.
+	sourceSets.test.compileClasspath += sourceSets.named(name).get().output
+	sourceSets.test.runtimeClasspath += sourceSets.named(name).get().output
+}
+
+moduleDeps.each { name, deps ->
+	deps.each { dep ->
+		if (!carvedModules.contains(name) || !carvedModules.contains(dep)) {
+			throw new GradleException("moduleDeps ${name} -> ${dep}: both must be carved modules")
+		}
+		sourceSets.named(name).get().compileClasspath += sourceSets.named(dep).get().output
+		sourceSets.named(name).get().runtimeClasspath += sourceSets.named(dep).get().output
+	}
+}
+moduleNeeds.each { name, deps ->
+	deps.each { dep ->
+		if (!carvedModules.contains(name) || !carvedModules.contains(dep)) {
+			throw new GradleException("moduleNeeds ${name} -> ${dep}: both must be carved modules")
+		}
+	}
+}
+// A dependency cycle between carved modules fails the build here.
+moduleDeps.keySet().each { start ->
+	def seen = [] as Set
+	def walk
+	walk = { String at ->
+		(moduleDeps[at] ?: []).each { next ->
+			if (next == start) throw new GradleException("moduleDeps has a cycle through ${start}")
+			if (seen.add(next)) walk(next)
+		}
+	}
+	walk(start)
+}
+// ModuleDepsTest compares the map with the modules' `requires`.
+tasks.named('test') {
+	systemProperty 'drt.moduleDeps', moduleDeps.collect { k, v -> "${k}=${v.join(',')}" }.join(';')
+	systemProperty 'drt.moduleNeeds', moduleNeeds.collect { k, v -> "${k}=${v.join(',')}" }.join(';')
+}
+
+// src/coreTest: the tests that need only api + main (never a carved module, never src/test). They run in `check` in both
+// shapes (all and none), so they hold in the core-only build too.
+sourceSets.create('coreTest') {
+	compileClasspath += sourceSets.main.output + sourceSets.api.output + sourceSets.main.compileClasspath
+	runtimeClasspath += sourceSets.main.output + sourceSets.api.output + sourceSets.main.runtimeClasspath
+}
+// The tests share the coreTest helpers (AppWiring and its JUnit extension registration); coreTest never sees them.
+sourceSets.test.compileClasspath += sourceSets.coreTest.output
+sourceSets.test.runtimeClasspath += sourceSets.coreTest.output
+configurations.coreTestImplementation.extendsFrom(configurations.testImplementation)
+configurations.coreTestRuntimeOnly.extendsFrom(configurations.testRuntimeOnly)
+ext.sourceSetsToCheck = { [sourceSets.api, sourceSets.main] + carvedModules.collect { sourceSets.named(it).get() } }
+
+loom {
+	mods {
+		drtcompanion {
+			sourceSet sourceSets.api
+			sourceSet sourceSets.main
+			packedModules.each { sourceSet sourceSets.named(it).get() }
+		}
+	}
+}
+
+// fabric.mod.json is generated from src/main/fabric.mod.json.template (outside resources, so the template itself
+// is not packed): the version is filled in and the build block lists the modules and the module API version.
+def generatedModJson = layout.buildDirectory.file('generated/modjson/fabric.mod.json')
+tasks.register('generateModJson') {
+	description = 'Writes build/generated/modjson/fabric.mod.json from the template.'
+	group = 'build'
+	def template = layout.projectDirectory.file('src/main/fabric.mod.json.template')
+	def modules = packedModules.collect { it.toString() }
+	def api = moduleApiVersion
+	// A carved module that is not packed (-Pdrt.modules=none or a selection) drops its drtcompanion:module entrypoint: its class lives in
+	// package ...feature.<module>.
+	def unpacked = carvedModules.findAll { !packedModules.contains(it) }.collect { it.toString() }
+	def versionText = project.version.toString()
+	inputs.file(template)
+	inputs.property('version', versionText)
+	inputs.property('modules', modules)
+	inputs.property('api', api)
+	inputs.property('unpacked', unpacked)
+	outputs.file(generatedModJson)
+	doLast {
+		def meta = new LinkedHashMap(new JsonSlurper().parseText(template.asFile.text.replace('${version}', versionText)))
+		def entrypoints = new LinkedHashMap(meta.entrypoints)
+		def moduleClasses = entrypoints.get('drtcompanion:module')?.findAll { cls -> !unpacked.any { cls.contains(".feature.${pkgSegment(it)}.") } }
+		if (moduleClasses) entrypoints.put('drtcompanion:module', moduleClasses) else entrypoints.remove('drtcompanion:module')
+		meta.entrypoints = entrypoints
+		meta.custom = [('drtcompanion:build'): [modules: modules, api: api]]
+		def out = generatedModJson.get().asFile
+		out.parentFile.mkdirs()
+		out.text = JsonOutput.prettyPrint(JsonOutput.toJson(meta)) + '\n'
+	}
+}
+processResources {
+	from(tasks.named('generateModJson'))
+}
+
+// The one lang file: main's keys (src/main/resources/.../lang/en_us.json) plus each packed module's own keys
+// (src/<module>/lang/en_us.json, outside its resources so the fragment itself is not shipped), merged into the jar's
+// assets/drtcompanion/lang/en_us.json. A key in two files fails the build. The core-only shape holds main's keys alone.
+def langPath = 'assets/drtcompanion/lang/en_us.json'
+def mergedLangDir = layout.buildDirectory.dir('generated/lang')
+// The merge of main's keys and the fragments of `names`, written under `outDir`.
+def registerLangMerge = { String taskName, String text, Collection names, Object outDir ->
+	tasks.register(taskName) {
+		description = text
+		group = 'build'
+		def base = layout.projectDirectory.file('src/main/resources/' + langPath)
+		def fragments = names.collectEntries { [(it.toString()): layout.projectDirectory.file("src/${it}/lang/en_us.json")] }
+		inputs.file(base)
+		fragments.values().findAll { it.asFile.exists() }.each { inputs.file(it) }
+		outputs.dir(outDir)
+		doLast {
+			def slurper = new JsonSlurper()
+			def merged = new LinkedHashMap(slurper.parse(base.asFile, 'UTF-8') as Map)
+			def clashes = []
+			fragments.each { name, file ->
+				if (!file.asFile.exists()) return
+				(slurper.parse(file.asFile, 'UTF-8') as Map).each { k, v ->
+					if (merged.containsKey(k)) clashes << "${k} (${name} and another lang file)"
+					merged.put(k, v)
+				}
+			}
+			if (!clashes.isEmpty()) throw new GradleException('A lang key is in two files:\n  ' + clashes.sort().join('\n  '))
+			def out = outDir.get().file(langPath).asFile
+			out.parentFile.mkdirs()
+			def generator = new groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()
+			out.setText(JsonOutput.prettyPrint(generator.toJson(merged)) + '\n', 'UTF-8')
+		}
+	}
+}
+registerLangMerge('mergeLang', 'Merges main\'s and every packed module\'s lang fragment into build/generated/lang.', packedModules, mergedLangDir)
+// The tests' lang: the same, plus the fragment of an optional module the jar leaves out (src/test sees every module's classes).
+def testLangDir = layout.buildDirectory.dir('generated/lang-test')
+registerLangMerge('mergeTestLang', 'Merges main\'s lang with every packed and optional module fragment for the tests.',
+		(packedModules + optionalModules).unique(), testLangDir)
+tasks.named('test') {
+	dependsOn 'mergeTestLang'
+	classpath = files(testLangDir) + classpath
+}
+def baseLangFile = layout.projectDirectory.file('src/main/resources/' + langPath).asFile
+processResources {
+	exclude { it.file == baseLangFile }
+	from(tasks.named('mergeLang'))
+}
+
+// The api version as a resource of the api source set (DrtApi.version() reads it; the tests compare it with gradle.properties).
+def apiVersionDir = layout.buildDirectory.dir('generated/api-resources')
+def apiVersionText = moduleApiVersion
+def generateApiVersion = tasks.register('generateApiVersion') {
+	description = 'Writes the api version resource from gradle.properties.'
+	group = 'build'
+	inputs.property('apiVersion', apiVersionText)
+	outputs.dir(apiVersionDir)
+	doLast {
+		def f = apiVersionDir.get().file('com/drtheory/companion/api/api-version.txt').asFile
+		f.parentFile.mkdirs()
+		f.text = apiVersionText + '\n'
+	}
+}
+sourceSets.api.resources.srcDir(generateApiVersion)
+
+// The jar holds the api, main and every carved module.
+jar {
+	from sourceSets.api.output
+	packedModules.each { from sourceSets.named(it).get().output }
+}
+
+// The mod jar (default, core-only or a selection) never holds the conformance kit.
+tasks.register('checkNoTestkitInJar') {
+	description = 'Fails when the mod jar holds the test-kit classes.'
+	group = 'verification'
+	def jarTask = tasks.named('jar')
+	dependsOn jarTask
+	def jarFile = jarTask.flatMap { it.archiveFile }
+	def kitRoots = sourceSets.testkit.output.classesDirs.files
+	dependsOn sourceSets.testkit.classesTaskName
+	doLast {
+		def kit = [] as Set
+		kitRoots.findAll { it.isDirectory() }.each { dir ->
+			dir.eachFileRecurse(groovy.io.FileType.FILES) { f -> kit << dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/') }
+		}
+		def names = new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { z -> z.entries().collect { it.name } as Set }
+		def found = kit.findAll { names.contains(it) }
+		if (!kit.contains('com/drtheory/companion/api/v0/ui/UiHostConformance.class')) found << 'UiHostConformance is not in the testkit source set'
+		if (!found.isEmpty()) throw new GradleException('The mod jar must not hold the test kit:\n  ' + found.join('\n  '))
+	}
+}
+tasks.named('check') { dependsOn 'checkNoTestkitInJar' }
+
+// testkitJar: drt-companion-api-testkit-<version>.jar (the conformance kit's classes and sources) for UI-host authors; part of `build`
+// (assemble), published beside the module jars. A host author puts it on the test classpath next to the API.
+def testkitJar = tasks.register('testkitJar', Jar) {
+	description = 'The UI-host conformance kit as drt-companion-api-testkit-<version>.jar (classes and sources).'
+	group = 'build'
+	archiveFileName = "drt-companion-api-testkit-${project.version}.jar"
+	destinationDirectory = layout.buildDirectory.dir('libs')
+	from(sourceSets.testkit.output)
+	from(sourceSets.testkit.allJava)
+}
+tasks.named('assemble') { dependsOn testkitJar }
+
+// coreTest: JUnit over api + main alone.
+def coreTest = tasks.register('coreTest', Test) {
+	description = 'Runs the tests that need only api + main (src/coreTest).'
+	group = 'verification'
+	useJUnitPlatform()
+	testClassesDirs = sourceSets.coreTest.output.classesDirs
+	classpath = sourceSets.coreTest.runtimeClasspath
+}
+tasks.named('check') { dependsOn coreTest }
+// src/test needs every carved module: a partial or core-only shape skips it.
+def allPacked = packsAllModules
+tasks.named('test') { onlyIf { allPacked } }
+
+// Fails when two source sets would put the same class or resource path in the jar (META-INF excluded: the jar's
+// own metadata). fabric.mod.json is one generated file, so a module cannot ship a second one.
+tasks.register('checkNoDuplicateFiles') {
+	description = 'Fails when two source sets put the same file in the jar.'
+	group = 'verification'
+	def sets = [sourceSets.api, sourceSets.main] + packedModules.collect { sourceSets.named(it).get() }
+	dependsOn sets.collect { it.classesTaskName }
+	def roots = sets.collectEntries { ss -> [(ss.name): ss.output.classesDirs.files + [ss.output.resourcesDir]] }
+	inputs.files(sets.collect { it.output })
+	doLast {
+		def owner = [:]
+		def clashes = []
+		roots.each { setName, dirs ->
+			dirs.findAll { it != null && it.isDirectory() }.each { dir ->
+				dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+					def rel = dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+					if (rel.startsWith('META-INF/')) return
+					def first = owner.putIfAbsent(rel, setName)
+					if (first != null && first != setName) clashes << "${rel} (in ${first} and ${setName})"
+				}
+			}
+		}
+		if (!clashes.isEmpty()) {
+			throw new GradleException('Source sets put the same file in the jar:\n  ' + clashes.sort().join('\n  '))
+		}
+	}
+}
+tasks.named('check') { dependsOn 'checkNoDuplicateFiles' }
+
+// The API dump: the public and protected signatures of every public type of the api source set (javap of the compiled
+// classes), sorted, in api/drtcompanion-api.txt. `apiDump` rewrites it after an intended API change; `apiCheck` (part of
+// `check`) fails with a diff when the checked-in file differs.
+def apiClassDirs = sourceSets.api.output.classesDirs
+def apiDumpFile = layout.projectDirectory.file('api/drtcompanion-api.txt')
+def apiCheckFile = layout.buildDirectory.file('api/drtcompanion-api.txt')
+def javapExe = new File(System.getProperty('java.home'), 'bin/javap').path
+def writeApiDump = { File target, Collection<File> dirs ->
+	def entries = [:] as TreeMap
+	dirs.findAll { it.isDirectory() }.each { dir ->
+		dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+			if (!f.name.endsWith('.class') || f.name == 'package-info.class' || f.name == 'module-info.class') return
+			def className = dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '.').replaceAll(/\.class$/, '')
+			def proc = new ProcessBuilder(javapExe, '-protected', '-cp', dir.path, className)
+					.redirectErrorStream(true).start()
+			def text = proc.inputStream.getText('UTF-8')
+			if (proc.waitFor() != 0) throw new GradleException("javap failed for ${className}:\n${text}")
+			def lines = text.readLines().findAll { !it.startsWith('Compiled from') }
+			// A package-private or private nested type is not API: its header has no public/protected modifier.
+			if (lines && (lines[0].startsWith('public ') || lines[0].startsWith('protected '))) {
+				entries[className] = lines.join('\n')
+			}
+		}
+	}
+	target.parentFile.mkdirs()
+	target.text = entries.values().join('\n\n') + '\n'
+}
+tasks.register('apiDump') {
+	description = 'Rewrites api/drtcompanion-api.txt from the compiled api source set (run after an intended API change).'
+	group = 'verification'
+	dependsOn sourceSets.api.classesTaskName
+	inputs.files(apiClassDirs)
+	outputs.file(apiDumpFile)
+	doLast { writeApiDump(apiDumpFile.asFile, apiClassDirs.files) }
+}
+// The test kit's public signatures are a second dump (api/drtcompanion-api-testkit.txt), written and checked beside the first.
+def kitClassDirs = sourceSets.testkit.output.classesDirs
+def kitDumpFile = layout.projectDirectory.file('api/drtcompanion-api-testkit.txt')
+def kitCheckFile = layout.buildDirectory.file('api/drtcompanion-api-testkit.txt')
+tasks.named('apiDump') {
+	dependsOn sourceSets.testkit.classesTaskName
+	outputs.file(kitDumpFile)
+	doLast { writeApiDump(kitDumpFile.asFile, kitClassDirs.files) }
+}
+tasks.register('apiCheck') {
+	description = 'Fails when api/drtcompanion-api.txt differs from the compiled api source set.'
+	group = 'verification'
+	dependsOn sourceSets.api.classesTaskName
+	inputs.files(apiClassDirs)
+	inputs.file(apiDumpFile).optional()
+	outputs.file(apiCheckFile)
+	dependsOn sourceSets.testkit.classesTaskName
+	inputs.files(kitClassDirs)
+	inputs.file(kitDumpFile).optional()
+	doLast {
+		def kitActual = kitCheckFile.get().asFile
+		writeApiDump(kitActual, kitClassDirs.files)
+		if (!kitDumpFile.asFile.isFile() || kitDumpFile.asFile.text != kitActual.text) {
+			throw new GradleException('The test kit differs from api/drtcompanion-api-testkit.txt (run ./gradlew apiDump after an intended change)')
+		}
+		def actual = apiCheckFile.get().asFile
+		writeApiDump(actual, apiClassDirs.files)
+		def expected = apiDumpFile.asFile
+		if (!expected.isFile()) throw new GradleException('api/drtcompanion-api.txt is missing: run ./gradlew apiDump')
+		if (expected.text != actual.text) {
+			def diff = new ProcessBuilder('diff', '-u', expected.path, actual.path).redirectErrorStream(true).start()
+			def out = diff.inputStream.getText('UTF-8')
+			diff.waitFor()
+			throw new GradleException('The API differs from api/drtcompanion-api.txt (run ./gradlew apiDump after an intended change):\n' + out)
+		}
+	}
+}
+tasks.named('check') { dependsOn 'apiCheck' }
+
+// noNetwork (plan pillar 6, section 10.2): scans the constant pool of every class in the built jar and in the jars nested
+// in it (Loom `include`). The mod makes no web requests, so the jar must not mention the network classes below nor call
+// URL.openConnection/openStream. java.net.URI stays allowed (a link handed to vanilla's confirm screen); Fabric payload
+// taps are the game connection, not the web. The same scan lists every web address in the jar (string constants of
+// the classes and text resources such as the patch-notes source and the mod metadata) and compares it with
+// src/test/resources/net/allowed-urls.txt (section 10.3): a new address fails until it is reviewed. The default build
+// must list exactly the file; the core-only build a subset of it. Runs in both shapes.
+// The scan below, shared by noNetwork (the full jar) and checkModuleJars (every separate jar): returns [hits, urls].
+def scanNetwork = { File jarToScan ->
+	def forbiddenClasses = ['java/net/Socket', 'java/net/ServerSocket', 'java/net/DatagramSocket', 'java/net/URLConnection',
+			'java/net/HttpURLConnection', 'java/net/InetAddress', 'java/nio/channels/SocketChannel',
+			'java/nio/channels/DatagramChannel', 'java/nio/channels/AsynchronousSocketChannel'] as Set
+	def forbiddenPackages = ['java/net/http/', 'javax/net/', 'jdk/net/', 'com/mojang/authlib/minecraft/', 'io/netty/', 'okhttp3/']
+	def forbiddenCalls = ['java/net/URL.openConnection', 'java/net/URL.openStream', 'net/minecraft/client/User.getAccessToken',
+			'net/minecraft/client/Minecraft.services'] as Set
+	def urlPattern = ~/^(https?|wss?):\/\/.*/
+	def urlInText = ~/(https?|wss?):\/\/[^\s"'<>\\)\]]+/
+	def hits = new TreeSet<String>()
+	def urls = new TreeSet<String>()
+	def scanClass = { String where, byte[] bytes ->
+		def d = new DataInputStream(new ByteArrayInputStream(bytes))
+		if (d.readInt() != 0xCAFEBABE) return
+		d.readUnsignedShort(); d.readUnsignedShort()
+		int n = d.readUnsignedShort()
+		def utf = new String[n]
+		def classIdx = new int[n]
+		def stringIdx = new int[n]
+		def refs = []     // [classIndex, nameAndTypeIndex]
+		def nameAndType = new int[n]
+		for (int i = 1; i < n; i++) {
+			int tag = d.readUnsignedByte()
+			switch (tag) {
+				case 1: utf[i] = d.readUTF(); break
+				case 3: case 4: d.readInt(); break
+				case 5: case 6: d.readLong(); i++; break
+				case 7: classIdx[i] = d.readUnsignedShort(); break
+				case 8: stringIdx[i] = d.readUnsignedShort(); break
+				case 9: case 10: case 11: refs << [d.readUnsignedShort(), d.readUnsignedShort()]; break
+				case 12: nameAndType[i] = d.readUnsignedShort(); d.readUnsignedShort(); break
+				case 15: d.readUnsignedByte(); d.readUnsignedShort(); break
+				case 16: case 19: case 20: d.readUnsignedShort(); break
+				case 17: case 18: d.readInt(); break
+				default: throw new GradleException("noNetwork: unknown constant pool tag ${tag} in ${where}")
+			}
+		}
+		for (int i = 1; i < n; i++) {
+			if (classIdx[i] != 0) {
+				def name = utf[classIdx[i]]
+				if (forbiddenClasses.contains(name) || forbiddenPackages.any { name.startsWith(it) }) hits << "${where}: class ${name}"
+			}
+			if (stringIdx[i] != 0 && urlPattern.matcher(utf[stringIdx[i]]).matches()) urls << utf[stringIdx[i]]
+		}
+		refs.each { r ->
+			def owner = utf[classIdx[r[0]]]
+			def method = utf[nameAndType[r[1]]]
+			// nameAndType holds the name index in the first slot of the entry it was read from
+			if (owner != null && method != null && forbiddenCalls.contains("${owner}.${method}")) hits << "${where}: call ${owner}.${method}"
+		}
+	}
+	def scanJar
+	scanJar = { String label, InputStream raw ->
+		def zin = new java.util.zip.ZipInputStream(raw)
+		def entry
+		while ((entry = zin.nextEntry) != null) {
+			if (entry.directory) continue
+			def bytes = zin.readAllBytes()
+			if (entry.name.endsWith('.class')) scanClass("${label}!${entry.name}", bytes)
+			else if (['.json', '.txt', '.properties', '.mcmeta', '.lang', '.md'].any { entry.name.endsWith(it) }) {
+				def m = urlInText.matcher(new String(bytes, 'UTF-8'))
+				while (m.find()) urls << m.group()
+			} else if (entry.name.endsWith('.jar')) scanJar("${label}!${entry.name}", new ByteArrayInputStream(bytes))
+		}
+	}
+	jarToScan.withInputStream { scanJar(jarToScan.name, it) }
+	return [hits, urls]
+}
+
+tasks.register('noNetwork') {
+	description = 'Fails when the built jar references a network class or an unreviewed web address.'
+	group = 'verification'
+	def remap = tasks.named('jar')
+	dependsOn remap
+	def jarFile = remap.flatMap { it.archiveFile }
+	def allowlist = layout.projectDirectory.file('src/test/resources/net/allowed-urls.txt')
+	def exact = packsAllModules
+	inputs.file(jarFile)
+	inputs.files(allowlist.asFile)
+	inputs.property('shape', moduleSelection)
+	def report = layout.buildDirectory.file('reports/network/urls.txt')
+	outputs.file(report)
+	doLast {
+		def (hits, urls) = scanNetwork(jarFile.get().asFile)
+		report.get().asFile.with { parentFile.mkdirs(); text = urls.join('\n') + (urls.isEmpty() ? '' : '\n') }
+		def problems = new ArrayList<String>()
+		if (!hits.isEmpty()) problems << 'The jar references the network:\n  ' + hits.join('\n  ')
+		if (allowlist.asFile.isFile()) {
+			def allowed = allowlist.asFile.readLines().collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') } as Set
+			def unknown = urls.findAll { !allowed.contains(it) }
+			if (!unknown.isEmpty()) problems << 'Web addresses not in src/test/resources/net/allowed-urls.txt (review, then add):\n  ' + unknown.join('\n  ')
+			def stale = allowed.findAll { !urls.contains(it) }
+			if (exact && !stale.isEmpty()) problems << 'Allowlisted addresses no longer in the jar (remove them):\n  ' + stale.join('\n  ')
+		}
+		if (!problems.isEmpty()) throw new GradleException(problems.join('\n'))
+	}
+}
+tasks.named('check') { dependsOn 'noNetwork' }
+
+// G2 (core-only build, -Pdrt.modules=none) and G4 (a selection): the jar holds exactly the packed modules. Every carved
+// module's classes are in the jar when packed and absent when not; fabric.mod.json lists the packed modules in
+// drtcompanion:build and one drtcompanion:module entrypoint per packed module (none when core only).
+tasks.register('checkPackedJar') {
+	description = 'With a partial -Pdrt.modules: fails when the jar holds a module that is not packed or misses a packed one.'
+	group = 'verification'
+	def fullBuild = packsEverything
+	onlyIf { !fullBuild }
+	def packed = packedModules.collect { it.toString() }
+	def carved = carvedModules.collect { it.toString() }
+	def jarTask = tasks.named('jar')
+	dependsOn jarTask
+	def jarFile = jarTask.flatMap { it.archiveFile }
+	def carvedRoots = carvedModules.collectEntries { name ->
+		[(name.toString()): sourceSets.named(name).get().output.classesDirs.files]
+	}
+	doLast {
+		def entries = new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { z ->
+			[z.entries().collect { it.name }, z.getInputStream(z.getEntry('fabric.mod.json')).getText('UTF-8')]
+		}
+		def names = entries[0] as Set
+		def problems = []
+		carvedRoots.each { module, dirs ->
+			dirs.findAll { it.isDirectory() }.each { dir ->
+				dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+					def rel = dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+					if (names.contains(rel) != packed.contains(module)) {
+						problems << "${rel} (module ${module}) is ${packed.contains(module) ? 'missing from' : 'in'} the jar"
+					}
+				}
+			}
+		}
+		def meta = new JsonSlurper().parseText(entries[1])
+		def listed = meta.custom.'drtcompanion:build'.modules as List
+		if (new HashSet(listed) != new HashSet(packed)) problems << "drtcompanion:build lists ${listed}, expected ${packed}"
+		def entrypoints = (meta.entrypoints.get('drtcompanion:module') ?: []) as List
+		def entryModules = entrypoints.collect { cls -> carved.find { cls.contains(".feature.${pkgSegment(it)}.") } }
+		if (entrypoints.size() != packed.size() || new HashSet(entryModules) != new HashSet(packed)) {
+			problems << "fabric.mod.json lists drtcompanion:module entrypoints for ${entryModules}, expected ${packed}"
+		}
+		if (!problems.isEmpty()) throw new GradleException("The jar does not hold exactly the packed modules ${packed}:\n  " + problems.join('\n  '))
+	}
+}
+tasks.named('check') { dependsOn 'checkPackedJar' }
+
+// moduleJars (plan B12, owner decision 2026-12-21): for developers, not part of `build` and never published. Builds
+// build/libs/modules/drt-companion-core-<v>.jar (api + main, the shape of -Pdrt.modules=none: mod id drtcompanion, the mixins and the
+// Mod Menu entrypoint, no module entrypoint) and one drt-companion-<module>-<v>.jar per carved module (mod id drtcompanion-<module>,
+// its classes, resources and lang fragment, `depends` on the core and on its moduleDeps/moduleNeeds jars at the same version).
+// Drop the core plus any modules (all of one version) into mods/: Fabric enforces the `depends`. They reuse the source sets' outputs
+// (no second compilation). Release safety: the module jars' `drtcompanion:build` has no full module list, so modrinth_publish.py
+// refuses all of them (and it names the module metadata explicitly).
+def moduleJarDir = layout.buildDirectory.dir('libs/modules')
+def moduleJarMetaDir = layout.buildDirectory.dir('generated/modjars')
+def moduleJarVersion = project.version.toString()
+def moduleJarName = { String part -> "drt-companion-${part}-${moduleJarVersion}.jar".toString() }
+def capitalised = { String s -> s.substring(0, 1).toUpperCase() + s.substring(1) }
+def jsonOut = { Map meta -> JsonOutput.prettyPrint(JsonOutput.toJson(meta)) + '\n' }
+
+// The metadata of the core jar and of each module jar, generated from the same template as the full jar's.
+tasks.register('generateModuleJarMeta') {
+	description = 'Writes the fabric.mod.json of the core jar and of every separate module jar to build/generated/modjars/<part>/.'
+	group = 'build'
+	def template = layout.projectDirectory.file('src/main/fabric.mod.json.template')
+	def modules = carvedModules.collect { it.toString() }
+	def deps = moduleDeps.collectEntries { k, v -> [(k.toString()): v.collect { it.toString() }] }
+	def needs = moduleNeeds.collectEntries { k, v -> [(k.toString()): v.collect { it.toString() }] }
+	def api = moduleApiVersion
+	def versionText = moduleJarVersion
+	inputs.file(template)
+	inputs.property('version', versionText)
+	inputs.property('modules', modules)
+	inputs.property('deps', deps.toString())
+	inputs.property('needs', needs.toString())
+	inputs.property('api', api)
+	outputs.dir(moduleJarMetaDir)
+	doLast {
+		def base = new JsonSlurper().parseText(template.asFile.text.replace('${version}', versionText)) as Map
+		def baseDepends = base.depends as Map
+		// The core: the full metadata without the module entrypoints; it packs no module.
+		def core = new LinkedHashMap(base)
+		def coreEntry = new LinkedHashMap(base.entrypoints as Map)
+		coreEntry.remove('drtcompanion:module')
+		core.entrypoints = coreEntry
+		core.custom = [('drtcompanion:build'): [modules: [], api: api]]
+		def coreOut = moduleJarMetaDir.get().file('core/fabric.mod.json').asFile
+		coreOut.parentFile.mkdirs()
+		coreOut.text = jsonOut(core)
+		modules.each { m ->
+			def depends = new LinkedHashMap()
+			['fabricloader', 'minecraft', 'java'].each { depends.put(it, baseDepends[it]) }
+			depends.put('drtcompanion', '=' + versionText)
+			((deps[m] ?: []) + (needs[m] ?: [])).unique().sort().each { depends.put("drtcompanion-${it}".toString(), '=' + versionText) }
+			def cls = (base.entrypoints['drtcompanion:module'] as List).findAll { it.contains(".feature.${pkgSegment(m)}.") }
+			if (cls.size() != 1) throw new GradleException("fabric.mod.json.template has ${cls.size()} drtcompanion:module entrypoints for ${m}, expected 1")
+			def meta = new LinkedHashMap()
+			meta.schemaVersion = 1
+			meta.id = "drtcompanion-${m}".toString()
+			meta.version = versionText
+			meta.name = "DRT Companion – ${capitalised(m)}".toString()
+			meta.description = "The ${m} module of DRT Companion, a separate jar for developers. Needs the core jar (drtcompanion) of the same version.".toString()
+			meta.authors = base.authors
+			meta.contact = base.contact
+			meta.license = base.license
+			meta.icon = "assets/drtcompanion-${m}/icon.png".toString()
+			meta.environment = base.environment
+			meta.entrypoints = [('drtcompanion:module'): cls]
+			meta.depends = depends
+			meta.custom = [('drtcompanion:build'): [module: m, modules: [], api: api]]
+			def out = moduleJarMetaDir.get().file("${m}/fabric.mod.json").asFile
+			out.parentFile.mkdirs()
+			out.text = jsonOut(meta)
+		}
+	}
+}
+
+def moduleJarTasks = []
+def coreJarTask = tasks.register('coreModuleJar', Jar) {
+	description = 'The core jar of the separate module jars: api + main, no module.'
+	group = 'build'
+	dependsOn 'generateModuleJarMeta'
+	destinationDirectory = moduleJarDir
+	archiveFileName = moduleJarName('core')
+	from(sourceSets.api.output)
+	from(sourceSets.main.output.classesDirs)
+	// main's own resources (its lang file holds the core keys alone), not the merged lang and the full metadata processResources adds.
+	from(sourceSets.main.resources)
+	from(moduleJarMetaDir.map { it.dir('core') }) { include 'fabric.mod.json' }
+	duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+moduleJarTasks << coreJarTask
+carvedModules.each { name ->
+	def ss = sourceSets.named(name)
+	def lang = layout.projectDirectory.file("src/${name}/lang/en_us.json")
+	moduleJarTasks << tasks.register("${name}ModuleJar", Jar) {
+		description = "The separate jar of the ${name} module."
+		group = 'build'
+		dependsOn 'generateModuleJarMeta'
+		destinationDirectory = moduleJarDir
+		archiveFileName = moduleJarName(name.toString())
+		from(ss.map { it.output })
+		from(lang) { into 'assets/drtcompanion/lang' }
+		from(layout.projectDirectory.file('src/main/resources/assets/drtcompanion/icon.png')) { into "assets/drtcompanion-${name}" }
+		from(moduleJarMetaDir.map { it.dir(name.toString()) }) { include 'fabric.mod.json' }
+		duplicatesStrategy = DuplicatesStrategy.FAIL
+	}
+}
+
+// Every separate jar holds only its source set's classes, no class twice, `depends` equal to the dependency maps, the lang keys of
+// all of them equal the full jar's merged lang, and each passes the noNetwork scan with the URL allowlist.
+tasks.register('checkModuleJars') {
+	description = 'Checks the separate module jars (classes, dependencies, lang keys, network scan).'
+	group = 'verification'
+	dependsOn moduleJarTasks, 'mergeLang'
+	def jars = ['core'] + carvedModules.collect { it.toString() }
+	def jarFiles = jars.collectEntries { [(it): moduleJarDir.map { d -> d.file(moduleJarName(it)) }] }
+	def roots = [core: (sourceSets.api.output.classesDirs.files + sourceSets.main.output.classesDirs.files)]
+	carvedModules.each { roots.put(it.toString(), sourceSets.named(it).get().output.classesDirs.files) }
+	def deps = moduleDeps.collectEntries { k, v -> [(k.toString()): v.collect { it.toString() }] }
+	def needs = moduleNeeds.collectEntries { k, v -> [(k.toString()): v.collect { it.toString() }] }
+	def versionText = moduleJarVersion
+	def mergedLang = mergedLangDir.map { it.file(langPath) }
+	def allowlist = layout.projectDirectory.file('src/test/resources/net/allowed-urls.txt')
+	def optionalLang = optionalModules.collect { layout.projectDirectory.file("src/${it}/lang/en_us.json") }
+	def full = packsAllModules
+	onlyIf { full }
+	doLast {
+		def problems = []
+		def classOwner = [:]
+		def langKeys = new TreeSet()
+		def allUrls = new TreeSet()
+		def slurper = new JsonSlurper()
+		jars.each { part ->
+			def file = jarFiles[part].get().asFile
+			def own = [] as Set
+			roots[part].findAll { it.isDirectory() }.each { dir ->
+				dir.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+					if (f.name.endsWith('.class')) own << dir.toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+				}
+			}
+			new java.util.zip.ZipFile(file).withCloseable { z ->
+				z.entries().each { e ->
+					if (!e.name.endsWith('.class')) return
+					if (!own.contains(e.name)) problems << "${file.name}: ${e.name} is not from the ${part} source set"
+					def first = classOwner.putIfAbsent(e.name, part)
+					if (first != null) problems << "${e.name} is in the ${first} and the ${part} jars"
+				}
+				own.each { if (z.getEntry(it) == null) problems << "${file.name}: ${it} of the ${part} source set is missing" }
+				def meta = slurper.parse(z.getInputStream(z.getEntry('fabric.mod.json')), 'UTF-8') as Map
+				def modEntry = (meta.entrypoints?.get('drtcompanion:module') ?: []) as List
+				if (part == 'core') {
+					if (meta.id != 'drtcompanion' || !modEntry.isEmpty()) problems << "${file.name}: the core must be drtcompanion without module entrypoints"
+				} else {
+					def expected = new TreeSet(['drtcompanion'] + ((deps[part] ?: []) + (needs[part] ?: [])).collect { "drtcompanion-${it}".toString() })
+					def actual = new TreeSet((meta.depends as Map).keySet().findAll { it.startsWith('drtcompanion') })
+					if (meta.id != "drtcompanion-${part}") problems << "${file.name}: id ${meta.id}"
+					if (meta.version != versionText) problems << "${file.name}: version ${meta.version}"
+					if (expected != actual) problems << "${file.name}: depends ${actual}, expected ${expected}"
+					actual.each { if (meta.depends[it] != '=' + versionText) problems << "${file.name}: ${it} is ${meta.depends[it]}, expected =${versionText}" }
+					if (modEntry.size() != 1 || !modEntry[0].contains(".feature.${pkgSegment(part)}.")) problems << "${file.name}: entrypoints ${modEntry}"
+				}
+				def langEntry = z.getEntry('assets/drtcompanion/lang/en_us.json')
+				if (langEntry != null) {
+					(slurper.parse(z.getInputStream(langEntry), 'UTF-8') as Map).keySet().each { k ->
+						if (!langKeys.add(k)) problems << "${file.name}: lang key ${k} is in two jars"
+					}
+				}
+			}
+			def (hits, urls) = scanNetwork(file)
+			hits.each { problems << "${file.name}: ${it}" }
+			allUrls.addAll(urls)
+		}
+		def expectedKeys = new TreeSet((slurper.parse(mergedLang.get().asFile, 'UTF-8') as Map).keySet())
+		// An optional module's keys are not in the default jar's merged lang (they are when it is packed: a set, so no clash).
+		optionalLang.each { f -> if (f.asFile.exists()) expectedKeys.addAll((slurper.parse(f.asFile, 'UTF-8') as Map).keySet()) }
+		if (expectedKeys != langKeys) {
+			problems << "lang keys of the separate jars differ from the full jar's: only in full ${new TreeSet(expectedKeys - langKeys)}, only in separate ${new TreeSet(langKeys - expectedKeys)}"
+		}
+		if (allowlist.asFile.isFile()) {
+			def allowed = allowlist.asFile.readLines().collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') } as Set
+			allUrls.findAll { !allowed.contains(it) }.each { problems << "web address ${it} is not in allowed-urls.txt" }
+		}
+		if (!problems.isEmpty()) throw new GradleException('The separate module jars are inconsistent:\n  ' + problems.join('\n  '))
+	}
+}
+tasks.register('moduleJars') {
+	description = 'Developer jars: the core and one jar per carved module in build/libs/modules (not part of build, never published).'
+	group = 'build'
+	dependsOn 'checkModuleJars'
+	def fullShape = packsAllModules
+	doFirst {
+		if (!fullShape) throw new GradleException('moduleJars needs the default -Pdrt.modules=all')
+	}
+}

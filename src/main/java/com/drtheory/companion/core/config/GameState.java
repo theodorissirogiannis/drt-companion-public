@@ -1,7 +1,9 @@
 package com.drtheory.companion.core.config;
 
 import com.drtheory.companion.core.io.AtomicFiles;
+import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.FolderVersions;
+import com.drtheory.companion.core.io.LogTag;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.File;
@@ -11,7 +13,7 @@ import java.util.function.UnaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the mod learned or observed, kept in {@code drt-companion/state/} and not in the config (3.1.3): the worn trinkets and their buffs,
+ * What the mod learned or observed, kept in the {@code state/} folders of the modules and not in the config (3.1.3): the worn trinkets and their buffs,
  * fish buffs, joined rifts and gateways, learned cooldowns, crossbow magazines, spent hearthstone charges, the player's alignment and
  * account, learned augment prices, the Enchanter's orb minimums, and the named elites list. One {@link StateFile} per kind.
  *
@@ -158,14 +160,14 @@ public final class GameState {
             new Move("orbing", ORBING, k -> k.equals("reforgeMin") || k.equals("divinityMin") ? k : null));
 
     /**
-     * Binds every state file to {@code <dataDir>/state}, then runs the one-off copy from the config. {@code config} and {@code configRoot}
+     * Binds every state file to the {@code state/} folder of its module ({@link DataLayout#stateOwner}), then runs the one-off copy from the config. {@code config} and {@code configRoot}
      * are the config file and its parsed tree when it was read; null when there was none to read (a new install, or an unreadable file,
      * which is kept aside: nothing is copied and the step is not recorded, so a repaired file is copied next time).
      */
     public static void open(File dataDir, @Nullable File config, @Nullable JsonObject configRoot, boolean readable) {
-        File dir = new File(dataDir, DIR);
-        for (StateFile f : ALL) f.bind(dir);
-        int done = readable ? FolderVersions.step(dataDir, STEP) : STEP_NUMBER_STRIPPED;
+        for (StateFile f : ALL) f.bind(DataLayout.stateDir(dataDir, DataLayout.stateOwner(f.fileName())));
+        File core = DataLayout.coreDir(dataDir);
+        int done = readable ? FolderVersions.step(core, STEP) : STEP_NUMBER_STRIPPED;
         if (done >= STEP_NUMBER_STRIPPED) {
             seedNamedElites();
             return;
@@ -181,9 +183,10 @@ public final class GameState {
             strip(configRoot);
         }
         seedNamedElites();
-        FolderVersions.stampSteps(dataDir, Map.of(STEP, STEP_NUMBER_STRIPPED));
+        FolderVersions.stampSteps(core, Map.of(STEP, STEP_NUMBER_STRIPPED));
         if (copied)
-            org.slf4j.LoggerFactory.getLogger("DRT Companion").info("Game data moved from the config to {}/", DIR);
+            org.slf4j.LoggerFactory.getLogger("DRT Companion")
+                    .info(LogTag.CORE + "Game data moved from the config to the {}/ folders of the modules", DIR);
     }
 
     private static boolean copyFromConfig(JsonObject configRoot) {

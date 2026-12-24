@@ -1,5 +1,6 @@
 package com.drtheory.companion.platform.mixin;
 
+import com.drtheory.companion.platform.GameHooks;
 import com.drtheory.companion.platform.input.ContainerClick;
 import com.drtheory.companion.platform.input.Inputs;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -17,6 +18,10 @@ public abstract class MultiPlayerGameModeMixin {
     @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
     private void drt$protection(
             int containerId, int slotNum, int buttonNum, ContainerInput input, Player player, CallbackInfo ci) {
-        if (Inputs.dispatch(new ContainerClick(containerId, slotNum, buttonNum, input, player))) ci.cancel();
+        // A failing guard cancels inside Inputs (fail closed); a failing observer after it must not break the click.
+        if (GameHooks.call(
+                "containerClick",
+                () -> Inputs.dispatch(new ContainerClick(containerId, slotNum, buttonNum, input, player)),
+                () -> false)) ci.cancel();
     }
 }

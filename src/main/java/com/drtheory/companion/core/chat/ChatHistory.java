@@ -2,6 +2,7 @@ package com.drtheory.companion.core.chat;
 
 import com.drtheory.companion.core.io.Jsonl;
 import com.drtheory.companion.core.io.RowUpcasters;
+import com.drtheory.companion.core.io.Workers;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.io.IOException;
@@ -26,19 +27,16 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The main chat and the guild section kept between relogs: one JSONL file per local day, {@code chat/<yyyy-mm-dd>.jsonl} in the data
- * folder, a row {@code {"v":1,"t":<epoch ms>,"ch":"main"|"guild","raw":"<§-coded text>","item":"<SNBT>"?}} ({@code item} is the hover item
- * a guild line carries). The EXP, DMG and DRT sections are not kept. Appends and deletions run on one background thread, so chat
+ * The main chat and the guild, party and messages sections kept between relogs: one JSONL file per local day, {@code <yyyy-mm-dd>.jsonl} in the {@code chat/} folder of the data
+ * folder (its own top-level folder), a row {@code {"v":1,"t":<epoch ms>,"ch":"main"|"guild"|"party"|"messages","raw":"<§-coded text>","item":"<SNBT>"?}} ({@code item} is the hover item
+ * a guild, party or messages line carries). The EXP, DMG and DRT sections are not kept. Appends and deletions run on one background thread, so chat
  * arriving on the game thread never waits for the disk; they run in the order they were asked. Days older than {@link #KEEP_DAYS}
  * are deleted by {@link #prune} unless the player keeps the chat until they clear it. Minecraft-free.
  */
 public final class ChatHistory {
 
-    /** The folder inside the data folder. */
-    public static final String DIR = "chat";
-
     public static final String EXT = ".jsonl";
-    public static final String MAIN = "main", GUILD = "guild";
+    public static final String MAIN = "main", GUILD = "guild", PARTY = "party", MESSAGES = "messages";
 
     /** Days of history kept unless the player keeps it all. */
     public static final int KEEP_DAYS = 7;
@@ -50,16 +48,18 @@ public final class ChatHistory {
     public record Entry(
             long t, String channel, String raw, @Nullable String item) {}
 
-    private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "drt-chat-history");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService IO =
+            Workers.register("drt-chat-history", "chat", Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "drt-chat-history");
+                t.setDaemon(true);
+                return t;
+            }));
 
     private ChatHistory() {}
 
+    /** The history folder: {@code base} is {@code DataDirs.of(DataLayout.CHAT)}. */
     static File dir(File base) {
-        return new File(base, DIR);
+        return base;
     }
 
     /** The file of the local day of {@code epochMs}. */

@@ -1,0 +1,3 @@
+public final class com.drtheory.companion.api.v0.ui.UiHostConformance {
+  public static java.util.List<java.lang.String> check(java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiHost>);
+}

@@ -1,0 +1,25 @@
+{
+  "id": "catppuccin_latte",
+  "name": "Catppuccin Latte",
+  "dark": false,
+  "hudPair": "catppuccin_mocha",
+  "roles": {
+    "bg": "#E0EFF1F5",
+    "bg_popup": "#F0E6E9EF",
+    "pane": "#C0DCE0E8",
+    "field": "#FFFFFFFF",
+    "row": "#FFCCD0DA",
+    "edge": "#FF9CA0B0",
+    "text": "#FF4C4F69",
+    "text_dim": "#FF5C5F77",
+    "text_faint": "#FF6C6F85",
+    "accent": "#FF1E66F5",
+    "accent_text": "#FFFFFFFF",
+    "on": "#FF40A02B",
+    "off": "#FFBCC0CC",
+    "success": "#FF40A02B",
+    "warning": "#FFDF8E1D",
+    "danger": "#FFD20F39"
+  },
+  "tokens": {}
+}

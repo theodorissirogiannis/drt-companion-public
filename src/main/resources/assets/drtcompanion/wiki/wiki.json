@@ -3139,8 +3139,8 @@
      "name": "Bloodstained Farmer's Hat",
      "id": "minecraft:copper_helmet",
      "colour": "f",
-     "base": ["HP: +100 (98-106)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +4.93/s (4.92-5.2)"],
-     "bonus": ["STR: +191 (175-200)","VIT: +249 (219-250)","BLOCK: +3% (3-4)","THORNS: +6% (4-6)"],
+     "base": ["HP: +102 (98-106)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.2/s (4.92-5.2)"],
+     "bonus": ["STR: +183 (175-200)","VIT: +243 (219-250)","BLOCK: +4% (3-4)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 12]",
      "flavor": "The carrot farmer's cap. Instead of sweat, blood drips from your cheek."
     },
@@ -3149,7 +3149,7 @@
      "id": "minecraft:copper_shovel",
      "colour": "f",
      "base": ["DMG: +16 - 17 (15-16, 16-18)","CRUSHING: +5% (5)"],
-     "bonus": ["vs. PLAYERS: +17% (14-22)","CRUSHING: +23% (18-27)","PIERCING: +4 (3-5)","POISON DMG: +5 (4-6)"],
+     "bonus": ["vs. PLAYERS: +16% (14-22)","CRUSHING: +22% (18-27)","PIERCING: +4 (3-5)","POISON DMG: +5 (4-6)"],
      "rarity": "Mythic [Lv 12]",
      "flavor": "The well-used shovel of a wretched carrot farmer."
     }
@@ -3163,8 +3163,8 @@
      "name": "The Scythe of Harvest",
      "id": "minecraft:copper_hoe",
      "colour": "f",
-     "base": ["DMG: +13 - 14 (13-14, 14-15)","CLEAVE: +5% (5)"],
-     "bonus": ["vs. MONSTERS: +13% (10-16)","CLEAVE: +11% (8-12)","ICE DMG: +6 (5-6)"],
+     "base": ["DMG: +14 - 15 (13-14, 14-15)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +15% (10-16)","CLEAVE: +11% (8-12)","ICE DMG: +5 (5-6)"],
      "rarity": "Mythic [Lv 13]",
      "flavor": "The dull blade of a wheat farmer's scythe."
     },
@@ -3172,8 +3172,8 @@
      "name": "Tattered Farmer's Boots",
      "id": "minecraft:copper_boots",
      "colour": "f",
-     "base": ["HP: +97 (91-99)","ARMOR: +4 - 5 (4, 4-5)","ENERGY REGEN: +4.95/s (4.78-5.06)"],
-     "bonus": ["VIT: +199 (175-200)","INT: +236 (219-250)","HEALING: +5% (4-6)","MOVEMENT SPEED: +9% (8-10)"],
+     "base": ["HP: +96 (91-99)","ARMOR: +4 - 4 (4, 4-5)","ENERGY REGEN: +5.03/s (4.78-5.06)"],
+     "bonus": ["VIT: +181 (175-200)","INT: +247 (219-250)","HEALING: +6% (4-6)","MOVEMENT SPEED: +10% (8-10)"],
      "rarity": "Mythic [Lv 13]",
      "flavor": "A wheat farmer's old boots that barely hold themselves together."
     }
@@ -3187,8 +3187,8 @@
      "name": "Adra's Cloak",
      "id": "minecraft:copper_leggings",
      "colour": "f",
-     "base": ["HP: +104 (101-109)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +4.92/s (4.92-5.2)"],
-     "bonus": ["STR: +239 (219-250)","INT: +225 (219-250)","THORNS: +3% (3-4)","ELEMENTAL RESISTANCE: +12% (11-18)"],
+     "base": ["HP: +104 (101-109)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.01/s (4.92-5.2)"],
+     "bonus": ["STR: +239 (219-250)","INT: +189 (175-200)","THORNS: +3% (3-4)","ELEMENTAL RESISTANCE: +16% (11-18)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "A weathered cloak that appears to have water damage."
     },
@@ -3196,8 +3196,8 @@
      "name": "Shrinekeeper",
      "id": "minecraft:copper_axe",
      "colour": "f",
-     "base": ["DMG: +15 - 16 (15-16, 16-17)","SHATTER: +5% (5)"],
-     "bonus": ["SHATTER: +8% (6-9)","ICE DMG: +4 (4-6)","PURE DMG: +4 (4-6)"],
+     "base": ["DMG: +15 - 17 (15-16, 16-17)","SHATTER: +5% (5)"],
+     "bonus": ["SHATTER: +6% (6-9)","ICE DMG: +5 (4-6)","PURE DMG: +4 (4-6)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "The magically infused axe of a naga shrine keeper."
     }
@@ -3211,8 +3211,8 @@
      "name": "The Mad Pyromancer's Cracked Goggles",
      "id": "minecraft:copper_helmet",
      "colour": "f",
-     "base": ["HP: +115 (109-118)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.3/s (5.06-5.34)"],
-     "bonus": ["DEX: +224 (219-250)","VIT: +231 (219-250)","REFLECT: +3% (3-4)","GEM FIND: +17% (10-17)"],
+     "base": ["HP: +114 (109-118)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.33/s (5.06-5.34)"],
+     "bonus": ["DEX: +247 (219-250)","VIT: +220 (219-250)","REFLECT: +3% (3-4)","GEM FIND: +16% (10-17)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "Goggles crafted to withstand explosions and flames."
     },
@@ -3220,8 +3220,8 @@
      "name": "Wildfire",
      "id": "minecraft:crossbow",
      "colour": "f",
-     "base": ["DMG: +18 - 19 (18-19, 19-20)","ACCURACY: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +7% (6-8)","CHAIN: +21% (14-22)","MULTISHOT: +8% (5-9)","FIRE DMG: +4 (4-5)"],
+     "base": ["DMG: +19 - 20 (18-19, 19-20)","ACCURACY: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +7% (6-8)","CHAIN: +16% (14-22)","MULTISHOT: +6% (5-9)","FIRE DMG: +4 (4-5)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "A crossbow strung together with wicked magic and explosives."
     }
@@ -3235,8 +3235,8 @@
      "name": "Mayel's Battle Platemail",
      "id": "minecraft:copper_chestplate",
      "colour": "f",
-     "base": ["HP: +120 (118-126)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.39/s (5.2-5.49)"],
-     "bonus": ["STR: +272 (263-300)","DEX: +194 (175-200)","BLOCK: +4% (3-4)","ITEM FIND: +9% (6-10)"],
+     "base": ["HP: +113 (109-118)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.16/s (5.06-5.34)"],
+     "bonus": ["STR: +282 (263-300)","DEX: +189 (175-200)","BLOCK: +3% (3-4)","ITEM FIND: +8% (6-10)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "Dented, battle-scarred, and yet highly protective platemail."
     },
@@ -3244,8 +3244,8 @@
      "name": "Mayel's Crackling Hatchet",
      "id": "minecraft:copper_axe",
      "colour": "f",
-     "base": ["DMG: +18 - 19 (17-18, 18-20)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +6% (4-6)","SHATTER: +5% (4-7)","LIGHTNING DMG: +9 (7-9)"],
+     "base": ["DMG: +16 - 18 (16-17, 17-18)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +5% (4-6)","SHATTER: +4% (4-7)","LIGHTNING DMG: +8 (7-9)"],
      "rarity": "Mythic [Lv 15]",
      "flavor": "A sharpened hatchet that crackles with stolen lightning, suited for a thieving captain."
     }
@@ -3259,8 +3259,8 @@
      "name": "Mitsuki's Tarnished Copper Plate",
      "id": "minecraft:copper_chestplate",
      "colour": "f",
-     "base": ["HP: +118 (111-120)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.13/s (5.06-5.34)"],
-     "bonus": ["DEX: +241 (219-250)","INT: +180 (175-200)","REFLECT: +4% (3-4)","DODGE: +4% (3-4)"],
+     "base": ["HP: +115 (111-120)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.19/s (5.06-5.34)"],
+     "bonus": ["DEX: +242 (219-250)","INT: +190 (175-200)","REFLECT: +3% (3-4)","DODGE: +4% (3-4)"],
      "rarity": "Mythic [Lv 17]",
      "flavor": "Blood stained, green-tarnished plate that reeks of rotten flesh."
     },
@@ -3268,8 +3268,8 @@
      "name": "Mitsuki's Sword of Bloodthirst",
      "id": "minecraft:copper_sword",
      "colour": "f",
-     "base": ["DMG: +16 - 16 (15-16, 16-17)","EXECUTE: +5% (5)"],
-     "bonus": ["EXECUTE: +10% (7-11)","VOID DMG: +4 (3-4)","LIFE STEAL: +15% (14-21)"],
+     "base": ["DMG: +15 - 16 (15-16, 16-17)","EXECUTE: +5% (5)"],
+     "bonus": ["EXECUTE: +9% (7-11)","VOID DMG: +3 (3-4)","LIFE STEAL: +17% (14-21)"],
      "rarity": "Mythic [Lv 17]",
      "flavor": "Mitsuki's blood-stained, rigid sword."
     }
@@ -3283,8 +3283,8 @@
      "name": "Robes of the Deceased",
      "id": "minecraft:chainmail_chestplate",
      "colour": "a",
-     "base": ["HP: +263 (260-279)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.52/s (6.33-6.61)"],
-     "bonus": ["DEX: +272 (250-281)","INT: +281 (250-281)","REFLECT: +6% (5-6)","ELEMENTAL RESISTANCE: +14% (10-16)"],
+     "base": ["HP: +279 (260-279)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.36/s (6.33-6.61)"],
+     "bonus": ["DEX: +269 (250-281)","INT: +256 (250-281)","REFLECT: +6% (5-6)","ELEMENTAL RESISTANCE: +16% (10-16)"],
      "rarity": "Mythic [Lv 28]",
      "flavor": "Even though they easily fit over the body, these robes feel slightly suffocating to wear."
     },
@@ -3292,8 +3292,8 @@
      "name": "Vindicta Requia",
      "id": "minecraft:stone_sword",
      "colour": "a",
-     "base": ["DMG: +33 - 37 (33-35, 35-37)","EXECUTE: +5% (5)"],
-     "bonus": ["CLEAVE: +8% (8-10)","VOID DMG: +9 (8-10)","LIFE STEAL: +15% (9-15)"],
+     "base": ["DMG: +34 - 36 (33-35, 35-37)","EXECUTE: +5% (5)"],
+     "bonus": ["CLEAVE: +10% (8-10)","VOID DMG: +8 (8-10)","LIFE STEAL: +12% (9-15)"],
      "rarity": "Mythic [Lv 28]",
      "flavor": "The symbols engraved on this blade glow a deep red, fueled by its enemies' flesh."
     }
@@ -3307,8 +3307,8 @@
      "name": "Redbeard's Captain Hat",
      "id": "minecraft:chainmail_helmet",
      "colour": "a",
-     "base": ["HP: +274 (255-276)","ARMOR: +6 - 6 (6, 6-7)","ENERGY REGEN: +6.39/s (6.19-6.47)"],
-     "bonus": ["STR: +211 (200-225)","DEX: +270 (250-281)","DODGE: +3% (3-4)","GEM FIND: +15% (11-19)"],
+     "base": ["HP: +276 (255-276)","ARMOR: +6 - 7 (6, 6-7)","ENERGY REGEN: +6.45/s (6.19-6.47)"],
+     "bonus": ["STR: +206 (200-225)","DEX: +266 (250-281)","DODGE: +4% (3-4)","GEM FIND: +17% (12-20)"],
      "rarity": "Mythic [Lv 34]",
      "flavor": "A worn-out hat, suited for a pirate captain."
     },
@@ -3316,8 +3316,8 @@
      "name": "The Rival's Saber",
      "id": "minecraft:stone_sword",
      "colour": "a",
-     "base": ["DMG: +33 - 36 (33-35, 35-37)","EXECUTE: +5% (5)"],
-     "bonus": ["EXECUTE: +8% (8-10)","PIERCING: +8 (7-11)","ICE DMG: +8 (8-10)"],
+     "base": ["DMG: +35 - 35 (33-35, 35-37)","EXECUTE: +5% (5)"],
+     "bonus": ["vs. ELITES: +24% (23-34)","EXECUTE: +9% (8-10)","PIERCING: +8 (6-9)","ICE DMG: +9 (8-10)"],
      "rarity": "Mythic [Lv 34]",
      "flavor": "The blade of Mayel's rival."
     }
@@ -3331,8 +3331,8 @@
      "name": "Lady Rihker's Blistering Crown",
      "id": "minecraft:chainmail_helmet",
      "colour": "a",
-     "base": ["HP: +327 (320-341)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.64/s (6.61-6.89)"],
-     "bonus": ["STR: +211 (200-225)","INT: +317 (300-338)","REFLECT: +4% (3-4)","HEALING: +4% (4-5)"],
+     "base": ["HP: +303 (299-320)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.47-6.75)"],
+     "bonus": ["STR: +216 (200-225)","INT: +330 (300-338)","REFLECT: +4% (3-4)","HEALING: +4% (4-5)"],
      "rarity": "Mythic [Lv 35]",
      "flavor": "An intricate iron diadem whose metal is persistently red-hot."
     },
@@ -3340,8 +3340,8 @@
      "name": "Gladia Sangura",
      "id": "minecraft:stone_hoe",
      "colour": "a",
-     "base": ["DMG: +44 - 45 (42-44, 44-46)","CLEAVE: +5% (5)"],
-     "bonus": ["CLEAVE: +8% (8-10)","FIRE DMG: +12 (9-13)","LIFE STEAL: +11% (9-15)"],
+     "base": ["DMG: +40 - 43 (40-42, 42-44)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +9% (8-10)","FIRE DMG: +13 (9-13)","LIFE STEAL: +11% (9-15)"],
      "rarity": "Mythic [Lv 35]",
      "flavor": "A scorched scythe etched with sapping runes."
     }
@@ -3355,8 +3355,8 @@
      "name": "Mistress' Hexed Breastplate",
      "id": "minecraft:chainmail_chestplate",
      "colour": "a",
-     "base": ["HP: +302 (299-320)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.6/s (6.47-6.75)"],
-     "bonus": ["DEX: +268 (250-281)","INT: +266 (250-281)","REFLECT: +4% (3-4)","THORNS: +5% (3-6)"],
+     "base": ["HP: +309 (299-320)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.47-6.75)"],
+     "bonus": ["DEX: +259 (250-281)","INT: +270 (250-281)","REFLECT: +4% (3-4)","THORNS: +4% (3-6)"],
      "rarity": "Mythic [Lv 35]",
      "flavor": "The crimson hexed breastplate of The Mistress."
     },
@@ -3364,8 +3364,8 @@
      "name": "Eternal Agony",
      "id": "minecraft:crossbow",
      "colour": "a",
-     "base": ["DMG: +46 - 48 (45-48, 48-50)","ACCURACY: +5% (5)"],
-     "bonus": ["PIERCING: +10 (7-11)","MULTISHOT: +7% (6-12)","SLOW: +11% (9-13)","POISON DMG: +10 (9-12)"],
+     "base": ["DMG: +47 - 48 (45-48, 48-50)","ACCURACY: +5% (5)"],
+     "bonus": ["PIERCING: +11 (7-11)","MULTISHOT: +10% (6-12)","SLOW: +12% (9-13)","POISON DMG: +10 (9-12)"],
      "rarity": "Mythic [Lv 35]",
      "flavor": "The gnarled, accursed crossbow of Mistress Sibyl."
     }
@@ -3379,13 +3379,13 @@
      "name": "Merida's Thorned Slippers",
      "id": "minecraft:chainmail_boots",
      "colour": "a",
-     "base": ["HP: +300 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.45/s (6.33-6.61)"],
+     "base": ["HP: +294 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.49/s (6.33-6.61)"],
      "bonus": [
-      "DEX: +276 (250-281)",
-      "VIT: +214 (200-225)",
-      "DODGE: +5% (4-5)",
-      "ITEM FIND: +6% (5-8)",
-      "MOVEMENT SPEED: +9% (8-10)"
+      "DEX: +258 (250-281)",
+      "VIT: +220 (200-225)",
+      "DODGE: +4% (4-5)",
+      "ITEM FIND: +7% (6-10)",
+      "MOVEMENT SPEED: +8% (8-10)"
      ],
      "rarity": "Mythic [Lv 36]",
      "flavor": "A punishment to insubordinate bandits."
@@ -3394,8 +3394,8 @@
      "name": "Death's Whisper",
      "id": "minecraft:crossbow",
      "colour": "a",
-     "base": ["DMG: +45 - 48 (43-46, 46-48)","ACCURACY: +5% (5)"],
-     "bonus": ["EXECUTE: +8% (8-10)","IMPALE: +25% (24-40)","SLOW: +10% (8-12)","LIGHTNING DMG: +12 (11-14)"],
+     "base": ["DMG: +46 - 46 (43-46, 46-48)","ACCURACY: +5% (5)"],
+     "bonus": ["EXECUTE: +9% (8-10)","IMPALE: +40% (24-40)","SLOW: +10% (8-12)","LIGHTNING DMG: +11 (11-14)"],
      "rarity": "Mythic [Lv 36]",
      "flavor": "The accurate, deadly crossbow of Merida."
     }
@@ -3409,8 +3409,8 @@
      "name": "Queen's Looted Leggings",
      "id": "minecraft:chainmail_leggings",
      "colour": "a",
-     "base": ["HP: +285 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.53/s (6.33-6.61)"],
-     "bonus": ["VIT: +225 (200-225)","INT: +280 (250-281)","ITEM FIND: +7% (6-10)","THORNS: +5% (3-6)"],
+     "base": ["HP: +285 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.33-6.61)"],
+     "bonus": ["VIT: +204 (200-225)","INT: +256 (250-281)","ITEM FIND: +7% (6-10)","THORNS: +6% (3-6)"],
      "rarity": "Mythic [Lv 36]",
      "flavor": "The leggings of an ancient adventurer, gifted to the Nest Queen."
     },
@@ -3418,8 +3418,8 @@
      "name": "The Nest Queen's Fang",
      "id": "minecraft:stone_hoe",
      "colour": "a",
-     "base": ["DMG: +38 - 41 (38-40, 40-42)","CLEAVE: +5% (5)"],
-     "bonus": ["CLEAVE: +11% (9-13)","PIERCING: +10 (9-13)","POISON DMG: +9 (8-11)"],
+     "base": ["DMG: +40 - 42 (38-40, 40-42)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +10% (9-13)","PIERCING: +11 (9-13)","POISON DMG: +9 (8-11)"],
      "rarity": "Mythic [Lv 36]",
      "flavor": "The sharp fang of a powerful spider queen, tipped with poison."
     }
@@ -3433,8 +3433,8 @@
      "name": "Overseer's Engraved Waraxe",
      "id": "minecraft:stone_axe",
      "colour": "a",
-     "base": ["DMG: +38 - 40 (37-40, 40-42)","SHATTER: +5% (5)"],
-     "bonus": ["vs. MONSTERS: +16% (12-18)","CRITICAL HIT: +8% (6-8)","FIRE DMG: +10 (8-11)"],
+     "base": ["DMG: +38 - 41 (37-40, 40-42)","SHATTER: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +16% (11-16)","CRITICAL HIT: +6% (6-8)","FIRE DMG: +10 (8-11)"],
      "rarity": "Mythic [Lv 36]",
      "flavor": "A waraxe faceted with marvelous gems mined by hundreds of lost souls."
     },
@@ -3442,8 +3442,8 @@
      "name": "Overseer's Sabatons",
      "id": "minecraft:chainmail_boots",
      "colour": "a",
-     "base": ["HP: +271 (260-281)","ARMOR: +6 - 6 (6, 6-7)","ENERGY REGEN: +6.2/s (6.19-6.47)"],
-     "bonus": ["STR: +269 (250-281)","VIT: +209 (200-225)","BLOCK: +4% (3-4)","MOVEMENT SPEED: +9% (8-10)"],
+     "base": ["HP: +279 (260-281)","ARMOR: +6 - 7 (6, 6-7)","ENERGY REGEN: +6.32/s (6.19-6.47)"],
+     "bonus": ["STR: +264 (250-281)","VIT: +211 (200-225)","BLOCK: +3% (3-4)","MOVEMENT SPEED: +10% (8-10)"],
      "rarity": "Mythic [Lv 36]",
      "flavor": "Heavy boots, fit for the Overseer."
     }
@@ -3457,8 +3457,8 @@
      "name": "Cop'Jak's Chainlinked Leggings",
      "id": "minecraft:chainmail_leggings",
      "colour": "a",
-     "base": ["HP: +323 (308-329)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.71/s (6.47-6.75)"],
-     "bonus": ["STR: +271 (250-281)","VIT: +213 (200-225)","BLOCK: +3% (3-4)","THORNS: +6% (3-6)"],
+     "base": ["HP: +326 (308-329)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.54/s (6.47-6.75)"],
+     "bonus": ["STR: +260 (250-281)","VIT: +221 (200-225)","BLOCK: +3% (3-4)","THORNS: +5% (3-6)"],
      "rarity": "Mythic [Lv 38]",
      "flavor": "Large leggings that have been worn in many wars."
     },
@@ -3466,8 +3466,8 @@
      "name": "Cop'Jak's Deadly War Axe",
      "id": "minecraft:stone_axe",
      "colour": "a",
-     "base": ["DMG: +45 - 47 (43-45, 45-48)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +11% (9-13)","CRUSHING: +12% (9-13)","SHATTER: +12% (9-12)"],
+     "base": ["DMG: +43 - 46 (43-45, 45-48)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +12% (9-13)","CRUSHING: +10% (9-13)","SHATTER: +10% (9-12)"],
      "rarity": "Mythic [Lv 38]",
      "flavor": "The axe made to unite Dark Oak."
     }
@@ -3481,8 +3481,8 @@
      "name": "Royal Helm of Helmchen",
      "id": "minecraft:chainmail_helmet",
      "colour": "a",
-     "base": ["HP: +316 (308-329)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.57/s (6.47-6.75)"],
-     "bonus": ["VIT: +259 (250-281)","INT: +215 (200-225)","BLOCK: +3% (3-4)","DODGE: +3% (3-4)"],
+     "base": ["HP: +328 (308-329)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.63/s (6.47-6.75)"],
+     "bonus": ["VIT: +255 (250-281)","INT: +222 (200-225)","BLOCK: +4% (3-4)","DODGE: +3% (3-4)"],
      "rarity": "Mythic [Lv 38]",
      "flavor": "A regal helmet passed down by The Lords of Helmchen."
     },
@@ -3491,7 +3491,7 @@
      "id": "minecraft:stone_shovel",
      "colour": "a",
      "base": ["DMG: +46 - 49 (45-47, 47-50)","CRUSHING: +5% (5)"],
-     "bonus": ["vs. PLAYERS: +12% (11-16)","CRITICAL HIT: +9% (8-10)","CRUSHING: +8% (8-10)","PURE DMG: +14 (10-14)"],
+     "bonus": ["vs. PLAYERS: +15% (11-16)","CRITICAL HIT: +9% (8-10)","CRUSHING: +9% (8-10)","PURE DMG: +11 (10-14)"],
      "rarity": "Mythic [Lv 38]",
      "flavor": "A timeless morningstar, forged by a legendary blacksmith."
     }
@@ -3505,8 +3505,8 @@
      "name": "Fearstriker",
      "id": "minecraft:iron_shovel",
      "colour": "b",
-     "base": ["DMG: +87 - 92 (83-88, 88-92)","CRUSHING: +5% (5)"],
-     "bonus": ["vs. PLAYERS: +19% (14-20)","ACCURACY: +19% (12-20)","CRUSHING: +15% (11-16)","PURE DMG: +19 (17-23)"],
+     "base": ["DMG: +88 - 90 (83-88, 88-92)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +17% (14-20)","ACCURACY: +19% (12-20)","CRUSHING: +16% (11-16)","PURE DMG: +20 (17-23)"],
      "rarity": "Mythic [Lv 48]",
      "flavor": "Wielded by the great Ragnar. This mace has ended many that dared to question him."
     },
@@ -3514,8 +3514,8 @@
      "name": "Ironclad Walkers",
      "id": "minecraft:iron_boots",
      "colour": "b",
-     "base": ["HP: +656 (637-686)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.7/s (7.59-7.88)"],
-     "bonus": ["STR: +232 (225-250)","VIT: +297 (281-313)","BLOCK: +5% (5-6)","MOVEMENT SPEED: +10% (8-10)"],
+     "base": ["HP: +673 (637-686)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.83/s (7.59-7.88)"],
+     "bonus": ["STR: +233 (225-250)","VIT: +299 (281-313)","BLOCK: +5% (5-6)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 48]",
      "flavor": "These boots offer a sturdy foundation to tread across the entire savannah."
     }
@@ -3529,8 +3529,8 @@
      "name": "Pyro's Loaded Leggings",
      "id": "minecraft:iron_leggings",
      "colour": "b",
-     "base": ["HP: +698 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.85/s (7.59-7.88)"],
-     "bonus": ["STR: +301 (281-313)","INT: +229 (225-250)","REFLECT: +3% (3-4)","ELEMENTAL RESISTANCE: +14% (14-23)"],
+     "base": ["HP: +690 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.82/s (7.59-7.88)"],
+     "bonus": ["STR: +291 (281-313)","INT: +246 (225-250)","REFLECT: +3% (3-4)","ELEMENTAL RESISTANCE: +16% (14-23)"],
      "rarity": "Mythic [Lv 50]",
      "flavor": "Each pocket has some sort of explosive remnant patched inside."
     },
@@ -3538,12 +3538,12 @@
      "name": "Pyro Bandit's Molten Axe",
      "id": "minecraft:iron_axe",
      "colour": "b",
-     "base": ["DMG: +83 - 88 (81-86, 86-90)","SHATTER: +5% (5)"],
+     "base": ["DMG: +83 - 90 (81-86, 86-90)","SHATTER: +5% (5)"],
      "bonus": [
       "vs. MONSTERS: +8% (7-10)",
-      "CRITICAL HIT: +11% (10-15)",
-      "GLOWING: +113% (75-150)",
-      "FIRE DMG: +29 (23-31)"
+      "CRITICAL HIT: +15% (10-15)",
+      "GLOWING: +105% (75-150)",
+      "FIRE DMG: +27 (23-31)"
      ],
      "rarity": "Mythic [Lv 50]",
      "flavor": "A molten axe which never seems to cool."
@@ -3558,12 +3558,12 @@
      "name": "Yakhel's Dusty Footwear",
      "id": "minecraft:iron_boots",
      "colour": "b",
-     "base": ["HP: +672 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.69/s (7.59-7.88)"],
+     "base": ["HP: +686 (650-700)","ARMOR: +9 - 9 (9, 9-10)","ENERGY REGEN: +7.79/s (7.59-7.88)"],
      "bonus": [
-      "STR: +245 (225-250)",
-      "DEX: +302 (281-313)",
-      "DODGE: +4% (4-5)",
-      "KEY FIND: +9% (6-10)",
+      "STR: +227 (225-250)",
+      "DEX: +298 (281-313)",
+      "DODGE: +5% (4-5)",
+      "KEY FIND: +7% (6-10)",
       "MOVEMENT SPEED: +9% (8-10)"
      ],
      "rarity": "Mythic [Lv 50]",
@@ -3573,8 +3573,8 @@
      "name": "Yakhel's Haunted Crossbow",
      "id": "minecraft:crossbow",
      "colour": "b",
-     "base": ["DMG: +92 - 94 (89-94, 94-98)","ACCURACY: +5% (5)"],
-     "bonus": ["EXECUTE: +10% (7-11)","PIERCING: +14 (10-16)","CHAIN: +18% (15-22)","LIGHTNING DMG: +22 (22-29)"],
+     "base": ["DMG: +90 - 94 (89-94, 94-98)","ACCURACY: +5% (5)"],
+     "bonus": ["EXECUTE: +10% (7-11)","PIERCING: +10 (10-16)","CHAIN: +20% (15-22)","LIGHTNING DMG: +28 (22-29)"],
      "rarity": "Mythic [Lv 50]",
      "flavor": "The cries of the battlefield still ring within the bowstring."
     }
@@ -3588,8 +3588,8 @@
      "name": "The Crown of Greed",
      "id": "minecraft:iron_helmet",
      "colour": "b",
-     "base": ["HP: +749 (714-765)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.79/s (7.74-8.02)"],
-     "bonus": ["DEX: +247 (225-250)","VIT: +307 (281-313)","ITEM FIND: +6% (6-9)","GEM FIND: +19% (11-19)"],
+     "base": ["HP: +730 (714-765)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.01/s (7.74-8.02)"],
+     "bonus": ["DEX: +230 (225-250)","VIT: +295 (281-313)","ITEM FIND: +8% (6-10)","GEM FIND: +15% (12-20)"],
      "rarity": "Mythic [Lv 52]",
      "flavor": "The encrusted crown of the Goblin King."
     },
@@ -3597,11 +3597,11 @@
      "name": "The Thieving Mace of Greed",
      "id": "minecraft:iron_shovel",
      "colour": "b",
-     "base": ["DMG: +95 - 99 (91-96, 96-101)","CRUSHING: +5% (5)"],
+     "base": ["DMG: +92 - 99 (91-96, 96-101)","CRUSHING: +5% (5)"],
      "bonus": [
-      "CRITICAL HIT: +9% (8-12)",
+      "CRITICAL HIT: +11% (8-12)",
       "FIRE DMG: +15 (14-19)",
-      "LIGHTNING DMG: +15 (14-19)",
+      "LIGHTNING DMG: +16 (14-19)",
       "LIFE STEAL: +10% (7-11)"
      ],
      "rarity": "Mythic [Lv 52]",
@@ -3617,8 +3617,8 @@
      "name": "Burick's Black Full Helmet",
      "id": "minecraft:iron_helmet",
      "colour": "b",
-     "base": ["HP: +880 (840-893)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.05/s (8.02-8.3)"],
-     "bonus": ["STR: +363 (338-375)","INT: +232 (225-250)","REFLECT: +3% (3-4)","BLOCK: +4% (3-4)"],
+     "base": ["HP: +839 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.12/s (7.88-8.16)"],
+     "bonus": ["STR: +369 (338-375)","INT: +234 (225-250)","REFLECT: +4% (3-4)","BLOCK: +4% (3-4)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "A dented and bloodstained helmet."
     },
@@ -3626,8 +3626,8 @@
      "name": "Burick's Cruel Axe",
      "id": "minecraft:iron_axe",
      "colour": "b",
-     "base": ["DMG: +101 - 106 (99-104, 104-109)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +13% (10-15)","CRUSHING: +8% (6-9)","SHATTER: +8% (6-9)","FIRE DMG: +17 (15-19)"],
+     "base": ["DMG: +99 - 101 (95-99, 99-104)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +10% (10-15)","CRUSHING: +6% (6-9)","SHATTER: +8% (6-9)","FIRE DMG: +17 (15-19)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "An axe stained crimson red with the blood of fallen innocents."
     }
@@ -3641,8 +3641,8 @@
      "name": "The High Priest's Gilded Robe",
      "id": "minecraft:iron_chestplate",
      "colour": "b",
-     "base": ["HP: +818 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.14/s (7.88-8.16)"],
-     "bonus": ["VIT: +231 (225-250)","INT: +295 (281-313)","ELEMENTAL RESISTANCE: +29% (19-31)","HEALING: +9% (6-9)"],
+     "base": ["HP: +789 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.99/s (7.88-8.16)"],
+     "bonus": ["VIT: +230 (225-250)","INT: +298 (281-313)","ELEMENTAL RESISTANCE: +30% (19-31)","HEALING: +8% (6-9)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "Golden threads line The High Priest’s Robe."
     },
@@ -3650,8 +3650,8 @@
      "name": "Sickened Restoration",
      "id": "minecraft:iron_hoe",
      "colour": "b",
-     "base": ["DMG: +95 - 97 (90-95, 95-99)","CLEAVE: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +10% (8-12)","POISON DMG: +20 (16-21)","LIFE STEAL: +14% (10-16)"],
+     "base": ["DMG: +91 - 98 (90-95, 95-99)","CLEAVE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +11% (8-12)","POISON DMG: +18 (16-21)","LIFE STEAL: +15% (10-16)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "The High Priest's scythe, which sickens his foes as readily as it mends his flock."
     }
@@ -3665,8 +3665,8 @@
      "name": "Warden's Legguards",
      "id": "minecraft:iron_leggings",
      "colour": "b",
-     "base": ["HP: +799 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.12/s (7.88-8.16)"],
-     "bonus": ["STR: +293 (281-313)","VIT: +289 (281-313)","BLOCK: +5% (4-5)","ELEMENTAL RESISTANCE: +17% (14-23)"],
+     "base": ["HP: +821 (788-840)","ARMOR: +10 - 11 (9-10, 10-11)","ENERGY REGEN: +7.93/s (7.88-8.16)"],
+     "bonus": ["STR: +295 (281-313)","VIT: +301 (281-313)","BLOCK: +4% (4-5)","ELEMENTAL RESISTANCE: +19% (14-23)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "Unstoppable resilience against those dwelling."
     },
@@ -3674,8 +3674,8 @@
      "name": "Mace of Malice",
      "id": "minecraft:iron_shovel",
      "colour": "b",
-     "base": ["DMG: +100 - 104 (99-104, 104-109)","CRUSHING: +5% (5)"],
-     "bonus": ["CRUSHING: +6% (5-8)","SHATTER: +8% (7-11)","ICE DMG: +16 (14-18)","PURE DMG: +16 (14-18)"],
+     "base": ["DMG: +103 - 108 (99-104, 104-109)","CRUSHING: +5% (5)"],
+     "bonus": ["CRUSHING: +6% (5-8)","SHATTER: +7% (7-11)","ICE DMG: +14 (14-18)","PURE DMG: +18 (14-18)"],
      "rarity": "Mythic [Lv 55]",
      "flavor": "Forged with malevolent energy, leaving victims in a state of despair."
     }
@@ -3689,8 +3689,8 @@
      "name": "Zion's Soul-Fused Armor",
      "id": "minecraft:iron_chestplate",
      "colour": "b",
-     "base": ["HP: +789 (749-803)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.98/s (7.74-8.02)"],
-     "bonus": ["DEX: +244 (225-250)","VIT: +282 (281-313)","DODGE: +4% (3-4)","HEALING: +8% (8-12)"],
+     "base": ["HP: +786 (749-803)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.81/s (7.74-8.02)"],
+     "bonus": ["DEX: +287 (281-313)","VIT: +238 (225-250)","DODGE: +3% (3-4)","HEALING: +8% (8-12)"],
      "rarity": "Mythic [Lv 57]",
      "flavor": "Armor possessed with the spirits of the Skeleton King's servants."
     },
@@ -3698,8 +3698,8 @@
      "name": "Zion's Sword of Banishment",
      "id": "minecraft:iron_sword",
      "colour": "b",
-     "base": ["DMG: +85 - 91 (83-88, 88-92)","EXECUTE: +5% (5)"],
-     "bonus": ["PIERCING: +8 (8-12)","PURE DMG: +29 (24-32)","LIFE STEAL: +10% (8-12)"],
+     "base": ["DMG: +84 - 89 (83-88, 88-92)","EXECUTE: +5% (5)"],
+     "bonus": ["PIERCING: +8 (8-12)","PURE DMG: +38 (30-40)","LIFE STEAL: +11% (8-12)"],
      "rarity": "Mythic [Lv 57]",
      "flavor": "A powerful sword enhanced with the soul of the Skeleton King."
     }
@@ -3713,8 +3713,8 @@
      "name": "Full Helmet of the Damned",
      "id": "minecraft:iron_helmet",
      "colour": "b",
-     "base": ["HP: +847 (810-864)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +7.92/s (7.88-8.16)"],
-     "bonus": ["STR: +229 (225-250)","DEX: +306 (281-313)","BLOCK: +3% (2-3)","DODGE: +3% (2-3)"],
+     "base": ["HP: +840 (810-864)","ARMOR: +10 - 11 (9-10, 10-11)","ENERGY REGEN: +7.96/s (7.88-8.16)"],
+     "bonus": ["STR: +227 (225-250)","DEX: +285 (281-313)","BLOCK: +3% (2-3)","DODGE: +3% (2-3)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "The horned skull of an abyssal being."
     },
@@ -3722,8 +3722,8 @@
      "name": "Lightsbane",
      "id": "minecraft:iron_sword",
      "colour": "b",
-     "base": ["DMG: +91 - 93 (89-93, 93-97)","EXECUTE: +5% (5)"],
-     "bonus": ["ACCURACY: +10% (8-13)","CRITICAL HIT: +6% (6-9)","EXECUTE: +6% (6-9)","VOID DMG: +11 (10-13)"],
+     "base": ["DMG: +92 - 94 (89-93, 93-97)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +12% (8-13)","CRITICAL HIT: +6% (6-9)","EXECUTE: +7% (6-9)","VOID DMG: +11 (10-13)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "The cursed blade of a legendary warrior."
     }
@@ -3737,8 +3737,8 @@
      "name": "Redeye's Plate of the North",
      "id": "minecraft:iron_chestplate",
      "colour": "b",
-     "base": ["HP: +842 (810-864)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +8.1/s (7.88-8.16)"],
-     "bonus": ["DEX: +282 (281-313)","INT: +296 (281-313)","DODGE: +4% (4-5)","ITEM FIND: +6% (6-10)"],
+     "base": ["HP: +857 (810-864)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.15/s (7.88-8.16)"],
+     "bonus": ["DEX: +283 (281-313)","INT: +287 (281-313)","DODGE: +5% (4-5)","ITEM FIND: +7% (6-10)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "A frosty platemail with Priscilla's Crest."
     },
@@ -3746,8 +3746,8 @@
      "name": "Redeye's Frigid Crossbow",
      "id": "minecraft:crossbow",
      "colour": "b",
-     "base": ["DMG: +110 - 112 (106-111, 111-117)","ACCURACY: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +10% (7-11)","MULTISHOT: +10% (9-15)","SLOW: +11% (9-14)","ICE DMG: +20 (18-24)"],
+     "base": ["DMG: +111 - 113 (106-111, 111-117)","ACCURACY: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +9% (7-11)","MULTISHOT: +10% (9-15)","SLOW: +9% (9-14)","ICE DMG: +23 (18-24)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "The chilled crossbow of a secluded bandit."
     }
@@ -3761,8 +3761,8 @@
      "name": "Harvester of Life",
      "id": "minecraft:iron_hoe",
      "colour": "b",
-     "base": ["DMG: +89 - 96 (88-93, 93-98)","CLEAVE: +5% (5)"],
-     "bonus": ["vs. ELITES: +42% (32-45)","CLEAVE: +11% (8-12)","PURE DMG: +18 (17-23)","LIFE STEAL: +13% (9-14)"],
+     "base": ["DMG: +92 - 93 (88-93, 93-98)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. ELITES: +43% (32-45)","CLEAVE: +10% (8-12)","PURE DMG: +20 (17-23)","LIFE STEAL: +12% (9-14)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "A mystical weapon, capable of sapping the life out of anything it touches."
     },
@@ -3770,8 +3770,8 @@
      "name": "Rustic Treads",
      "id": "minecraft:iron_boots",
      "colour": "b",
-     "base": ["HP: +791 (756-810)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.84/s (7.74-8.02)"],
-     "bonus": ["VIT: +249 (225-250)","INT: +305 (281-313)","HEALING: +5% (5-8)","MOVEMENT SPEED: +10% (8-10)"],
+     "base": ["HP: +759 (756-810)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.88/s (7.74-8.02)"],
+     "bonus": ["VIT: +233 (225-250)","INT: +284 (281-313)","HEALING: +7% (5-8)","MOVEMENT SPEED: +9% (8-10)"],
      "rarity": "Mythic [Lv 58]",
      "flavor": "These lightweight boots make traversing through treacherous terrain almost effortless."
     }
@@ -3785,8 +3785,8 @@
      "name": "The Collector's Shimmering Garbs",
      "id": "minecraft:diamond_leggings",
      "colour": "d",
-     "base": ["HP: +1717 (1620-1740)","ARMOR: +12 - 14 (11-12, 13-14)","ENERGY REGEN: +9.24/s (9-9.28)"],
-     "bonus": ["STR: +243 (225-248)","VIT: +318 (313-344)","ITEM FIND: +7% (5-8)","GEM FIND: +15% (10-17)"],
+     "base": ["HP: +1708 (1620-1740)","ARMOR: +12 - 13 (11-12, 13-14)","ENERGY REGEN: +9.01/s (9-9.28)"],
+     "bonus": ["STR: +225 (225-248)","VIT: +315 (313-344)","ITEM FIND: +7% (6-10)","GEM FIND: +17% (12-20)"],
      "rarity": "Mythic [Lv 70]",
      "flavor": "Rumors say that these pockets can expand to hold any amount of treasure."
     },
@@ -3794,8 +3794,8 @@
      "name": "The Collector's Shiny Mace",
      "id": "minecraft:diamond_shovel",
      "colour": "d",
-     "base": ["DMG: +183 - 197 (183-192, 192-201)","CRUSHING: +5% (5)"],
-     "bonus": ["vs. MONSTERS: +23% (22-30)","CRITICAL HIT: +12% (8-12)","ICE DMG: +39 (35-46)"],
+     "base": ["DMG: +189 - 198 (183-192, 192-201)","CRUSHING: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +26% (22-30)","CRITICAL HIT: +12% (8-12)","ICE DMG: +38 (35-46)"],
      "rarity": "Mythic [Lv 70]",
      "flavor": "A jewel encrusted mace which glimmers in the sunlight."
     }
@@ -3809,8 +3809,8 @@
      "name": "Cleaver of Abaddon",
      "id": "minecraft:diamond_axe",
      "colour": "d",
-     "base": ["DMG: +190 - 195 (184-193, 193-201)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +10% (8-12)","SHATTER: +11% (8-12)","FIRE DMG: +53 (53-70)"],
+     "base": ["DMG: +192 - 199 (184-193, 193-201)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +10% (8-12)","CRUSHING: +11% (8-12)","FIRE DMG: +56 (53-70)"],
      "rarity": "Mythic [Lv 70]",
      "flavor": "A flaming cleaver forged from the great hellfires of the underworld."
     },
@@ -3818,8 +3818,8 @@
      "name": "Hellfire Stompers",
      "id": "minecraft:diamond_boots",
      "colour": "d",
-     "base": ["HP: +1812 (1740-1860)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.15/s (9.14-9.42)"],
-     "bonus": ["STR: +328 (313-344)","INT: +265 (250-275)","BLOCK: +4% (3-4)","MOVEMENT SPEED: +9% (8-10)"],
+     "base": ["HP: +1818 (1740-1860)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.24/s (9.14-9.42)"],
+     "bonus": ["STR: +343 (313-344)","INT: +256 (250-275)","BLOCK: +3% (3-4)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 70]",
      "flavor": "With every step taken, the ground trembles in fear of immense power."
     }
@@ -3833,12 +3833,12 @@
      "name": "Impa's Dreaded Longsword",
      "id": "minecraft:diamond_sword",
      "colour": "d",
-     "base": ["DMG: +167 - 168 (159-167, 167-175)","EXECUTE: +5% (5)"],
+     "base": ["DMG: +159 - 168 (159-167, 167-175)","EXECUTE: +5% (5)"],
      "bonus": [
-      "vs. ELITES: +46% (36-50)",
-      "ACCURACY: +14% (14-21)",
-      "PIERCING: +19 (13-22)",
-      "LIGHTNING DMG: +30 (26-35)"
+      "vs. ELITES: +41% (36-50)",
+      "ACCURACY: +14% (12-18)",
+      "PIERCING: +22 (14-23)",
+      "LIGHTNING DMG: +37 (30-40)"
      ],
      "rarity": "Mythic [Lv 70]",
      "flavor": "The legendary sword which led in the siege of Avalon."
@@ -3847,8 +3847,8 @@
      "name": "Skeletal Death Walkers",
      "id": "minecraft:diamond_boots",
      "colour": "d",
-     "base": ["HP: +1730 (1620-1740)","ARMOR: +12 - 13 (11-12, 13-14)","ENERGY REGEN: +9.16/s (9-9.28)"],
-     "bonus": ["DEX: +335 (313-344)","VIT: +254 (250-275)","DODGE: +4% (4-5)","MOVEMENT SPEED: +10% (8-10)"],
+     "base": ["HP: +1625 (1620-1740)","ARMOR: +11 - 14 (11-12, 13-14)","ENERGY REGEN: +9/s (9-9.28)"],
+     "bonus": ["DEX: +333 (313-344)","VIT: +255 (250-275)","DODGE: +5% (4-5)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 70]",
      "flavor": "The boots with which Impa stood among the throne of the underworld."
     }
@@ -3862,8 +3862,8 @@
      "name": "Fairysilk Robes",
      "id": "minecraft:diamond_chestplate",
      "colour": "d",
-     "base": ["HP: +1692 (1652-1775)","ARMOR: +11 - 13 (11-12, 13-14)","ENERGY REGEN: +9.16/s (9-9.28)"],
-     "bonus": ["VIT: +258 (250-275)","INT: +322 (313-344)","REFLECT: +4% (4-5)","HEALING: +5% (4-5)"],
+     "base": ["HP: +1752 (1652-1775)","ARMOR: +11 - 13 (11-12, 13-14)","ENERGY REGEN: +9.13/s (9-9.28)"],
+     "bonus": ["VIT: +266 (250-275)","INT: +316 (313-344)","REFLECT: +5% (4-5)","HEALING: +4% (4-5)"],
      "rarity": "Mythic [Lv 72]",
      "flavor": "Radiant robes that give off a faint fluorescent glow, enriched by the essence of life."
     },
@@ -3871,8 +3871,8 @@
      "name": "The Earthweaver",
      "id": "minecraft:diamond_hoe",
      "colour": "d",
-     "base": ["DMG: +175 - 183 (170-179, 179-187)","CLEAVE: +5% (5)"],
-     "bonus": ["CLEAVE: +12% (10-16)","PURE DMG: +41 (32-42)","LIFE STEAL: +11% (8-12)"],
+     "base": ["DMG: +178 - 182 (170-179, 179-187)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +12% (10-16)","PURE DMG: +34 (32-42)","LIFE STEAL: +12% (8-12)"],
      "rarity": "Mythic [Lv 72]",
      "flavor": "A fabled scythe which manipulates growth and decay."
     }
@@ -3886,8 +3886,8 @@
      "name": "Zephyr's Hood of Illusion",
      "id": "minecraft:diamond_helmet",
      "colour": "d",
-     "base": ["HP: +1837 (1775-1897)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.25/s (9.14-9.42)"],
-     "bonus": ["DEX: +251 (250-275)","INT: +327 (313-344)","REFLECT: +5% (4-5)","COOLDOWN RECOVERY: +11% (11-15)"],
+     "base": ["HP: +1877 (1775-1897)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.35/s (9.14-9.42)"],
+     "bonus": ["DEX: +257 (250-275)","INT: +313 (313-344)","REFLECT: +4% (4-5)","COOLDOWN RECOVERY: +14% (11-15)"],
      "rarity": "Mythic [Lv 72]",
      "flavor": "Zephyr's relic, aiding in the work of dark magic."
     },
@@ -3895,8 +3895,8 @@
      "name": "Zephyr's Arcane Scythe",
      "id": "minecraft:diamond_hoe",
      "colour": "d",
-     "base": ["DMG: +187 - 192 (179-187, 187-196)","CLEAVE: +5% (5)"],
-     "bonus": ["ICE DMG: +25 (23-30)","FIRE DMG: +29 (23-30)","LIGHTNING DMG: +26 (23-30)","VOID DMG: +33 (25-34)"],
+     "base": ["DMG: +184 - 188 (179-187, 187-196)","CLEAVE: +5% (5)"],
+     "bonus": ["ICE DMG: +29 (23-30)","FIRE DMG: +26 (23-30)","LIGHTNING DMG: +28 (23-30)","VOID DMG: +29 (23-30)"],
      "rarity": "Mythic [Lv 72]",
      "flavor": "A prismatic silver scythe infused with the magic of a powerful mage."
     }
@@ -3910,8 +3910,8 @@
      "name": "Crown of Everlasting Prestige",
      "id": "minecraft:diamond_helmet",
      "colour": "d",
-     "base": ["HP: +1915 (1810-1934)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.34/s (9.14-9.42)"],
-     "bonus": ["STR: +256 (250-275)","DEX: +330 (313-344)","DODGE: +4% (4-5)","ITEM FIND: +7% (6-10)"],
+     "base": ["HP: +1814 (1810-1934)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.4/s (9.14-9.42)"],
+     "bonus": ["STR: +269 (250-275)","DEX: +339 (313-344)","DODGE: +4% (4-5)","ITEM FIND: +8% (6-10)"],
      "rarity": "Mythic [Lv 74]",
      "flavor": "A magnificent crown, worn by great rulers of the past."
     },
@@ -3919,8 +3919,8 @@
      "name": "Crossbow of Eternal Glory",
      "id": "minecraft:crossbow",
      "colour": "d",
-     "base": ["DMG: +212 - 223 (208-218, 218-228)","ACCURACY: +5% (5)"],
-     "bonus": ["ACCURACY: +15% (14-21)","IMPALE: +44% (34-51)","SLOW: +16% (11-19)","ICE DMG: +44 (36-48)"],
+     "base": ["DMG: +215 - 223 (208-218, 218-228)","ACCURACY: +5% (5)"],
+     "bonus": ["ACCURACY: +14% (14-21)","IMPALE: +44% (34-51)","SLOW: +16% (11-19)","ICE DMG: +41 (36-48)"],
      "rarity": "Mythic [Lv 74]",
      "flavor": "A powerful crossbow which radiates an energy reminiscent of the great peaks of the Frozen North."
     }
@@ -3934,8 +3934,8 @@
      "name": "Abyssal Accursed Leggings",
      "id": "minecraft:diamond_leggings",
      "colour": "d",
-     "base": ["HP: +2192 (2079-2205)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.56/s (9.42-9.7)"],
-     "bonus": ["STR: +272 (250-275)","INT: +403 (375-413)","REFLECT: +5% (4-5)","ELEMENTAL RESISTANCE: +17% (13-21)"],
+     "base": ["HP: +2063 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.38/s (9.28-9.56)"],
+     "bonus": ["STR: +260 (250-275)","INT: +389 (375-413)","REFLECT: +4% (4-5)","ELEMENTAL RESISTANCE: +19% (13-21)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "The fiery leggings of The Infernal Abyss."
     },
@@ -3943,8 +3943,8 @@
      "name": "Abyssal Accursed Scythe",
      "id": "minecraft:diamond_hoe",
      "colour": "d",
-     "base": ["DMG: +204 - 217 (202-211, 211-219)","CLEAVE: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +9% (8-12)","EXECUTE: +10% (7-11)","CLEAVE: +8% (8-12)","FIRE DMG: +39 (38-50)"],
+     "base": ["DMG: +199 - 208 (193-202, 202-211)","CLEAVE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +12% (8-12)","EXECUTE: +11% (7-11)","CLEAVE: +9% (8-12)","FIRE DMG: +42 (38-50)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "The great scythe of The Infernal Abyss."
     }
@@ -3958,8 +3958,8 @@
      "name": "Molten Anguish",
      "id": "minecraft:diamond_chestplate",
      "colour": "d",
-     "base": ["HP: +1983 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.28/s (9.28-9.56)"],
-     "bonus": ["DEX: +326 (313-344)","INT: +321 (313-344)","REFLECT: +3% (3-4)","DODGE: +5% (4-5)"],
+     "base": ["HP: +2006 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.51/s (9.28-9.56)"],
+     "bonus": ["DEX: +325 (313-344)","INT: +329 (313-344)","REFLECT: +3% (3-4)","DODGE: +5% (4-5)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "The molten chestpiece of a greater demon."
     },
@@ -3967,8 +3967,8 @@
      "name": "Flamehawk",
      "id": "minecraft:crossbow",
      "colour": "d",
-     "base": ["DMG: +226 - 232 (221-231, 231-241)","ACCURACY: +5% (5)"],
-     "bonus": ["ACCURACY: +12% (9-13)","CHAIN: +17% (13-20)","MULTISHOT: +13% (12-18)","FIRE DMG: +54 (43-58)"],
+     "base": ["DMG: +224 - 239 (221-231, 231-241)","ACCURACY: +5% (5)"],
+     "bonus": ["ACCURACY: +11% (9-13)","CHAIN: +20% (13-20)","MULTISHOT: +13% (12-18)","FIRE DMG: +47 (43-58)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "When a bolt is loosed from this crossbow, you can hear a hawk's cry."
     }
@@ -3982,8 +3982,8 @@
      "name": "Ice Lord's Unbreakable Chestpiece",
      "id": "minecraft:diamond_chestplate",
      "colour": "d",
-     "base": ["HP: +2051 (1953-2079)","ARMOR: +12 - 15 (12-13, 14-15)","ENERGY REGEN: +9.29/s (9.28-9.56)"],
-     "bonus": ["STR: +263 (250-275)","VIT: +318 (313-344)","BLOCK: +4% (4-5)","HEALING: +5% (4-6)"],
+     "base": ["HP: +1997 (1953-2079)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.28/s (9.28-9.56)"],
+     "bonus": ["STR: +264 (250-275)","VIT: +321 (313-344)","BLOCK: +4% (4-5)","HEALING: +6% (4-6)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "The unbreakable icy chestpiece of a greater demon."
     },
@@ -3991,8 +3991,8 @@
      "name": "Moarri",
      "id": "minecraft:diamond_shovel",
      "colour": "d",
-     "base": ["DMG: +215 - 221 (211-221, 221-231)","CRUSHING: +5% (5)"],
-     "bonus": ["ACCURACY: +15% (11-16)","CRUSHING: +12% (9-14)","SHATTER: +9% (9-14)","ICE DMG: +43 (35-46)"],
+     "base": ["DMG: +217 - 228 (211-221, 221-231)","CRUSHING: +5% (5)"],
+     "bonus": ["ACCURACY: +13% (11-16)","CRUSHING: +12% (9-14)","SHATTER: +12% (9-14)","ICE DMG: +45 (35-46)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "The mace aged through generations of a cruel war."
     }
@@ -4006,8 +4006,8 @@
      "name": "Rim'Dol's Decaying Blight Blade",
      "id": "minecraft:diamond_sword",
      "colour": "d",
-     "base": ["DMG: +176 - 188 (175-184, 184-192)","EXECUTE: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +14% (10-16)","POISON DMG: +31 (30-40)","LIFE STEAL: +9% (8-12)"],
+     "base": ["DMG: +182 - 189 (175-184, 184-192)","EXECUTE: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +11% (10-16)","POISON DMG: +40 (30-40)","LIFE STEAL: +8% (8-12)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "A corroded blade infused with both disease and famine."
     },
@@ -4015,8 +4015,8 @@
      "name": "Rim'Dol's Ritualistic Boots",
      "id": "minecraft:diamond_boots",
      "colour": "d",
-     "base": ["HP: +1932 (1827-1953)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.16/s (9.14-9.42)"],
-     "bonus": ["DEX: +335 (313-344)","VIT: +258 (250-275)","BLOCK: +5% (4-5)","MOVEMENT SPEED: +8% (8-10)"],
+     "base": ["HP: +1924 (1827-1953)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.33/s (9.14-9.42)"],
+     "bonus": ["DEX: +341 (313-344)","VIT: +267 (250-275)","BLOCK: +5% (4-5)","MOVEMENT SPEED: +9% (8-10)"],
      "rarity": "Mythic [Lv 75]",
      "flavor": "A lightweight pair of ornate boots, dyed to a deep crimson."
     }
@@ -4030,8 +4030,8 @@
      "name": "Duranor's Robust Crown",
      "id": "minecraft:diamond_helmet",
      "colour": "d",
-     "base": ["HP: +1984 (1972-2099)","ARMOR: +12 - 15 (12-13, 14-15)","ENERGY REGEN: +9.5/s (9.28-9.56)"],
-     "bonus": ["STR: +255 (250-275)","VIT: +334 (313-344)","BLOCK: +5% (4-5)","HEALING: +5% (4-6)"],
+     "base": ["HP: +2037 (1972-2099)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.34/s (9.28-9.56)"],
+     "bonus": ["STR: +251 (250-275)","VIT: +332 (313-344)","BLOCK: +4% (4-5)","HEALING: +6% (4-6)"],
      "rarity": "Mythic [Lv 76]",
      "flavor": "A shimmering crown that strikes great fear upon Avalon."
     },
@@ -4039,8 +4039,8 @@
      "name": "Duranor's Mace of Torture",
      "id": "minecraft:diamond_shovel",
      "colour": "d",
-     "base": ["DMG: +217 - 226 (213-223, 223-233)","CRUSHING: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +7% (5-8)","CRUSHING: +8% (6-10)","FIRE DMG: +36 (29-39)","PURE DMG: +36 (35-46)"],
+     "base": ["DMG: +222 - 232 (213-223, 223-233)","CRUSHING: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +8% (5-8)","CRUSHING: +7% (6-10)","FIRE DMG: +35 (29-39)","PURE DMG: +43 (35-46)"],
      "rarity": "Mythic [Lv 76]",
      "flavor": "Duranor's sledge of slavery, forged at the heart of Avalon."
     }
@@ -4054,8 +4054,8 @@
      "name": "Blayshan's Thorned Leggings",
      "id": "minecraft:diamond_leggings",
      "colour": "d",
-     "base": ["HP: +2113 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.51/s (9.28-9.56)"],
-     "bonus": ["STR: +394 (375-413)","INT: +254 (250-275)","THORNS: +5% (4-6)"],
+     "base": ["HP: +2090 (2009-2138)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.54/s (9.28-9.56)"],
+     "bonus": ["STR: +387 (375-413)","INT: +267 (250-275)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 78]",
      "flavor": "Thorny leggings with graceful vitality from the great tree of dreadwood."
     },
@@ -4063,8 +4063,8 @@
      "name": "Blayshan's Wicked Axe",
      "id": "minecraft:diamond_axe",
      "colour": "d",
-     "base": ["DMG: +213 - 219 (208-217, 217-227)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +8% (5-8)","SHATTER: +7% (5-8)","ICE DMG: +53 (53-70)","PURE DMG: +25 (20-26)"],
+     "base": ["DMG: +211 - 220 (208-217, 217-227)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +6% (5-8)","SHATTER: +8% (5-8)","ICE DMG: +63 (53-70)","PURE DMG: +26 (20-26)"],
      "rarity": "Mythic [Lv 78]",
      "flavor": "An axe with the face of the cursed Blayshan carved into it."
     }
@@ -4078,8 +4078,8 @@
      "name": "Mother of Doom's Crystalhide Plate",
      "id": "minecraft:diamond_chestplate",
      "colour": "d",
-     "base": ["HP: +2136 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.42/s (9.28-9.56)"],
-     "bonus": ["DEX: +317 (313-344)","INT: +261 (250-275)","REFLECT: +5% (4-5)","THORNS: +6% (4-6)"],
+     "base": ["HP: +2137 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.53/s (9.28-9.56)"],
+     "bonus": ["DEX: +329 (313-344)","INT: +274 (250-275)","REFLECT: +5% (4-5)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 78]",
      "flavor": "Crystal-encrusted exoskeleton once worn by the Mother."
     },
@@ -4087,8 +4087,8 @@
      "name": "Mother of Doom's Poisonous Fang",
      "id": "minecraft:diamond_sword",
      "colour": "d",
-     "base": ["DMG: +196 - 205 (189-198, 198-206)","EXECUTE: +5% (5)"],
-     "bonus": ["vs. PLAYERS: +15% (12-17)","EXECUTE: +16% (10-16)","PIERCING: +13 (9-15)","POISON DMG: +50 (42-56)"],
+     "base": ["DMG: +193 - 205 (189-198, 198-206)","EXECUTE: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +14% (12-17)","EXECUTE: +16% (10-16)","PIERCING: +13 (9-15)","POISON DMG: +49 (42-56)"],
      "rarity": "Mythic [Lv 78]",
      "flavor": "A fang ripped from the Mother's mouth, oozing with venom."
     }
@@ -4102,8 +4102,8 @@
      "name": "Heavy Book Platemail",
      "id": "minecraft:golden_chestplate",
      "colour": "e",
-     "base": ["HP: +3509 (3482-3715)","ARMOR: +16 - 17 (15-16, 17-18)","ENERGY REGEN: +10.57/s (10.41-10.69)"],
-     "bonus": ["STR: +282 (275-300)","VIT: +370 (344-375)","BLOCK: +5% (4-5)","GEM FIND: +15% (11-19)"],
+     "base": ["HP: +3585 (3482-3715)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.48/s (10.41-10.69)"],
+     "bonus": ["STR: +279 (275-300)","VIT: +373 (344-375)","BLOCK: +5% (4-5)","GEM FIND: +16% (12-20)"],
      "rarity": "Mythic [Lv 87]",
      "flavor": "Armor fashioned out of enchanted books. It's really heavy, but impervious to most damage."
     },
@@ -4111,8 +4111,8 @@
      "name": "The Golden Glaive",
      "id": "minecraft:golden_shovel",
      "colour": "e",
-     "base": ["DMG: +372 - 385 (364-382, 382-399)","CRUSHING: +5% (5)"],
-     "bonus": ["CRUSHING: +11% (8-13)","SHATTER: +11% (8-13)","PURE DMG: +122 (110-147)"],
+     "base": ["DMG: +377 - 395 (364-382, 382-399)","CRUSHING: +5% (5)"],
+     "bonus": ["CRUSHING: +12% (8-13)","SHATTER: +12% (8-13)","PURE DMG: +174 (138-184)"],
      "rarity": "Mythic [Lv 87]",
      "flavor": "A brilliant golden glaive with an unbreakable crystal head."
     }
@@ -4126,13 +4126,13 @@
      "name": "Void Striders",
      "id": "minecraft:golden_boots",
      "colour": "e",
-     "base": ["HP: +3691 (3518-3753)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.66/s (10.41-10.69)"],
+     "base": ["HP: +3569 (3518-3753)","ARMOR: +16 - 17 (15-16, 17-18)","ENERGY REGEN: +10.57/s (10.41-10.69)"],
      "bonus": [
-      "DEX: +354 (344-375)",
-      "INT: +288 (275-300)",
+      "DEX: +358 (344-375)",
+      "INT: +296 (275-300)",
       "DODGE: +6% (5-6)",
-      "ITEM FIND: +6% (5-8)",
-      "MOVEMENT SPEED: +8% (8-10)"
+      "ITEM FIND: +8% (6-10)",
+      "MOVEMENT SPEED: +10% (8-10)"
      ],
      "rarity": "Mythic [Lv 88]",
      "flavor": "These boots seem to float over open space, if only for a moment."
@@ -4141,13 +4141,13 @@
      "name": "Weaver of Shadows",
      "id": "minecraft:crossbow",
      "colour": "e",
-     "base": ["DMG: +385 - 411 (383-402, 402-421)","ACCURACY: +5% (5)"],
+     "base": ["DMG: +386 - 407 (383-402, 402-421)","ACCURACY: +5% (5)"],
      "bonus": [
       "CRITICAL HIT: +13% (8-14)",
       "PIERCING: +12 (11-16)",
-      "CHAIN: +19% (18-26)",
-      "MULTISHOT: +21% (15-23)",
-      "VOID DMG: +84 (63-84)"
+      "CHAIN: +24% (18-26)",
+      "MULTISHOT: +18% (15-23)",
+      "VOID DMG: +73 (63-84)"
      ],
      "rarity": "Mythic [Lv 88]",
      "flavor": "An ancient weapon rumored to devour the soul of any being pierced by its arrow."
@@ -4162,8 +4162,8 @@
      "name": "Storm Caller's Platemail",
      "id": "minecraft:golden_chestplate",
      "colour": "e",
-     "base": ["HP: +3521 (3518-3753)","ARMOR: +16 - 17 (15-16, 17-18)","ENERGY REGEN: +10.5/s (10.41-10.69)"],
-     "bonus": ["STR: +276 (275-300)","DEX: +352 (344-375)","KEY FIND: +6% (6-10)","ELEMENTAL RESISTANCE: +20% (14-23)"],
+     "base": ["HP: +3697 (3518-3753)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.66/s (10.41-10.69)"],
+     "bonus": ["STR: +283 (275-300)","DEX: +347 (344-375)","KEY FIND: +8% (6-10)","ELEMENTAL RESISTANCE: +18% (14-23)"],
      "rarity": "Mythic [Lv 88]",
      "flavor": "An orcish platemail chestplate that has withstood many attacks from Renegade soldiers."
     },
@@ -4171,8 +4171,13 @@
      "name": "The Stormweaver",
      "id": "minecraft:golden_sword",
      "colour": "e",
-     "base": ["DMG: +328 - 336 (319-335, 335-351)","EXECUTE: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +9% (7-12)","EXECUTE: +8% (7-12)","PIERCING: +12 (9-14)","LIGHTNING DMG: +110 (96-128)"],
+     "base": ["DMG: +329 - 348 (319-335, 335-351)","EXECUTE: +5% (5)"],
+     "bonus": [
+      "CRITICAL HIT: +11% (7-12)",
+      "EXECUTE: +11% (7-12)",
+      "PIERCING: +13 (9-14)",
+      "LIGHTNING DMG: +113 (96-128)"
+     ],
      "rarity": "Mythic [Lv 88]",
      "flavor": "By the power of this weapon, those who are worthy can bend the sky to their will."
     }
@@ -4186,8 +4191,8 @@
      "name": "Fungi Robe",
      "id": "minecraft:golden_chestplate",
      "colour": "e",
-     "base": ["HP: +3687 (3590-3830)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.68/s (10.41-10.69)"],
-     "bonus": ["VIT: +297 (275-300)","INT: +365 (344-375)","THORNS: +7% (6-8)","HEALING: +6% (4-6)"],
+     "base": ["HP: +3737 (3590-3830)","ARMOR: +16 - 18 (15-16, 17-18)","ENERGY REGEN: +10.47/s (10.41-10.69)"],
+     "bonus": ["VIT: +291 (275-300)","INT: +371 (344-375)","THORNS: +7% (6-8)","HEALING: +5% (4-6)"],
      "rarity": "Mythic [Lv 90]",
      "flavor": "A vibrant cloth robe, made of resilient and colorful shrooms."
     },
@@ -4195,8 +4200,8 @@
      "name": "The Harvester",
      "id": "minecraft:golden_hoe",
      "colour": "e",
-     "base": ["DMG: +348 - 372 (342-359, 359-376)","CLEAVE: +5% (5)"],
-     "bonus": ["ACCURACY: +17% (15-24)","CRITICAL HIT: +11% (8-13)","CLEAVE: +15% (9-15)","POISON DMG: +69 (63-84)"],
+     "base": ["DMG: +352 - 367 (342-359, 359-376)","CLEAVE: +5% (5)"],
+     "bonus": ["ACCURACY: +15% (15-24)","CRITICAL HIT: +11% (8-13)","CLEAVE: +14% (9-15)","POISON DMG: +73 (63-84)"],
      "rarity": "Mythic [Lv 90]",
      "flavor": "A scythe covered in mushrooms from the harvest of years long past."
     }
@@ -4210,12 +4215,12 @@
      "name": "Heart of Rebellion",
      "id": "minecraft:golden_shovel",
      "colour": "e",
-     "base": ["DMG: +409 - 438 (401-420, 420-439)","CRUSHING: +5% (5)"],
+     "base": ["DMG: +409 - 426 (401-420, 420-439)","CRUSHING: +5% (5)"],
      "bonus": [
-      "ACCURACY: +27% (18-28)",
-      "CRITICAL HIT: +13% (8-14)",
-      "SHATTER: +12% (8-14)",
-      "LIGHTNING DMG: +78 (75-99)"
+      "ACCURACY: +18% (15-24)",
+      "CRITICAL HIT: +12% (8-14)",
+      "SHATTER: +11% (8-14)",
+      "LIGHTNING DMG: +77 (75-99)"
      ],
      "rarity": "Mythic [Lv 92]",
      "flavor": "A single, well-placed strike triumphs any foe."
@@ -4224,8 +4229,8 @@
      "name": "Conqueror's War-stained Boots",
      "id": "minecraft:golden_boots",
      "colour": "e",
-     "base": ["HP: +3979 (3907-4151)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.81/s (10.55-10.83)"],
-     "bonus": ["DEX: +298 (275-300)","VIT: +361 (344-375)","DODGE: +6% (5-6)","MOVEMENT SPEED: +10% (8-10)"],
+     "base": ["HP: +3986 (3907-4151)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.57/s (10.55-10.83)"],
+     "bonus": ["DEX: +277 (275-300)","VIT: +346 (344-375)","DODGE: +6% (5-6)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 92]",
      "flavor": "With agile steps, these boots are the only piece to be dirtied."
     }
@@ -4239,8 +4244,8 @@
      "name": "Chef's Legendary Toque Blanche",
      "id": "minecraft:golden_helmet",
      "colour": "e",
-     "base": ["HP: +3966 (3945-4192)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.68/s (10.55-10.83)"],
-     "bonus": ["DEX: +356 (344-375)","VIT: +293 (275-300)","DODGE: +5% (5-6)","HEALING: +4% (4-5)"],
+     "base": ["HP: +4060 (3945-4192)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.82/s (10.55-10.83)"],
+     "bonus": ["DEX: +370 (344-375)","VIT: +291 (275-300)","DODGE: +5% (5-6)","HEALING: +5% (4-5)"],
      "rarity": "Mythic [Lv 93]",
      "flavor": "A legendary toque blanche, ripped and well worn."
     },
@@ -4248,8 +4253,8 @@
      "name": "Cursed Filet Knife",
      "id": "minecraft:golden_sword",
      "colour": "e",
-     "base": ["DMG: +362 - 385 (352-369, 369-385)","EXECUTE: +5% (5)"],
-     "bonus": ["ACCURACY: +19% (15-24)","PIERCING: +16 (12-18)","POISON DMG: +56 (48-64)","LIFE STEAL: +7% (6-10)"],
+     "base": ["DMG: +361 - 378 (352-369, 369-385)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +22% (15-24)","PIERCING: +16 (12-18)","FIRE DMG: +55 (48-64)","LIFE STEAL: +7% (6-10)"],
      "rarity": "Mythic [Lv 93]",
      "flavor": "A razor sharp blade, cursed by the undead skeleton chef."
     }
@@ -4257,24 +4262,24 @@
   },
   "Krell, The General": {
    "short": "Krell",
-   "level": 93,
+   "level": 95,
    "items": [
     {
      "name": "Krell's Peaked Helm",
      "id": "minecraft:golden_helmet",
      "colour": "e",
-     "base": ["HP: +4437 (4192-4439)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.78/s (10.69-10.97)"],
-     "bonus": ["STR: +291 (275-300)","VIT: +368 (344-375)","BLOCK: +4% (4-5)","COOLDOWN RECOVERY: +13% (11-15)"],
-     "rarity": "Mythic [Lv 93]",
+     "base": ["HP: +4417 (4274-4526)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.94/s (10.69-10.97)"],
+     "bonus": ["STR: +289 (275-300)","VIT: +346 (344-375)","BLOCK: +4% (4-5)","COOLDOWN RECOVERY: +9% (7-10)"],
+     "rarity": "Mythic [Lv 95]",
      "flavor": "Once the key to the throne, owned by one who cannot claim it alone."
     },
     {
      "name": "Siegebreaker",
      "id": "minecraft:golden_shovel",
      "colour": "e",
-     "base": ["DMG: +437 - 462 (424-443, 443-462)","CRUSHING: +5% (5)"],
-     "bonus": ["EXECUTE: +14% (11-18)","CLEAVE: +9% (8-13)","CRUSHING: +17% (11-18)","PURE DMG: +83 (83-110)"],
-     "rarity": "Mythic [Lv 93]",
+     "base": ["DMG: +451 - 463 (432-452, 452-471)","CRUSHING: +5% (5)"],
+     "bonus": ["EXECUTE: +17% (11-18)","CLEAVE: +8% (8-13)","CRUSHING: +17% (11-18)","PURE DMG: +107 (83-110)"],
+     "rarity": "Mythic [Lv 95]",
      "flavor": "A heavy war maul capable of obliterating defenders."
     }
    ]
@@ -4287,8 +4292,8 @@
      "name": "The Butcher's Apron",
      "id": "minecraft:golden_leggings",
      "colour": "e",
-     "base": ["HP: +3964 (3770-4022)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.52/s (10.41-10.69)"],
-     "bonus": ["STR: +362 (344-375)","INT: +295 (275-300)","BLOCK: +6% (5-6)","ELEMENTAL RESISTANCE: +16% (15-25)"],
+     "base": ["HP: +3966 (3770-4022)","ARMOR: +16 - 18 (15-16, 17-18)","ENERGY REGEN: +10.45/s (10.41-10.69)"],
+     "bonus": ["STR: +373 (344-375)","INT: +282 (275-300)","BLOCK: +5% (5-6)","ELEMENTAL RESISTANCE: +23% (15-25)"],
      "rarity": "Mythic [Lv 95]",
      "flavor": "The butcher's once white apron cannot be recognized anymore."
     },
@@ -4296,12 +4301,12 @@
      "name": "The Butcher's Cleaver",
      "id": "minecraft:golden_axe",
      "colour": "e",
-     "base": ["DMG: +386 - 405 (377-395, 395-413)","SHATTER: +5% (5)"],
+     "base": ["DMG: +390 - 408 (377-395, 395-413)","SHATTER: +5% (5)"],
      "bonus": [
       "vs. MONSTERS: +12% (9-12)",
-      "CRITICAL HIT: +11% (9-15)",
-      "FIRE DMG: +94 (79-106)",
-      "LIFE STEAL: +8% (5-8)"
+      "CRITICAL HIT: +10% (9-15)",
+      "FIRE DMG: +99 (79-106)",
+      "LIFE STEAL: +5% (5-8)"
      ],
      "rarity": "Mythic [Lv 95]",
      "flavor": "The butcher's bloody cleaver that can cut human bone in a single chop."
@@ -4316,8 +4321,8 @@
      "name": "Nadiri's Revenge",
      "id": "minecraft:golden_chestplate",
      "colour": "e",
-     "base": ["HP: +4315 (4274-4526)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.9/s (10.69-10.97)"],
-     "bonus": ["STR: +345 (344-375)","VIT: +278 (275-300)","REFLECT: +4% (3-4)","BLOCK: +3% (3-4)"],
+     "base": ["HP: +4420 (4274-4526)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.8/s (10.69-10.97)"],
+     "bonus": ["STR: +359 (344-375)","VIT: +295 (275-300)","REFLECT: +4% (3-4)","BLOCK: +3% (3-4)"],
      "rarity": "Mythic [Lv 95]",
      "flavor": "Halas likes to bang his axe against it, so all challengers will hear him."
     },
@@ -4325,8 +4330,8 @@
      "name": "Flamebind",
      "id": "minecraft:golden_axe",
      "colour": "e",
-     "base": ["DMG: +418 - 445 (413-432, 432-450)","SHATTER: +5% (5)"],
-     "bonus": ["vs. PLAYERS: +12% (9-12)","CRITICAL HIT: +13% (8-14)","SHATTER: +11% (8-14)","FIRE DMG: +102 (92-123)"],
+     "base": ["DMG: +415 - 444 (413-432, 432-450)","SHATTER: +5% (5)"],
+     "bonus": ["vs. PLAYERS: +10% (9-12)","CRITICAL HIT: +9% (8-14)","SHATTER: +8% (8-14)","FIRE DMG: +109 (92-123)"],
      "rarity": "Mythic [Lv 95]",
      "flavor": "Radiant energy pulses off the head of the axe. The only safe part is the hilt."
     }
@@ -4340,8 +4345,8 @@
      "name": "Frostbind",
      "id": "minecraft:golden_hoe",
      "colour": "e",
-     "base": ["DMG: +396 - 413 (395-412, 412-430)","CLEAVE: +5% (5)"],
-     "bonus": ["vs. MONSTERS: +12% (9-12)","EXECUTE: +10% (8-14)","CLEAVE: +10% (8-14)","ICE DMG: +111 (88-118)"],
+     "base": ["DMG: +409 - 425 (395-412, 412-430)","CLEAVE: +5% (5)"],
+     "bonus": ["vs. MONSTERS: +12% (9-12)","EXECUTE: +11% (8-14)","CLEAVE: +9% (8-14)","ICE DMG: +99 (88-118)"],
      "rarity": "Mythic [Lv 95]",
      "flavor": "The chilling edge cuts through shadow just as well as flesh."
     },
@@ -4349,12 +4354,12 @@
      "name": "Glacial Sliders",
      "id": "minecraft:golden_boots",
      "colour": "e",
-     "base": ["HP: +4387 (4274-4526)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.72/s (10.69-10.97)"],
+     "base": ["HP: +4489 (4274-4526)","ARMOR: +16 - 19 (16-17, 18-19)","ENERGY REGEN: +10.72/s (10.69-10.97)"],
      "bonus": [
-      "VIT: +289 (275-300)",
-      "INT: +351 (344-375)",
-      "DODGE: +6% (5-6)",
-      "HEALING: +6% (4-6)",
+      "VIT: +280 (275-300)",
+      "INT: +347 (344-375)",
+      "DODGE: +5% (5-6)",
+      "HEALING: +5% (4-6)",
       "MOVEMENT SPEED: +10% (8-10)"
      ],
      "rarity": "Mythic [Lv 95]",
@@ -4370,13 +4375,13 @@
      "name": "Crystal Crown",
      "id": "minecraft:golden_helmet",
      "colour": "e",
-     "base": ["HP: +4603 (4526-4778)","ARMOR: +17 - 19 (17-18, 19-20)","ENERGY REGEN: +10.91/s (10.83-11.11)"],
+     "base": ["HP: +4435 (4274-4526)","ARMOR: +16 - 19 (16-17, 18-19)","ENERGY REGEN: +10.76/s (10.69-10.97)"],
      "bonus": [
-      "STR: +454 (454-495)",
-      "DEX: +492 (454-495)",
-      "VIT: +461 (454-495)",
-      "INT: +470 (454-495)",
-      "ELEMENTAL RESISTANCE: +48% (30-50)"
+      "STR: +493 (454-495)",
+      "DEX: +490 (454-495)",
+      "VIT: +462 (454-495)",
+      "INT: +468 (454-495)",
+      "ELEMENTAL RESISTANCE: +39% (30-50)"
      ],
      "rarity": "Mythic [Lv 95]",
      "flavor": "In an empty world, the only thing it needed was one who could mold it."
@@ -4385,13 +4390,13 @@
      "name": "Omniscient Fury",
      "id": "minecraft:golden_sword",
      "colour": "e",
-     "base": ["DMG: +406 - 420 (393-410, 410-426)","EXECUTE: +5% (5)"],
+     "base": ["DMG: +387 - 397 (376-393, 393-410)","EXECUTE: +5% (5)"],
      "bonus": [
-      "vs. ELITES: +48% (41-54)",
-      "EXECUTE: +9% (9-15)",
-      "ICE DMG: +77 (72-96)",
-      "FIRE DMG: +88 (72-96)",
-      "VOID DMG: +87 (72-96)"
+      "vs. ELITES: +52% (41-54)",
+      "EXECUTE: +11% (9-15)",
+      "ICE DMG: +85 (77-102)",
+      "FIRE DMG: +102 (77-102)",
+      "VOID DMG: +95 (77-102)"
      ],
      "rarity": "Mythic [Lv 95]",
      "flavor": "This brilliant blade flashes a spectrum of colors from its crystalline edge, with the void at its heart."
@@ -4406,10 +4411,10 @@
      "name": "Crystalthorn Monocle",
      "id": "minecraft:golden_helmet",
      "colour": "e",
-     "base": ["HP: +4514 (4274-4526)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.74/s (10.69-10.97)"],
+     "base": ["HP: +4474 (4274-4526)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.91/s (10.69-10.97)"],
      "bonus": [
       "DEX: +362 (344-375)",
-      "VIT: +284 (275-300)",
+      "VIT: +299 (275-300)",
       "REFLECT: +6% (5-6)",
       "THORNS: +7% (6-8)",
       "ELEMENTAL RESISTANCE: +21% (14-23)"
@@ -4421,13 +4426,13 @@
      "name": "Voidseeker",
      "id": "minecraft:crossbow",
      "colour": "e",
-     "base": ["DMG: +461 - 481 (451-471, 471-491)","ACCURACY: +5% (5)"],
+     "base": ["DMG: +462 - 481 (451-471, 471-491)","ACCURACY: +5% (5)"],
      "bonus": [
-      "CRITICAL HIT: +10% (8-14)",
-      "IMPALE: +40% (32-49)",
-      "MULTISHOT: +19% (15-23)",
-      "SLOW: +14% (11-16)",
-      "VOID DMG: +87 (66-88)"
+      "CRITICAL HIT: +11% (8-14)",
+      "IMPALE: +37% (32-49)",
+      "MULTISHOT: +17% (15-23)",
+      "SLOW: +11% (11-16)",
+      "VOID DMG: +70 (66-88)"
      ],
      "rarity": "Mythic [Lv 95]",
      "flavor": "A crystalline crossbow. The string hums with energy."
@@ -4442,8 +4447,8 @@
      "name": "Frozen Silk Pants",
      "id": "minecraft:golden_leggings",
      "colour": "e",
-     "base": ["HP: +4395 (4314-4569)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.86/s (10.69-10.97)"],
-     "bonus": ["DEX: +357 (344-375)","INT: +293 (275-300)","REFLECT: +6% (5-6)","DODGE: +5% (4-5)"],
+     "base": ["HP: +4340 (4314-4569)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.88/s (10.69-10.97)"],
+     "bonus": ["DEX: +348 (344-375)","INT: +278 (275-300)","REFLECT: +6% (5-6)","DODGE: +4% (4-5)"],
      "rarity": "Mythic [Lv 96]",
      "flavor": "A pair of incredibly soft pants made to keep Priscilla agile in the northern frost."
     },
@@ -4451,8 +4456,8 @@
      "name": "Priscilla's Frozen Longsword",
      "id": "minecraft:golden_sword",
      "colour": "e",
-     "base": ["DMG: +395 - 401 (379-396, 396-413)","EXECUTE: +5% (5)"],
-     "bonus": ["ACCURACY: +20% (14-22)","CRITICAL HIT: +9% (9-15)","EXECUTE: +12% (8-14)","ICE DMG: +69 (62-83)"],
+     "base": ["DMG: +385 - 405 (379-396, 396-413)","EXECUTE: +5% (5)"],
+     "bonus": ["ACCURACY: +15% (13-20)","CRITICAL HIT: +10% (8-13)","EXECUTE: +14% (9-15)","ICE DMG: +74 (72-96)"],
      "rarity": "Mythic [Lv 96]",
      "flavor": "A cold steel blade so sharp it can split snowflakes."
     }
@@ -4466,8 +4471,8 @@
      "name": "Kilatan's Legendary Platelegs",
      "id": "minecraft:golden_leggings",
      "colour": "e",
-     "base": ["HP: +4704 (4477-4741)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.8/s (10.69-10.97)"],
-     "bonus": ["STR: +300 (275-300)","INT: +345 (344-375)","DODGE: +5% (5-6)","HEALING: +6% (5-8)"],
+     "base": ["HP: +4667 (4477-4741)","ARMOR: +16 - 19 (16-17, 18-19)","ENERGY REGEN: +10.89/s (10.69-10.97)"],
+     "bonus": ["STR: +296 (275-300)","INT: +374 (344-375)","DODGE: +5% (5-6)","HEALING: +7% (5-8)"],
      "rarity": "Mythic [Lv 100]",
      "flavor": "Plates that protect the foundation of Gorgath's empire."
     },
@@ -4475,8 +4480,8 @@
      "name": "Kilatan's Reaver of Destruction",
      "id": "minecraft:golden_hoe",
      "colour": "e",
-     "base": ["DMG: +415 - 448 (413-432, 432-450)","CLEAVE: +5% (5)"],
-     "bonus": ["CLEAVE: +12% (8-13)","PIERCING: +15 (10-15)","FIRE DMG: +85 (76-101)","LIFE STEAL: +9% (8-12)"],
+     "base": ["DMG: +423 - 434 (413-432, 432-450)","CLEAVE: +5% (5)"],
+     "bonus": ["CLEAVE: +11% (8-13)","PIERCING: +10 (10-15)","FIRE DMG: +83 (76-101)","LIFE STEAL: +9% (8-12)"],
      "rarity": "Mythic [Lv 100]",
      "flavor": "Kilatan's most prized creation, imbued with the essence of the underworld."
     }
@@ -4490,12 +4495,12 @@
      "name": "Xul'Grath's Warded Leggings of the Underworld",
      "id": "minecraft:golden_leggings",
      "colour": "e",
-     "base": ["HP: +4825 (4750-4957)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.77/s (10.76-10.97)"],
+     "base": ["HP: +4776 (4750-4957)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.91/s (10.76-10.97)"],
      "bonus": [
-      "STR: +363 (352-375)",
-      "DEX: +293 (281-300)",
+      "STR: +352 (352-375)",
+      "DEX: +299 (281-300)",
       "BLOCK: +4% (3-4)",
-      "DODGE: +4% (3-4)",
+      "DODGE: +3% (3-4)",
       "ELEMENTAL RESISTANCE: +15% (14-20)"
      ],
      "rarity": "Mythic [Lv 105]",
@@ -4505,8 +4510,8 @@
      "name": "Xul'Grath's Axe of Banishment",
      "id": "minecraft:golden_axe",
      "colour": "e",
-     "base": ["DMG: +467 - 493 (458-473, 478-493)","SHATTER: +5% (5)"],
-     "bonus": ["CRITICAL HIT: +12% (11-16)","CRUSHING: +11% (9-13)","SHATTER: +10% (9-13)","PURE DMG: +78 (72-88)"],
+     "base": ["DMG: +468 - 478 (458-473, 478-493)","SHATTER: +5% (5)"],
+     "bonus": ["CRITICAL HIT: +15% (11-16)","CRUSHING: +11% (9-13)","SHATTER: +13% (9-13)","PURE DMG: +80 (72-88)"],
      "rarity": "Mythic [Lv 105]",
      "flavor": "The axe of Gorgath's champion. It banishes foes to the underworld immediately after death."
     }

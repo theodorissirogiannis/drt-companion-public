@@ -1,54 +1,42 @@
 package com.drtheory.companion.app;
 
+import com.drtheory.companion.api.v0.ModuleContext;
+import com.drtheory.companion.app.host.KeyRegistry;
 import com.drtheory.companion.app.menu.GuiWelcome;
-import com.drtheory.companion.feature.map.view.GuiMap;
-import com.drtheory.companion.feature.map.view.MiniMapConfig;
-import com.drtheory.companion.feature.run.InventoryWatcher;
-import com.drtheory.companion.feature.run.RunTracker;
 import com.drtheory.companion.platform.input.KeyBindings;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import org.jspecify.annotations.Nullable;
 
-/** What the keys do: registers the bindings ({@link KeyBindings}), then each tick runs the action of every key pressed. */
+/**
+ * What the keys do: declares the mappings through the module context (the host registers them with the game, see
+ * {@code KeyRegistry}); each tick the host runs the action of every key pressed.
+ */
 public final class KeyActions {
 
-    public static void register() {
-        KeyBindings.register();
-        // Keybinds don't fire inside screens — read the dump key there so bank / chest contents can be sampled.
-        ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-            if (!(screen instanceof AbstractContainerScreen<?>)) return;
-            ScreenKeyboardEvents.afterKeyPress(screen).register((s, key) -> {
-                if (KeyBindings.dump().matches(key)) InventoryWatcher.manualDump(true);
-            });
+    private static volatile @Nullable KeyRegistry keys;
+
+    /** Declares the core's mappings (the map module adds the map and minimap keys, the run module the dump and run keys). */
+    public static void register(ModuleContext ctx, KeyRegistry registry) {
+        keys = registry;
+        KeyBindings.init();
+        declare(ctx);
+    }
+
+    /** The key mappings and what each does; their translation keys and default keys are pinned by {@code KeyActionsTest}. */
+    static void declare(ModuleContext ctx) {
+        ModuleContext.Keys k = ctx.keys();
+        k.mapping("toggle-hud", "key.drtcompanion.toggleHud", InputConstants.KEY_NUMPAD6, SessionControl::toggleHud);
+        k.mapping("run-history", "key.drtcompanion.runHistory", InputConstants.KEY_NUMPAD8, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.gui.screen() == null) GuiWelcome.openMenu(mc);
         });
     }
 
     public static void tick(Minecraft mc) {
         KeyBindings.migrateOnce(mc);
-        while (KeyBindings.toggleHud().consumeClick()) SessionControl.toggleHud();
-        while (KeyBindings.dump().consumeClick()) InventoryWatcher.manualDump(false);
-        while (KeyBindings.minimapZoomIn().consumeClick()) MiniMapConfig.stepZoom(1);
-        while (KeyBindings.minimapZoomOut().consumeClick()) MiniMapConfig.stepZoom(-1);
-        while (KeyBindings.toggleMinimap().consumeClick())
-            MiniMapConfig.set(MiniMapConfig.Flag.ON, !MiniMapConfig.on(MiniMapConfig.Flag.ON));
-        while (KeyBindings.openMap().consumeClick()) {
-            if (mc.gui.screen() == null && mc.level != null) mc.gui.setScreen(new GuiMap());
-        }
-        while (KeyBindings.runHistory().consumeClick()) {
-            if (mc.gui.screen() == null) GuiWelcome.openMenu(mc);
-        }
-        while (KeyBindings.run().consumeClick()) {
-            // Ctrl too: with Num Lock on, some systems turn Shift + Numpad 7 into Home.
-            boolean shift = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
-                    || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)
-                    || InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
-                    || InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
-            if (shift) RunTracker.end("manual");
-            else RunTracker.startNew();
-        }
+        KeyRegistry k = keys;
+        if (k != null) k.tick();
     }
 
     private KeyActions() {}

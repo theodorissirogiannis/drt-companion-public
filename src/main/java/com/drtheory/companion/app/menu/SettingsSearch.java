@@ -28,7 +28,7 @@ final class SettingsSearch {
     /** Whether a row is something a search can find: it has a label and is a setting, not a group heading or a data row. */
     static boolean searchable(Row r) {
         return switch (r.kind()) {
-            case 0, 6, 7, 13, 15, 16 -> false;
+            case 0, 6, 7, 13, 15, 16, SettingsTable.ISSUE -> false;
             default -> r.label() != null && !r.label().isBlank();
         };
     }

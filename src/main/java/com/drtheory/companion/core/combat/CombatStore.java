@@ -1,6 +1,7 @@
 package com.drtheory.companion.core.combat;
 
 import com.drtheory.companion.core.io.Jsonl;
+import com.drtheory.companion.core.io.Workers;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.util.ArrayList;
@@ -27,11 +28,12 @@ public final class CombatStore {
     /** Days a record is kept unless the player keeps them all. */
     public static final int KEEP_DAYS = 7;
 
-    private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "drt-combat");
-        t.setDaemon(true);
-        return t;
-    });
+    private static final ExecutorService IO =
+            Workers.register("drt-combat", "combat", Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "drt-combat");
+                t.setDaemon(true);
+                return t;
+            }));
 
     private CombatStore() {}
 

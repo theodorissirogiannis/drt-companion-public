@@ -1,0 +1,25 @@
+{
+  "id": "drt_classic_light",
+  "name": "DRT Classic Light",
+  "dark": false,
+  "hudPair": "drt_classic",
+  "roles": {
+    "bg": "#E0F1F5F9",
+    "bg_popup": "#F0F8FAFC",
+    "pane": "#C0E2E8F0",
+    "field": "#FFFFFFFF",
+    "row": "#FFE2E8F0",
+    "edge": "#FF94A3B8",
+    "text": "#FF0F172A",
+    "text_dim": "#FF475569",
+    "text_faint": "#FF64748B",
+    "accent": "#FF0369A1",
+    "accent_text": "#FFFFFFFF",
+    "on": "#FF15803D",
+    "off": "#FFCBD5E1",
+    "success": "#FF15803D",
+    "warning": "#FFB45309",
+    "danger": "#FFB91C1C"
+  },
+  "tokens": {}
+}

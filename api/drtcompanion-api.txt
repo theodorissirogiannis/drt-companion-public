@@ -1,0 +1,1367 @@
+public final class com.drtheory.companion.api.DrtApi {
+  public static java.lang.String version();
+}
+
+public interface com.drtheory.companion.api.Status extends java.lang.annotation.Annotation {
+  public abstract com.drtheory.companion.api.Status$Level value();
+}
+
+public final class com.drtheory.companion.api.Status$Level extends java.lang.Enum<com.drtheory.companion.api.Status$Level> {
+  public static final com.drtheory.companion.api.Status$Level EXPERIMENTAL;
+  public static final com.drtheory.companion.api.Status$Level STABLE;
+  public static final com.drtheory.companion.api.Status$Level DEPRECATED;
+  public static final com.drtheory.companion.api.Status$Level INTERNAL;
+  public static com.drtheory.companion.api.Status$Level[] values();
+  public static com.drtheory.companion.api.Status$Level valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.ColourToken extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ColourToken(com.drtheory.companion.core.id.Id, int);
+  public static com.drtheory.companion.api.v0.ColourToken fixed(com.drtheory.companion.core.id.Id, java.lang.String, int);
+  public static com.drtheory.companion.api.v0.ColourToken of(com.drtheory.companion.core.id.Id, java.lang.String, int);
+  public static com.drtheory.companion.api.v0.ColourToken of(com.drtheory.companion.core.id.Id, java.lang.String, int, com.drtheory.companion.api.v0.ui.ThemeRole);
+  public boolean isFixed();
+  public com.drtheory.companion.api.v0.ui.ThemeRole role();
+  public boolean isDerived();
+  public static java.util.List<com.drtheory.companion.api.v0.ColourToken> registered();
+  public static void installResolver(com.drtheory.companion.api.v0.ColourToken$Resolver);
+  public static void installWorldResolver(com.drtheory.companion.api.v0.ColourToken$Resolver);
+  public static boolean world(boolean);
+  public static void themeChanged();
+  public int argb();
+  public com.drtheory.companion.api.v0.ColourToken withAlpha(float);
+  public com.drtheory.companion.api.v0.ColourToken withAlphaByte(int);
+  public static com.drtheory.companion.api.v0.ColourToken mix(com.drtheory.companion.api.v0.ColourToken, com.drtheory.companion.api.v0.ColourToken, float);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public int defaultArgb();
+}
+
+public interface com.drtheory.companion.api.v0.ColourToken$Resolver {
+  public abstract int resolve(com.drtheory.companion.api.v0.ColourToken);
+}
+
+public interface com.drtheory.companion.api.v0.DrtModule {
+  public abstract com.drtheory.companion.api.v0.ModuleDescriptor descriptor();
+  public abstract void register(com.drtheory.companion.api.v0.ModuleContext);
+}
+
+public final class com.drtheory.companion.api.v0.HudPhase {
+  public static final com.drtheory.companion.core.id.Id FRAME;
+  public static final com.drtheory.companion.core.id.Id WORLD_OVERLAY;
+  public static final com.drtheory.companion.core.id.Id PANELS;
+  public static final com.drtheory.companion.core.id.Id FOREGROUND;
+  public static final com.drtheory.companion.core.id.Id CHAT_TOP;
+  public static final java.util.List<com.drtheory.companion.core.id.Id> ORDER;
+}
+
+public final class com.drtheory.companion.api.v0.InputFailure extends java.lang.Enum<com.drtheory.companion.api.v0.InputFailure> {
+  public static final com.drtheory.companion.api.v0.InputFailure PASS;
+  public static final com.drtheory.companion.api.v0.InputFailure CANCEL;
+  public static com.drtheory.companion.api.v0.InputFailure[] values();
+  public static com.drtheory.companion.api.v0.InputFailure valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.InputPhase extends java.lang.Enum<com.drtheory.companion.api.v0.InputPhase> {
+  public static final com.drtheory.companion.api.v0.InputPhase GUARD;
+  public static final com.drtheory.companion.api.v0.InputPhase MODIFY;
+  public static final com.drtheory.companion.api.v0.InputPhase DEFAULT;
+  public static final com.drtheory.companion.api.v0.InputPhase MONITOR;
+  public static com.drtheory.companion.api.v0.InputPhase[] values();
+  public static com.drtheory.companion.api.v0.InputPhase valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.Issue extends java.lang.Record {
+  public com.drtheory.companion.api.v0.Issue(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.Issue$Severity, java.lang.String, java.util.List<java.lang.String>, java.lang.String, java.util.List<java.lang.String>, java.util.List<com.drtheory.companion.api.v0.Issue$Fix>);
+  public static com.drtheory.companion.api.v0.Issue of(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.Issue$Severity, java.lang.String, java.lang.String);
+  public com.drtheory.companion.api.v0.Issue withFixes(com.drtheory.companion.api.v0.Issue$Fix...);
+  public com.drtheory.companion.api.v0.Issue withArgs(java.util.List<java.lang.String>, java.util.List<java.lang.String>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public com.drtheory.companion.core.id.Id owner();
+  public com.drtheory.companion.api.v0.Issue$Severity severity();
+  public java.lang.String titleKey();
+  public java.util.List<java.lang.String> titleArgs();
+  public java.lang.String detailKey();
+  public java.util.List<java.lang.String> detailArgs();
+  public java.util.List<com.drtheory.companion.api.v0.Issue$Fix> fixes();
+}
+
+public final class com.drtheory.companion.api.v0.Issue$Fix extends java.lang.Record {
+  public com.drtheory.companion.api.v0.Issue$Fix(java.lang.String, java.util.List<java.lang.String>, java.lang.Runnable);
+  public com.drtheory.companion.api.v0.Issue$Fix(java.lang.String, java.lang.Runnable);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String labelKey();
+  public java.util.List<java.lang.String> labelArgs();
+  public java.lang.Runnable action();
+}
+
+public final class com.drtheory.companion.api.v0.Issue$Severity extends java.lang.Enum<com.drtheory.companion.api.v0.Issue$Severity> {
+  public static final com.drtheory.companion.api.v0.Issue$Severity INFO;
+  public static final com.drtheory.companion.api.v0.Issue$Severity WARN;
+  public static final com.drtheory.companion.api.v0.Issue$Severity ERROR;
+  public static com.drtheory.companion.api.v0.Issue$Severity[] values();
+  public static com.drtheory.companion.api.v0.Issue$Severity valueOf(java.lang.String);
+}
+
+public interface com.drtheory.companion.api.v0.MapPackSource {
+  public abstract com.drtheory.companion.core.id.Id id();
+  public abstract com.drtheory.companion.api.v0.MapPackSource$Opened open() throws java.io.IOException;
+}
+
+public interface com.drtheory.companion.api.v0.MapPackSource$Opened extends java.lang.AutoCloseable {
+  public abstract java.util.List<java.lang.String> names();
+  public abstract byte[] read(java.lang.String) throws java.io.IOException;
+  public abstract void close();
+}
+
+public interface com.drtheory.companion.api.v0.MapPackSources {
+  public abstract java.util.List<com.drtheory.companion.api.v0.MapPackSource> active();
+}
+
+public final class com.drtheory.companion.api.v0.MenuEntry extends java.lang.Record {
+  public com.drtheory.companion.api.v0.MenuEntry(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, java.lang.String, java.lang.String, java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public com.drtheory.companion.core.id.Id owner();
+  public java.lang.String nameKey();
+  public java.lang.String icon();
+  public java.util.function.Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> opens();
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext {
+  public abstract com.drtheory.companion.core.id.Id module();
+  public abstract java.io.File dataDir();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Services services();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Ticks ticks();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Lifecycle lifecycle();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Screens screens();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Ui ui();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Chat chat();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Keys keys();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Inputs inputs();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Facts facts();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$MapPacks mapPacks();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Menus menus();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$SettingsPages settings();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Theme theme();
+  public abstract com.drtheory.companion.api.v0.ModuleContext$Health health();
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Chat {
+  public abstract void onSystemLine(java.lang.String, java.util.function.Consumer<java.lang.String>);
+  public abstract void onLine(java.lang.String, java.util.function.Consumer<java.lang.String>);
+  public abstract void inputTag(java.util.function.UnaryOperator<java.lang.String>);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Facts {
+  public abstract <F> void subscribe(java.lang.Class<F>, java.lang.String, java.util.function.Consumer<F>);
+  public abstract void subscribe(com.drtheory.companion.core.id.Id, java.lang.String, java.util.function.Consumer<com.drtheory.companion.api.v0.fact.NamedFact>);
+  public abstract <F extends com.drtheory.companion.api.v0.fact.Fact> void publish(F);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Health {
+  public abstract void raise(com.drtheory.companion.api.v0.Issue);
+  public abstract void clear(com.drtheory.companion.core.id.Id);
+  public abstract void condition(com.drtheory.companion.core.id.Id, java.util.function.BooleanSupplier, java.util.function.Supplier<com.drtheory.companion.api.v0.Issue>);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Inputs {
+  public abstract <T> void row(java.lang.Class<T>, com.drtheory.companion.api.v0.InputPhase, java.lang.String, java.lang.String, com.drtheory.companion.api.v0.InputFailure, java.util.function.Predicate<T>);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Keys {
+  public abstract void mapping(java.lang.String, java.lang.String, int, java.lang.Runnable);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Lifecycle {
+  public abstract void onReset(java.lang.String, java.lang.Runnable);
+  public abstract void onStop(java.lang.String, java.lang.Runnable);
+  public abstract void onResourceReload(java.lang.String, java.util.function.Consumer<net.minecraft.server.packs.resources.ResourceManager>);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$MapPacks {
+  public static final int DEFAULT_ORDER;
+  public abstract void source(int, com.drtheory.companion.api.v0.MapPackSource);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Menus {
+  public abstract void entry(com.drtheory.companion.api.v0.MenuEntry);
+  public abstract void tab(com.drtheory.companion.api.v0.MenuEntry, java.lang.String, int, java.util.function.BooleanSupplier);
+  public default void tab(com.drtheory.companion.api.v0.MenuEntry, java.lang.String, int);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Screens {
+  public abstract void afterInit(java.lang.String, com.drtheory.companion.api.v0.ScreenHook);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Services {
+  public abstract <T> void provide(java.lang.Class<T>, T);
+  public abstract <T> com.drtheory.companion.api.v0.ServiceRef<T> ref(java.lang.Class<T>);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$SettingsPages {
+  public abstract void page(com.drtheory.companion.api.v0.SettingsPage);
+  public abstract void register(com.drtheory.companion.api.v0.SettingRef...);
+  public abstract void switchable(com.drtheory.companion.core.id.Id, java.lang.String, int, boolean);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Theme {
+  public abstract com.drtheory.companion.api.v0.ColourToken colour(java.lang.String, int);
+  public default com.drtheory.companion.api.v0.ColourToken colour(java.lang.String, int, com.drtheory.companion.api.v0.ui.ThemeRole);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Ticks {
+  public static final int DEFAULT_ORDER;
+  public default void every(java.lang.String, java.lang.Runnable);
+  public abstract void every(java.lang.String, int, com.drtheory.companion.api.v0.TickGate, java.lang.Runnable);
+  public default void every(java.lang.String, int, com.drtheory.companion.api.v0.TickGate, java.lang.String, java.lang.Runnable);
+}
+
+public interface com.drtheory.companion.api.v0.ModuleContext$Ui {
+  public abstract void contribute(com.drtheory.companion.api.v0.ui.UiContribution);
+  public abstract void replaces(com.drtheory.companion.core.id.Id, java.util.function.BooleanSupplier);
+  public abstract void markDirty(com.drtheory.companion.core.id.Id);
+  public abstract void openScreen(com.drtheory.companion.core.id.Id, net.minecraft.client.gui.screens.Screen);
+  public abstract net.minecraft.client.gui.screens.Screen screen(com.drtheory.companion.core.id.Id, net.minecraft.client.gui.screens.Screen);
+  public default void openScreen(com.drtheory.companion.core.id.Id);
+  public abstract com.drtheory.companion.api.v0.ui.UiLayout layout();
+  public abstract void host(com.drtheory.companion.api.v0.ui.UiHost);
+}
+
+public final class com.drtheory.companion.api.v0.ModuleDescriptor extends java.lang.Record {
+  public static final int DEFAULT_ORDER;
+  public com.drtheory.companion.api.v0.ModuleDescriptor(com.drtheory.companion.core.id.Id, java.lang.String, com.drtheory.companion.api.v0.ModuleDescriptor$Stage, java.lang.String, java.util.List<com.drtheory.companion.core.id.Id>, java.util.List<com.drtheory.companion.core.id.Id>, boolean, com.drtheory.companion.api.v0.ModuleDescriptor$Activation, com.drtheory.companion.core.id.Id, int);
+  public com.drtheory.companion.api.v0.ModuleDescriptor(com.drtheory.companion.core.id.Id, java.lang.String, com.drtheory.companion.api.v0.ModuleDescriptor$Stage, java.lang.String, java.util.List<com.drtheory.companion.core.id.Id>, java.util.List<com.drtheory.companion.core.id.Id>, boolean, com.drtheory.companion.api.v0.ModuleDescriptor$Activation, com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.api.v0.ModuleDescriptor(com.drtheory.companion.core.id.Id, java.lang.String, com.drtheory.companion.api.v0.ModuleDescriptor$Stage, java.lang.String, java.util.List<com.drtheory.companion.core.id.Id>, java.util.List<com.drtheory.companion.core.id.Id>, boolean, com.drtheory.companion.api.v0.ModuleDescriptor$Activation);
+  public com.drtheory.companion.api.v0.ModuleDescriptor(com.drtheory.companion.core.id.Id, java.lang.String, com.drtheory.companion.api.v0.ModuleDescriptor$Stage, java.lang.String, java.util.List<com.drtheory.companion.core.id.Id>, java.util.List<com.drtheory.companion.core.id.Id>, boolean, com.drtheory.companion.api.v0.ModuleDescriptor$Activation, com.drtheory.companion.core.id.Id, int, boolean);
+  public com.drtheory.companion.api.v0.ModuleDescriptor withOrder(int);
+  public com.drtheory.companion.api.v0.ModuleDescriptor withRequired();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public java.lang.String nameKey();
+  public com.drtheory.companion.api.v0.ModuleDescriptor$Stage stage();
+  public java.lang.String apiRange();
+  public java.util.List<com.drtheory.companion.core.id.Id> requires();
+  public java.util.List<com.drtheory.companion.core.id.Id> uses();
+  public boolean defaultEnabled();
+  public com.drtheory.companion.api.v0.ModuleDescriptor$Activation activation();
+  public com.drtheory.companion.core.id.Id parent();
+  public int order();
+  public boolean required();
+}
+
+public final class com.drtheory.companion.api.v0.ModuleDescriptor$Activation extends java.lang.Enum<com.drtheory.companion.api.v0.ModuleDescriptor$Activation> {
+  public static final com.drtheory.companion.api.v0.ModuleDescriptor$Activation SESSION;
+  public static final com.drtheory.companion.api.v0.ModuleDescriptor$Activation ALWAYS;
+  public static com.drtheory.companion.api.v0.ModuleDescriptor$Activation[] values();
+  public static com.drtheory.companion.api.v0.ModuleDescriptor$Activation valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.ModuleDescriptor$Stage extends java.lang.Enum<com.drtheory.companion.api.v0.ModuleDescriptor$Stage> {
+  public static final com.drtheory.companion.api.v0.ModuleDescriptor$Stage STABLE;
+  public static final com.drtheory.companion.api.v0.ModuleDescriptor$Stage EXPERIMENTAL;
+  public static final com.drtheory.companion.api.v0.ModuleDescriptor$Stage DEPRECATED;
+  public static com.drtheory.companion.api.v0.ModuleDescriptor$Stage[] values();
+  public static com.drtheory.companion.api.v0.ModuleDescriptor$Stage valueOf(java.lang.String);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenHook {
+  public abstract void init(net.minecraft.client.gui.screens.Screen, com.drtheory.companion.api.v0.ScreenInputs);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs {
+  public abstract void allowClick(com.drtheory.companion.api.v0.ScreenInputs$Click);
+  public abstract void allowRelease(com.drtheory.companion.api.v0.ScreenInputs$Click);
+  public abstract void allowDrag(com.drtheory.companion.api.v0.ScreenInputs$Drag);
+  public abstract void allowScroll(com.drtheory.companion.api.v0.ScreenInputs$Scroll);
+  public abstract void allowKey(com.drtheory.companion.api.v0.ScreenInputs$Key);
+  public abstract void allowChar(com.drtheory.companion.api.v0.ScreenInputs$Char);
+  public abstract void afterKey(com.drtheory.companion.api.v0.ScreenInputs$Key);
+  public abstract void onRemove(java.lang.Runnable);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs$Char {
+  public abstract boolean allow(net.minecraft.client.gui.screens.Screen, net.minecraft.client.input.CharacterEvent);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs$Click {
+  public abstract boolean allow(net.minecraft.client.gui.screens.Screen, net.minecraft.client.input.MouseButtonEvent);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs$Drag {
+  public abstract boolean allow(net.minecraft.client.gui.screens.Screen, net.minecraft.client.input.MouseButtonEvent, double, double);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs$Key {
+  public abstract boolean allow(net.minecraft.client.gui.screens.Screen, net.minecraft.client.input.KeyEvent);
+}
+
+public interface com.drtheory.companion.api.v0.ScreenInputs$Scroll {
+  public abstract boolean allow(net.minecraft.client.gui.screens.Screen, double, double, double, double);
+}
+
+public interface com.drtheory.companion.api.v0.ServiceRef<T> {
+  public abstract T find();
+}
+
+public interface com.drtheory.companion.api.v0.SettingRef {
+  public abstract java.lang.String category();
+  public abstract java.lang.String key();
+}
+
+public interface com.drtheory.companion.api.v0.SettingsEntry {
+  public abstract java.lang.String key();
+  public abstract com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Action extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Action(java.lang.String, java.lang.Runnable);
+  public com.drtheory.companion.api.v0.SettingsEntry$Action(java.lang.String, java.lang.Runnable, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public java.lang.Runnable action();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Choice extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Choice(java.lang.String, com.drtheory.companion.api.v0.SettingRef, java.util.List<java.lang.String>, com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.api.v0.SettingsEntry$Choice(java.lang.String, com.drtheory.companion.api.v0.SettingRef, java.util.List<java.lang.String>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingRef setting();
+  public java.util.List<java.lang.String> options();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Colour extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Colour(java.lang.String, com.drtheory.companion.api.v0.SettingRef);
+  public com.drtheory.companion.api.v0.SettingsEntry$Colour(java.lang.String, com.drtheory.companion.api.v0.SettingRef, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingRef setting();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Custom extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Custom(java.lang.String, com.drtheory.companion.api.v0.SettingsEntry$Custom$Cell);
+  public com.drtheory.companion.api.v0.SettingsEntry$Custom(java.lang.String, com.drtheory.companion.api.v0.SettingsEntry$Custom$Cell, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingsEntry$Custom$Cell cell();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public interface com.drtheory.companion.api.v0.SettingsEntry$Custom$Cell {
+  public abstract java.lang.String value();
+  public default java.lang.String label();
+  public default java.lang.String desc();
+  public abstract void click(boolean, boolean);
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Header extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Header(java.lang.String);
+  public com.drtheory.companion.api.v0.SettingsEntry$Header(java.lang.String, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Note extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Note(java.lang.String);
+  public com.drtheory.companion.core.id.Id requires();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Stepper extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Stepper(java.lang.String, com.drtheory.companion.api.v0.SettingRef, int, int, int, java.lang.String);
+  public com.drtheory.companion.api.v0.SettingsEntry$Stepper(java.lang.String, com.drtheory.companion.api.v0.SettingRef, int, int, int, java.lang.String, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingRef setting();
+  public int min();
+  public int max();
+  public int step();
+  public java.lang.String unit();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Text extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Text(java.lang.String, com.drtheory.companion.api.v0.SettingRef, int);
+  public com.drtheory.companion.api.v0.SettingsEntry$Text(java.lang.String, com.drtheory.companion.api.v0.SettingRef, int, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingRef setting();
+  public int maxLength();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsEntry$Toggle extends java.lang.Record implements com.drtheory.companion.api.v0.SettingsEntry {
+  public com.drtheory.companion.api.v0.SettingsEntry$Toggle(java.lang.String, com.drtheory.companion.api.v0.SettingRef);
+  public com.drtheory.companion.api.v0.SettingsEntry$Toggle(java.lang.String, com.drtheory.companion.api.v0.SettingRef, com.drtheory.companion.core.id.Id);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.SettingRef setting();
+  public com.drtheory.companion.core.id.Id requires();
+}
+
+public final class com.drtheory.companion.api.v0.SettingsPage extends java.lang.Record {
+  public com.drtheory.companion.api.v0.SettingsPage(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.SettingRef, java.lang.String, java.lang.String, int, java.util.List<com.drtheory.companion.api.v0.SettingsEntry>);
+  public static com.drtheory.companion.api.v0.SettingsPage tab(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.SettingRef, java.lang.String, int, java.util.List<com.drtheory.companion.api.v0.SettingsEntry>);
+  public static com.drtheory.companion.api.v0.SettingsPage group(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, java.lang.String, java.lang.String, java.util.List<com.drtheory.companion.api.v0.SettingsEntry>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public com.drtheory.companion.core.id.Id owner();
+  public com.drtheory.companion.api.v0.SettingRef master();
+  public java.lang.String joins();
+  public java.lang.String beforeGroup();
+  public int order();
+  public java.util.List<com.drtheory.companion.api.v0.SettingsEntry> entries();
+}
+
+public final class com.drtheory.companion.api.v0.TickGate extends java.lang.Enum<com.drtheory.companion.api.v0.TickGate> {
+  public static final com.drtheory.companion.api.v0.TickGate NONE;
+  public static final com.drtheory.companion.api.v0.TickGate SAMPLING;
+  public static final com.drtheory.companion.api.v0.TickGate EVERY_200;
+  public static com.drtheory.companion.api.v0.TickGate[] values();
+  public static com.drtheory.companion.api.v0.TickGate valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.fact.AbilityUsed extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.AbilityUsed(java.lang.String, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String clean();
+  public java.lang.String player();
+}
+
+public final class com.drtheory.companion.api.v0.fact.BuffStarted extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.BuffStarted(java.lang.String, java.lang.String, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String kind();
+  public java.lang.String name();
+  public int seconds();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ChestDiscovered extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ChestDiscovered(int, int, int, java.lang.String, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int x();
+  public int y();
+  public int z();
+  public java.lang.String block();
+  public java.lang.String type();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ChestOpened extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ChestOpened(int, int, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int x();
+  public int y();
+  public int z();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ChestRewarded extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ChestRewarded(int, int, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int x();
+  public int y();
+  public int z();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ChestSeen extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ChestSeen(int, int, int, java.lang.String, java.lang.String, boolean);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int x();
+  public int y();
+  public int z();
+  public java.lang.String block();
+  public java.lang.String state();
+  public boolean ominous();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ChestStateChanged extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ChestStateChanged(int, int, int, java.lang.String, java.lang.String, boolean);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int x();
+  public int y();
+  public int z();
+  public java.lang.String block();
+  public java.lang.String state();
+  public boolean ominous();
+}
+
+public final class com.drtheory.companion.api.v0.fact.CombatLine extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.CombatLine(java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String clean();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ConquestBarSeen extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ConquestBarSeen(java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String raw();
+}
+
+public final class com.drtheory.companion.api.v0.fact.DurabilityLow extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.DurabilityLow(java.lang.String, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String item();
+  public int pct();
+}
+
+public final class com.drtheory.companion.api.v0.fact.EnchantStats extends java.lang.Record {
+  public com.drtheory.companion.api.v0.fact.EnchantStats(int, int, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int level();
+  public int flags();
+  public boolean protectedItem();
+}
+
+public interface com.drtheory.companion.api.v0.fact.Fact {
+  public abstract com.drtheory.companion.core.id.Id id();
+  public abstract int version();
+}
+
+public final class com.drtheory.companion.api.v0.fact.HearthCast extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.HearthCast(com.drtheory.companion.api.v0.fact.HearthCast$Phase, java.lang.String, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.fact.HearthCast$Phase phase();
+  public java.lang.String what();
+  public int seconds();
+}
+
+public final class com.drtheory.companion.api.v0.fact.HearthCast$Phase extends java.lang.Enum<com.drtheory.companion.api.v0.fact.HearthCast$Phase> {
+  public static final com.drtheory.companion.api.v0.fact.HearthCast$Phase START;
+  public static final com.drtheory.companion.api.v0.fact.HearthCast$Phase TICK;
+  public static final com.drtheory.companion.api.v0.fact.HearthCast$Phase CANCEL;
+  public static com.drtheory.companion.api.v0.fact.HearthCast$Phase[] values();
+  public static com.drtheory.companion.api.v0.fact.HearthCast$Phase valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.fact.ItemAcquired extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ItemAcquired(java.lang.String, int, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String cleanName();
+  public int amount();
+  public java.lang.String source();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ItemEnchanted extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ItemEnchanted(com.drtheory.companion.api.v0.fact.EnchantStats, com.drtheory.companion.api.v0.fact.EnchantStats);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.fact.EnchantStats before();
+  public com.drtheory.companion.api.v0.fact.EnchantStats after();
+}
+
+public final class com.drtheory.companion.api.v0.fact.MobKilled extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.MobKilled(java.lang.String, java.lang.String, int, boolean, double, double, double, int, boolean);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String uuid();
+  public java.lang.String baseName();
+  public int tier();
+  public boolean bold();
+  public double x();
+  public double y();
+  public double z();
+  public int othersNearby();
+  public boolean credited();
+}
+
+public final class com.drtheory.companion.api.v0.fact.NamedFact extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public com.drtheory.companion.api.v0.fact.NamedFact(com.drtheory.companion.core.id.Id, int, java.util.Map<java.lang.String, java.lang.Object>);
+  public java.lang.Object get(java.lang.String);
+  public java.lang.String string(java.lang.String, java.lang.String);
+  public long number(java.lang.String, long);
+  public boolean bool(java.lang.String, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public java.util.Map<java.lang.String, java.lang.Object> data();
+}
+
+public final class com.drtheory.companion.api.v0.fact.NoticePosted extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.NoticePosted(java.lang.String, com.drtheory.companion.api.v0.fact.NoticePosted$Tone);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String text();
+  public com.drtheory.companion.api.v0.fact.NoticePosted$Tone tone();
+}
+
+public final class com.drtheory.companion.api.v0.fact.NoticePosted$Tone extends java.lang.Enum<com.drtheory.companion.api.v0.fact.NoticePosted$Tone> {
+  public static final com.drtheory.companion.api.v0.fact.NoticePosted$Tone INFO;
+  public static final com.drtheory.companion.api.v0.fact.NoticePosted$Tone WARN;
+  public static final com.drtheory.companion.api.v0.fact.NoticePosted$Tone ERROR;
+  public static final com.drtheory.companion.api.v0.fact.NoticePosted$Tone GOLD;
+  public static com.drtheory.companion.api.v0.fact.NoticePosted$Tone[] values();
+  public static com.drtheory.companion.api.v0.fact.NoticePosted$Tone valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.fact.PlayerDied extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.PlayerDied(double, double, double, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double x();
+  public double y();
+  public double z();
+  public java.lang.String dimension();
+}
+
+public final class com.drtheory.companion.api.v0.fact.PlayerSlain extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.PlayerSlain(java.lang.String, java.lang.String, java.lang.String, java.util.List<java.lang.String>, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String victim();
+  public java.lang.String killer();
+  public java.lang.String weapon();
+  public java.util.List<java.lang.String> weaponLore();
+  public java.lang.String raw();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ProcFired extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.ProcFired(com.drtheory.companion.api.v0.fact.ProcFired$Step, long, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.fact.ProcFired$Step step();
+  public long t();
+  public int colour();
+}
+
+public final class com.drtheory.companion.api.v0.fact.ProcFired$Step extends java.lang.Enum<com.drtheory.companion.api.v0.fact.ProcFired$Step> {
+  public static final com.drtheory.companion.api.v0.fact.ProcFired$Step EXPECT;
+  public static final com.drtheory.companion.api.v0.fact.ProcFired$Step DROP;
+  public static com.drtheory.companion.api.v0.fact.ProcFired$Step[] values();
+  public static com.drtheory.companion.api.v0.fact.ProcFired$Step valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.fact.PvpKill extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.PvpKill(java.lang.String, int);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String victim();
+  public int runKills();
+}
+
+public final class com.drtheory.companion.api.v0.fact.UiLayoutChanged extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.UiLayoutChanged(com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id contribution();
+}
+
+public final class com.drtheory.companion.api.v0.fact.UiScaleChanged extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.UiScaleChanged(com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id contribution();
+}
+
+public interface com.drtheory.companion.api.v0.ui.CanvasDraw {
+  public static final int OUTSIDE;
+  public abstract void draw(com.drtheory.companion.api.v0.ui.Painter, int, int, float);
+  public default void draw(com.drtheory.companion.api.v0.ui.Painter, int, int, float, int, int);
+  public static com.drtheory.companion.api.v0.ui.CanvasDraw hover(com.drtheory.companion.api.v0.ui.CanvasDraw$HoverDraw);
+}
+
+public interface com.drtheory.companion.api.v0.ui.CanvasDraw$HoverDraw {
+  public abstract void draw(com.drtheory.companion.api.v0.ui.Painter, int, int, float, int, int);
+}
+
+public final class com.drtheory.companion.api.v0.ui.DataPalettes {
+  public static final com.drtheory.companion.api.v0.ColourToken HEALTH_FULL;
+  public static final com.drtheory.companion.api.v0.ColourToken HEALTH_HALF;
+  public static final com.drtheory.companion.api.v0.ColourToken HEALTH_LOW;
+  public static com.drtheory.companion.api.v0.ColourToken rarity(java.lang.String);
+  public static com.drtheory.companion.api.v0.ColourToken tier(int);
+  public static com.drtheory.companion.api.v0.ColourToken tierFill(int);
+  public static com.drtheory.companion.api.v0.ColourToken drText(char);
+  public static com.drtheory.companion.api.v0.ColourToken health(float);
+  public static com.drtheory.companion.api.v0.ColourToken effect(com.drtheory.companion.core.id.Id, int);
+  public static com.drtheory.companion.api.v0.ColourToken buff(java.lang.String, int);
+  public static com.drtheory.companion.api.v0.ColourToken element(int);
+  public static com.drtheory.companion.api.v0.ColourToken drop(int);
+  public static com.drtheory.companion.api.v0.ColourToken tint(int, int);
+  public static java.lang.String tintName(int);
+}
+
+public interface com.drtheory.companion.api.v0.ui.Painter {
+  public abstract void fill(int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public abstract void outline(int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public abstract void line(int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public abstract void text(net.minecraft.network.chat.Component, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public default void text(net.minecraft.network.chat.Component, int, int, com.drtheory.companion.api.v0.ColourToken, boolean);
+  public abstract int width(net.minecraft.network.chat.Component);
+  public abstract int lineHeight();
+  public abstract void item(com.drtheory.companion.core.id.Id, int, int);
+  public default void stack(net.minecraft.world.item.ItemStack, int, int);
+  public abstract void texture(com.drtheory.companion.core.id.Id, int, int, int, int, int, int, int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public abstract void pushClip(int, int, int, int);
+  public abstract void popClip();
+  public abstract com.drtheory.companion.api.v0.ui.Painter region(int, int, int, int);
+  public default com.drtheory.companion.api.v0.ui.Painter regionUnclipped(int, int, int, int);
+  public default void pushScale(int, int, float);
+  public default void popScale();
+  public default void pushAlpha(int);
+  public default void popAlpha();
+  public default void pushPose();
+  public default void popPose();
+  public default void translate(float, float);
+  public default void scale(float, float);
+  public default int frameWidth();
+  public default int frameHeight();
+  public default double[] project(double, double, double);
+  public default void tooltip(java.util.List<net.minecraft.network.chat.Component>, int, int, com.drtheory.companion.core.id.Id);
+  public default void hoverTooltip(java.util.List<net.minecraft.network.chat.Component>, int, int);
+  public default void stackTooltip(net.minecraft.world.item.ItemStack, int, int);
+  public default int tooltipWidth(java.util.List<net.minecraft.network.chat.Component>);
+  public default int tooltipHeight(java.util.List<net.minecraft.network.chat.Component>);
+  public default void itemDecorations(net.minecraft.world.item.ItemStack, int, int);
+  public default void gameTexture(java.lang.String, int, int, int, int, int, int, int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public default void sprite(com.drtheory.companion.core.id.Id, int, int, int, int);
+  public default void blockSprite(net.minecraft.client.renderer.texture.TextureAtlasSprite, int, int, int, int, com.drtheory.companion.api.v0.ColourToken);
+  public default void entity(com.drtheory.companion.core.id.Id, int, int, int, int);
+  public default void playerFace(net.minecraft.world.entity.player.PlayerSkin, int, int, int);
+}
+
+public final class com.drtheory.companion.api.v0.ui.ThemeRole extends java.lang.Enum<com.drtheory.companion.api.v0.ui.ThemeRole> {
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole BG;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole BG_POPUP;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole PANE;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole FIELD;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole ROW;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole EDGE;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole TEXT;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole TEXT_DIM;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole TEXT_FAINT;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole ACCENT;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole ACCENT_TEXT;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole ON;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole OFF;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole SUCCESS;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole WARNING;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole DANGER;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole HOVER;
+  public static final com.drtheory.companion.api.v0.ui.ThemeRole SELECTED;
+  public static com.drtheory.companion.api.v0.ui.ThemeRole[] values();
+  public static com.drtheory.companion.api.v0.ui.ThemeRole valueOf(java.lang.String);
+  public java.lang.String key();
+  public static com.drtheory.companion.api.v0.ui.ThemeRole ofKey(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiAnchor extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiAnchor(com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int, int);
+  public com.drtheory.companion.api.v0.ui.UiAnchor(com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int, int, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos>);
+  public com.drtheory.companion.api.v0.ui.UiAnchor(com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int, int, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos>, com.drtheory.companion.api.v0.ui.UiAnchor$Relative);
+  public static com.drtheory.companion.api.v0.ui.UiAnchor world(java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos>);
+  public static com.drtheory.companion.api.v0.ui.UiAnchor fill();
+  public boolean isFill();
+  public static com.drtheory.companion.api.v0.ui.UiAnchor at(com.drtheory.companion.api.v0.ui.UiAnchor$Edge);
+  public static com.drtheory.companion.api.v0.ui.UiAnchor to(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor$Edge, com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int, int);
+  public static com.drtheory.companion.api.v0.ui.UiAnchor after(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int);
+  public static com.drtheory.companion.api.v0.ui.UiAnchor stacked(com.drtheory.companion.core.id.Id, int);
+  public static int[] stackedPlace(int[], int, int, int, int, int);
+  public static int pointX(com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int[]);
+  public static int pointY(com.drtheory.companion.api.v0.ui.UiAnchor$Edge, int[]);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.ui.UiAnchor$Edge edge();
+  public int dx();
+  public int dy();
+  public java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos> world();
+  public com.drtheory.companion.api.v0.ui.UiAnchor$Relative relative();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiAnchor$Edge extends java.lang.Enum<com.drtheory.companion.api.v0.ui.UiAnchor$Edge> {
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge TOP_LEFT;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge TOP;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge TOP_RIGHT;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge LEFT;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge CENTER;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge RIGHT;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge BOTTOM_LEFT;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge BOTTOM;
+  public static final com.drtheory.companion.api.v0.ui.UiAnchor$Edge BOTTOM_RIGHT;
+  public static com.drtheory.companion.api.v0.ui.UiAnchor$Edge[] values();
+  public static com.drtheory.companion.api.v0.ui.UiAnchor$Edge valueOf(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiAnchor$Relative extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiAnchor$Relative(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor$Edge);
+  public com.drtheory.companion.api.v0.ui.UiAnchor$Relative(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor$Edge, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id target();
+  public com.drtheory.companion.api.v0.ui.UiAnchor$Edge targetEdge();
+  public boolean stacked();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiAnchor$WorldPos(double, double, double);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double x();
+  public double y();
+  public double z();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiContribution extends java.lang.Record {
+  public static final int DEFAULT_ORDER;
+  public com.drtheory.companion.api.v0.ui.UiContribution(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor, int, com.drtheory.companion.api.v0.SettingRef, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, com.drtheory.companion.api.v0.ui.UiInput, com.drtheory.companion.core.id.Id, boolean, boolean);
+  public com.drtheory.companion.api.v0.ui.UiContribution(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor, int, com.drtheory.companion.api.v0.SettingRef, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, com.drtheory.companion.api.v0.ui.UiInput, com.drtheory.companion.core.id.Id, boolean);
+  public com.drtheory.companion.api.v0.ui.UiContribution(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor, int, com.drtheory.companion.api.v0.SettingRef, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, com.drtheory.companion.api.v0.ui.UiInput, com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.api.v0.ui.UiContribution(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor, int, com.drtheory.companion.api.v0.SettingRef, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>, java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>, com.drtheory.companion.api.v0.ui.UiInput, com.drtheory.companion.core.id.Id, boolean, boolean, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor>);
+  public static com.drtheory.companion.api.v0.ui.UiContribution of(com.drtheory.companion.core.id.Id, com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor, int, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode>);
+  public static com.drtheory.companion.api.v0.ui.UiContribution screen(com.drtheory.companion.core.id.Id, int, java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiScreenModel>, com.drtheory.companion.api.v0.ui.UiInput);
+  public static com.drtheory.companion.api.v0.ui.UiContribution slot(com.drtheory.companion.core.id.Id, int, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>);
+  public static com.drtheory.companion.api.v0.ui.UiContribution slot(com.drtheory.companion.core.id.Id, int, com.drtheory.companion.api.v0.ui.UiAnchor, java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode>);
+  public com.drtheory.companion.api.v0.ui.UiContribution visibleWhen(com.drtheory.companion.api.v0.SettingRef);
+  public com.drtheory.companion.api.v0.ui.UiContribution onScreens(java.util.function.Predicate<net.minecraft.client.gui.screens.Screen>);
+  public com.drtheory.companion.api.v0.ui.UiContribution underScreens();
+  public com.drtheory.companion.api.v0.ui.UiContribution overContainers();
+  public com.drtheory.companion.api.v0.ui.UiContribution withInput(com.drtheory.companion.api.v0.ui.UiInput);
+  public com.drtheory.companion.core.id.Id phase();
+  public com.drtheory.companion.api.v0.ui.UiContribution inPhase(com.drtheory.companion.core.id.Id);
+  public com.drtheory.companion.api.v0.ui.UiContribution asFullWindow();
+  public com.drtheory.companion.api.v0.ui.UiContribution asFixed();
+  public com.drtheory.companion.api.v0.ui.UiContribution withAnchor(java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor>);
+  public com.drtheory.companion.api.v0.ui.UiAnchor currentAnchor();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public com.drtheory.companion.core.id.Id surface();
+  public com.drtheory.companion.api.v0.ui.UiAnchor anchor();
+  public int order();
+  public com.drtheory.companion.api.v0.SettingRef visible();
+  public java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiNode> model();
+  public java.util.function.Function<com.drtheory.companion.api.v0.ui.UiSlot, com.drtheory.companion.api.v0.ui.UiNode> slotModel();
+  public java.util.function.Predicate<net.minecraft.client.gui.screens.Screen> screen();
+  public com.drtheory.companion.api.v0.ui.UiInput input();
+  public boolean fixed();
+  public boolean fullWindow();
+  public java.util.function.Supplier<com.drtheory.companion.api.v0.ui.UiAnchor> anchorSource();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiFrame {
+  public abstract com.drtheory.companion.api.v0.ui.Painter painter();
+  public abstract int width();
+  public abstract int height();
+  public abstract int mouseX();
+  public abstract int mouseY();
+  public abstract float partialTick();
+  public default int hudMargin();
+  public default boolean editing();
+  public default double[] project(double, double, double);
+  public default int[] bounds(com.drtheory.companion.core.id.Id);
+  public abstract net.minecraft.client.gui.screens.Screen screen();
+  public abstract int containerX();
+  public abstract int containerY();
+  public abstract int containerWidth();
+  public abstract int containerHeight();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiHost {
+  public static final com.drtheory.companion.core.id.Id STANDARD;
+  public abstract com.drtheory.companion.core.id.Id id();
+  public abstract net.minecraft.network.chat.Component displayName();
+  public abstract void bind(com.drtheory.companion.api.v0.ui.UiRegistry);
+  public abstract void renderOverlay(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiFrame);
+  public abstract void renderScreenSide(com.drtheory.companion.api.v0.ui.UiFrame);
+  public abstract void renderSlot(com.drtheory.companion.api.v0.ui.UiFrame, com.drtheory.companion.api.v0.ui.UiSlot, int, int);
+  public abstract void renderWorld(com.drtheory.companion.api.v0.ui.UiFrame);
+  public abstract void renderToasts(com.drtheory.companion.api.v0.ui.UiFrame);
+  public abstract boolean mouseClicked(com.drtheory.companion.api.v0.ui.UiFrame, double, double, int);
+  public abstract boolean mouseDragged(com.drtheory.companion.api.v0.ui.UiFrame, double, double, int, double, double);
+  public abstract boolean mouseReleased(com.drtheory.companion.api.v0.ui.UiFrame, double, double, int);
+  public abstract boolean keyPressed(com.drtheory.companion.api.v0.ui.UiFrame, int, int);
+  public abstract boolean charTyped(com.drtheory.companion.api.v0.ui.UiFrame, int);
+  public abstract boolean mouseScrolled(com.drtheory.companion.api.v0.ui.UiFrame, double, double, double);
+  public abstract com.drtheory.companion.api.v0.ui.UiScreen session(com.drtheory.companion.api.v0.ui.UiContribution);
+  public abstract net.minecraft.client.gui.screens.Screen screen(com.drtheory.companion.api.v0.ui.UiContribution, net.minecraft.client.gui.screens.Screen);
+  public default void openScreen(com.drtheory.companion.api.v0.ui.UiContribution, net.minecraft.client.gui.screens.Screen);
+  public abstract void move(com.drtheory.companion.core.id.Id, com.drtheory.companion.api.v0.ui.UiAnchor);
+  public abstract com.drtheory.companion.api.v0.ui.UiLayout layout();
+  public abstract net.minecraft.client.gui.screens.Screen layoutEditor(net.minecraft.client.gui.screens.Screen);
+  public abstract void openLayoutEditor();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiInput {
+  public static final com.drtheory.companion.api.v0.ui.UiInput NONE;
+  public default boolean click(java.lang.String, double, double, int);
+  public default boolean drag(java.lang.String, double, double, int, double, double);
+  public default boolean release(java.lang.String, double, double, int);
+  public default boolean key(java.lang.String, int, int);
+  public default boolean typed(java.lang.String, int);
+  public default boolean scroll(java.lang.String, double, double, double);
+  public default boolean choose(java.lang.String, int);
+  public default void closed();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiLayout {
+  public static final int ALWAYS;
+  public static final int CHAT;
+  public static final int PREVIEW;
+  public abstract int dx(java.lang.String);
+  public abstract int dy(java.lang.String);
+  public abstract int pct(java.lang.String);
+  public abstract int mode(java.lang.String);
+  public abstract void move(java.lang.String, int, int, boolean);
+  public abstract void resize(java.lang.String, int);
+  public abstract void setMode(java.lang.String, int);
+  public abstract void reportBounds(java.lang.String, int, int, int, int);
+  public abstract int[] bounds(java.lang.String);
+  public abstract java.util.List<java.lang.String> ids();
+  public abstract int[] screenRect(java.lang.String, int, int);
+  public abstract boolean editing();
+  public abstract void setEditing(boolean);
+  public abstract void settle(java.lang.String, int, int);
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiNode {
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Bar extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Bar(java.util.function.DoubleSupplier, com.drtheory.companion.api.v0.ColourToken, java.util.function.Supplier<net.minecraft.network.chat.Component>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.function.DoubleSupplier fraction();
+  public com.drtheory.companion.api.v0.ColourToken token();
+  public java.util.function.Supplier<net.minecraft.network.chat.Component> label();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Button extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Button(java.lang.String, net.minecraft.network.chat.Component);
+  public com.drtheory.companion.api.v0.ui.UiNode$Button(java.lang.String, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public com.drtheory.companion.api.v0.ui.UiNode$Button withTooltip(net.minecraft.network.chat.Component);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public net.minecraft.network.chat.Component label();
+  public net.minecraft.network.chat.Component tooltip();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Canvas extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public static final int FRAME;
+  public static final int FILL;
+  public com.drtheory.companion.api.v0.ui.UiNode$Canvas(java.lang.String, int, int, com.drtheory.companion.api.v0.ui.CanvasDraw);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public int width();
+  public int height();
+  public com.drtheory.companion.api.v0.ui.CanvasDraw draw();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Choice extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Choice(java.lang.String, net.minecraft.network.chat.Component, java.util.List<net.minecraft.network.chat.Component>, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public net.minecraft.network.chat.Component label();
+  public java.util.List<net.minecraft.network.chat.Component> options();
+  public int selected();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Field extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Field(java.lang.String, com.drtheory.companion.api.v0.ui.UiNode$FieldState);
+  public com.drtheory.companion.api.v0.ui.UiNode$Field(java.lang.String, com.drtheory.companion.api.v0.ui.UiNode$FieldState, net.minecraft.network.chat.Component);
+  public com.drtheory.companion.api.v0.ui.UiNode$Field withHint(net.minecraft.network.chat.Component);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.ui.UiNode$FieldState state();
+  public net.minecraft.network.chat.Component hint();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiNode$FieldState {
+  public abstract java.lang.String text();
+  public abstract void set(java.lang.String);
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Grid extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Grid(int, java.util.List<com.drtheory.companion.api.v0.ui.UiNode>, boolean);
+  public com.drtheory.companion.api.v0.ui.UiNode$Grid(int, java.util.List<com.drtheory.companion.api.v0.ui.UiNode>);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Grid packed(int, java.util.List<com.drtheory.companion.api.v0.ui.UiNode>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int columns();
+  public java.util.List<com.drtheory.companion.api.v0.ui.UiNode> children();
+  public boolean packed();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Icon extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Icon(com.drtheory.companion.core.id.Id, boolean, int);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Icon item(com.drtheory.companion.core.id.Id);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Icon texture(com.drtheory.companion.core.id.Id, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.core.id.Id id();
+  public boolean item();
+  public int size();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Line extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Line(java.util.function.Supplier<net.minecraft.network.chat.Component>, java.util.function.Supplier<net.minecraft.network.chat.Component>, com.drtheory.companion.api.v0.ColourToken, com.drtheory.companion.api.v0.ColourToken);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Line of(java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.function.Supplier<net.minecraft.network.chat.Component> left();
+  public java.util.function.Supplier<net.minecraft.network.chat.Component> right();
+  public com.drtheory.companion.api.v0.ColourToken leftToken();
+  public com.drtheory.companion.api.v0.ColourToken rightToken();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$ListView extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$ListView(java.lang.String, java.util.List<com.drtheory.companion.api.v0.ui.UiNode$ListView$Row>, int, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public java.util.List<com.drtheory.companion.api.v0.ui.UiNode$ListView$Row> rows();
+  public int selected();
+  public int rowHeight();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$ListView$Row extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiNode$ListView$Row(java.lang.String, com.drtheory.companion.api.v0.ui.UiNode);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.ui.UiNode content();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Panel extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Panel(net.minecraft.network.chat.Component, java.util.List<com.drtheory.companion.api.v0.ui.UiNode>, boolean);
+  public com.drtheory.companion.api.v0.ui.UiNode$Panel(net.minecraft.network.chat.Component, java.util.List<com.drtheory.companion.api.v0.ui.UiNode>);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Panel bare(java.util.List<com.drtheory.companion.api.v0.ui.UiNode>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component title();
+  public java.util.List<com.drtheory.companion.api.v0.ui.UiNode> children();
+  public boolean bare();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$ScreenRoot extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$ScreenRoot(com.drtheory.companion.api.v0.ui.UiScreenModel);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.ui.UiScreenModel screen();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Scroll extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Scroll(java.lang.String, com.drtheory.companion.api.v0.ui.UiNode);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public com.drtheory.companion.api.v0.ui.UiNode child();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Spacer extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Spacer(int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int height();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Split extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Split(com.drtheory.companion.api.v0.ui.UiNode, int, com.drtheory.companion.api.v0.ui.UiNode);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.ui.UiNode left();
+  public int leftWidth();
+  public com.drtheory.companion.api.v0.ui.UiNode right();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Stack extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Stack(com.drtheory.companion.api.v0.ui.UiNode, com.drtheory.companion.api.v0.ui.UiNode);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.drtheory.companion.api.v0.ui.UiNode header();
+  public com.drtheory.companion.api.v0.ui.UiNode body();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiNode$Title extends java.lang.Record implements com.drtheory.companion.api.v0.ui.UiNode {
+  public com.drtheory.companion.api.v0.ui.UiNode$Title(net.minecraft.network.chat.Component);
+  public static com.drtheory.companion.api.v0.ui.UiNode$Title of(java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component text();
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiRegistry {
+  public abstract java.util.List<com.drtheory.companion.api.v0.ui.UiContribution> contributions(com.drtheory.companion.core.id.Id);
+  public abstract java.util.List<com.drtheory.companion.api.v0.ui.UiContribution> sidePanels(net.minecraft.client.gui.screens.Screen);
+  public abstract boolean isVisible(com.drtheory.companion.api.v0.ui.UiContribution);
+  public abstract boolean takeDirty(com.drtheory.companion.core.id.Id);
+  public abstract boolean isReplaced(com.drtheory.companion.core.id.Id);
+  public abstract void layoutChanged(com.drtheory.companion.core.id.Id);
+  public abstract void scaleChanged(com.drtheory.companion.core.id.Id);
+}
+
+public interface com.drtheory.companion.api.v0.ui.UiScreen {
+  public abstract void tick();
+  public abstract void draw(com.drtheory.companion.api.v0.ui.UiFrame);
+  public abstract net.minecraft.network.chat.Component title();
+  public abstract java.lang.String menuTab();
+  public abstract boolean click(double, double, int);
+  public abstract boolean drag(double, double, int, double, double);
+  public abstract boolean release(double, double, int);
+  public abstract boolean scroll(double, double, double);
+  public abstract boolean key(int, int);
+  public abstract boolean typed(int);
+  public abstract boolean closeRequested();
+  public abstract void close();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiScreenModel extends java.lang.Record {
+  public static final java.lang.String CLOSE;
+  public com.drtheory.companion.api.v0.ui.UiScreenModel(net.minecraft.network.chat.Component, java.util.List<com.drtheory.companion.api.v0.ui.UiScreenModel$Tab>, java.lang.String, java.lang.String, com.drtheory.companion.api.v0.ui.UiNode, java.util.List<com.drtheory.companion.api.v0.ui.UiNode$Button>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component title();
+  public java.util.List<com.drtheory.companion.api.v0.ui.UiScreenModel$Tab> tabs();
+  public java.lang.String selectedTab();
+  public java.lang.String menuTab();
+  public com.drtheory.companion.api.v0.ui.UiNode body();
+  public java.util.List<com.drtheory.companion.api.v0.ui.UiNode$Button> footer();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiScreenModel$Tab extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiScreenModel$Tab(java.lang.String, net.minecraft.network.chat.Component);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String key();
+  public net.minecraft.network.chat.Component label();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiSlot extends java.lang.Record {
+  public com.drtheory.companion.api.v0.ui.UiSlot(int, com.drtheory.companion.core.id.Id, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int index();
+  public com.drtheory.companion.core.id.Id item();
+  public int count();
+}
+
+public final class com.drtheory.companion.api.v0.ui.UiSurface {
+  public static final com.drtheory.companion.core.id.Id OVERLAY;
+  public static final com.drtheory.companion.core.id.Id SCREEN_SIDE;
+  public static final com.drtheory.companion.core.id.Id SLOT;
+  public static final com.drtheory.companion.core.id.Id WORLD;
+  public static final com.drtheory.companion.core.id.Id TOAST;
+  public static final com.drtheory.companion.core.id.Id SCREEN;
+  public static final java.util.List<com.drtheory.companion.core.id.Id> ALL;
+}
+
+public final class com.drtheory.companion.api.v0.ui.VanillaPart {
+  public static final com.drtheory.companion.core.id.Id HOTBAR;
+  public static final com.drtheory.companion.core.id.Id HELD_ITEM_NAME;
+  public static final com.drtheory.companion.core.id.Id ACTION_BAR;
+  public static final com.drtheory.companion.core.id.Id AIR_BAR;
+  public static final com.drtheory.companion.core.id.Id MOUNT_HEALTH;
+  public static final com.drtheory.companion.core.id.Id HEALTH_BAR;
+  public static final com.drtheory.companion.core.id.Id FOOD_BAR;
+  public static final com.drtheory.companion.core.id.Id EXPERIENCE_LEVEL;
+  public static final com.drtheory.companion.core.id.Id ARMOR_BAR;
+  public static final com.drtheory.companion.core.id.Id INFO_BAR;
+  public static final com.drtheory.companion.core.id.Id CHAT_TOP;
+  public static final com.drtheory.companion.core.id.Id BOSS_BARS;
+  public static final com.drtheory.companion.core.id.Id OFFHAND_SLOT;
+  public static final com.drtheory.companion.core.id.Id NAMEPLATES;
+  public static final com.drtheory.companion.core.id.Id CROSSHAIR;
+  public static final com.drtheory.companion.core.id.Id DIALOG_BODY;
+  public static final com.drtheory.companion.core.id.Id INVENTORY_TABS;
+  public static final com.drtheory.companion.core.id.Id SCREEN;
+  public static final java.util.List<com.drtheory.companion.core.id.Id> ALL;
+}
+
+public final class com.drtheory.companion.core.id.Id extends java.lang.Record {
+  public static final java.lang.String OFFICIAL;
+  public com.drtheory.companion.core.id.Id(java.lang.String, java.lang.String);
+  public static com.drtheory.companion.core.id.Id parse(java.lang.String);
+  public static boolean isValid(java.lang.String);
+  public static com.drtheory.companion.core.id.Id of(java.lang.String, java.lang.String...);
+  public java.lang.String module();
+  public boolean official();
+  public static void requireUnique(java.util.Collection<com.drtheory.companion.core.id.Id>);
+  public java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String namespace();
+  public java.lang.String path();
+}

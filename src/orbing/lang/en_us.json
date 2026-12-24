@@ -1,0 +1,23 @@
+{
+  "drtcompanion.settings.modules.m.orbing.name": "Orbing",
+  "drtcompanion.settings.modules.m.orbing.desc": "Panel beside the inventory that rerolls an item until your targets roll",
+  "drtcompanion.settings.orbing.title": "Orbing",
+  "drtcompanion.settings.orbing.defaultLimit.desc": "Orbs a run may use (0 = no limit); ◀ / ▶: -/+10 (Shift: 100)",
+  "drtcompanion.settings.orbing.defaultLimit.name": "Default orb limit",
+  "drtcompanion.settings.orbing.divinityMin.desc": "Guild village Enchanter: Orb of Divinity Buff level 0 / 1 / 2 = 0 / 15 / 30 %",
+  "drtcompanion.settings.orbing.divinityMin.name": "Divinity minimum",
+  "drtcompanion.settings.orbing.limit.name": "RUN",
+  "drtcompanion.settings.orbing.minimums.name": "BUFF MINIMUM",
+  "drtcompanion.settings.orbing.reforgeMin.desc": "Guild village Enchanter: Orb of Reforging Buff level 0 / 1 / 2 = 0 / 15 / 30 %",
+  "drtcompanion.settings.orbing.reforgeMin.name": "Reforge minimum",
+  "drtcompanion.orbingScreen.cleanUp": "Clean up",
+  "drtcompanion.orbingScreen.confirm": "§cConfirm?",
+  "drtcompanion.orbingScreen.delete": "Delete",
+  "drtcompanion.orbingScreen.markAnItemIn": "§7Mark an item in your inventory's Orbing panel to start.",
+  "drtcompanion.orbingScreen.runs": " runs",
+  "drtcompanion.orbingScreen.archivedWipeUpTo": "§7Archived wipe, up to ",
+  "drtcompanion.orbingScreen.runsClickTheRow": " runs. Click the row to unfold.",
+  "drtcompanion.orbingScreen.name": "Name:",
+  "drtcompanion.tab.orbing": "Orbing",
+  "drtcompanion.tab.orbing.short": "Orb"
+}

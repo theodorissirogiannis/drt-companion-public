@@ -33,6 +33,16 @@ final class CustomSoundPlayer {
         long millis() {
             return data.length * 1000L / ((long) channels * 2 * rate);
         }
+
+        /** Up to the last sample louder than about 1 % of full scale: the clip without its trailing silence. */
+        long audibleMillis() {
+            int frame = channels * 2;
+            for (int i = data.length - 2; i >= 0; i -= 2) {
+                int v = (short) ((data[i] & 0xFF) | (data[i + 1] << 8));
+                if (Math.abs(v) >= 328) return (i / frame + 1) * 1000L / rate;
+            }
+            return 0;
+        }
     }
 
     private record Key(Path file, long modified, long size) {}
@@ -62,8 +72,14 @@ final class CustomSoundPlayer {
     }
 
     private static Pcm decodeOgg(Path file) throws IOException, UnsupportedAudioFileException {
-        try (InputStream in = Files.newInputStream(file);
-                JOrbisAudioStream ogg = new JOrbisAudioStream(in)) {
+        try (InputStream in = Files.newInputStream(file)) {
+            return decodeOgg(in);
+        }
+    }
+
+    /** Decodes an Ogg Vorbis stream (16-bit, mono or stereo); the caller closes {@code in}. */
+    static Pcm decodeOgg(InputStream in) throws IOException, UnsupportedAudioFileException {
+        try (JOrbisAudioStream ogg = new JOrbisAudioStream(in)) {
             AudioFormat f = ogg.getFormat();
             if (f.getSampleSizeInBits() != 16 || f.isBigEndian() || f.getChannels() < 1 || f.getChannels() > 2)
                 throw new UnsupportedAudioFileException("unsupported Vorbis layout " + f);

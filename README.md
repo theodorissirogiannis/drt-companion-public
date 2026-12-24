@@ -120,6 +120,12 @@ You need JDK 25.
 The jar is in `build/libs/`. `./gradlew runClient` starts a development client and `./gradlew spotlessApply` formats the
 code. Pull requests are not accepted: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Verify a download
+
+From 3.1.5 on the jar is reproducible: building the release's tag with JDK 25 (Temurin) gives the same jar as the release.
+Build it as above and compare `sha256sum build/libs/drt-companion-<version>.jar` with the SHA-256 in the release notes (or
+unzip both jars and `diff -r` them).
+
 ## Bugs and ideas
 
 Open an [issue](https://github.com/theodorissirogiannis/drt-companion-public/issues). The forms say what to include.

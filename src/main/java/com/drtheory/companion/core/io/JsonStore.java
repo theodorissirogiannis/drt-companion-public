@@ -84,7 +84,7 @@ public final class JsonStore<T> {
     }
 
     /**
-     * The file's version and the steps from older ones (P-13): a load brings the text to the current version in memory before
+     * The file's version and the steps from older ones: a load brings the text to the current version in memory before
      * {@code parse} sees it, and keeps the old file once as {@code <name>.v<N>.bak} when the next save will change it. Writing the
      * {@code version} is the job of {@code capture} ({@link Schema#header}).
      */

@@ -1,0 +1,24 @@
+{
+  "id": "dracula",
+  "name": "Dracula",
+  "dark": true,
+  "roles": {
+    "bg": "#E0282A36",
+    "bg_popup": "#F021222C",
+    "pane": "#C0343746",
+    "field": "#FF1E1F29",
+    "row": "#FF44475A",
+    "edge": "#FF6272A4",
+    "text": "#FFF8F8F2",
+    "text_dim": "#FFC5C8D8",
+    "text_faint": "#FF8B95BF",
+    "accent": "#FFBD93F9",
+    "accent_text": "#FF282A36",
+    "on": "#FF50FA7B",
+    "off": "#FF44475A",
+    "success": "#FF50FA7B",
+    "warning": "#FFF1FA8C",
+    "danger": "#FFFF5555"
+  },
+  "tokens": {}
+}

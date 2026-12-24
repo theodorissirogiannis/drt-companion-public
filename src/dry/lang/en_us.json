@@ -1,0 +1,21 @@
+{
+  "drtcompanion.dryScreen.cleanUp": "Clean up",
+  "drtcompanion.dryScreen.resetTheRowsWhose": "Reset the rows whose last drop is old, or everything",
+  "drtcompanion.dryScreen.resetGroup": "Reset group",
+  "drtcompanion.dryScreen.startsTheSelectedGroup": "Starts the selected group's counts again from now",
+  "drtcompanion.dryScreen.resetAll": "Reset all",
+  "drtcompanion.dryScreen.close": "Close",
+  "drtcompanion.dryScreen.confirm": "§cConfirm?",
+  "drtcompanion.dryScreen.joinAServerThe": "§7Join a server: the counters are your character's.",
+  "drtcompanion.dryScreen.readingYourHistory": "§7Reading your history…",
+  "drtcompanion.dryScreen.lastDrop": "Last drop",
+  "drtcompanion.dryScreen.drops": "Drops",
+  "drtcompanion.dryScreen.dry": "Dry",
+  "drtcompanion.tab.dry": "Dry",
+  "drtcompanion.settings.dry.dryTracker.name": "Dry tracker",
+  "drtcompanion.settings.dry.dryTracker.desc": "The Dry tab (beside Combat): kills since your last gear drop per tier, tier and rarity, named elite, and mythic rolls of completed dungeons; off counts nothing and hides the tab",
+  "drtcompanion.settings.dry.dryGroup.name": "DRY TRACKER",
+  "drtcompanion.settings.modules.m.dry.name": "Dry tracker",
+  "drtcompanion.settings.modules.m.dry.desc": "Kills since your last gear drop (requires Capture)",
+  "drtcompanion.settings.dry.title": "Dry"
+}

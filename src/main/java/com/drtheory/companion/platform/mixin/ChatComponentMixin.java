@@ -43,24 +43,26 @@ public abstract class ChatComponentMixin {
             ChatComponent.DisplayMode mode,
             boolean b,
             CallbackInfo ci) {
-        Minecraft mc = Minecraft.getInstance();
-        ChatBox.Box box = ChatBox.of(
-                g.guiHeight(),
-                mc.options.chatScale().get(),
-                ChatComponent.getWidth(mc.options.chatWidth().get()),
-                ((ChatComponent) (Object) this).getLinesPerPage(),
-                mc.options.chatLineSpacing().get());
-        GameHooks.chatFrame().push(g, box.x(), box.y(), box.w(), box.h());
+        GameHooks.pushChat(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            ChatBox.Box box = ChatBox.of(
+                    g.guiHeight(),
+                    mc.options.chatScale().get(),
+                    ChatComponent.getWidth(mc.options.chatWidth().get()),
+                    ((ChatComponent) (Object) this).getLinesPerPage(),
+                    mc.options.chatLineSpacing().get());
+            GameHooks.chatFrame().push(g, box.x(), box.y(), box.w(), box.h());
+        });
     }
 
     @ModifyVariable(method = RENDER, at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private int drt$mouseX(int mx) {
-        return GameHooks.chatFrame().mouseX(mx);
+        return GameHooks.chatMouseX(mx);
     }
 
     @ModifyVariable(method = RENDER, at = @At("HEAD"), ordinal = 2, argsOnly = true)
     private int drt$mouseY(int my) {
-        return GameHooks.chatFrame().mouseY(my);
+        return GameHooks.chatMouseY(my);
     }
 
     @Inject(method = RENDER, at = @At("RETURN"))
@@ -73,22 +75,22 @@ public abstract class ChatComponentMixin {
             ChatComponent.DisplayMode mode,
             boolean b,
             CallbackInfo ci) {
-        GameHooks.chatFrame().pop(g);
+        GameHooks.popChat(g);
     }
 
     /** Every line the chat takes (system, player, client) gets the time prefix in front; see {@link ChatStamps}. */
     @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true)
     private Component drt$stamp(Component message) {
-        return ChatStamps.stamp(message);
+        return GameHooks.call("chatStamp", () -> ChatStamps.stamp(message), () -> message);
     }
 
     @ModifyConstant(method = "addMessageToQueue", constant = @Constant(intValue = ChatLimits.VANILLA))
     private int drt$messageLimit(int vanilla) {
-        return ChatLimits.chat(Settings.MODULE_CHATS.get());
+        return GameHooks.call("chatLimit", () -> ChatLimits.chat(Settings.MODULE_CHATS.get()), () -> vanilla);
     }
 
     @ModifyConstant(method = "addMessageToDisplayQueue", constant = @Constant(intValue = ChatLimits.VANILLA))
     private int drt$displayLimit(int vanilla) {
-        return ChatLimits.chat(Settings.MODULE_CHATS.get());
+        return GameHooks.call("chatLimit", () -> ChatLimits.chat(Settings.MODULE_CHATS.get()), () -> vanilla);
     }
 }

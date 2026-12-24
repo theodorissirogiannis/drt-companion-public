@@ -1,0 +1,13 @@
+{
+  "drtcompanion.wiki.ranges.rounding": "Values may be off by 1 point due to rounding.",
+  "drtcompanion.wikiScreen.close": "Close",
+  "drtcompanion.wikiScreen.drtCompanionWiki2": "§lDRT COMPANION  §r§7·  Wiki",
+  "drtcompanion.wikiScreen.marked": "§a✔ Marked",
+  "drtcompanion.wikiScreen.mark": "◆ Mark",
+  "drtcompanion.wikiScreen.theGuildDataIs": "§7The guild data is missing from this jar.",
+  "drtcompanion.wikiScreen.tier": "§lTIER ",
+  "drtcompanion.wikiScreen.layout": " LAYOUT",
+  "drtcompanion.wikiScreen.newBuild": "new build",
+  "drtcompanion.settings.modules.m.wiki.name": "Wiki",
+  "drtcompanion.settings.modules.m.wiki.desc": "Regions, tablets and named elites and their waypoints"
+}

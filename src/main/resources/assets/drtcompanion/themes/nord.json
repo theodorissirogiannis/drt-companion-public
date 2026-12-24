@@ -1,0 +1,24 @@
+{
+  "id": "nord",
+  "name": "Nord",
+  "dark": true,
+  "roles": {
+    "bg": "#E02E3440",
+    "bg_popup": "#F0272C36",
+    "pane": "#C03B4252",
+    "field": "#FF242933",
+    "row": "#FF3B4252",
+    "edge": "#FF4C566A",
+    "text": "#FFECEFF4",
+    "text_dim": "#FFD8DEE9",
+    "text_faint": "#FF8D9AB3",
+    "accent": "#FF88C0D0",
+    "accent_text": "#FF2E3440",
+    "on": "#FFA3BE8C",
+    "off": "#FF434C5E",
+    "success": "#FFA3BE8C",
+    "warning": "#FFEBCB8B",
+    "danger": "#FFBF616A"
+  },
+  "tokens": {}
+}

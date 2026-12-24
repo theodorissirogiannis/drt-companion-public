@@ -3,6 +3,8 @@ package com.drtheory.companion.platform.session;
 import com.drtheory.companion.core.config.ModInfo;
 import com.drtheory.companion.core.config.Rebrand;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.io.DataDirs;
+import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Failures;
 import com.drtheory.companion.core.io.FolderVersions;
 import com.drtheory.companion.core.io.Json;
@@ -75,7 +77,7 @@ public final class Session {
 
     private static Host host = NO_HOST;
 
-    private static boolean capturing = Settings.CAPTURE_ON_START.get();
+    private static boolean capturing = true;
     private static boolean hudEnabled = Settings.HUD_ENABLED.get();
 
     /** Random id per world join, so rows from one play session group together downstream. */
@@ -83,7 +85,6 @@ public final class Session {
 
     private static long seq = 0;
 
-    private static File baseDir;
     private static RoutedWriter itemsWriter =
             RoutedWriter.discarding(); // acquired / reacquired / modified / stack_gain / removed
     private static RoutedWriter snapshotsWriter =
@@ -99,9 +100,9 @@ public final class Session {
             RoutedWriter.discarding(); // one row per gear drop with decoded stats (run history ITEMS)
     private static File keyCensusFile; // nbt_keys.json, rewritten on autosave
 
-    /** Whether capture is on (rows are written). */
+    /** Whether capture is on (rows are written): the run module is switched on and the disk has not stopped it. */
     public static boolean capturing() {
-        return capturing;
+        return capturing && Settings.MODULE_RUN.get();
     }
 
     public static void setCapturing(boolean on) {
@@ -119,11 +120,11 @@ public final class Session {
 
     /** The data folder (null before {@link #init} / {@link #openWriters}). */
     public static File baseDir() {
-        return baseDir;
+        return DataDirs.root();
     }
 
     public static void setBaseDir(File dir) {
-        baseDir = dir;
+        DataDirs.setRoot(dir);
     }
 
     public static RoutedWriter itemsWriter() {
@@ -190,18 +191,31 @@ public final class Session {
         return UNWRAPPED_FILES;
     }
 
+    /** Records the versions of the unwrapped files in the migrations.json of the folder of the module that owns each. */
+    private static void stampUnwrapped(File root) {
+        Map<String, Map<String, Integer>> byOwner = new java.util.TreeMap<>();
+        UNWRAPPED_FILES.forEach(
+                (name, v) -> byOwner.computeIfAbsent(DataLayout.ownerOf(name), o -> new java.util.TreeMap<>())
+                        .put(name, v));
+        byOwner.forEach((owner, files) -> {
+            File folder = DataLayout.dir(root, owner);
+            FolderVersions.freezeNewer(folder, files);
+            FolderVersions.stamp(folder, files);
+        });
+    }
+
     public static void init() {
-        capturing = Settings.CAPTURE_ON_START.get();
+        capturing = true;
         hudEnabled = Settings.HUD_ENABLED.get();
         // drt-companion; an old drt-telemetry / dr-telemetry folder is carried over once (or kept in use if it can't be
         // moved).
-        baseDir = Rebrand.dataDir(Minecraft.getInstance().gameDirectory);
-        FolderVersions.freezeNewer(baseDir, UNWRAPPED_FILES);
-        FolderVersions.stamp(baseDir, UNWRAPPED_FILES);
-        finishInterruptedWipeMove(baseDir);
-        openWriters(baseDir);
-        sessionWriter = new JsonlWriter(new File(baseDir, "session.jsonl"));
-        keyCensusFile = new File(baseDir, "nbt_keys.json");
+        File root = Rebrand.dataDir(Minecraft.getInstance().gameDirectory);
+        DataDirs.setRoot(root);
+        stampUnwrapped(root);
+        finishInterruptedWipeMove(root);
+        openWriters(root);
+        sessionWriter = new JsonlWriter(new File(DataDirs.core(), "session.jsonl"));
+        keyCensusFile = new File(DataDirs.core(), "nbt_keys.json");
     }
 
     /** An archive or restore that stopped (a crash, the game closed) is finished or rolled back before anything reads the logs. */
@@ -212,7 +226,7 @@ public final class Session {
 
     /** Sets the data folder and creates every per-run writer under it (no Minecraft instance needed; the replay tests call it too). */
     public static void openWriters(File dir) {
-        baseDir = dir;
+        DataDirs.setRoot(dir);
         itemsWriter = routed(
                 "items.jsonl"); // not by reference: its items are mostly unique (dupe ids), measured 0 to 20 % saved
         // and a larger gzip
@@ -227,8 +241,9 @@ public final class Session {
     /** Per-run logs: runs/<runId>/ while a run is active, else outside-runs/<yyyy-MM-dd>/ (see RoutedWriter). */
     public static File dataDir() {
         String run = host.runId();
-        if (run != null) return new File(baseDir, "runs/" + run);
-        return new File(baseDir, "outside-runs/" + Stamp.day(System.currentTimeMillis()));
+        File runDir = DataDirs.of(DataLayout.CAPTURE);
+        if (run != null) return new File(runDir, "runs/" + run);
+        return new File(runDir, "outside-runs/" + Stamp.day(System.currentTimeMillis()));
     }
 
     /** All per-run writers (so a folder can be released before deletion). */

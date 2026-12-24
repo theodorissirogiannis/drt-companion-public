@@ -1,5 +1,7 @@
 package com.drtheory.companion.ui;
 
+import com.drtheory.companion.api.v0.ui.Painter;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,14 +19,16 @@ import net.minecraft.network.chat.Component;
  */
 public class TextField {
 
-    private static final int KEY_ESCAPE = 256;
+    private static final int KEY_ESCAPE = InputConstants.KEY_ESCAPE;
 
     protected final EditBox box;
     protected boolean editable = true;
+    private String hint = "";
 
     public TextField(Font font, int maxLength, String hint, Consumer<String> onChange) {
         this(font, maxLength, hint);
         box.setHint(Component.literal(hint));
+        this.hint = hint;
         box.setResponder(onChange);
     }
 
@@ -112,8 +116,18 @@ public class TextField {
         if (!box.visible) return;
         int x = box.getX(), y = box.getY(), w = box.getWidth(), h = box.getHeight();
         boolean hov = editable && mx >= x && mx < x + w && my >= y && my < y + h;
-        g.fill(x, y, x + w, y + h, box.isFocused() ? Theme.ACCENT : hov ? Theme.MUTED : Theme.OFF);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, editable ? Theme.FIELD : 0xFF1A1D24);
+        g.fill(
+                x,
+                y,
+                x + w,
+                y + h,
+                box.isFocused() ? CoreTokens.ACCENT.argb() : hov ? CoreTokens.MUTED.argb() : CoreTokens.OFF.argb());
+        g.fill(
+                x + 1,
+                y + 1,
+                x + w - 1,
+                y + h - 1,
+                editable ? CoreTokens.FIELD.argb() : CoreTokens.FIELD_DISABLED.argb());
         box.setX(x + 3);
         box.setY(y + (h - 8) / 2);
         box.setWidth(w - 6);
@@ -121,5 +135,40 @@ public class TextField {
         box.setX(x);
         box.setY(y);
         box.setWidth(w);
+    }
+
+    /**
+     * As {@link #render(GuiGraphicsExtractor, int, int)} on a {@link Painter}: the frame, the value (the tail that ends at the
+     * caret when it is longer than the box), the selection and a blinking caret. The wrapped box still takes the input.
+     */
+    public void render(Painter p, int mx, int my) {
+        if (!box.visible) return;
+        int x = box.getX(), y = box.getY(), w = box.getWidth(), h = box.getHeight();
+        boolean hov = editable && mx >= x && mx < x + w && my >= y && my < y + h;
+        p.fill(x, y, w, h, box.isFocused() ? CoreTokens.ACCENT : hov ? CoreTokens.MUTED : CoreTokens.OFF);
+        p.fill(x + 1, y + 1, w - 2, h - 2, CoreTokens.FIELD);
+        String value = box.getValue();
+        int ty = y + (h - 8) / 2, avail = w - 6, cursor = Math.min(box.getCursorPosition(), value.length());
+        if (value.isEmpty() && !box.isFocused()) {
+            p.text(Component.literal(hint), x + 3, ty, CoreTokens.FAINT, false);
+            return;
+        }
+        int from = 0;
+        while (from < cursor && p.width(Component.literal(value.substring(from, cursor))) > avail - 1) from++;
+        p.pushClip(x + 1, y + 1, w - 2, h - 2);
+        String shown = value.substring(from);
+        String selected = box.getHighlighted();
+        if (!selected.isEmpty()) {
+            int a = cursor - selected.length();
+            if (a < 0 || !value.startsWith(selected, a)) a = cursor;
+            int lo = Math.max(a, from), hi = Math.min(a + selected.length(), value.length());
+            int sx = x + 3 + p.width(Component.literal(value.substring(from, lo)));
+            int sw = p.width(Component.literal(value.substring(lo, hi)));
+            p.fill(sx, ty - 1, sw, 10, CoreTokens.SEL);
+        }
+        p.text(Component.literal(shown), x + 3, ty, editable ? CoreTokens.TEXT : CoreTokens.MUTED, false);
+        if (box.isFocused() && editable && (System.currentTimeMillis() / 500) % 2 == 0)
+            p.fill(x + 3 + p.width(Component.literal(value.substring(from, cursor))), ty - 1, 1, 10, CoreTokens.TEXT);
+        p.popClip();
     }
 }

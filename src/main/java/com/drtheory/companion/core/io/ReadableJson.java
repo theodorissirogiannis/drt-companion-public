@@ -29,12 +29,17 @@ public final class ReadableJson {
 
     /** Runs once per data folder; returns how many files were rewritten. */
     public static int run(File dataDir) {
-        if (FolderVersions.step(dataDir, STEP) >= 1) return 0;
-        int n = layOut(dataDir);
+        File core = DataLayout.coreDir(dataDir);
+        if (FolderVersions.step(core, STEP) >= 1) return 0;
+        int n = 0;
+        for (String owner : DataLayout.owners()) {
+            n += layOut(DataLayout.dir(dataDir, owner));
+            n += layOut(DataLayout.stateDir(dataDir, owner));
+        }
         File[] worlds = new File(dataDir, "map/observations").listFiles(File::isDirectory);
         if (worlds != null) for (File w : worlds) n += layOut(w);
-        FolderVersions.stampSteps(dataDir, Map.of(STEP, 1));
-        if (n > 0) LOG.info("{} data files are now laid out readable", n);
+        FolderVersions.stampSteps(core, Map.of(STEP, 1));
+        if (n > 0) LOG.info(LogTag.CORE + "{} data files are now laid out readable", n);
         return n;
     }
 

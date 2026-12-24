@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.wipe;
 
+import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.JsonStore;
 import com.drtheory.companion.core.io.Schema;
 import com.google.gson.JsonArray;
@@ -38,7 +39,7 @@ public final class Wipes {
     private Wipes() {}
 
     private static File file(File dir) {
-        return new File(dir, FILE);
+        return DataLayout.live(dir, FILE);
     }
 
     private static List<Wipe> parse(String text) {

@@ -1,0 +1,24 @@
+{
+  "id": "emerald",
+  "name": "Emerald",
+  "dark": true,
+  "roles": {
+    "bg": "#E0070D0A",
+    "bg_popup": "#F0040806",
+    "pane": "#C00E1A14",
+    "field": "#FF040806",
+    "row": "#FF163026",
+    "edge": "#FF2D5E48",
+    "text": "#FFE6F6EE",
+    "text_dim": "#FFA8D1BC",
+    "text_faint": "#FF6A967F",
+    "accent": "#FF1FE07F",
+    "accent_text": "#FF04120B",
+    "on": "#FF1FE07F",
+    "off": "#FF24382F",
+    "success": "#FF4ADE80",
+    "warning": "#FFF5B83D",
+    "danger": "#FFFF5A5A"
+  },
+  "tokens": {}
+}

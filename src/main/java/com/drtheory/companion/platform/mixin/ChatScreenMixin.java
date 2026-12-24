@@ -39,21 +39,26 @@ public abstract class ChatScreenMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void drt$placeInput(GuiGraphicsExtractor g, int mx, int my, float pt, CallbackInfo ci) {
-        if (input == null) return;
-        Component tag = LegacyText.of(GameHooks.chatInputTag(input.getValue()));
-        int shift = tag.getString().isEmpty() ? 0 : Minecraft.getInstance().font.width(tag) + TAG_GAP;
-        if (shift == drt$shift) return;
-        input.setX(input.getX() - drt$shift + shift);
-        input.setWidth(input.getWidth() + drt$shift - shift);
-        drt$shift = shift;
+        GameHooks.run("chatInput", () -> {
+            if (input == null) return;
+            Component tag = LegacyText.of(GameHooks.chatInputTag(input.getValue()));
+            int shift =
+                    tag.getString().isEmpty() ? 0 : Minecraft.getInstance().font.width(tag) + TAG_GAP;
+            if (shift == drt$shift) return;
+            input.setX(input.getX() - drt$shift + shift);
+            input.setWidth(input.getWidth() + drt$shift - shift);
+            drt$shift = shift;
+        });
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void drt$feedTooltip(GuiGraphicsExtractor g, int mx, int my, float pt, CallbackInfo ci) {
         GameHooks.chatTooltip(g, Minecraft.getInstance().font, mx, my);
-        if (input == null || drt$shift == 0) return;
-        Component tag = LegacyText.of(GameHooks.chatInputTag(input.getValue()));
-        int y = input.getY() + (input.getHeight() - 8) / 2;
-        g.text(Minecraft.getInstance().font, tag, TAG_X, y, 0xFFFFFFFF, true);
+        GameHooks.run("chatInput", () -> {
+            if (input == null || drt$shift == 0) return;
+            Component tag = LegacyText.of(GameHooks.chatInputTag(input.getValue()));
+            int y = input.getY() + (input.getHeight() - 8) / 2;
+            g.text(Minecraft.getInstance().font, tag, TAG_X, y, 0xFFFFFFFF, true);
+        });
     }
 }

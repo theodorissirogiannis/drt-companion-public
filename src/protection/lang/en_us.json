@@ -1,0 +1,10 @@
+{
+  "drtcompanion.settings.modules.m.protection.name": "Protection",
+  "drtcompanion.settings.modules.m.protection.desc": "Mark items as protected so orbs and scrolls are refused on them",
+  "drtcompanion.settings.protection.title": "Protection",
+  "drtcompanion.settings.protection.itemLock.desc": "While on, no orb, affix or enchant scroll goes onto any item, the smiths and the Enchanter refuse Augment, Imprint and Remove Imprint, and the scrap and trinket merchants and the Destroy Item confirm are refused, until you turn it off. Repair scraps and protection scrolls still work. Also a switch in the Protection panel",
+  "drtcompanion.settings.protection.itemLock.name": "Item lock",
+  "drtcompanion.welcome.heading.protection": "PROTECTION",
+  "drtcompanion.welcome.protection.1": "§7• §fMark item§7, then click it: the item gets a red outline and DRT refuses orbs, affixes, enchant and protection scrolls on it, augmenting or imprinting it at the smiths and the Enchanter, and auto-orbing or auto-augment. Dropping and selling are not blocked. §fUnprotect §7or the cross in the list undoes it.",
+  "module.protection": "Protection"
+}

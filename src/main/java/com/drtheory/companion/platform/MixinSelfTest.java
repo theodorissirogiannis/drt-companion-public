@@ -12,21 +12,30 @@ public final class MixinSelfTest {
 
     /** Binary names of every class a listed mixin, accessor or invoker targets. */
     public static final List<String> TARGETS = List.of(
+            "net.minecraft.SystemReport",
             "net.minecraft.client.Minecraft",
+            "net.minecraft.client.gui.Font",
             "net.minecraft.client.gui.GuiGraphicsExtractor",
             "net.minecraft.client.gui.Hud",
+            "net.minecraft.client.gui.components.AbstractButton",
+            "net.minecraft.client.gui.components.AbstractStringWidget",
             "net.minecraft.client.gui.components.BossHealthOverlay",
             "net.minecraft.client.gui.components.ChatComponent",
             "net.minecraft.client.gui.components.PlayerTabOverlay",
             "net.minecraft.client.gui.screens.ChatScreen",
             "net.minecraft.client.gui.screens.Screen",
+            "net.minecraft.client.gui.screens.dialog.DialogScreen",
             "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
+            "net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen",
+            "net.minecraft.client.gui.screens.inventory.InventoryScreen",
+            "net.minecraft.client.gui.screens.recipebook.RecipeBookComponent",
             "net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl",
             "net.minecraft.client.multiplayer.ClientLevel",
             "net.minecraft.client.multiplayer.ClientPacketListener",
             "net.minecraft.client.multiplayer.MultiPlayerGameMode",
             "net.minecraft.world.entity.Display$ItemDisplay",
-            "net.minecraft.world.entity.Display$TextDisplay");
+            "net.minecraft.world.entity.Display$TextDisplay",
+            "net.minecraft.world.inventory.Slot");
 
     private MixinSelfTest() {}
 

@@ -1,6 +1,7 @@
 package com.drtheory.companion.core.wipe;
 
 import com.drtheory.companion.core.io.AtomicFiles;
+import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Gsons;
 import com.drtheory.companion.core.io.Jsonl;
 import com.drtheory.companion.core.io.Schema;
@@ -89,12 +90,23 @@ public final class WipeMove {
         this(dir, zone, p -> {}, f -> {});
     }
 
-    public static File archiveDir(File dir, String wipeId) {
-        return new File(new File(dir, ARCHIVE), wipeId);
+    /** Every module folder's {@code archive/<wipe>} folder of the lists a wipe moves. */
+    private List<File> archiveDirs(String wipeId) {
+        List<File> out = new ArrayList<>();
+        for (String o : DataLayout.archiveOwners()) out.add(DataLayout.archiveDir(dir, o, wipeId));
+        return out;
+    }
+
+    private File live(String name) {
+        return DataLayout.live(dir, name);
+    }
+
+    private File arch(String wipeId, String name) {
+        return DataLayout.archived(dir, wipeId, name);
     }
 
     private File journalFile() {
-        return new File(dir, JOURNAL);
+        return DataLayout.live(dir, JOURNAL);
     }
 
     /** True when a move was interrupted and {@link #recover} has something to do. */
@@ -113,9 +125,10 @@ public final class WipeMove {
             Wipe w = Wipes.find(all, wipeId);
             if (w == null) return Outcome.fail("Unknown wipe");
             if (w.isArchived()) return Outcome.fail("\"" + w.name() + "\" is already archived");
-            File target = archiveDir(dir, wipeId);
-            String[] there = target.list();
-            if (there != null && there.length > 0) return Outcome.fail("archive/" + wipeId + " is not empty");
+            for (File t : archiveDirs(wipeId)) {
+                String[] there = t.list();
+                if (there != null && there.length > 0) return Outcome.fail("archive/" + wipeId + " is not empty");
+            }
             long[] range = Wipes.range(all, w, zone);
             try {
                 List<Plan> plans = plan(range[0], range[1]);
@@ -136,8 +149,8 @@ public final class WipeMove {
                 j.add("folders", strings(folders));
                 writeJournal(j);
                 hook.at("archive:journal");
-                for (Plan p : plans) writeParts(target, p);
-                for (Plan p : plans) verifyParts(target, p);
+                for (Plan p : plans) writeParts(wipeId, p);
+                for (Plan p : plans) verifyParts(wipeId, p);
                 setState(j, "copied");
                 hook.at("archive:copied");
                 finishArchive(j);
@@ -154,7 +167,7 @@ public final class WipeMove {
         List<Plan> out = new ArrayList<>();
         for (Kind k : Kind.ALL) {
             List<String> keep = new ArrayList<>(), moved = new ArrayList<>();
-            for (String line : Jsonl.linesStrict(new File(dir, k.file()).toPath())) {
+            for (String line : Jsonl.linesStrict(live(k.file()).toPath())) {
                 long t = k.timeOf(line);
                 (t >= 0 && t >= from && t < to ? moved : keep).add(line);
             }
@@ -163,7 +176,7 @@ public final class WipeMove {
             for (String l : keep) addId(keepIds, k.idOf(l));
             Map<Kind.Side, JsonObject> sides = new LinkedHashMap<>();
             for (Kind.Side s : k.maps()) {
-                JsonObject live = readMap(new File(dir, s.file()));
+                JsonObject live = readMap(live(s.file()));
                 JsonObject part = new JsonObject();
                 for (Map.Entry<String, JsonElement> e : live.entrySet())
                     if (ids.contains(e.getKey()) && !(s.onlyIfUnused() && keepIds.contains(e.getKey())))
@@ -172,8 +185,7 @@ public final class WipeMove {
             }
             List<String> folders = new ArrayList<>();
             if (k.folder() != null)
-                for (String id : ids)
-                    if (safeName(id) && new File(new File(dir, k.folder()), id).isDirectory()) folders.add(id);
+                for (String id : ids) if (safeName(id) && new File(live(k.folder()), id).isDirectory()) folders.add(id);
             folders.sort(null);
             out.add(new Plan(k, moved, sides, folders));
         }
@@ -188,26 +200,27 @@ public final class WipeMove {
         return !id.isEmpty() && !id.equals(".") && !id.equals("..") && id.indexOf('/') < 0 && id.indexOf('\\') < 0;
     }
 
-    private void writeParts(File target, Plan p) throws IOException {
+    private void writeParts(String wipe, Plan p) throws IOException {
         if (!p.moved.isEmpty()) {
-            AtomicFiles.writeLines(new File(target, p.kind.file() + PART), p.moved);
+            AtomicFiles.writeLines(arch(wipe, p.kind.file() + PART), p.moved);
             hook.at("archive:part:" + p.kind.file());
         }
         for (Map.Entry<Kind.Side, JsonObject> e : p.sideMoved.entrySet()) {
             if (e.getValue().size() == 0) continue;
-            AtomicFiles.write(new File(target, e.getKey().file() + PART), text(e.getKey(), e.getValue()));
+            AtomicFiles.write(arch(wipe, e.getKey().file() + PART), text(e.getKey(), e.getValue()));
             hook.at("archive:part:" + e.getKey().file());
         }
     }
 
-    private void verifyParts(File target, Plan p) throws IOException {
+    private void verifyParts(String wipe, Plan p) throws IOException {
         if (!p.moved.isEmpty()) {
-            List<String> back = Jsonl.linesStrict(new File(target, p.kind.file() + PART).toPath());
+            List<String> back =
+                    Jsonl.linesStrict(arch(wipe, p.kind.file() + PART).toPath());
             if (!back.equals(p.moved)) throw new IOException(p.kind.file() + ": the copy does not match");
         }
         for (Map.Entry<Kind.Side, JsonObject> e : p.sideMoved.entrySet()) {
             if (e.getValue().size() == 0) continue;
-            if (!readMap(new File(target, e.getKey().file() + PART)).equals(e.getValue()))
+            if (!readMap(arch(wipe, e.getKey().file() + PART)).equals(e.getValue()))
                 throw new IOException(e.getKey().file() + ": the copy does not match");
         }
     }
@@ -215,28 +228,25 @@ public final class WipeMove {
     /** Steps 4 to 6, from a journal in state {@code copied}; also what recovery does. */
     private void finishArchive(JsonObject j) throws IOException {
         String id = j.get("wipe").getAsString();
-        File target = archiveDir(dir, id);
         if (state(j).equals("copied")) {
             for (Kind k : Kind.ALL) {
-                File part = new File(target, k.file() + PART);
+                File part = arch(id, k.file() + PART);
                 if (part.isFile()) {
-                    removeLines(new File(dir, k.file()), new HashSet<>(Jsonl.linesStrict(part.toPath())));
+                    removeLines(live(k.file()), new HashSet<>(Jsonl.linesStrict(part.toPath())));
                     hook.at("archive:live:" + k.file());
                 }
                 for (Kind.Side s : k.maps()) {
-                    File sp = new File(target, s.file() + PART);
+                    File sp = arch(id, s.file() + PART);
                     if (!sp.isFile()) continue;
-                    JsonObject live = readMap(new File(dir, s.file()));
+                    JsonObject live = readMap(live(s.file()));
                     for (String key : readMap(sp).keySet()) live.remove(key);
-                    AtomicFiles.write(new File(dir, s.file()), text(s, live));
+                    AtomicFiles.write(live(s.file()), text(s, live));
                     hook.at("archive:live:" + s.file());
                 }
                 if (k.folder() != null)
                     for (JsonElement f : j.getAsJsonArray("folders")) {
                         String name = f.getAsString();
-                        moveFolder(
-                                new File(new File(dir, k.folder()), name),
-                                new File(new File(target, k.folder()), name));
+                        moveFolder(new File(live(k.folder()), name), new File(arch(id, k.folder()), name));
                         hook.at("archive:folder:" + name);
                     }
             }
@@ -244,10 +254,10 @@ public final class WipeMove {
             hook.at("archive:removed");
         }
         for (Kind k : Kind.ALL) {
-            rename(target, k.file());
-            for (Kind.Side s : k.maps()) rename(target, s.file());
+            rename(id, k.file());
+            for (Kind.Side s : k.maps()) rename(id, s.file());
         }
-        Files.createDirectories(target.toPath());
+        for (File t : archiveDirs(id)) Files.createDirectories(t.toPath());
         JsonObject c = j.getAsJsonObject("counts");
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> e : c.entrySet())
@@ -264,10 +274,10 @@ public final class WipeMove {
         Files.deleteIfExists(journalFile().toPath());
     }
 
-    private void rename(File target, String name) throws IOException {
-        File part = new File(target, name + PART);
+    private void rename(String wipe, String name) throws IOException {
+        File part = arch(wipe, name + PART);
         if (!part.isFile()) return;
-        AtomicFiles.commit(part.toPath(), new File(target, name).toPath());
+        AtomicFiles.commit(part.toPath(), arch(wipe, name).toPath());
         hook.at("archive:rename:" + name);
     }
 
@@ -291,14 +301,13 @@ public final class WipeMove {
             if (!rec.ok()) return rec;
             Wipe w = Wipes.find(Wipes.read(dir), wipeId);
             if (w == null || !w.isArchived()) return Outcome.fail("That wipe is not archived");
-            File from = archiveDir(dir, wipeId);
             try {
                 for (Kind k : Kind.ALL) {
-                    Jsonl.linesStrict(new File(from, k.file()).toPath());
-                    Jsonl.linesStrict(new File(dir, k.file()).toPath());
+                    Jsonl.linesStrict(arch(wipeId, k.file()).toPath());
+                    Jsonl.linesStrict(live(k.file()).toPath());
                     for (Kind.Side s : k.maps()) {
-                        readMap(new File(from, s.file()));
-                        readMap(new File(dir, s.file()));
+                        readMap(arch(wipeId, s.file()));
+                        readMap(live(s.file()));
                     }
                 }
                 JsonObject j = SCHEMA.header();
@@ -308,7 +317,7 @@ public final class WipeMove {
                 List<String> folders = new ArrayList<>();
                 for (Kind k : Kind.ALL)
                     if (k.folder() != null) {
-                        String[] kids = new File(from, k.folder()).list();
+                        String[] kids = arch(wipeId, k.folder()).list();
                         if (kids != null) for (String s : kids) if (!folders.contains(s)) folders.add(s);
                     }
                 folders.sort(null);
@@ -325,24 +334,23 @@ public final class WipeMove {
 
     private void finishRestore(JsonObject j) throws IOException {
         String id = j.get("wipe").getAsString();
-        File from = archiveDir(dir, id);
         if (state(j).equals("merging")) {
             for (Kind k : Kind.ALL) {
-                List<String> moved = Jsonl.linesStrict(new File(from, k.file()).toPath());
+                List<String> moved = Jsonl.linesStrict(arch(id, k.file()).toPath());
                 if (!moved.isEmpty()) {
-                    mergeLines(new File(dir, k.file()), k, moved);
+                    mergeLines(live(k.file()), k, moved);
                     hook.at("restore:rows:" + k.file());
                 }
                 for (Kind.Side s : k.maps()) {
-                    File sf = new File(from, s.file());
+                    File sf = arch(id, s.file());
                     if (!sf.isFile()) continue;
-                    JsonObject live = readMap(new File(dir, s.file()));
+                    JsonObject live = readMap(live(s.file()));
                     for (Map.Entry<String, JsonElement> e : readMap(sf).entrySet()) {
                         JsonElement have = live.get(e.getKey());
                         if (have == null || (s.maxMerge() && e.getValue().getAsLong() > have.getAsLong()))
                             live.add(e.getKey(), e.getValue());
                     }
-                    AtomicFiles.write(new File(dir, s.file()), text(s, live));
+                    AtomicFiles.write(live(s.file()), text(s, live));
                     hook.at("restore:map:" + s.file());
                 }
             }
@@ -353,19 +361,21 @@ public final class WipeMove {
             if (k.folder() != null)
                 for (JsonElement f : j.getAsJsonArray("folders")) {
                     String name = f.getAsString();
-                    moveFolder(new File(new File(from, k.folder()), name), new File(new File(dir, k.folder()), name));
+                    moveFolder(new File(arch(id, k.folder()), name), new File(live(k.folder()), name));
                     hook.at("restore:folder:" + name);
                 }
         }
         for (Kind k : Kind.ALL) {
-            Files.deleteIfExists(new File(from, k.file()).toPath());
-            for (Kind.Side s : k.maps()) Files.deleteIfExists(new File(from, s.file()).toPath());
+            Files.deleteIfExists(arch(id, k.file()).toPath());
+            for (Kind.Side s : k.maps()) Files.deleteIfExists(arch(id, s.file()).toPath());
         }
         hook.at("restore:emptied");
-        deleteEmptyDirs(from);
-        File parent = from.getParentFile();
-        String[] left = parent.list();
-        if (left != null && left.length == 0) Files.delete(parent.toPath());
+        for (File from : archiveDirs(id)) {
+            deleteEmptyDirs(from);
+            File parent = from.getParentFile();
+            String[] left = parent.list();
+            if (left != null && left.length == 0) Files.delete(parent.toPath());
+        }
         Wipes.setArchived(dir, id, null);
         hook.at("restore:wipes");
         Files.deleteIfExists(journalFile().toPath());
@@ -433,10 +443,11 @@ public final class WipeMove {
     }
 
     private void rollBackArchive(JsonObject j) throws IOException {
-        File target = archiveDir(dir, j.get("wipe").getAsString());
-        File[] kids = target.listFiles();
-        if (kids != null) for (File f : kids) if (f.getName().endsWith(PART)) Files.deleteIfExists(f.toPath());
-        deleteEmptyDirs(target);
+        for (File target : archiveDirs(j.get("wipe").getAsString())) {
+            File[] kids = target.listFiles();
+            if (kids != null) for (File f : kids) if (f.getName().endsWith(PART)) Files.deleteIfExists(f.toPath());
+            deleteEmptyDirs(target);
+        }
         Files.deleteIfExists(journalFile().toPath());
     }
 

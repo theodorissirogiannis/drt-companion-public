@@ -1,34 +1,35 @@
 package com.drtheory.companion.app.menu;
 
-import com.drtheory.companion.core.config.Settings;
-import com.drtheory.companion.feature.augment.GuiAugments;
-import com.drtheory.companion.feature.combat.GuiCombat;
-import com.drtheory.companion.feature.dry.GuiDry;
-import com.drtheory.companion.feature.map.view.GuiMap;
-import com.drtheory.companion.feature.orbing.GuiOrbing;
-import com.drtheory.companion.feature.run.GuiRunBrowser;
-import com.drtheory.companion.feature.shopping.GuiShops;
+import com.drtheory.companion.api.v0.MenuEntry;
+import com.drtheory.companion.app.host.MenuRegistry;
+import com.drtheory.companion.app.host.ModuleStates;
 import com.drtheory.companion.ui.MainTabs;
 import com.drtheory.companion.ui.MenuButtons;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Wires the menu's tab strip and top-right buttons to the screens they open (the tabs belong to different features). */
 public final class MenuShell {
 
     public static void install() {
         MainTabs.opens("welcome", () -> new GuiWelcome(null));
-        MainTabs.opens("runs", GuiRunBrowser::new);
-        MainTabs.opens("augments", GuiAugments::new);
-        MainTabs.opens("orbing", GuiOrbing::new);
-        MainTabs.opens("shops", GuiShops::new);
-        MainTabs.opens("map", GuiMap::new);
-        MainTabs.opens("combat", GuiCombat::new);
-        MainTabs.opens("dry", GuiDry::new);
-        MainTabs.shownWhen("dry", Settings.DRY_TRACKER::get);
         MainTabs.opens("changelog", () -> new GuiChangelog(null));
         MainTabs.opens("patchnotes", () -> new GuiPatchNotes(null));
-        MenuButtons.opens(1, GuiWiki::new);
-        MenuButtons.opens(2, GuiHudEditor::new);
-        MenuButtons.opens(3, GuiHudSettings::new);
+        MainTabs.moduleTabs(MenuShell::moduleTabs);
+        MenuButtons.opens(0, from -> new GuiWelcome(from));
+        MenuButtons.opens(1, GuiHudSettings::new);
+    }
+
+    /** The tabs of the modules that run now (switched on, parent and requirements met) and whose own rule shows them, in order. */
+    static List<MainTabs.ModuleTab> moduleTabs() {
+        List<MainTabs.ModuleTab> out = new ArrayList<>();
+        for (MenuRegistry.OwnedTab t : ModuleStates.menuTabs()) {
+            if (!ModuleStates.isActive(t.owner()) || !t.tab().shown().getAsBoolean()) continue;
+            MenuEntry e = t.tab().entry();
+            out.add(new MainTabs.ModuleTab(
+                    t.tab().id(), e.nameKey(), () -> e.opens().apply(null)));
+        }
+        return out;
     }
 
     /** Drops the Settings tabs built so far, so the next time the screen opens it reads the texts of the language now selected. */

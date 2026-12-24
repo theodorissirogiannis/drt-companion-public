@@ -1,0 +1,10 @@
+{
+  "drtcompanion.map.advanced.paint_tool.name": "Region paint tool",
+  "drtcompanion.map.advanced.paint_tool.desc": "The Paint regions button and P key on the big map",
+  "drtcompanion.map.advanced.map_tools.name": "Map tools on the map screen",
+  "drtcompanion.map.advanced.map_tools.desc": "Export and Rescan 5x5 chunks buttons in the big map's menu row",
+  "drtcompanion.settings.maptools.mapTools.name": "MAINTAINER MAP TOOLS",
+  "drtcompanion.settings.modules.m.maptools.name": "Map tools (maintainer)",
+  "drtcompanion.settings.modules.m.maptools.desc": "Region paint, Dev view, pack export and rescan on the map screen; not part of the shipped jar",
+  "module.maptools": "Map tools"
+}

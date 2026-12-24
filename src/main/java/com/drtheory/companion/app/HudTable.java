@@ -1,33 +1,14 @@
 package com.drtheory.companion.app;
 
-import com.drtheory.companion.app.hud.PanelsHud;
-import com.drtheory.companion.core.config.ModInfo;
-import com.drtheory.companion.core.config.Settings;
-import com.drtheory.companion.feature.death.DeathAnnouncement;
-import com.drtheory.companion.feature.hud.AbilityTimers;
-import com.drtheory.companion.feature.hud.ActionBar;
-import com.drtheory.companion.feature.hud.BossBars;
-import com.drtheory.companion.feature.hud.ChatFeed;
-import com.drtheory.companion.feature.hud.CrossbowHud;
-import com.drtheory.companion.feature.hud.DpsMeter;
-import com.drtheory.companion.feature.hud.DurabilityPop;
-import com.drtheory.companion.feature.hud.EnergyHud;
-import com.drtheory.companion.feature.hud.GearHud;
-import com.drtheory.companion.feature.hud.MiniQuests;
-import com.drtheory.companion.feature.hud.MobHealthHud;
-import com.drtheory.companion.feature.hud.MountHud;
-import com.drtheory.companion.feature.hud.NameplateBars;
-import com.drtheory.companion.feature.hud.PotionHud;
-import com.drtheory.companion.feature.hud.ProcTitle;
-import com.drtheory.companion.feature.hud.ReadyIcons;
-import com.drtheory.companion.feature.hud.TrinketHud;
-import com.drtheory.companion.feature.hud.WeaponHud;
-import com.drtheory.companion.feature.map.Waypoints;
-import com.drtheory.companion.feature.map.view.MiniMap;
-import com.drtheory.companion.feature.map.view.MoveMap;
-import com.drtheory.companion.feature.run.TelemetryHud;
-import com.drtheory.companion.feature.shopping.ShopMarkerHud;
+import com.drtheory.companion.api.v0.HudPhase;
+import com.drtheory.companion.api.v0.ui.VanillaPart;
+import com.drtheory.companion.app.host.HudPhases;
+import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.hud.chat.ChatFeed;
+import com.drtheory.companion.platform.HudSeams;
+import com.drtheory.companion.platform.QolPolicy;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -38,15 +19,15 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
- * Every HUD element the mod registers, in one table and in the order they were registered before it existed: the DRT
- * elements are appended in this order (later draws on top), the vanilla ones are replaced where they stand. The order
- * is its own list, not derived from the features' tick order, and {@code HudTableTest} pins it.
+ * The vanilla HUD elements the mod replaces (each decorated in place) and the wiring of the phases into
+ * Fabric. The DRT elements are contributions to the UI host; the {@link HudPhases} draws them (and the chat), one Fabric
+ * layer per phase, each appended after vanilla's layers in phase order.
+ * {@code HudTableTest} pins both orders.
  */
 public final class HudTable {
 
-    /** How a replaced vanilla element is decorated; {@link #NONE} for an added element. */
+    /** How a replaced vanilla element is decorated. */
     public enum Wrap {
-        NONE,
         /** The DRT action bar instead of the hotbar while it is on. */
         HOTBAR,
         /** Moved up above the DRT frame row while the action bar layout is on. */
@@ -64,26 +45,16 @@ public final class HudTable {
     }
 
     /**
-     * One row of the table.
+     * One replaced vanilla element.
      *
-     * @param id the element's id: ours (added last) or vanilla's (replaced)
-     * @param replaces true for a vanilla element that {@code wrap} decorates
-     * @param gated for added elements: drawn only while the HUD module is on
-     * @param wrapKind how {@code wrap} decorates the vanilla element ({@link Wrap#NONE} for an added one)
-     * @param element the added element
-     * @param wrap for a replaced element: builds the replacement from vanilla's
+     * @param id vanilla's id
+     * @param wrapKind how {@code wrap} decorates the vanilla element
+     * @param wrap builds the replacement from vanilla's
      */
-    public record Row(
-            Identifier id,
-            boolean replaces,
-            boolean gated,
-            Wrap wrapKind,
-            HudElement element,
-            UnaryOperator<HudElement> wrap) {}
+    public record Row(Identifier id, Wrap wrapKind, UnaryOperator<HudElement> wrap) {}
 
-    public static final List<Row> ROWS = List.of(
-            add("hud", true, TelemetryHud::render),
-            add("gear", true, GearHud::render),
+    /** The replaced vanilla elements, in the order they are registered. */
+    public static final List<Row> REPLACED = List.of(
             // Action bar under the crescents replaces the vanilla hotbar (and off-hand slot) while it is switched on.
             replace(VanillaHudElements.HOTBAR, Wrap.HOTBAR, HudTable::hotbar),
             // Bottom layout: vanilla's held-item name, action-bar text, air bubbles and mount hearts move up above the
@@ -96,66 +67,53 @@ public final class HudTable {
             replace(VanillaHudElements.MOUNT_HEALTH, Wrap.MOUNT_HEALTH, HudTable::mountHealth),
             // DR doesn't use vanilla hearts / hunger / XP level (HP, XP, hunger are in the DRT frame). The info bar
             // (XP bar) stays while riding something jumpable: it is the mount's jump bar then.
-            replace(VanillaHudElements.HEALTH_BAR, Wrap.STATUS, v -> status(v, false)),
-            replace(VanillaHudElements.FOOD_BAR, Wrap.STATUS, v -> status(v, false)),
-            replace(VanillaHudElements.EXPERIENCE_LEVEL, Wrap.STATUS, v -> status(v, false)),
-            replace(VanillaHudElements.ARMOR_BAR, Wrap.STATUS, v -> status(v, false)),
-            replace(VanillaHudElements.INFO_BAR, Wrap.INFO_BAR, v -> status(v, true)),
+            replace(VanillaHudElements.HEALTH_BAR, Wrap.STATUS, v -> status(v, VanillaPart.HEALTH_BAR, false)),
+            replace(VanillaHudElements.FOOD_BAR, Wrap.STATUS, v -> status(v, VanillaPart.FOOD_BAR, false)),
+            replace(
+                    VanillaHudElements.EXPERIENCE_LEVEL,
+                    Wrap.STATUS,
+                    v -> status(v, VanillaPart.EXPERIENCE_LEVEL, false)),
+            replace(VanillaHudElements.ARMOR_BAR, Wrap.STATUS, v -> status(v, VanillaPart.ARMOR_BAR, false)),
+            replace(VanillaHudElements.INFO_BAR, Wrap.INFO_BAR, v -> status(v, VanillaPart.INFO_BAR, true)),
             // Vanilla chat is drawn by the last row (chattop), so no mod element covers it.
-            replace(VanillaHudElements.CHAT, Wrap.CHAT_TOP, HudTable::holdChat),
-            // Wiki waypoints draw whether or not the HUD module is on (they were set on purpose).
-            add("waypoints", false, Waypoints::render),
-            add("shopmarkers", false, ShopMarkerHud::render),
-            add("nameplates", true, NameplateBars::render),
-            add("mobhealth", true, MobHealthHud::render),
-            add("bossbars", true, BossBars::render),
-            add("abilities", true, AbilityTimers::render),
-            add("ready", true, ReadyIcons::render),
-            add("weapon", true, WeaponHud::render),
-            add("trinkets", true, TrinketHud::render),
-            add("potions", true, PotionHud::render),
-            add("crossbow", true, CrossbowHud::render),
-            add("panels", true, PanelsHud::render),
-            add("dps", true, DpsMeter::render),
-            add("mount", true, MountHud::render),
-            add("quests", true, MiniQuests::render),
-            add("durability", true, DurabilityPop::render),
-            add("proctitle", true, ProcTitle::render),
-            add("energy", true, EnergyHud::render),
-            add("minimap", false, MiniMap::render), // after the stats panel: it sits under it
-            add("movemap", false, MoveMap::render), // the full map parked while the player moves
-            // The death message: ungated, its own setting switches it (Quality of Life); under the chat, over
-            // everything else.
-            add("deathmessage", false, DeathAnnouncement::render),
-            // Last: vanilla chat and the DRT / EXP / guild chat sections are the topmost HUD layer while they show.
-            add("chattop", false, HudTable::chatTop));
+            replace(VanillaHudElements.CHAT, Wrap.CHAT_TOP, HudTable::holdChat));
 
     /** Vanilla's chat element, kept by {@link #holdChat} for {@link #chatTop}. */
     private static HudElement vanillaChat;
 
+    private static volatile Predicate<Id> replaced = part -> false;
+
     private HudTable() {}
 
-    private static Row add(String path, boolean gated, HudElement element) {
-        return new Row(Identifier.fromNamespaceAndPath(ModInfo.MODID, path), false, gated, Wrap.NONE, element, null);
+    /** Binds the registry the vanilla hooks ask whether a part is replaced (the module host's, once it exists). */
+    static void bindReplaced(Predicate<Id> registry) {
+        replaced = registry;
+    }
+
+    /** Whether a module replaces {@code part} right now. */
+    public static boolean replaced(Id part) {
+        return replaced.test(part);
     }
 
     private static Row replace(Identifier vanilla, Wrap kind, UnaryOperator<HudElement> wrap) {
-        return new Row(vanilla, true, false, kind, null, wrap);
+        return new Row(vanilla, kind, wrap);
     }
 
-    /** Registers every row with Fabric, in table order. */
-    public static void register() {
-        for (Row r : ROWS) {
-            if (r.replaces()) HudElementRegistry.replaceElement(r.id(), r.wrap()::apply);
-            else HudElementRegistry.addLast(r.id(), r.gated() ? gated(r.element()) : r.element());
+    /**
+     * Registers the replacements, then one Fabric layer per phase after vanilla's layers, in phase order; the layer
+     * draws the core's draw of its phase.
+     */
+    public static void register(HudPhases registry) {
+        registry.chat(HudTable::chatTop);
+        for (Row r : REPLACED) {
+            HudElementRegistry.replaceElement(r.id(), HudGuard.replacement("hud:" + r.id().getPath(), r.wrap())::apply);
         }
-    }
-
-    /** A DRT HUD element that draws only while the HUD module is on (Settings → HUD). */
-    private static HudElement gated(HudElement e) {
-        return (g, dt) -> {
-            if (Settings.MODULE_HUD.get()) e.extractRenderState(g, dt);
-        };
+        for (int p = 0; p < HudPhase.ORDER.size(); p++) {
+            int phase = p;
+            Id id = HudPhase.ORDER.get(p);
+            HudElementRegistry.addLast(
+                    Identifier.fromNamespaceAndPath(id.namespace(), id.path()), (g, dt) -> registry.draw(phase, g, dt));
+        }
     }
 
     /** Replaces vanilla's chat layer by nothing and keeps it to draw it in the last row. */
@@ -165,7 +123,7 @@ public final class HudTable {
     }
 
     /** Vanilla chat (hidden with the rest of the HUD on F1, like any replaced element), then the chat sections. */
-    private static void chatTop(GuiGraphicsExtractor g, DeltaTracker dt) {
+    static void chatTop(GuiGraphicsExtractor g, DeltaTracker dt) {
         HudElement chat = vanillaChat;
         if (chat != null && !Minecraft.getInstance().gui.hud.isHidden()) chat.extractRenderState(g, dt);
         ChatFeed.render(g, dt);
@@ -173,8 +131,7 @@ public final class HudTable {
 
     private static HudElement hotbar(HudElement vanilla) {
         return (g, dt) -> {
-            if (ActionBar.on()) ActionBar.render(g, dt);
-            else vanilla.extractRenderState(g, dt);
+            if (!replaced(VanillaPart.HOTBAR)) vanilla.extractRenderState(g, dt);
         };
     }
 
@@ -184,36 +141,36 @@ public final class HudTable {
     }
 
     private static void drawLifted(HudElement vanilla, GuiGraphicsExtractor g, DeltaTracker dt) {
-        if (!ActionBar.on()) {
+        if (!replaced(VanillaPart.HOTBAR)) {
             vanilla.extractRenderState(g, dt);
             return;
         }
         g.pose().pushMatrix();
-        g.pose().translate(0, -ActionBar.vanillaLift(g));
+        g.pose().translate(0, -HudSeams.vanillaLift(g));
         vanilla.extractRenderState(g, dt);
         g.pose().popMatrix();
     }
 
     private static HudElement heldName(HudElement vanilla) {
         return (g, dt) -> {
-            if (Settings.HIDE_HELD_NAME.get()) return;
+            if (QolPolicy.hideHeldName()) return;
             drawLifted(vanilla, g, dt);
         };
     }
 
     private static HudElement mountHealth(HudElement vanilla) {
         return (g, dt) -> {
-            if (Settings.MOUNT_HUD.get()) return;
+            if (replaced(VanillaPart.MOUNT_HEALTH)) return;
             drawLifted(vanilla, g, dt);
         };
     }
 
-    private static HudElement status(HudElement vanilla, boolean info) {
+    private static HudElement status(HudElement vanilla, Id part, boolean info) {
         return (g, dt) -> {
             Minecraft mc = Minecraft.getInstance();
             // While riding the vanilla bar is the jump bar: kept unless the DRT mount bars replace it.
-            boolean riding = info && mc.player != null && mc.player.jumpableVehicle() != null && !MountHud.riding(mc);
-            if (!Settings.HIDE_VANILLA_STATUS.get() || riding) vanilla.extractRenderState(g, dt);
+            boolean riding = info && mc.player != null && mc.player.jumpableVehicle() != null && !HudSeams.mountBar(mc);
+            if (!replaced(part) || riding) vanilla.extractRenderState(g, dt);
         };
     }
 }

@@ -1,9 +1,11 @@
 package com.drtheory.companion.ui;
 
+import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Strip;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 
 /** Drawing helpers shared by the module panels beside DR's screens (Augment, Orbing): scaled text, radios, buttons, percentages. */
 public final class PanelDraw {
@@ -18,11 +20,21 @@ public final class PanelDraw {
 
     /** Text scaled by {@code sc} with its top-left at (x, y). */
     public static void small(GuiGraphicsExtractor g, Font font, String s, int x, int y, float sc) {
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(sc, sc);
-        g.text(font, s, 0, 0, 0xFFFFFFFF, true);
-        g.pose().popMatrix();
+        small(new GuiPainter(g, font), s, x, y, sc);
+    }
+
+    /** As {@link #small(GuiGraphicsExtractor, Font, String, int, int, float)} on a {@link Painter}. */
+    public static void small(Painter p, String s, int x, int y, float sc) {
+        p.pushScale(x, y, sc);
+        p.text(Component.literal(s), x, y, CoreTokens.WHITE, true);
+        p.popScale();
+    }
+
+    /** As {@link #fitLabel(GuiGraphicsExtractor, Font, String, int, int, int, float)} on a {@link Painter}. */
+    public static void fitLabel(Painter p, String s, int x, int y, int maxW, float scale) {
+        int tw = p.width(Component.literal(Strip.strip(s)));
+        float sc = tw * scale > maxW ? Math.max(0.3F, maxW / (float) tw) : scale;
+        small(p, s, x, y + (int) ((scale - sc) * 4), sc);
     }
 
     /** A label at {@code scale}, shrunk (down to 0.3) so it fits {@code maxW} px. */
@@ -34,15 +46,15 @@ public final class PanelDraw {
 
     /** A radio: a ring in the given colour, filled when selected. */
     public static void radio(GuiGraphicsExtractor g, int x, int y, int colour, boolean on, boolean hover) {
-        g.fill(x, y, x + 9, y + 9, hover ? 0xFFFFFFFF : colour);
-        g.fill(x + 1, y + 1, x + 8, y + 8, Theme.FIELD);
+        g.fill(x, y, x + 9, y + 9, hover ? CoreTokens.WHITE.argb() : colour);
+        g.fill(x + 1, y + 1, x + 8, y + 8, CoreTokens.FIELD.argb());
         if (on) g.fill(x + 2, y + 2, x + 7, y + 7, colour);
     }
 
     public static void button(GuiGraphicsExtractor g, Font font, int x, int y, int w, String label, int mx, int my) {
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 11;
-        g.fill(x, y, x + w, y + 11, hov ? 0xFF2B6CB0 : 0xE0263040);
-        g.fill(x, y + 10, x + w, y + 11, 0x60000000);
+        g.fill(x, y, x + w, y + 11, hov ? CoreTokens.CHIP_HOVER.argb() : CoreTokens.CHIP.argb());
+        g.fill(x, y + 10, x + w, y + 11, CoreTokens.SCRIM_38.argb());
         int tw = (int) Math.ceil(font.width(Strip.strip(label)) * 0.75F);
         small(g, font, label, x + (w - tw) / 2, y + 2, 0.75F);
     }
@@ -51,8 +63,13 @@ public final class PanelDraw {
     public static void chip(
             GuiGraphicsExtractor g, Font font, int x, int y, int w, String label, boolean on, int mx, int my) {
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 11;
-        g.fill(x, y, x + w, y + 11, on ? Theme.ROW : hov ? Theme.HOVER_STRONG : 0x40263040);
-        if (on) g.fill(x, y + 10, x + w, y + 11, Theme.ACCENT);
+        g.fill(
+                x,
+                y,
+                x + w,
+                y + 11,
+                on ? CoreTokens.ROW.argb() : hov ? CoreTokens.HOVER_STRONG.argb() : CoreTokens.CHIP_IDLE.argb());
+        if (on) g.fill(x, y + 10, x + w, y + 11, CoreTokens.ACCENT.argb());
         int tw = (int) Math.ceil(font.width(Strip.strip(label)) * 0.7F);
         small(g, font, (on ? "§f" : "§7") + label, x + Math.max(1, (w - tw) / 2), y + 2, 0.7F);
     }
@@ -70,9 +87,9 @@ public final class PanelDraw {
     /** The panel's background, accent bar, title and the status text (fitted left of {@code reserve} px kept free on the right). */
     public static void header(
             GuiGraphicsExtractor g, Font font, int x, int y, int h, String title, String status, int reserve) {
-        g.fill(x, y, x + W, y + h, Theme.BG);
-        g.fill(x, y, x + 2, y + h, Theme.ACCENT);
-        g.text(font, "§l" + title, x + PAD + 2, y + 5, 0xFFFFFFFF, true);
+        g.fill(x, y, x + W, y + h, CoreTokens.BG.argb());
+        g.fill(x, y, x + 2, y + h, CoreTokens.ACCENT.argb());
+        ModText.text(g, font, "§l" + title, x + PAD + 2, y + 5, CoreTokens.WHITE.argb(), true);
         int sw = Math.min((int) Math.ceil(font.width(Strip.strip(status)) * 0.75F), W - 2 * PAD - 56 - reserve);
         fitLabel(g, font, status, x + W - PAD - reserve - sw, y + 6, sw, 0.75F);
     }
@@ -156,8 +173,13 @@ public final class PanelDraw {
         for (int i = 0; i < sets; i++) {
             int tx0 = x + PAD + i * (tw + 2);
             boolean sel = i == active, hov = mx >= tx0 && mx < tx0 + tw && my >= y && my < y + 11;
-            g.fill(tx0, y, tx0 + tw, y + 11, sel ? Theme.ROW : hov ? Theme.HOVER_STRONG : 0x40263040);
-            if (sel) g.fill(tx0, y + 10, tx0 + tw, y + 11, Theme.ACCENT);
+            g.fill(
+                    tx0,
+                    y,
+                    tx0 + tw,
+                    y + 11,
+                    sel ? CoreTokens.ROW.argb() : hov ? CoreTokens.HOVER_STRONG.argb() : CoreTokens.CHIP_IDLE.argb());
+            if (sel) g.fill(tx0, y + 10, tx0 + tw, y + 11, CoreTokens.ACCENT.argb());
             String lbl = (i == metNow ? "§a" : sel ? "§f" : "§7")
                     + Lang.get("drtcompanion.panelDraw.set")
                     + (i + 1)
@@ -170,8 +192,13 @@ public final class PanelDraw {
 
     /** The mandatory toggle of a row: a plain box, filled red when this roll must happen. */
     public static void mustBox(GuiGraphicsExtractor g, int tx, int y, boolean must, boolean hover) {
-        g.fill(tx, y + 1, tx + 9, y + 10, must ? 0xFFDC2626 : hover ? Theme.MUTED : Theme.OFF);
-        g.fill(tx + 1, y + 2, tx + 8, y + 9, must ? 0xFFDC2626 : Theme.FIELD);
+        g.fill(
+                tx,
+                y + 1,
+                tx + 9,
+                y + 10,
+                must ? CoreTokens.RED_STRONG.argb() : hover ? CoreTokens.MUTED.argb() : CoreTokens.OFF.argb());
+        g.fill(tx + 1, y + 2, tx + 8, y + 9, must ? CoreTokens.RED_STRONG.argb() : CoreTokens.FIELD.argb());
     }
 
     /** The two small hint lines under the rows (rules of a set), then {@code extra} when not null; returns the y below. */

@@ -1,0 +1,24 @@
+{
+  "id": "gruvbox_dark",
+  "name": "Gruvbox Dark",
+  "dark": true,
+  "roles": {
+    "bg": "#E0282828",
+    "bg_popup": "#F01D2021",
+    "pane": "#C032302F",
+    "field": "#FF1D2021",
+    "row": "#FF3C3836",
+    "edge": "#FF665C54",
+    "text": "#FFEBDBB2",
+    "text_dim": "#FFD5C4A1",
+    "text_faint": "#FFA89984",
+    "accent": "#FFFE8019",
+    "accent_text": "#FF282828",
+    "on": "#FFB8BB26",
+    "off": "#FF504945",
+    "success": "#FFB8BB26",
+    "warning": "#FFFABD2F",
+    "danger": "#FFFB4934"
+  },
+  "tokens": {}
+}

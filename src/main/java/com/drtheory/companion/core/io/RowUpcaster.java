@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 
 /**
  * One step of reading an old JSONL row: turns a row written at version {@code n} into the shape of version {@code n + 1}, in memory.
- * The file is never touched (P-14): capture rows are the event log, and player logs are only edited by their feature. A step changes
+ * The file is never touched: capture rows are the event log, and player logs are only edited by their feature. A step changes
  * what a reader would otherwise have to know about the older shape and drops nothing it cannot map; a key it does not know stays.
  */
 @FunctionalInterface

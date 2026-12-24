@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * How the rows of the capture logs ({@code runs.jsonl}, {@code session.jsonl}, the run folders, {@code regions.jsonl},
  * {@code spawns.jsonl}, {@code fish.jsonl}, ...) of an older {@code schema} are read: each goes through one {@link RowUpcaster} per
- * schema, 1 to 9, up to {@link ModInfo#SCHEMA}. The rows on disk are never rewritten (P-14).
+ * schema, 1 to 9, up to {@link ModInfo#SCHEMA}. The rows on disk are never rewritten.
  *
  * <p>What each step does is what recorded captures of that schema show (no earlier source exists: the repository starts at schema 9).
  * Most steps change no existing value, because a schema bump added fields or event kinds, which a reader finds missing as it would in

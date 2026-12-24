@@ -223,10 +223,14 @@ public final class AtomicFiles {
             do to = from.resolveSibling(from.getFileName() + ".bad-" + stamp++);
             while (Files.exists(to));
             Files.move(from, to);
-            LOG.warn("{} could not be read ({}); kept as {}", from, cause, to.getFileName());
+            LOG.warn(LogTag.CORE + "{} could not be read ({}); kept as {}", from, cause, to.getFileName());
             return to;
         } catch (IOException e) {
-            LOG.warn("{} could not be read ({}) and could not be set aside: {}", from, cause, e.toString());
+            LOG.warn(
+                    LogTag.CORE + "{} could not be read ({}) and could not be set aside: {}",
+                    from,
+                    cause,
+                    e.toString());
             return null;
         }
     }
@@ -249,7 +253,7 @@ public final class AtomicFiles {
         if (bak.exists()) return true;
         try {
             Files.copy(f.toPath(), bak.toPath());
-            LOG.info("{} is cleaned up; the old file is kept as {}", f.getName(), bak.getName());
+            LOG.info(LogTag.CORE + "{} is cleaned up; the old file is kept as {}", f.getName(), bak.getName());
             return true;
         } catch (IOException e) {
             Failures.io(f.toPath(), e);
@@ -266,7 +270,10 @@ public final class AtomicFiles {
         if (bak.exists()) return false;
         try {
             Files.copy(f.toPath(), bak.toPath());
-            LOG.info("{} is rewritten in a newer version; the old file is kept as {}", f.getName(), bak.getName());
+            LOG.info(
+                    LogTag.CORE + "{} is rewritten in a newer version; the old file is kept as {}",
+                    f.getName(),
+                    bak.getName());
             return true;
         } catch (IOException e) {
             Failures.io(f.toPath(), e);

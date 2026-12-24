@@ -2,16 +2,16 @@ package com.drtheory.companion.app.menu;
 
 import com.drtheory.companion.app.menu.SettingsTable.Category;
 import com.drtheory.companion.app.menu.SettingsTable.Row;
+import com.drtheory.companion.core.diag.debug.DebugSessions;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.TextFit;
 import com.drtheory.companion.core.wipe.Wipe;
-import com.drtheory.companion.feature.debug.DebugSessions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-/** The Settings screen's measures and row lists, without drawing: tab fitting, row heights, folding, hit-testing. */
+/** The Settings screen's measures and row lists, without drawing: the tab list, row heights, folding, hit-testing. */
 final class SettingsLayout {
 
     static final int HEAD_H = 13, ITEM_H = 21, CELL_H = 12;
@@ -19,42 +19,60 @@ final class SettingsLayout {
     /** List area: below the title and the tabs. */
     static final int TOP = 40;
 
-    /** The window width and the tab padding and gap that make every tab fit. */
-    record TabFit(int pw, int tabPad, int tabGap) {}
+    /** The height of one tab in the vertical list. */
+    static final int TAB_H = 14;
+
+    /** The tab column's top below the window's top, and its width limits. */
+    static final int TAB_TOP = 20, TAB_PAD = 26, TAB_MIN_W = 90, TAB_MAX_W = 170;
 
     private SettingsLayout() {}
 
     /**
-     * Wide enough for every tab; still too narrow (small screen / big GUI scale): the tab padding and gaps tighten so the row
-     * never overflows.
-     *
-     * @param screenW the screen's width
-     * @param titleWidths the tab titles' text widths
+     * The tabs top to bottom: Modules first (the one place that switches a module), then the module tabs in the order they are
+     * given, then Wipes and Diagnostics last.
      */
-    static TabFit fitTabs(int screenW, int[] titleWidths) {
-        int tabsAt16 = 20;
-        for (int w : titleWidths) tabsAt16 += w + 16 + 4;
-        int pw = Math.min(screenW - 20, Math.max(380, tabsAt16 + 8));
-        int tabPad = 16, tabGap = 4;
-        int textW = 0;
-        for (int w : titleWidths) textW += w;
-        int n = titleWidths.length;
-        while ((textW + n * tabPad + (n - 1) * tabGap > pw - 20) && (tabPad > 8 || tabGap > 1)) {
-            if (tabPad > 8) tabPad--;
-            else tabGap--;
-        }
-        return new TabFit(pw, tabPad, tabGap);
+    static List<Category> tabOrder(List<Category> cats) {
+        List<Category> out = new ArrayList<>();
+        for (Category c : cats) if (c.id().equals("modules")) out.add(c);
+        for (Category c : cats) if (!isFirst(c) && !isLast(c)) out.add(c);
+        for (String id : List.of("wipes", "diagnostics")) for (Category c : cats) if (c.id().equals(id)) out.add(c);
+        return out;
     }
 
-    /** The index of the tab at {@code mx}, or -1; the tabs start at {@code x0} and each is its title width plus the padding wide. */
-    static int tabIndexAt(double mx, int x0, int[] titleWidths, int tabPad, int tabGap) {
-        int x = x0;
-        for (int i = 0; i < titleWidths.length; i++) {
-            int w = titleWidths[i] + tabPad;
-            if (mx >= x && mx < x + w) return i;
-            x += w + tabGap;
-        }
-        return -1;
+    private static boolean isFirst(Category c) {
+        return c.id().equals("modules");
+    }
+
+    private static boolean isLast(Category c) {
+        return c.id().equals("wipes") || c.id().equals("diagnostics");
+    }
+
+    /** The tab column's width: the widest title plus the padding, between {@link #TAB_MIN_W} and {@link #TAB_MAX_W}. */
+    static int tabColumnW(int[] titleWidths) {
+        int widest = 0;
+        for (int w : titleWidths) widest = Math.max(widest, w);
+        return Math.max(TAB_MIN_W, Math.min(TAB_MAX_W, widest + TAB_PAD));
+    }
+
+    /** How many tabs fit in a column {@code viewH} high. */
+    static int tabsVisible(int viewH) {
+        return Math.max(1, viewH / TAB_H);
+    }
+
+    /** The first tab shown, kept so the list never scrolls past its last tab. */
+    static int clampTabScroll(int scroll, int count, int viewH) {
+        return Math.max(0, Math.min(scroll, Math.max(0, count - tabsVisible(viewH))));
+    }
+
+    /**
+     * The index (in the full tab list) of the tab under the mouse, or -1: the column starts at {@code x0}, {@code y0}, is {@code colW}
+     * wide and {@code viewH} high, and its first shown tab is {@code scroll}.
+     */
+    static int tabIndexAt(double mx, double my, int x0, int y0, int colW, int viewH, int scroll, int count) {
+        if (mx < x0 || mx >= x0 + colW || my < y0 || my >= y0 + viewH) return -1;
+        int shown = (int) ((my - y0) / TAB_H);
+        int i = scroll + shown;
+        return shown >= tabsVisible(viewH) || i >= count ? -1 : i;
     }
 
     /** Whether {@code mx} is on the right half of a stepper value drawn right-aligned at {@code px + pw - 14}. */
@@ -69,21 +87,14 @@ final class SettingsLayout {
 
     static int rowH(Row r) {
         return r.kind() == 1
-                        || r.kind() == 4
-                        || r.kind() == 5
-                        || r.kind() == 8
-                        || r.kind() == 9
                         || r.kind() == 10
-                        || r.kind() == 11
-                        || r.kind() == 12
-                        || r.kind() == 14
-                        || r.kind() == 17
-                        || r.kind() == 18
-                        || r.kind() == 19
-                        || r.kind() == 20
-                        || r.kind() == 21
-                        || r.kind() == 22
-                        || r.kind() == 23
+                        || r.kind() == 24
+                        || r.kind() == SettingsTable.ISSUE
+                        || r.kind() == SettingsTable.BUG_REPORT
+                        || r.kind() == SettingsTable.DIAG_ACTION
+                        || r.kind() == SettingsTable.VERBOSE
+                        || r.kind() == SettingsTable.MOVE_HUD
+                        || SettingsTable.entryKind(r.kind())
                 ? ITEM_H
                 : r.kind() == 6 || r.kind() == 7 || r.kind() == 15 || r.kind() == 16
                         ? CELL_H
@@ -112,9 +123,20 @@ final class SettingsLayout {
 
     /** A row's height with its description wrapped to the window: the base height plus a line for each line after the first. */
     static int rowH(Row r, int pw, ToIntFunction<String> width) {
+        if (r.kind() == SettingsTable.THEME_CARDS)
+            return ThemeTab.cardsHeight(
+                    ThemeTab.group(r.key().equals("darkCards")).size(), pw);
+        if (r.kind() == SettingsTable.THEME_PREVIEW) return ThemeRows.PREVIEW_H;
+        if (r.kind() == SettingsTable.THEME_HUE) return ThemeRows.HUE_H;
         int base = rowH(r);
-        if (base != ITEM_H || r.desc() == null) return base;
-        return base + Math.max(0, descLines(r.desc(), pw, width).size() - 1) * DESC_LINE_H;
+        String desc = r.kind() == 24 ? SettingsRowPainter.moduleDesc(r) : r.desc();
+        if (base != ITEM_H || desc == null) return base;
+        return base + Math.max(0, descLines(desc, pw - moduleIndent(r), width).size() - 1) * DESC_LINE_H;
+    }
+
+    /** How far a module row is indented: its sub-modules sit under their parent. */
+    static int moduleIndent(Row r) {
+        return r.kind() == 24 && r.section() != null ? 14 : 0;
     }
 
     /** {index of the row under the mouse, or -1}: rows from {@code scroll}, the first at {@code top}, none past {@code bottom}. */
@@ -146,7 +168,7 @@ final class SettingsLayout {
         String group = null;
         for (Row r : c.rows()) {
             if (r.kind() == 0) group = r.key();
-            boolean shown = r.kind() == 0 || r.kind() == 4 || group == null || !folded.test(group);
+            boolean shown = r.kind() == 0 || group == null || !folded.test(group);
             if (shown) rows.add(r);
             if (shown && tab.equals("wipes") && r.key().equals("wipeStatus")) {
                 for (Wipe w : wipes) rows.add(new Row(15, w.id(), w.name(), null, null));

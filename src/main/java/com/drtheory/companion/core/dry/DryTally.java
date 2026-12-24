@@ -18,7 +18,7 @@ public final class DryTally {
 
     /** The overworld, where mob drops come from. */
     public static final String OVERWORLD = "minecraft:overworld";
-    /** The prefix of a dungeon instance's dimension ({@code feature.map.MapWorld} has the same text; a test pins them together). */
+    /** The prefix of a dungeon instance's dimension ({@code core.domain.world.MapWorld} has the same text; a test pins them together). */
     public static final String DUNGEON_PREFIX = "minecraft:dungeon_";
 
     private final DryModel model;

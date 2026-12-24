@@ -1,0 +1,26 @@
+{
+  "id": "drt_classic",
+  "name": "DRT Classic",
+  "dark": true,
+  "roles": {
+    "bg": "#E00D1017",
+    "bg_popup": "#F00D1017",
+    "pane": "#C0141923",
+    "field": "#FF0D1017",
+    "row": "#FF1E293B",
+    "edge": "#FF475569",
+    "text": "#FFE5E7EB",
+    "text_dim": "#FF8B93A7",
+    "text_faint": "#FF5D6577",
+    "accent": "#FF38BDF8",
+    "accent_text": "#FF0D1017",
+    "on": "#FF4ADE80",
+    "off": "#FF3A4150",
+    "success": "#FF22C55E",
+    "warning": "#FFF59E0B",
+    "danger": "#FFEF4444",
+    "hover": "#30FFFFFF",
+    "selected": "#6038BDF8"
+  },
+  "tokens": {}
+}

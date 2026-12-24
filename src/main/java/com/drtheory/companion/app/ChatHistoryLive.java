@@ -4,10 +4,11 @@ import com.drtheory.companion.core.chat.ChatHistory;
 import com.drtheory.companion.core.chat.ChatLimits;
 import com.drtheory.companion.core.chat.ChatStamp;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.io.DataDirs;
+import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Lang;
-import com.drtheory.companion.feature.hud.ChatFeed;
+import com.drtheory.companion.hud.chat.ChatFeed;
 import com.drtheory.companion.platform.item.ItemSnbt;
-import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.platform.text.ChatStamps;
 import com.drtheory.companion.platform.text.LegacyText;
 import java.io.File;
@@ -15,8 +16,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.LongFunction;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -57,11 +60,25 @@ public final class ChatHistoryLive {
 
     /** The guild section got this line (with its hover item, or null). */
     public static void recordGuild(String raw, ItemStack item) {
-        record(ChatHistory.GUILD, raw, item == null || item.isEmpty() ? null : ItemSnbt.encode(item));
+        record(ChatHistory.GUILD, raw, encode(item));
+    }
+
+    private static String encode(ItemStack item) {
+        return item == null || item.isEmpty() ? null : ItemSnbt.encode(item);
+    }
+
+    /** The party section got this line (with its hover item, or null). */
+    public static void recordParty(String raw, ItemStack item) {
+        record(ChatHistory.PARTY, raw, encode(item));
+    }
+
+    /** The messages section got this line (with its hover item, or null). */
+    public static void recordMessages(String raw, ItemStack item) {
+        record(ChatHistory.MESSAGES, raw, encode(item));
     }
 
     private static void record(String channel, String raw, String item) {
-        File base = Session.baseDir();
+        File base = DataDirs.of(DataLayout.CHAT);
         if (base == null || !on() || raw == null || raw.isBlank()) return;
         ChatHistory.append(
                 base, new ChatHistory.Entry(System.currentTimeMillis(), channel, raw, item), ZoneId.systemDefault());
@@ -69,17 +86,20 @@ public final class ChatHistoryLive {
 
     /** On join: deletes the days that are too old (unless the player keeps them) and restores what is left. */
     static void restore(Minecraft mc) {
-        File base = Session.baseDir();
+        File base = DataDirs.of(DataLayout.CHAT);
         if (base == null || !on()) return;
         if (!Settings.CHAT_KEEP_HISTORY.get()) ChatHistory.prune(base, LocalDate.now(), ChatHistory.KEEP_DAYS);
         String login = loginLine(System.currentTimeMillis(), ZoneId.systemDefault());
-        restore(
+        restoreMain(
                 ChatHistory.load(base, ChatHistory.MAIN, ChatLimits.KEPT),
-                ChatHistory.load(base, ChatHistory.GUILD, ChatLimits.GUILD_KEPT),
                 line -> ChatStamps.without(() -> mc.gui.hud.getChat().addServerSystemMessage(line)),
-                (raw, item, t) -> ChatFeed.addEarlier(raw, item, t),
                 stampPrefix(),
                 login);
+        Map<String, List<ChatHistory.Entry>> sections = new LinkedHashMap<>();
+        sections.put(ChatHistory.GUILD, ChatHistory.load(base, ChatHistory.GUILD, ChatLimits.GUILD_KEPT));
+        sections.put(ChatHistory.PARTY, ChatHistory.load(base, ChatHistory.PARTY, ChatLimits.OTHER_KEPT));
+        sections.put(ChatHistory.MESSAGES, ChatHistory.load(base, ChatHistory.MESSAGES, ChatLimits.OTHER_KEPT));
+        restoreSections(sections, (section, raw, item, t) -> ChatFeed.addEarlier(sectionOf(section), raw, item, t));
         // kept like any main chat line, so a later session restores it as the day marker
         recordMain(login);
     }
@@ -94,6 +114,20 @@ public final class ChatHistoryLive {
     static boolean isLoginLine(String raw) {
         String text = Lang.get(LOGIN_KEY, "\u0000");
         return raw.startsWith(text.substring(0, text.indexOf('\u0000')));
+    }
+
+    /** The section a history {@code ch} value belongs to. */
+    static ChatFeed.Channel sectionOf(String ch) {
+        return switch (ch) {
+            case ChatHistory.PARTY -> ChatFeed.Channel.PARTY;
+            case ChatHistory.MESSAGES -> ChatFeed.Channel.MESSAGES;
+            default -> ChatFeed.Channel.GUILD;
+        };
+    }
+
+    /** A line put back into a section ({@code ch} is its history value): its text, hover item and the time it happened (negative: no timestamp). */
+    interface SectionSink {
+        void add(String ch, String raw, ItemStack item, long time);
     }
 
     /** A line put back into the guild section: its text, hover item and the time it happened (negative: no timestamp). */
@@ -132,20 +166,25 @@ public final class ChatHistoryLive {
             GuildSink guildSection,
             LongFunction<String> prefix,
             String login) {
+        restoreMain(main, chat, prefix, login);
+        restoreSections(Map.of(ChatHistory.GUILD, guild), (ch, raw, item, t) -> guildSection.add(raw, item, t));
+    }
+
+    private static void restoreMain(
+            List<ChatHistory.Entry> main, Consumer<Component> chat, LongFunction<String> prefix, String login) {
         for (ChatHistory.Entry e : main)
             chat.accept(LegacyText.of((isLoginLine(e.raw()) ? "" : prefix.apply(e.t())) + e.raw()));
         if (login != null) chat.accept(LegacyText.of(login));
         else if (!main.isEmpty()) chat.accept(LegacyText.of(DIVIDER));
-        if (!guild.isEmpty()) {
-            for (ChatHistory.Entry e : guild)
-                guildSection.add(e.raw(), e.item() == null ? ItemStack.EMPTY : ItemSnbt.decode(e.item()), e.t());
-            guildSection.add(DIVIDER, ItemStack.EMPTY, -1);
-        }
     }
 
-    /** The Settings button. */
-    public static void clear() {
-        File base = Session.baseDir();
-        if (base != null) ChatHistory.clear(base);
+    /** Puts each section's kept lines back, oldest first, each section followed by a divider (none for an empty one). */
+    static void restoreSections(Map<String, List<ChatHistory.Entry>> sections, SectionSink sink) {
+        sections.forEach((ch, entries) -> {
+            if (entries.isEmpty()) return;
+            for (ChatHistory.Entry e : entries)
+                sink.add(ch, e.raw(), e.item() == null ? ItemStack.EMPTY : ItemSnbt.decode(e.item()), e.t());
+            sink.add(ch, DIVIDER, ItemStack.EMPTY, -1);
+        });
     }
 }

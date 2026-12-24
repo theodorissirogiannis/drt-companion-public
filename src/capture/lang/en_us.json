@@ -1,0 +1,23 @@
+{
+  "drtcompanion.tab.runs": "Runs",
+  "drtcompanion.settings.capture.title": "Capture",
+  "drtcompanion.settings.capture.runs.name": "RUNS",
+  "drtcompanion.settings.capture.statsPanel.name": "STATS PANEL",
+  "drtcompanion.settings.capture.hud.name": "Stats panel",
+  "drtcompanion.settings.capture.hud.desc": "Run counters in a corner of the screen; it shows while Capture runs, whatever the DRT HUD switch says",
+  "drtcompanion.settings.capture.layoutPreset.name": "Panel layout",
+  "drtcompanion.settings.capture.layoutPreset.desc": "Click for the next preset (right half: the previous one); the switches below are your own layout (Custom)",
+  "drtcompanion.settings.capture.autoRuns.name": "Automatic runs",
+  "drtcompanion.settings.capture.autoRuns.desc": "Start when you leave a safe zone, end back in town",
+  "drtcompanion.settings.capture.dungeonRuns.name": "Start a run in dungeons",
+  "drtcompanion.settings.capture.dungeonRuns.desc": "Entering a dungeon starts a run named after it (\"Bandit Trove #3\") unless one is active; it ends with the dungeon",
+  "drtcompanion.settings.capture.conquestRuns.name": "Start a run in conquests",
+  "drtcompanion.settings.capture.conquestRuns.desc": "Entering a conquest's world starts a run named after it (\"Frostspire Peak #2\") unless one of yours is active; it ends when the conquest does and keeps the final guild board",
+  "drtcompanion.settings.capture.nameRuns.name": "Name runs by activity",
+  "drtcompanion.settings.capture.nameRuns.desc": "A run the mod started is named when it ends by its main activity (kills, ores, fish): \"Farming #3\", or by two when each is over a third: \"Fishing & Farming #2\"",
+  "drtcompanion.settings.capture.chatPickup.name": "Announce pickups",
+  "drtcompanion.settings.capture.chatPickup.desc": "A DRT chat line for every gear piece you pick up",
+  "drtcompanion.settings.capture.pickups.name": "CHAT",
+  "drtcompanion.settings.modules.m.capture.name": "Capture",
+  "drtcompanion.settings.modules.m.capture.desc": "Runs, drops, kills and events recorded to disk; off = nothing is tracked or written"
+}

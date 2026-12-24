@@ -2,6 +2,7 @@ package com.drtheory.companion.platform.sound;
 
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.ProcKind;
+import com.drtheory.companion.core.io.LogTag;
 import com.drtheory.companion.core.sound.CustomSounds;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -82,7 +83,7 @@ public final class ProcSounds {
 
     private static void failed(String name, String why, Throwable ex) {
         if (!CustomSounds.firstFailure(name)) return;
-        LOGGER.warn("Custom sound '{}' {}; the bundled sound plays instead", name, why, ex);
+        LOGGER.warn(LogTag.SOUND + "Custom sound '{}' {}; the bundled sound plays instead", name, why, ex);
     }
 
     /** One timer thread: when the oldest sound ends, the client thread deletes its OpenAL source. */
@@ -91,6 +92,45 @@ public final class ProcSounds {
         t.setDaemon(true);
         return t;
     });
+
+    private static final Map<String, CustomSoundPlayer.Pcm> BUNDLED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Plays an Ogg Vorbis file a module ships in the jar ({@code resource}, e.g. {@code assets/drtcompanion/sounds/x.ogg}) at
+     * the game's master volume. Returns false (logged once) when it is missing or cannot be decoded, so the caller can fall
+     * back to a game sound. Call on the client thread.
+     */
+    public static boolean playBundled(String resource) {
+        return playBundledMillis(resource) >= 0;
+    }
+
+    /**
+     * Like {@link #playBundled}; returns how long the clip is heard (ms, its trailing silence left out), or -1 when it
+     * could not be played.
+     */
+    public static long playBundledMillis(String resource) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return -1;
+        try {
+            CustomSoundPlayer.Pcm pcm = BUNDLED.get(resource);
+            if (pcm == null) {
+                try (java.io.InputStream in = ProcSounds.class.getClassLoader().getResourceAsStream(resource)) {
+                    if (in == null) {
+                        failed(resource, "is not in the jar", null);
+                        return -1;
+                    }
+                    pcm = CustomSoundPlayer.decodeOgg(in);
+                }
+                BUNDLED.put(resource, pcm);
+            }
+            CustomSoundPlayer.play(pcm, mc.options.getFinalSoundSourceVolume(SoundSource.MASTER));
+            scheduleCleanup(mc);
+            return pcm.audibleMillis();
+        } catch (IOException | UnsupportedAudioFileException | RuntimeException | LinkageError ex) {
+            failed(resource, "could not be played", ex);
+            return -1;
+        }
+    }
 
     private static void scheduleCleanup(Minecraft mc) {
         long end = CustomSoundPlayer.nextEnd();

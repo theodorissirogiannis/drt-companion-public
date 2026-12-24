@@ -5,7 +5,6 @@ import com.drtheory.companion.core.config.ModInfo;
 import com.drtheory.companion.core.config.Rebrand;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -28,64 +27,64 @@ public final class KeyBindings {
 
     private static KeyMapping dump, toggleHud, run, runHistory, openMap, minimapZoomIn, minimapZoomOut, toggleMinimap;
 
-    /** The "dump" binding (null before {@link #register}). */
+    /** The "dump" binding (null before {@link #adopt}). */
     public static KeyMapping dump() {
         return dump;
     }
 
-    /** The "toggleHud" binding (null before {@link #register}). */
+    /** The "toggleHud" binding (null before {@link #adopt}). */
     public static KeyMapping toggleHud() {
         return toggleHud;
     }
 
-    /** The "run" binding (null before {@link #register}). */
+    /** The "run" binding (null before {@link #adopt}). */
     public static KeyMapping run() {
         return run;
     }
 
-    /** The "runHistory" binding (null before {@link #register}). */
+    /** The "runHistory" binding (null before {@link #adopt}). */
     public static KeyMapping runHistory() {
         return runHistory;
     }
 
-    /** The "openMap" binding (null before {@link #register}). */
+    /** The "openMap" binding (null before {@link #adopt}). */
     public static KeyMapping openMap() {
         return openMap;
     }
 
-    /** The "minimapZoomIn" binding (null before {@link #register}). */
+    /** The "minimapZoomIn" binding (null before {@link #adopt}). */
     public static KeyMapping minimapZoomIn() {
         return minimapZoomIn;
     }
 
-    /** The "minimapZoomOut" binding (null before {@link #register}). */
+    /** The "minimapZoomOut" binding (null before {@link #adopt}). */
     public static KeyMapping minimapZoomOut() {
         return minimapZoomOut;
     }
 
-    /** The "toggleMinimap" binding (null before {@link #register}). */
+    /** The "toggleMinimap" binding (null before {@link #adopt}). */
     public static KeyMapping toggleMinimap() {
         return toggleMinimap;
     }
 
-    public static void register() {
+    /** Reads the bindings saved under the old mod id; the host registers the mappings themselves ({@link #adopt}). */
+    public static void init() {
         legacyKeys = Rebrand.legacyKeys(FabricLoader.getInstance().getGameDir().resolve("options.txt"));
-        dump = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.dump", InputConstants.KEY_NUMPAD9, CATEGORY));
-        toggleHud = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.toggleHud", InputConstants.KEY_NUMPAD6, CATEGORY));
-        run = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.run", InputConstants.KEY_NUMPAD7, CATEGORY));
-        runHistory = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.runHistory", InputConstants.KEY_NUMPAD8, CATEGORY));
-        openMap = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.openMap", InputConstants.KEY_M, CATEGORY));
-        minimapZoomIn = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.minimapZoomIn", InputConstants.KEY_EQUALS, CATEGORY));
-        minimapZoomOut = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.minimapZoomOut", InputConstants.KEY_MINUS, CATEGORY));
-        toggleMinimap = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.drtcompanion.toggleMinimap", InputConstants.UNKNOWN.getValue(), CATEGORY));
+    }
+
+    /** Keeps a mapping the host has registered, under its name. */
+    public static void adopt(KeyMapping m) {
+        switch (m.getName()) {
+            case "key.drtcompanion.dump" -> dump = m;
+            case "key.drtcompanion.toggleHud" -> toggleHud = m;
+            case "key.drtcompanion.run" -> run = m;
+            case "key.drtcompanion.runHistory" -> runHistory = m;
+            case "key.drtcompanion.openMap" -> openMap = m;
+            case "key.drtcompanion.minimapZoomIn" -> minimapZoomIn = m;
+            case "key.drtcompanion.minimapZoomOut" -> minimapZoomOut = m;
+            case "key.drtcompanion.toggleMinimap" -> toggleMinimap = m;
+            default -> throw new IllegalArgumentException("unknown key mapping " + m.getName());
+        }
     }
 
     /**

@@ -1,16 +1,14 @@
 package com.drtheory.companion.app.menu;
 
-import static com.drtheory.companion.ui.Theme.ACCENT;
-import static com.drtheory.companion.ui.Theme.PANE;
-
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.PatchNotes;
-import com.drtheory.companion.feature.hud.StatPanel;
 import com.drtheory.companion.platform.ModVersion;
+import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.MainTabs;
 import com.drtheory.companion.ui.MenuButtons;
+import com.drtheory.companion.ui.ModText;
+import com.drtheory.companion.ui.ScaledText;
 import com.drtheory.companion.ui.ScrollBar;
-import com.drtheory.companion.ui.Theme;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.net.URI;
 import java.util.ArrayList;
@@ -27,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * The Patch notes tab: the bundled summary of DR's patch notes ({@link PatchNotes}), scrollable, with a headline and a
  * "Full patch notes" link at the top that opens DR's page through vanilla's confirm-link screen.
  */
-public class GuiPatchNotes extends Screen {
+public class GuiPatchNotes extends Screen implements com.drtheory.companion.ui.MenuPage {
 
     private static final String LINK = Lang.get("drtcompanion.patchNotes.fullPatchNotes");
 
@@ -40,7 +38,7 @@ public class GuiPatchNotes extends Screen {
 
     public GuiPatchNotes(Screen parent) {
         super(Component.literal(Lang.get("drtcompanion.patchNotes.drtCompanionPatchNotes")));
-        this.parent = parent;
+        this.parent = com.drtheory.companion.ui.MenuPage.resolve(parent);
     }
 
     private List<String> wrapped(int wrapW) {
@@ -53,7 +51,7 @@ public class GuiPatchNotes extends Screen {
                     wrapped.add("");
                     continue;
                 }
-                List<String> parts = StatPanel.wrap(font, raw, raw.startsWith("- ") ? wrapW - 8 : wrapW);
+                List<String> parts = ScaledText.wrap(font, raw, raw.startsWith("- ") ? wrapW - 8 : wrapW);
                 for (int i = 0; i < parts.size(); i++)
                     wrapped.add((raw.startsWith("- ") && i > 0 ? "  " : "") + parts.get(i));
             }
@@ -78,6 +76,11 @@ public class GuiPatchNotes extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public Screen origin() {
+        return parent;
     }
 
     @Override
@@ -131,17 +134,24 @@ public class GuiPatchNotes extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
         bar.hide();
-        g.fill(px, py, px + pw, py + ph, Theme.POPUP);
-        g.fill(px, py, px + 2, py + ph, ACCENT);
+        g.fill(px, py, px + pw, py + ph, CoreTokens.POPUP.argb());
+        g.fill(px, py, px + 2, py + ph, CoreTokens.ACCENT.argb());
         MainTabs.draw(g, font, px, py, pw, "patchnotes", mx, my);
         String ver = "§8v" + ModVersion.VERSION;
-        g.text(font, ver, px + pw - 96 - font.width(ver), py + ph - 21, StatPanel.MUTED, false);
-        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, PANE);
+        ModText.text(g, font, ver, px + pw - 96 - font.width(ver), py + ph - 21, CoreTokens.FAINT.argb(), false);
+        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, CoreTokens.PANE.argb());
         if (notes != null) {
-            g.text(font, "§l" + PatchNotes.headline(notes), px + 12, py + 26, StatPanel.VALUE, false);
-            g.text(font, "§n" + LINK, px + 12, py + 36, overLink(mx, my) ? 0xFFFFFFFF : Theme.ACCENT, false);
+            ModText.text(g, font, "§l" + PatchNotes.headline(notes), px + 12, py + 26, CoreTokens.VALUE.argb(), false);
+            ModText.text(
+                    g,
+                    font,
+                    "§n" + LINK,
+                    px + 12,
+                    py + 36,
+                    overLink(mx, my) ? CoreTokens.WHITE.argb() : CoreTokens.ACCENT.argb(),
+                    false);
         }
-        int top = py + 50, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / StatPanel.TEXT), lineH = 9, gapH = 4;
+        int top = py + 50, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / ScaledText.TEXT), lineH = 9, gapH = 4;
         List<String> rows = wrapped(wrapW);
         int total = 0;
         for (String l : rows) total += l.isEmpty() ? gapH : lineH;
@@ -154,20 +164,21 @@ public class GuiPatchNotes extends Screen {
                 y += gapH;
                 continue;
             }
-            if (y + lineH >= top && y <= bottom) StatPanel.text(g, font, l, px + 12, y, StatPanel.VALUE, false);
+            if (y + lineH >= top && y <= bottom)
+                ScaledText.text(g, font, l, px + 12, y, CoreTokens.VALUE.argb(), false);
             y += lineH;
         }
         g.disableScissor();
         bar.update(px + pw - 6 - ScrollBar.W - 1, top + 1, viewH, total + 6, viewH, scroll);
         bar.draw(g, mx, my);
         if (bar.shown())
-            StatPanel.text(
+            ScaledText.text(
                     g,
                     font,
                     Lang.get("drtcompanion.patchNotes.scrollForMore"),
                     px + 12,
                     py + ph - 21,
-                    StatPanel.MUTED,
+                    CoreTokens.FAINT.argb(),
                     false);
         super.extractRenderState(g, mx, my, pt);
     }

@@ -1,0 +1,5 @@
+{
+  "drtcompanion.settings.modules.m.ui_host.name": "UI host",
+  "drtcompanion.settings.modules.m.ui_host.desc": "Draws the panels, bars and notices of the modules; it cannot be switched off",
+  "drtcompanion.settings.modules.m.ui_host.hostName": "Standard"
+}

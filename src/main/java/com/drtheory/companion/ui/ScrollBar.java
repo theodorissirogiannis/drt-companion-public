@@ -49,10 +49,15 @@ public final class ScrollBar {
 
     public void draw(GuiGraphicsExtractor g, int mx, int my) {
         if (!shown) return;
-        g.fill(x, top, x + W, top + h, 0x40000000);
+        g.fill(x, top, x + W, top + h, CoreTokens.SCRIM_25.argb());
         int t = top + thumbTop(h, content, view, offset);
         boolean hot = dragging || contains(mx, my);
-        g.fill(x, t, x + W, t + thumbHeight(h, content, view), hot ? 0xB0FFFFFF : Theme.HOVER_STRONG);
+        g.fill(
+                x,
+                t,
+                x + W,
+                t + thumbHeight(h, content, view),
+                hot ? CoreTokens.SCROLL_THUMB_HOT.argb() : CoreTokens.HOVER_STRONG.argb());
     }
 
     /** Whether the pointer is over the bar (a little wider than drawn, so it is easy to grab). */

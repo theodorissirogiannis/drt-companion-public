@@ -1,16 +1,14 @@
 package com.drtheory.companion.app.menu;
 
-import static com.drtheory.companion.ui.Theme.ACCENT;
-import static com.drtheory.companion.ui.Theme.PANE;
-
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Changelog;
-import com.drtheory.companion.feature.hud.StatPanel;
 import com.drtheory.companion.platform.ModVersion;
+import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.MainTabs;
 import com.drtheory.companion.ui.MenuButtons;
+import com.drtheory.companion.ui.ModText;
+import com.drtheory.companion.ui.ScaledText;
 import com.drtheory.companion.ui.ScrollBar;
-import com.drtheory.companion.ui.Theme;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +19,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** The Changelog tab: the release notes ({@link Changelog}) grouped by version, newest first, scrollable. */
-public class GuiChangelog extends Screen {
+public class GuiChangelog extends Screen implements com.drtheory.companion.ui.MenuPage {
 
     private final Screen parent;
     private final List<String> lines = Changelog.lines(Changelog.load());
@@ -32,7 +30,7 @@ public class GuiChangelog extends Screen {
 
     public GuiChangelog(Screen parent) {
         super(Component.literal(Lang.get("drtcompanion.changelog.drtCompanionChangelog")));
-        this.parent = parent;
+        this.parent = com.drtheory.companion.ui.MenuPage.resolve(parent);
     }
 
     private List<String> wrapped(int wrapW) {
@@ -43,7 +41,7 @@ public class GuiChangelog extends Screen {
                     wrapped.add("");
                     continue;
                 }
-                List<String> parts = StatPanel.wrap(font, raw, raw.startsWith("- ") ? wrapW - 8 : wrapW);
+                List<String> parts = ScaledText.wrap(font, raw, raw.startsWith("- ") ? wrapW - 8 : wrapW);
                 for (int i = 0; i < parts.size(); i++)
                     wrapped.add((raw.startsWith("- ") && i > 0 ? "  " : "") + parts.get(i));
             }
@@ -68,6 +66,11 @@ public class GuiChangelog extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public Screen origin() {
+        return parent;
     }
 
     @Override
@@ -113,13 +116,13 @@ public class GuiChangelog extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
         bar.hide();
-        g.fill(px, py, px + pw, py + ph, Theme.POPUP);
-        g.fill(px, py, px + 2, py + ph, ACCENT);
+        g.fill(px, py, px + pw, py + ph, CoreTokens.POPUP.argb());
+        g.fill(px, py, px + 2, py + ph, CoreTokens.ACCENT.argb());
         MainTabs.draw(g, font, px, py, pw, "changelog", mx, my);
         String ver = "§8v" + ModVersion.VERSION;
-        g.text(font, ver, px + pw - 96 - font.width(ver), py + ph - 21, StatPanel.MUTED, false);
-        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, PANE);
-        int top = py + 25, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / StatPanel.TEXT), lineH = 9, gapH = 4;
+        ModText.text(g, font, ver, px + pw - 96 - font.width(ver), py + ph - 21, CoreTokens.FAINT.argb(), false);
+        g.fill(px + 6, py + 22, px + pw - 6, py + ph - 32, CoreTokens.PANE.argb());
+        int top = py + 25, bottom = py + ph - 34, wrapW = (int) ((pw - 32) / ScaledText.TEXT), lineH = 9, gapH = 4;
         List<String> rows = wrapped(wrapW);
         int total = 0;
         for (String l : rows) total += l.isEmpty() ? gapH : lineH;
@@ -132,20 +135,21 @@ public class GuiChangelog extends Screen {
                 y += gapH;
                 continue;
             }
-            if (y + lineH >= top && y <= bottom) StatPanel.text(g, font, l, px + 12, y, StatPanel.VALUE, false);
+            if (y + lineH >= top && y <= bottom)
+                ScaledText.text(g, font, l, px + 12, y, CoreTokens.VALUE.argb(), false);
             y += lineH;
         }
         g.disableScissor();
         bar.update(px + pw - 6 - ScrollBar.W - 1, top + 1, viewH, total + 6, viewH, scroll);
         bar.draw(g, mx, my);
         if (bar.shown())
-            StatPanel.text(
+            ScaledText.text(
                     g,
                     font,
                     Lang.get("drtcompanion.changelog.scrollForMore"),
                     px + 12,
                     py + ph - 21,
-                    StatPanel.MUTED,
+                    CoreTokens.FAINT.argb(),
                     false);
         super.extractRenderState(g, mx, my, pt);
     }

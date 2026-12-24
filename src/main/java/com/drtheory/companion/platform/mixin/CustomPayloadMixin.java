@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Plugin-channel tap for debug/channels.jsonl. {@code handleCustomPayload} returns early for {@link DiscardedPayload}
  * (every channel the client has no codec for — all plugin channels) before it hops to the main thread, so the hook sits at
- * HEAD, runs on the network thread and only hands the channel id to the main thread. A decoded payload enters the
+ * HEAD, runs on the network thread and hands the {@code Payload} input to the main thread. A decoded payload enters the
  * handler twice (network thread, then main thread) unless Fabric API consumes it on the network thread;
  * {@link PayloadTap} logs its first entry, so every payload is logged once. Covers the configuration and the
  * play phase (both extend ClientCommonPacketListenerImpl). Contents are never read.
@@ -36,7 +36,8 @@ public abstract class CustomPayloadMixin {
             String id = payload instanceof DiscardedPayload d
                     ? d.id().toString()
                     : payload.type().id().toString();
-            Inputs.dispatch(new Payload(id, !discarded));
+            Payload input = new Payload(id, !discarded);
+            Minecraft.getInstance().execute(() -> Inputs.dispatch(input));
         } catch (Throwable t) {
             Failures.boundary("CustomPayloadMixin.drt$channel", t);
         }

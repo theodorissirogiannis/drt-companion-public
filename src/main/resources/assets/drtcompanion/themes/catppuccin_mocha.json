@@ -1,0 +1,24 @@
+{
+  "id": "catppuccin_mocha",
+  "name": "Catppuccin Mocha",
+  "dark": true,
+  "roles": {
+    "bg": "#E01E1E2E",
+    "bg_popup": "#F0181825",
+    "pane": "#C0313244",
+    "field": "#FF11111B",
+    "row": "#FF313244",
+    "edge": "#FF585B70",
+    "text": "#FFCDD6F4",
+    "text_dim": "#FFA6ADC8",
+    "text_faint": "#FF7F849C",
+    "accent": "#FF89B4FA",
+    "accent_text": "#FF11111B",
+    "on": "#FFA6E3A1",
+    "off": "#FF45475A",
+    "success": "#FFA6E3A1",
+    "warning": "#FFF9E2AF",
+    "danger": "#FFF38BA8"
+  },
+  "tokens": {}
+}

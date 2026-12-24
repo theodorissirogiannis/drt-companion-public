@@ -24,7 +24,7 @@ be removed.
   src/main/resources/assets/drtcompanion/data/
       Mob types, named elites, relic perks, stat names and the shop item
       catalog.
-  src/main/resources/assets/drtcompanion/map/
+  src/map/resources/assets/drtcompanion/map/
       Map data: markers, NPCs, chests, ores, spawn levels, sub-regions,
       region ranges and names, dungeon mobs and bosses, village buildings.
   src/main/resources/assets/drtcompanion/aliases/

@@ -221,6 +221,8 @@ public final class Jsonl {
             System.arraycopy(sep, 0, out, 0, sep.length);
             System.arraycopy(rows, 0, out, sep.length, rows.length);
         }
+        Path parent = file.getParent();
+        if (parent != null) Files.createDirectories(parent); // a module's folder exists from its first write
         Files.write(file, out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
