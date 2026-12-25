@@ -9,11 +9,14 @@ import com.drtheory.companion.core.io.Guard;
 import com.drtheory.companion.core.io.PlayerNotices;
 import com.drtheory.companion.hud.chat.ChatFeed;
 import com.drtheory.companion.platform.debug.DebugStore;
+import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.hudtext.DrBarsReader;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.input.HudPoller;
 import com.drtheory.companion.platform.input.Inputs;
+import com.drtheory.companion.platform.session.CastArtifact;
 import com.drtheory.companion.platform.session.PlayerState;
+import com.drtheory.companion.platform.session.SkillStore;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 
@@ -40,6 +43,8 @@ final class CoreContributions {
         c.registerStops();
         c.registerResets();
         c.registerTicks();
+        // The skill tree is read here, for the HUD's passive rows and the Combat tab's modifiers alike.
+        DialogState.onShown(SkillStore::onDialog);
     }
 
     private void tick(String id, TickGate gate, Perf.Key perf, Consumer<Minecraft> body) {
@@ -71,6 +76,8 @@ final class CoreContributions {
         });
         o.onReset("player-notices", PlayerNotices::resetShared);
         o.onReset("hud-poller", HudPoller::reset);
+        o.onReset("skill-store", SkillStore::reset);
+        o.onReset("cast-artifact", CastArtifact::reset);
     }
 
     private void registerTicks() {
@@ -102,5 +109,7 @@ final class CoreContributions {
         next++; // world-events: the run module registers it at this position
         tick("key-bindings", TickGate.NONE, null, KeyActions::tick);
         tick("auto-save", TickGate.NONE, null, mc -> AutoSave.tick());
+        // The artifact a quickcast fires is in the hand for a moment only (the HUD also looks every frame).
+        tick("cast-artifact", TickGate.NONE, null, CastArtifact::watch);
     }
 }

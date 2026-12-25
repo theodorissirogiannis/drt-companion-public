@@ -9,13 +9,13 @@ import java.util.List;
  * Which objective bars the HUD shows, and in what order. Pure: everything it needs comes in as a parameter.
  * <pre>
  *   top slot   world            Headhunter, Hot Zone
- *              inside dungeon   the Dungeon bar (alone)
+ *              inside dungeon   the Dungeon bar (no Headhunter, Hot Zone, Conquest)
  *              inside conquest  the inside-conquest bar (phase O4, see {@code PanelsHud#insideConquest})
  *   below      Conquest (outside), Named elites, Rift Tear, Infernal Gateway, Tierlock (the mod's own entry)
  *   quests     the quest (name + steps, one bar), then objectives of an unknown kind, in DR's order
  * </pre>
- * A bar missing its data is left out, nothing is made up. Inside a dungeon the Headhunter, Hot Zone and Conquest bars are dropped, even when a
- * tracker still knows one.
+ * A bar missing its data is left out, nothing is made up. Inside a conquest the bar is the only one. Inside a dungeon the Headhunter, Hot Zone and Conquest bars and DR's other panels (the Bakery's)
+ * are dropped, even when a tracker or the panel still has one; the refinery block is dropped by {@code PanelsHud}.
  */
 public final class ObjectiveBars {
 
@@ -90,10 +90,11 @@ public final class ObjectiveBars {
         boolean inDungeon = in.dungeonDim() || dungeon != null;
         boolean inConquest = !inDungeon && in.conquestInside() != null;
         List<Bar> out = new ArrayList<>();
+        // Inside a conquest only its own bar shows: nothing else of the column (named elites, Rift, Gateway, Tierlock,
+        // quests, DR's others).
+        if (inConquest) return List.of(new Bar(DrPanels.Kind.CONQUEST, in.conquestInside()));
         if (inDungeon) {
             if (dungeon != null) out.add(new Bar(DrPanels.Kind.DUNGEON, dungeon));
-        } else if (inConquest) {
-            out.add(new Bar(DrPanels.Kind.CONQUEST, in.conquestInside()));
         } else {
             DrPanels.Objective head = first(goals, DrPanels.Kind.HEADHUNTER);
             if (head != null) out.add(new Bar(DrPanels.Kind.HEADHUNTER, head));
@@ -115,8 +116,7 @@ public final class ObjectiveBars {
         for (DrPanels.Objective o : goals)
             if (o.kind() == DrPanels.Kind.QUEST) out.add(new Bar(DrPanels.Kind.QUEST, o));
         for (DrPanels.Objective o : goals)
-            if (o.kind() == DrPanels.Kind.OTHER && !(inConquest && ConquestPanel.isEntry(o)))
-                out.add(new Bar(DrPanels.Kind.OTHER, o));
+            if (o.kind() == DrPanels.Kind.OTHER && !inDungeon) out.add(new Bar(DrPanels.Kind.OTHER, o));
         return out;
     }
 
@@ -158,6 +158,22 @@ public final class ObjectiveBars {
     private static DrPanels.Objective first(List<DrPanels.Objective> goals, DrPanels.Kind k) {
         for (DrPanels.Objective o : goals) if (o.kind() == k) return o;
         return null;
+    }
+
+    /**
+     * The parchment bars placed under the first slot: after the Headhunter bar or the dungeon bar when that leads the stack, else first
+     * (no Headhunter, or the inside-conquest bar, which has no parchment slot above it). The rest keeps its order.
+     */
+    public static List<Bar> withParchments(List<Bar> bars, List<Bar> parchments) {
+        if (parchments.isEmpty()) return bars;
+        boolean lead = !bars.isEmpty()
+                && (bars.get(0).kind() == DrPanels.Kind.HEADHUNTER
+                        || bars.get(0).kind() == DrPanels.Kind.DUNGEON);
+        List<Bar> out = new ArrayList<>(bars.size() + parchments.size());
+        if (lead) out.add(bars.get(0));
+        out.addAll(parchments);
+        out.addAll(bars.subList(lead ? 1 : 0, bars.size()));
+        return out;
     }
 
     /** The bars whose part is not switched off, in order. */

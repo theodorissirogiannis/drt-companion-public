@@ -12,8 +12,10 @@ import com.drtheory.companion.platform.debug.DebugStreams;
 import com.drtheory.companion.platform.debug.DebugStreams.Stream;
 import com.drtheory.companion.platform.input.BossBarState;
 import com.drtheory.companion.platform.input.ContainerSnapshot;
+import com.drtheory.companion.platform.input.EntityAnimated;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.input.Inputs;
+import com.drtheory.companion.platform.input.ProjectileSeen;
 import com.drtheory.companion.platform.input.Sidebar;
 import com.drtheory.companion.platform.input.TabHeader;
 import com.drtheory.companion.platform.item.ItemRecord;
@@ -22,6 +24,7 @@ import com.drtheory.companion.platform.text.Legacy;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -422,6 +425,89 @@ public final class DebugLogger {
     public static void channel(String id) {
         if (!DebugStreams.on(Stream.CHANNELS)) return;
         ROWS.channel(id);
+    }
+
+    /** Projectile id -> when it was added (for its flight time); bounded, so a projectile that never leaves is forgotten. */
+    private static final Map<Integer, Long> FLYING = new LinkedHashMap<>(64, 0.75f, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, Long> e) {
+            return size() > 512;
+        }
+    };
+
+    /**
+     * entities.jsonl {@code projectile_spawn} / {@code projectile_gone}: a projectile within the debug radius, its owner (and
+     * whether that is you), position and velocity; when it goes, how long it flew and the living entity nearest to where it
+     * ended (within 4 blocks), which is the one a bolt that hit something hit.
+     */
+    static void projectile(ProjectileSeen p) {
+        if (!DebugStreams.enabled(Stream.ENTITIES)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        Entity e = p.projectile();
+        double r = DebugSettings.DEBUG_RADIUS.get();
+        if (e.distanceToSqr(mc.player) > r * r) return;
+        long now = System.currentTimeMillis();
+        Json row = Session.baseRow(p.gone() ? "projectile_gone" : "projectile_spawn")
+                .put("entityId", e.getId())
+                .put("type", String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())))
+                .put("owner", p.ownerId())
+                .put("mine", p.ownerId() == mc.player.getId())
+                .put("x", round(e.getX()))
+                .put("y", round(e.getY()))
+                .put("z", round(e.getZ()))
+                .put("speed", round(e.getDeltaMovement().length()))
+                .put("distance", round(Math.sqrt(e.distanceToSqr(mc.player))));
+        if (!p.gone()) {
+            FLYING.put(e.getId(), now);
+            row.put("vx", round(e.getDeltaMovement().x))
+                    .put("vy", round(e.getDeltaMovement().y))
+                    .put("vz", round(e.getDeltaMovement().z));
+        } else {
+            Long born = FLYING.remove(e.getId());
+            if (born != null) row.put("flightMs", now - born);
+            LivingEntity near = null;
+            double best = 16;
+            for (Entity o : EntitySnapshot.of(mc)) {
+                if (!(o instanceof LivingEntity l) || o.getId() == p.ownerId()) continue;
+                double d = l.getBoundingBox().distanceToSqr(e.position());
+                if (d < best) {
+                    best = d;
+                    near = l;
+                }
+            }
+            if (near != null)
+                row.put("nearId", near.getId())
+                        .put("nearUuid", near.getUUID().toString())
+                        .put("nearType", String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(near.getType())))
+                        .put("nearName", Legacy.of(near.getName()))
+                        .put("nearDist", round(Math.sqrt(best)));
+        }
+        write("entities.jsonl", row.toString());
+    }
+
+    /**
+     * entities.jsonl {@code animate}: an animation of an entity within the debug radius (other players' swings, crit sparks on
+     * a target), with who it is.
+     */
+    static void animated(EntityAnimated a) {
+        if (!DebugStreams.enabled(Stream.ENTITIES)) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        Entity e = mc.level.getEntity(a.entityId());
+        if (e == null) return;
+        double r = DebugSettings.DEBUG_RADIUS.get();
+        if (e.distanceToSqr(mc.player) > r * r) return;
+        write(
+                "entities.jsonl",
+                Session.baseRow("animate")
+                        .put("entityId", e.getId())
+                        .put("uuid", e.getUUID().toString())
+                        .put("type", String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType())))
+                        .put("name", Legacy.of(e.getName()))
+                        .put("action", a.action())
+                        .put("distance", round(Math.sqrt(e.distanceToSqr(mc.player))))
+                        .toString());
     }
 
     private static double round(double v) {

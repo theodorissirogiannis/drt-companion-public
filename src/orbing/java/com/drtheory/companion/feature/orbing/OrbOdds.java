@@ -26,6 +26,10 @@ import java.util.function.IntPredicate;
  * and the products of the interval probabilities are summed over every combination of intervals that meets a set. Past
  * {@link #MAX_COMBOS} combinations it falls back to a Monte Carlo with a fixed seed ({@code Chance.exact} false).
  * Orbs to a hit are geometric: mean 1/P, and {@code ceil(ln(1-c) / ln(1-P))} orbs for confidence c.
+ * <p>
+ * An average row ({@code "<stat>#avg"}, {@link OrbLine#isAvg}) meets its target when the mean of its line's two roll
+ * fractions does. It has no spread of its own: its two rolls are counted value by value (every possible value is its own
+ * interval), so its odds stay exact, and a set may target the average together with the Low or High row of the same line.
  */
 public final class OrbOdds {
 
@@ -70,6 +74,18 @@ public final class OrbOdds {
         return hits(s, t, m) / (double) possible(s, m);
     }
 
+    /** P(the mean of two rolls' fractions meets t), counting every pair of possible values; both rolls obey the minimum. */
+    public static double avgAtLeast(OrbSpread a, OrbSpread b, double t, double m) {
+        int fa = firstPossible(a, m), fb = firstPossible(b, m);
+        long hit = 0, all = 0;
+        for (int i = fa; i < a.count(); i++)
+            for (int j = fb; j < b.count(); j++) {
+                all++;
+                if ((a.roll(i) + b.roll(j)) / 2 >= t - EPS) hit++;
+            }
+        return all == 0 ? 0 : hit / (double) all;
+    }
+
     /** Mean orbs to a hit, 1/P (infinity at P = 0). */
     public static double mean(double p) {
         return p > 0 ? 1 / p : Double.POSITIVE_INFINITY;
@@ -107,13 +123,27 @@ public final class OrbOdds {
         Compiled c = compile(sets, must);
         int n = c.rules.size();
         double[] per = new double[n];
+        // an average row stands for its two rolls: give them row indexes too
+        int targeted = c.keys.size();
+        for (int i = 0; i < targeted; i++)
+            if (OrbLine.isAvg(c.keys.get(i))) for (String part : OrbLine.parts(c.keys.get(i))) c.index(part);
         int rows = c.keys.size();
+        int[][] avg = new int[rows][];
+        for (int i = 0; i < rows; i++)
+            if (OrbLine.isAvg(c.keys.get(i))) {
+                String[] p = OrbLine.parts(c.keys.get(i));
+                avg[i] = new int[] {c.index(p[0]), c.index(p[1])};
+            }
         if (c.rules.stream().allMatch(Rule::empty)) return new Chance(0, per, true);
 
         OrbSpread[] sp = new OrbSpread[rows];
         int[] first = new int[rows], total = new int[rows];
-        boolean[] used = new boolean[rows];
-        for (Rule r : c.rules) for (int i : r.rows()) used[i] = true;
+        boolean[] used = new boolean[rows], fine = new boolean[rows];
+        for (Rule r : c.rules)
+            for (int i : r.rows()) {
+                if (avg[i] == null) used[i] = true;
+                else for (int u : avg[i]) used[u] = fine[u] = true;
+            }
         int[][] th = new int[rows][];
         List<Integer> live = new ArrayList<>();
         double combos = 1;
@@ -122,18 +152,22 @@ public final class OrbOdds {
             first[i] = firstPossible(sp[i], m);
             total[i] = sp[i].count();
         }
-        for (Rule r : c.rules) for (int i : r.rows()) r.need.put(i, needIndex(sp[i], r.targetOf(i), m));
+        for (Rule r : c.rules)
+            for (int i : r.rows()) if (avg[i] == null) r.need.put(i, needIndex(sp[i], r.targetOf(i), m));
         for (int i = 0; i < rows; i++) {
             if (!used[i]) continue;
             final int row = i;
             // a row can carry a different target in each set that lists it
-            th[i] = c.rules.stream()
-                    .filter(r -> r.need.containsKey(row))
-                    .mapToInt(r -> r.need.get(row))
-                    .filter(v -> v > first[row])
-                    .distinct()
-                    .sorted()
-                    .toArray();
+            // a roll under an average row is cut at every value, so level j is value index first + j
+            th[i] = fine[i]
+                    ? java.util.stream.IntStream.range(first[i] + 1, total[i]).toArray()
+                    : c.rules.stream()
+                            .filter(r -> r.need.containsKey(row))
+                            .mapToInt(r -> r.need.get(row))
+                            .filter(v -> v > first[row])
+                            .distinct()
+                            .sorted()
+                            .toArray();
             if (th[i].length > 0) {
                 live.add(i);
                 combos *= th[i].length + 1;
@@ -143,7 +177,7 @@ public final class OrbOdds {
         if (combos <= MAX_COMBOS) {
             int[] level = new int[rows];
             double[] hit = new double[1];
-            enumerate(c, first, total, th, live, 0, 1.0, level, per, hit);
+            enumerate(c, first, total, th, live, 0, 1.0, level, per, hit, sp, avg);
             return new Chance(Math.min(1, hit[0]), per, true);
         }
 
@@ -156,7 +190,7 @@ public final class OrbOdds {
             boolean a = false;
             for (int k = 0; k < n; k++) {
                 Rule r = c.rules.get(k);
-                if (r.met(i -> idx[i] >= r.need.get(i))) {
+                if (r.met(i -> avg[i] == null ? idx[i] >= r.need.get(i) : avgMet(sp, avg[i], idx, r.targetOf(i)))) {
                     cnt[k]++;
                     a = true;
                 }
@@ -177,12 +211,18 @@ public final class OrbOdds {
             double prob,
             int[] level,
             double[] per,
-            double[] hit) {
+            double[] hit,
+            OrbSpread[] sp,
+            int[][] avg) {
         if (at == live.size()) {
             boolean any = false;
+            int[] idx = new int[level.length];
+            for (int i = 0; i < idx.length; i++) idx[i] = first[i] + level[i];
             for (int k = 0; k < c.rules.size(); k++) {
                 Rule r = c.rules.get(k);
-                if (r.met(i -> level[i] >= r.required(i, th[i], first[i]))) {
+                if (r.met(i -> avg[i] == null
+                        ? level[i] >= r.required(i, th[i], first[i])
+                        : avgMet(sp, avg[i], idx, r.targetOf(i)))) {
                     per[k] += prob;
                     any = true;
                 }
@@ -197,9 +237,14 @@ public final class OrbOdds {
             int lo = j == 0 ? first[row] : t[j - 1], hi = j == t.length ? total[row] : t[j];
             if (hi <= lo) continue;
             level[row] = j;
-            enumerate(c, first, total, th, live, at + 1, prob * (hi - lo) / possible, level, per, hit);
+            enumerate(c, first, total, th, live, at + 1, prob * (hi - lo) / possible, level, per, hit, sp, avg);
         }
         level[row] = 0;
+    }
+
+    /** Whether the mean of the fractions of the two rolls {@code parts} at value indexes {@code idx} meets {@code t}. */
+    private static boolean avgMet(OrbSpread[] sp, int[] parts, int[] idx, double t) {
+        return (sp[parts[0]].roll(idx[parts[0]]) + sp[parts[1]].roll(idx[parts[1]])) / 2 >= t - EPS;
     }
 
     // ---- rule code shared by met() and chance() ----
@@ -248,22 +293,27 @@ public final class OrbOdds {
 
     private static final class Compiled {
         final List<String> keys = new ArrayList<>();
+        final Map<String, Integer> index = new LinkedHashMap<>();
         final List<Rule> rules = new ArrayList<>();
+
+        /** The row index of {@code key}, added when new. */
+        int index(String key) {
+            return index.computeIfAbsent(key, k -> {
+                keys.add(k);
+                return keys.size() - 1;
+            });
+        }
     }
 
     private static Compiled compile(List<Map<String, Double>> sets, List<Set<String>> must) {
         Compiled c = new Compiled();
-        Map<String, Integer> index = new LinkedHashMap<>();
         for (int s = 0; s < sets.size(); s++) {
             Map<String, Double> set = sets.get(s);
             Set<String> red = must != null && s < must.size() && must.get(s) != null ? must.get(s) : Set.of();
             List<Integer> r = new ArrayList<>(), o = new ArrayList<>();
             Map<Integer, Double> tg = new LinkedHashMap<>();
             for (Map.Entry<String, Double> e : set.entrySet()) {
-                int i = index.computeIfAbsent(e.getKey(), k -> {
-                    c.keys.add(k);
-                    return c.keys.size() - 1;
-                });
+                int i = c.index(e.getKey());
                 (red.contains(e.getKey()) ? r : o).add(i);
                 tg.put(i, Math.min(1, e.getValue()));
             }

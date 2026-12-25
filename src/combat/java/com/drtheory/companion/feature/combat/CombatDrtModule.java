@@ -8,9 +8,12 @@ import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.api.v0.TickGate;
+import com.drtheory.companion.api.v0.fact.AbilityUsed;
 import com.drtheory.companion.api.v0.fact.CombatLine;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.platform.hudtext.FixedBosses;
+import com.drtheory.companion.platform.input.PlayerAction;
+import com.drtheory.companion.platform.input.ProjectileSeen;
 import com.drtheory.companion.platform.input.SoundHeard;
 import java.util.List;
 
@@ -61,10 +64,24 @@ public final class CombatDrtModule implements DrtModule {
         });
         // The damage, heal and notice lines feed the meter and the records; the DMG chat section reads the same lines.
         ctx.facts().subscribe(CombatLine.class, "dps-meter", f -> DpsMeter.onChat(f.clean()));
+        ctx.facts().subscribe(AbilityUsed.class, "combat-abilities", a -> CombatLive.onAbility(a.clean(), a.player()));
         ctx.inputs().row(SoundHeard.class, InputPhase.MONITOR, "combat-procs", "combat-procs", InputFailure.PASS, s -> {
             CombatLive.sound(s.id(), s.pitch(), s.x(), s.y(), s.z());
             return false;
         });
+        // The entity you attacked is the one a hit line soon after landed on (ailments, shock and void are per entity).
+        ctx.inputs()
+                .row(PlayerAction.class, InputPhase.MONITOR, "combat-target", "combat-target", InputFailure.PASS, a -> {
+                    if (a.kind() == PlayerAction.Kind.ATTACK_ENTITY && a.entity() != null)
+                        CombatLive.attacked(a.entity());
+                    return false;
+                });
+        // Your bolts landing tell the crossbow's hits from the main weapon's.
+        ctx.inputs()
+                .row(ProjectileSeen.class, InputPhase.MONITOR, "combat-bolts", "combat-bolts", InputFailure.PASS, p -> {
+                    CombatLive.projectile(p);
+                    return false;
+                });
         ctx.ui().contribute(DpsMeterHud.contribution(ctx.ui().layout()));
         ctx.lifecycle().onReset("dps-meter", DpsMeter::reset);
         ctx.lifecycle().onReset("combat-live", CombatLive::reset);

@@ -640,7 +640,7 @@ public final class com.drtheory.companion.api.v0.fact.HearthCast$Phase extends j
 public final class com.drtheory.companion.api.v0.fact.ItemAcquired extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
   public static final com.drtheory.companion.core.id.Id ID;
   public static final int VERSION;
-  public com.drtheory.companion.api.v0.fact.ItemAcquired(java.lang.String, int, java.lang.String);
+  public com.drtheory.companion.api.v0.fact.ItemAcquired(java.lang.String, int, java.lang.String, java.lang.String);
   public com.drtheory.companion.core.id.Id id();
   public int version();
   public final java.lang.String toString();
@@ -649,6 +649,7 @@ public final class com.drtheory.companion.api.v0.fact.ItemAcquired extends java.
   public java.lang.String cleanName();
   public int amount();
   public java.lang.String source();
+  public java.lang.String rarity();
 }
 
 public final class com.drtheory.companion.api.v0.fact.ItemEnchanted extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
@@ -733,6 +734,19 @@ public final class com.drtheory.companion.api.v0.fact.PlayerDied extends java.la
   public double y();
   public double z();
   public java.lang.String dimension();
+}
+
+public final class com.drtheory.companion.api.v0.fact.PlayerKilledPlayer extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
+  public static final com.drtheory.companion.core.id.Id ID;
+  public static final int VERSION;
+  public com.drtheory.companion.api.v0.fact.PlayerKilledPlayer(java.lang.String, java.lang.String);
+  public com.drtheory.companion.core.id.Id id();
+  public int version();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String killer();
+  public java.lang.String victim();
 }
 
 public final class com.drtheory.companion.api.v0.fact.PlayerSlain extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
@@ -860,6 +874,7 @@ public interface com.drtheory.companion.api.v0.ui.Painter {
   public default void popPose();
   public default void translate(float, float);
   public default void scale(float, float);
+  public default void rotate(int, int, float);
   public default int frameWidth();
   public default int frameHeight();
   public default double[] project(double, double, double);

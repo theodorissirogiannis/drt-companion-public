@@ -18,14 +18,17 @@ import com.drtheory.companion.core.domain.worldevent.Conquest;
 import com.drtheory.companion.core.domain.worldevent.HotZone;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.feature.hud.refinery.RefineryHud;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.hudtext.ObjectivesEntry;
 import com.drtheory.companion.platform.hudtext.RunHud;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
+import com.drtheory.companion.platform.map.PlaceNames;
 import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.PanelDraw;
+import com.drtheory.companion.ui.ScaledText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +36,8 @@ import java.util.Objects;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -57,9 +62,10 @@ public final class PanelsHud {
     private static @Nullable ServiceRef<RunHud> runHud;
 
     /** Where the end-of-stack block comes from; the HUD module hands it over at registration. */
-    static void bind(ServiceRef<ObjectivesEntry> ref, ServiceRef<RunHud> run) {
+    static void bind(ServiceRef<ObjectivesEntry> ref, ServiceRef<RunHud> run, ServiceRef<PlaceNames> places) {
         objectivesEntry = ref;
         runHud = run;
+        PartyPlace.bind(places);
     }
 
     /** The elements' layout keys and contribution ids. */
@@ -112,8 +118,10 @@ public final class PanelsHud {
         boolean preview = HudView.preview("party");
         if (!(preview || (pn != null && pn.party) || HudView.editing())) return null;
         DrPanels.Panel shown = preview || pn == null || !pn.party ? HudPreview.party() : pn;
-        int w = partyWidth(), h = 11 + shown.members.size() * 22;
-        return new UiNode.Canvas("party", w, h, (g, cw, ch, pt) -> party(g, mc.font, shown, 0, 0));
+        boolean place = HudSettings.PARTY_PLACE.get();
+        boolean sample = shown != pn;
+        int w = partyWidth(), h = PanelsLayout.partyHeight(shown.members.size(), place);
+        return new UiNode.Canvas("party", w, h, (g, cw, ch, pt) -> party(g, mc.font, shown, 0, 0, place, sample));
     }
 
     private static UiNode objectivesModel() {
@@ -130,19 +138,39 @@ public final class PanelsHud {
         if (bars.isEmpty() && objectivesOn && HudView.editing()) bars = preview(now);
         // The refinery's block closes the stack, in the objectives' style.
         ObjectivesEntry provider = objectivesEntry == null ? null : objectivesEntry.find();
-        DrPanels.Objective refinery = provider == null ? null : provider.entry(sample, now);
+        DrPanels.Objective refinery = provider == null || !refineryShown(sample, inDungeon(mc), inConquest(mc))
+                ? null
+                : provider.entry(sample, now);
         if (refinery != null) {
             bars = new ArrayList<>(bars);
             bars.add(new ObjectiveBars.Bar(DrPanels.Kind.REFINERY, refinery));
+        }
+        DrPanels.Objective bakery = provider == null || !refineryShown(sample, inDungeon(mc), inConquest(mc))
+                ? null
+                : RefineryHud.bakeryEntry(sample, now);
+        if (bakery != null) {
+            bars = new ArrayList<>(bars);
+            bars.add(new ObjectiveBars.Bar(DrPanels.Kind.REFINERY, bakery));
+        }
+        if (MiniQuests.underObjectives() && !MiniQuests.hiddenHere(mc)) {
+            // The parchments as one window below the lead bar, its rows trimmed to the room under the others (the
+            // screen's bottom).
+            int others = 0;
+            for (ObjectiveBars.Bar b : bars) others += barHeight(b, notes(b, mc.font)) + GAP;
+            int used = others + HEAD_H + 2; // the window's own heading and padding come first, its rows after
+            ObjectiveBars.Bar window = MiniQuests.window(PanelsLayout.cardsThatFit(
+                    MiniQuests.rowHeights(), used, 0, mc.getWindow().getGuiScaledHeight()));
+            if (window != null) bars = ObjectiveBars.withParchments(bars, List.of(window));
         }
         if (bars.isEmpty()) return null;
         List<ObjectiveBars.Bar> all = bars;
         int total = 0;
         for (ObjectiveBars.Bar b : all) total += barHeight(b, notes(b, mc.font)) + GAP;
+        int height = Math.max(0, total - GAP);
         return new UiNode.Canvas(
                 "objectives",
                 W,
-                total - GAP,
+                height,
                 (g, cw, ch, pt) -> objectives(g, mc.font, all, 0, 0, System.currentTimeMillis()));
     }
 
@@ -155,11 +183,28 @@ public final class PanelsHud {
                 HudSettings.HEADHUNTER_COINS.get() ? HeadhunterCoins.sample() : null);
     }
 
-    /** The bars for the real game state: DR's panel, the hot zone / conquest trackers and the dimension. */
-    private static List<ObjectiveBars.Bar> bars(Minecraft mc, DrPanels.Panel pn, long now) {
-        boolean dungeon = mc.level != null
+    /** Whether the refinery block closes the stack: not inside a dungeon or a conquest, except in the Move HUD editor and Preview. */
+    static boolean refineryShown(boolean sample, boolean inDungeon, boolean inConquest) {
+        return sample || !(inDungeon || inConquest);
+    }
+
+    /** Whether the player is in a conquest: the stack then shows the conquest bar alone. */
+    private static boolean inConquest(Minecraft mc) {
+        return mc.level != null
+                && DrWorlds.isConquestDimension(
+                        mc.level.dimension().identifier().toString());
+    }
+
+    /** Whether the player is in a dungeon instance: the stack then shows the dungeon's objective alone. */
+    private static boolean inDungeon(Minecraft mc) {
+        return mc.level != null
                 && ObjectiveBars.isDungeonDimension(
                         mc.level.dimension().identifier().toString());
+    }
+
+    /** The bars for the real game state: DR's panel, the hot zone / conquest trackers and the dimension. */
+    private static List<ObjectiveBars.Bar> bars(Minecraft mc, DrPanels.Panel pn, long now) {
+        boolean dungeon = inDungeon(mc);
         Conquest c = Conquest.live();
         return ObjectiveBars.withHeadhunter(
                 ObjectiveBars.layout(
@@ -203,9 +248,11 @@ public final class PanelsHud {
                 HudView.pct("party"));
     }
 
-    private static int party(Painter g, Font font, DrPanels.Panel pn, int x, int y) {
+    private static int party(Painter g, Font font, DrPanels.Panel pn, int x, int y, boolean place, boolean sample) {
         final int W = partyWidth();
-        int rowH = 22, h = 11 + pn.members.size() * rowH;
+        Minecraft mc = Minecraft.getInstance();
+        long now = System.currentTimeMillis();
+        int rowH = PanelsLayout.rowHeight(place), h = PanelsLayout.partyHeight(pn.members.size(), place);
         g.fill(x, y, W, h, HudTokens.PANEL);
         String head = "§d§lPARTY §r§7" + (pn.size >= 0 ? pn.size + "/" + pn.max : "")
                 + (pn.bonus != null ? " §8· §a" + pn.bonus : "");
@@ -225,6 +272,12 @@ public final class PanelsHud {
                 EnergyHud.drawEffect(g, e, ex, ry - 1);
             }
             PanelDraw.fitLabel(g, name, ix, ry + 1, ex - ix - 2, 0.6F); // shrinks to the room left of the effect icons
+            int by = ry + 9; // the bar's top
+            if (place) {
+                String where = sample ? PartyPlace.PREVIEW_LINE : PartyPlace.line(mc, m, now);
+                if (where != null) PanelDraw.fitLabel(g, "§7" + where, x + 3, by, W - 6, 0.5F);
+                by += PanelsLayout.PLACE_H;
+            }
             float f = m.fraction();
             ColourToken light = f < 0
                     ? HudTokens.PARTY_UNKNOWN_LIGHT
@@ -236,9 +289,9 @@ public final class PanelsHud {
             EnergyHud.bar(
                     g,
                     x + 3,
-                    ry + 9,
+                    by,
                     W - 6,
-                    9,
+                    BAR_H,
                     f < 0 ? 1F : f,
                     EnergyHud.alpha(dark),
                     EnergyHud.alpha(light),
@@ -246,16 +299,58 @@ public final class PanelsHud {
                     right);
             // after the bar: drawn before it, the bar covered the arrow
             if (m.arrow >= 0 && m.distance >= 0) {
-                DrHudText.Effect ar = DrHudText.glyph("arrow_" + m.arrow);
-                if (ar != null) {
+                double angle = sample ? PartyDirection.glyphAngle(m.arrow) : PartyPlace.angle(mc, m);
+                if (!Double.isNaN(angle)) {
                     int tx = x + W - 3 - 2 - (int) Math.ceil(font.width(right) * 0.6F);
-                    EnergyHud.drawArrow(g, ar, tx - 11, ry + 9 + 4); // just left of the distance, as before
+                    drawArrow(g, tx - ARROW_SIZE / 2 - 1, arrowCentreY(by), angle); // just left of the distance
                 }
             }
             ry += rowH;
         }
         return h;
     }
+
+    /** The party HP bar's height in pixels. */
+    static final int BAR_H = 9;
+
+    /** Side of the arrow PNG in texels: four per pixel of the {@link #ARROW_SIZE} box, so the game's linear sampling averages them cleanly. */
+    static final int ARROW_TEX = 52;
+
+    /**
+     * Side of the square the arrow sprite is drawn in: the white arrow (without its black rim) spans 44/64 of the PNG, so it is as long
+     * as the HP bar is high ({@link #BAR_H}) and turns inside the bar's row; the 1 px rim lies around it.
+     */
+    static final int ARROW_SIZE = Math.round(BAR_H * 64F / 44F);
+
+    /** Pixels the arrow is moved down from the bar's middle: the owner's p30 test saw it poke above the bar. */
+    static final int ARROW_DROP = 2;
+
+    /** The y the arrow turns about for a bar whose top is {@code barTop}: the bar's middle ({@link #BAR_H} / 2) and {@link #ARROW_DROP}. */
+    static int arrowCentreY(int barTop) {
+        return barTop + BAR_H / 2 + ARROW_DROP;
+    }
+
+    /** The arrow sprite pointing {@code angle} degrees clockwise from straight up, centred on ({@code cx}, {@code cy}). */
+    private static void drawArrow(Painter g, int cx, int cy, double angle) {
+        g.pushPose();
+        g.rotate(cx, cy, PartyDirection.spriteRadians(angle));
+        g.texture(
+                ARROW_TEXTURE,
+                cx - ARROW_SIZE / 2,
+                cy - ARROW_SIZE / 2,
+                ARROW_SIZE,
+                ARROW_SIZE,
+                0,
+                0,
+                ARROW_TEX,
+                ARROW_TEX,
+                ARROW_TEX,
+                ARROW_TEX,
+                null);
+        g.popPose();
+    }
+
+    static final Id ARROW_TEXTURE = Id.parse("drtcompanion:textures/hud/arrow_right");
 
     /** The text at the right of a member's bar: the HP, and DR's distance ("115m") when it printed one (it replaces the HP number; nothing when DR shows neither). */
     static String memberRight(DrPanels.Member m) {
@@ -286,6 +381,8 @@ public final class PanelsHud {
                 return HudTokens.HEAD_TIERLOCK;
             case QUEST:
                 return HudTokens.HEAD_QUEST;
+            case PARCHMENT:
+                return CoreTokens.GREEN;
             case REFINERY:
                 return HudTokens.HEAD_REFINERY;
             default:
@@ -405,6 +502,10 @@ public final class PanelsHud {
         DrHudText.Effect hi = o.icon != null && b.subtitle() == null ? DrHudText.glyph(o.icon) : null;
         int hx = x + 5;
         if (hi != null) hx += EnergyHud.drawEffect(g, hi, hx, y - 1) + 2;
+        if (b.kind() == DrPanels.Kind.PARCHMENT) {
+            ScaledText.icon(g, new ItemStack(Items.FILLED_MAP), hx, y + 1, 0.55F);
+            hx += 11;
+        }
         PanelDraw.fitLabel(
                 g,
                 "§l"

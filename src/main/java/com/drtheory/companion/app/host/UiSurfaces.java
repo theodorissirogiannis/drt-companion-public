@@ -93,9 +93,12 @@ public final class UiSurfaces {
         }
     }
 
-    /** Routes the input of a container screen to the host, which answers whether a contribution used it. */
+    /**
+     * Routes the input of a screen to the host, which answers whether a contribution used it. A server dialog only
+     * docks once its title is known (after the screen's init), so the handlers are always installed and each call
+     * checks whether the screen docks at that moment.
+     */
     public void hookScreen(Screen screen, ScreenInputs in) {
-        if (!container.test(screen)) return;
         in.allowClick((s, e) -> !ask(
                 "mouseClicked", s, (int) e.x(), (int) e.y(), (h, f) -> h.mouseClicked(f, e.x(), e.y(), e.button())));
         in.allowDrag((s, e, dx, dy) -> !ask(
@@ -114,7 +117,7 @@ public final class UiSurfaces {
 
     private boolean ask(
             String what, Screen screen, int mx, int my, java.util.function.BiFunction<UiHost, UiFrame, Boolean> body) {
-        if (hosts.bound() == null) return false;
+        if (hosts.bound() == null || !container.test(screen)) return false;
         UiFrame f = frames.frame(null, screen, mx, my, 0f);
         boolean[] used = {false};
         hosts.call(what, h -> used[0] = body.apply(h, f));

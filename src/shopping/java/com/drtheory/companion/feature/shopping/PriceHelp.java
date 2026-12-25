@@ -11,11 +11,13 @@ import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.item.ItemSnbt;
 import com.drtheory.companion.ui.CoreTokens;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -38,13 +40,32 @@ public final class PriceHelp {
     static final String TITLE = "Price";
     /** Up to this many items are listed whole; above it the lowest, the middle and the highest {@link #SECTION}. */
     static final int LIST_ALL = 15, SECTION = 5;
+    /** The graph under the numbers: the last 7 days in 12 hour steps. */
+    static final int GRAPH_DAYS = 7, GRAPH_STEP_HOURS = 12;
 
     private static final Pattern ITEM = Pattern.compile("The gem price of one (.+)\\.");
     private static final String SECTION_MARK = "\u0001";
     private static final int LINE = 10;
 
     /** What the box shows: the fixed lines (kind, Lowest / Median / Highest / Seen) and the scrolling list of items. Section titles in the list start with {@link #SECTION_MARK}. */
-    record Box(List<String> head, List<Line> lines) {
+    record Box(List<String> head, List<Line> lines, ShopPriceSeries.Series graph, List<String> madeFrom) {
+        /** A box without a graph or a "made from" section. */
+        Box(List<String> head, List<Line> lines) {
+            this(head, lines, null, List.of());
+        }
+
+        /** A box without a "made from" section. */
+        Box(List<String> head, List<Line> lines, ShopPriceSeries.Series graph) {
+            this(head, lines, graph, List.of());
+        }
+
+        /** The fixed lines the box takes above the list: the head and the graph (as lines of {@link #LINE} px). */
+        int headLines() {
+            return head.size()
+                    + madeFrom.size()
+                    + (graph == null ? 0 : (PriceGraph.heightOf(graph, LINE) + LINE - 1) / LINE);
+        }
+
         /** The list's texts. */
         List<String> items() {
             return lines.stream().map(Line::text).toList();
@@ -89,6 +110,11 @@ public final class PriceHelp {
 
     /** The box's content for {@code ref}'s kind (see {@link #refFor}); only notes when the history is still loading or nothing matches. */
     static Box box(ShopRow ref, ShopHistory history, ShopPeriod period, long now) {
+        return box(ref, history, period, now, List.of(), ZoneId.systemDefault());
+    }
+
+    /** {@link #box(ShopRow, ShopHistory, ShopPeriod, long)} with the graph of the last {@value #GRAPH_DAYS} days in {@value #GRAPH_STEP_HOURS} hour steps, your {@code trades} as dots. */
+    static Box box(ShopRow ref, ShopHistory history, ShopPeriod period, long now, List<ShopTrade> trades, ZoneId zone) {
         List<String> head = new ArrayList<>();
         head.add("§7Prices seen, " + period.label.toLowerCase(Locale.ROOT));
         if (history == null) {
@@ -105,7 +131,26 @@ public final class PriceHelp {
         for (ShopHistory.Sample s : samples) prices.add(s.price());
         for (String[] r : ShopStats.of(prices).rows())
             head.add("§7" + r[0] + " " + (r[1].endsWith("g") ? "§a" : "§f") + r[1]);
-        return new Box(head, lines(samples));
+        ShopPriceSeries.Series graph =
+                ShopPriceSeries.of(history, ref, trades, tradeMatcher(ref), now, GRAPH_DAYS, GRAPH_STEP_HOURS, zone);
+        return new Box(head, lines(samples), graph, ShopMadeFrom.lines(ref, history, period.since(now)));
+    }
+
+    /** Whether a trade is of {@code ref}'s kind: a stackable by its bare item name, a unique item by its stack (a trade without one is skipped). */
+    static Predicate<ShopTrade> tradeMatcher(ShopRow ref) {
+        if (ref.uniqueId() == null) {
+            String want = ShopTrades.bare(ref.name());
+            return t -> ShopTrades.bare(t.item()).equals(want);
+        }
+        return t -> {
+            if (t.snbt() == null) return false;
+            try {
+                ShopItem it = ShopItem.of(ItemSnbt.decode(t.snbt()));
+                return it != null && ShopHistory.sameKind(ref, ShopHistory.probe(it));
+            } catch (RuntimeException e) {
+                return false;
+            }
+        };
     }
 
     /** The list of the samples (lowest price first): all up to {@link #LIST_ALL}, else the lowest, middle and highest {@link #SECTION} under titles. */
@@ -150,6 +195,7 @@ public final class PriceHelp {
     static final int MIN_ROWS = 4;
 
     private static int scroll;
+    private static int maxScroll;
     private static long cachedSeq = Long.MIN_VALUE;
     private static ShopPeriod cachedPeriod;
     private static ShopHistory cachedHistory;
@@ -179,7 +225,8 @@ public final class PriceHelp {
         return new UiInput() {
             @Override
             public boolean scroll(String key, double x, double y, double amount) {
-                if (!ShoppingModule.enabled()) return false;
+                // Nothing to scroll: the wheel goes on to the host's own scrolling of a panel taller than its room.
+                if (!ShoppingModule.enabled() || maxScroll <= 0) return false;
                 scroll = Math.max(0, scroll - (int) Math.signum(amount));
                 return true;
             }
@@ -187,11 +234,12 @@ public final class PriceHelp {
     }
 
     private static @Nullable UiNode panel(@Nullable Screen s) {
+        maxScroll = 0;
         if (s == null || !ShopSettings.PRICE_HELP.get() || !ShoppingModule.enabled() || !applies(s)) return null;
         Box b = boxFor(s);
         if (b == null) return null;
-        int rows = rowsFor(s.height, b.head().size(), b.lines().size());
-        scroll = clampScroll(scroll, b.lines().size(), rows);
+        int rows = rowsFor(s.height, b.headLines(), b.lines().size());
+        limit(b.lines().size(), rows);
         return panel(b, scroll, rows);
     }
 
@@ -199,6 +247,17 @@ public final class PriceHelp {
     static int rowsFor(int screenH, int head, int total) {
         int fit = (screenH - 90 - head * LINE) / LINE;
         return Math.min(total, Math.max(fit, MIN_ROWS));
+    }
+
+    /** The list shows {@code rows} of {@code total} rows: keeps the offset inside it and records how far the wheel can go. */
+    static void limit(int total, int rows) {
+        maxScroll = Math.max(0, total - rows);
+        scroll = clampScroll(scroll, total, rows);
+    }
+
+    /** The first list row shown. */
+    static int offset() {
+        return scroll;
     }
 
     static int clampScroll(int scroll, int total, int rows) {
@@ -209,6 +268,8 @@ public final class PriceHelp {
     static UiNode panel(Box b, int scroll, int rows) {
         List<UiNode> c = new ArrayList<>();
         for (String h : b.head()) c.add(UiNode.Line.of(h, ""));
+        if (b.graph() != null) c.add(PriceGraph.node("graph", b.graph(), ROW_W));
+        for (String m : b.madeFrom()) c.add(UiNode.Line.of(m, ""));
         int total = b.lines().size();
         for (int i = scroll; i < Math.min(total, scroll + rows); i++)
             c.add(row(i, b.lines().get(i)));
@@ -249,7 +310,9 @@ public final class PriceHelp {
         ShopPeriod period = ShopsScreen.period();
         if (cachedSeq != d.seq() || cachedPeriod != period || cachedHistory != history) {
             ShopRow ref = wanted(price, buy, now);
-            cached = ref == null && buy != null ? null : box(ref, history, period, now);
+            cached = ref == null && buy != null
+                    ? null
+                    : box(ref, history, period, now, ShopTrades.load(), ZoneId.systemDefault());
             cachedSeq = d.seq();
             cachedPeriod = period;
             cachedHistory = history;

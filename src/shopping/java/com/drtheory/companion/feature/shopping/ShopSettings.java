@@ -55,5 +55,23 @@ public final class ShopSettings {
         CompanionConfig.setBool("shopping", inShop ? "shopCollapsed" : "collapsed", v);
     }
 
+    /** The ranges of the Shops tab's price graph, in days: a month (the default), 3, 2 and 1 weeks. */
+    public static final List<Integer> GRAPH_RANGES = List.of(30, 21, 14, 7);
+
+    /** The range of the Shops tab's price graph in days (shopping.graphDays, not on the Settings page); a month when unset or unknown. */
+    public static int graphDays() {
+        int d = CompanionConfig.getInt("shopping", "graphDays", GRAPH_RANGES.get(0));
+        return GRAPH_RANGES.contains(d) ? d : GRAPH_RANGES.get(0);
+    }
+
+    public static void setGraphDays(int days) {
+        if (GRAPH_RANGES.contains(days)) CompanionConfig.setInt("shopping", "graphDays", days);
+    }
+
+    /** The step of a graph over {@code days}: a day for a month or 3 weeks, 12 hours for 2 weeks or 1 week. */
+    public static int graphStepHours(int days) {
+        return days >= 21 ? 24 : 12;
+    }
+
     private ShopSettings() {}
 }

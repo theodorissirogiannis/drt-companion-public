@@ -272,11 +272,32 @@ public final class DialogText {
     }
 
     /**
+     * Whether {@code line} is one of DR's laid-out panels (the profile / L menu, the collection page…): its rows are runs in
+     * DR's {@code text_N} fonts, which DR's pack draws in their own colours, plus its first row in the default font. Such a
+     * line keeps every colour DR sends, so that first row reads like the others instead of taking the theme's colours.
+     */
+    static boolean drLaidOut(FormattedCharSequence line) {
+        boolean[] found = new boolean[1];
+        line.accept((index, style, cp) -> {
+            FontDescription f = style.getFont();
+            if (f instanceof FontDescription.Resource r
+                    && r.id().getNamespace().equals("dungeonrealms")
+                    && r.id().getPath().startsWith("text_")) {
+                found[0] = true;
+                return false;
+            }
+            return true;
+        });
+        return found[0];
+    }
+
+    /**
      * {@code text} with each run's colour mapped by {@link TextTheme#map}: the neutral colours (and a run without one, which draws
      * white) become the theme's text roles, other colours are darkened on a light theme. With {@code keepFonts} runs in a font of
      * DR's own (the art of the smith and Enchanter bodies) are left as they are.
      */
     static FormattedCharSequence themed(FormattedCharSequence text, boolean keepFonts) {
+        if (drLaidOut(text)) return text;
         return sink -> {
             Style[] last = new Style[2];
             return text.accept((index, style, cp) -> {

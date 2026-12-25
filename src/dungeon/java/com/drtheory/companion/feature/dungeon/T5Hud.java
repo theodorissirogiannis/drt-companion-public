@@ -96,8 +96,8 @@ public final class T5Hud {
     }
 
     /**
-     * A warning's sounds: glacials and crystals their own; Rampage and Cyclone their name when cast, then "stay still" once
-     * the name has been heard; Cyclone's run-away moment "run away" at once (a waiting "stay still" is dropped).
+     * A warning's sounds: glacials and crystals their own; Rampage and Cyclone their name when cast ({@link #STAY_STILL_VOICE}: then "stay still" once
+     * the name has been heard); Cyclone's run-away moment "run away" at once (a waiting "stay still" is dropped).
      */
     private static void beep(Minecraft mc, T5Helper.Kind k, long now) {
         String first = soundOf(k, HELPER.cyclonePhase());
@@ -130,8 +130,20 @@ public final class T5Hud {
         };
     }
 
+    /**
+     * Whether "stay still" follows the Rampage and Cyclone name sounds. Off: the voice started too late to help. Not a setting; the
+     * code path and {@code stay_still.ogg} stay for a later switch.
+     */
+    private static final boolean STAY_STILL_VOICE = false;
+
     /** The instruction played after the start sound has been heard, or null. */
     static @org.jspecify.annotations.Nullable String followUpOf(T5Helper.Kind k, T5Helper.Phase cyclone) {
+        return followUpOf(k, cyclone, STAY_STILL_VOICE);
+    }
+
+    static @org.jspecify.annotations.Nullable String followUpOf(
+            T5Helper.Kind k, T5Helper.Phase cyclone, boolean voice) {
+        if (!voice) return null;
         return switch (k) {
             case RAMPAGE -> "stay_still";
             case CYCLONE -> cyclone == T5Helper.Phase.RUN_AWAY ? null : "stay_still";

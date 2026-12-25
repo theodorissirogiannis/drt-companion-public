@@ -2,6 +2,7 @@ package com.drtheory.companion.feature.augment;
 
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.feature.augment.model.AugmentRarity;
+import com.drtheory.companion.feature.augment.model.AugmentRun;
 import com.drtheory.companion.ui.RuleSetLines;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -264,6 +265,21 @@ public final class AugmentStats {
         return out;
     }
 
+    /** The side log's lines for a run's rolls, newest first under a heading (the last {@link #MAX_ROLL_LINES}); a roll that met a target ends in a green check. */
+    static List<Line> rollLines(List<AugmentLog.Roll> mine) {
+        List<Line> out = new ArrayList<>();
+        out.add(head("ROLLS  §r§8newest first"));
+        int from = Math.max(0, mine.size() - MAX_ROLL_LINES);
+        for (int i = mine.size() - 1; i >= from; i--) {
+            AugmentLog.Roll x = mine.get(i);
+            out.add(text(AugmentRun.logLine(i + 1, x.rolled) + (x.hit ? " §a✔" : ""), null));
+        }
+        return out;
+    }
+
+    /** The most roll lines a run's detail lists. */
+    static final int MAX_ROLL_LINES = 500;
+
     public List<Line> runDetails(AugmentLog.Run r) {
         List<Line> out = new ArrayList<>();
         boolean ok = r.result != null && r.result.startsWith("Targets");
@@ -321,6 +337,7 @@ public final class AugmentStats {
                             AugmentTokens.PROGRESS_BLUE.argb()));
                 }
             }
+            out.addAll(rollLines(mine));
         }
         return out;
     }

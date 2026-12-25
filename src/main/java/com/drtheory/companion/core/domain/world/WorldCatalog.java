@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The world catalog: regions → stronghold, outposts, sub-regions and named elites, plus the Fated Tablets.
@@ -166,7 +167,41 @@ public final class WorldCatalog {
      * prints them ("HP: +118 (111-120)"), "Mythic [Lv 17]", the flavour line; id = the vanilla item for the icon.
      */
     public record EliteItem(
-            String name, String id, char colour, List<String> base, List<String> bonus, String rarity, String flavor) {}
+            String name,
+            String id,
+            char colour,
+            List<String> base,
+            List<String> bonus,
+            String rarity,
+            String flavor,
+            String grade,
+            @Nullable Red red) {
+        public EliteItem(
+                String name,
+                String id,
+                char colour,
+                List<String> base,
+                List<String> bonus,
+                String rarity,
+                String flavor) {
+            this(name, id, colour, base, bonus, rarity, flavor, "", null);
+        }
+
+        /** The item level from "Mythic [Lv 75]", 0 when the line has none. */
+        public int level() {
+            int at = rarity.indexOf("Lv ");
+            if (at < 0) return 0;
+            int end = at + 3;
+            while (end < rarity.length() && Character.isDigit(rarity.charAt(end))) end++;
+            return end > at + 3 ? Integer.parseInt(rarity.substring(at + 3, end)) : 0;
+        }
+    }
+
+    /**
+     * The same piece as a red mythic (after an Orb of Transmutation): its base stats and hidden rarity ({@code grade}, one above
+     * the normal one); the bonus lines are the normal piece's.
+     */
+    public record Red(List<String> base, String grade) {}
 
     private record EliteSet(int level, List<EliteItem> items, String shortName) {}
 
@@ -318,7 +353,13 @@ public final class WorldCatalog {
                                 strings(i, "base"),
                                 strings(i, "bonus"),
                                 str(i, "rarity"),
-                                str(i, "flavor")));
+                                str(i, "flavor"),
+                                str(i, "grade"),
+                                i.has("red")
+                                        ? new Red(
+                                                strings(i.getAsJsonObject("red"), "base"),
+                                                str(i.getAsJsonObject("red"), "grade"))
+                                        : null));
                     }
                     ELITE_SETS.put(e.getKey(), new EliteSet(o.get("level").getAsInt(), items, str(o, "short")));
                 }

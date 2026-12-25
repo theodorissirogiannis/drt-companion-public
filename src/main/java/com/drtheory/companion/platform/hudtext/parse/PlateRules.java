@@ -206,6 +206,10 @@ public final class PlateRules {
         int k = nameAt;
         while (k < full.length() && !Character.isLetterOrDigit(full.charAt(k))) k++;
         if (k >= full.length()) return;
+        if (k > nameAt && !Character.isWhitespace(full.charAt(nameAt))) { // the element mark keeps DR's own colour
+            int markRgb = s.firstRgb[Math.min(s.firstChars - 1, at[nameAt])];
+            if (markRgb >= 0) s.pl.markColour = "\u00a7" + nearestLegacy(markRgb);
+        }
         int style = Math.min(s.firstChars - 1, at[k]);
         s.pl.bold = s.firstBold[style];
         int rgb = s.firstRgb[style];

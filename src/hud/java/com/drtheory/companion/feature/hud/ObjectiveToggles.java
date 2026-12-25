@@ -185,7 +185,7 @@ public final class ObjectiveToggles {
             case GATEWAY -> Part.GATEWAY;
             case NAMED_ELITE -> Part.NAMED_ELITE;
             case TIERLOCK -> Part.TIERLOCK;
-            case QUEST, REFINERY, OTHER -> null;
+            case QUEST, PARCHMENT, REFINERY, OTHER -> null;
         };
     }
 

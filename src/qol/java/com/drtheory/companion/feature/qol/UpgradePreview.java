@@ -6,12 +6,14 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.domain.Chaos;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -25,7 +27,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Upgrade preview: while Shift is held over a weapon, armour piece or crossbow, three more tooltips are drawn on the right of
- * the item's own: the item one level higher, at +1 enchant (up to +8) and after an Orb of Chaos (+3, up to +9; not on a chaosed item), each with a header line over
+ * the item's own: the item one level higher, at +1 enchant (up to +8), after an Orb of Chaos (+3, up to +9; not on a chaosed item) and, on a normal
+ * mythic, after an Orb of Transmutation (the red mythic), each with a header line over
  * it. The numbers are {@link UpgradeModel}'s. Off by default: Settings → Quality of Life → "Upgrade preview (hold Shift)".
  *
  * <p>The item tooltip event ({@link #onTooltip}) only notes the hovered item and its lines; the screen draws the previews
@@ -41,8 +44,8 @@ public final class UpgradePreview {
 
     private static final int PAD = 3, GAP = 6, SCREEN_MARGIN = 3;
     private static final int HEADER = 0xFFAA00;
-    /** {@code dr:item_flags} bit of an item an Orb of Chaos was used on. */
-    private static final int CHAOS_FLAG = 16;
+    /** The length of the rarity word "Mythic". */
+    private static final int RED_WORD = 6;
 
     /** The hovered item: its tooltip lines before any other handler changed them, and the live list vanilla draws. */
     record Note(UpgradeModel.Gear gear, List<Component> raw, List<Component> live, Identifier style, long at) {}
@@ -53,17 +56,24 @@ public final class UpgradePreview {
     public static void onTooltip(ItemStack stack, List<Component> lines, boolean shiftDown) {
         if (!shiftDown || !QolSettings.UPGRADE_PREVIEW.get() || stack == null || stack.isEmpty() || lines.isEmpty())
             return;
-        String kind = UpgradeModel.kindOf(
-                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-        int level = DrItem.num(stack, DrTags.LEVEL, 0);
-        if (kind == null || level < 1) return;
         List<String> text = new ArrayList<>();
         for (Component c : lines) text.add(c.getString());
         if (!UpgradeModel.hasBaseStat(text)) return;
-        boolean chaosed = (DrItem.num(stack, DrTags.ITEM_FLAGS, 0) & CHAOS_FLAG) != 0;
-        UpgradeModel.Gear gear = new UpgradeModel.Gear(
-                kind, level, DrItem.rarity(stack), DrItem.num(stack, DrTags.ENCHANT_LEVEL, 0), chaosed);
+        UpgradeModel.Gear gear = gear(stack, text);
+        if (gear == null) return;
         note = new Note(gear, List.copyOf(lines), lines, stack.get(DataComponents.TOOLTIP_STYLE), System.nanoTime());
+    }
+
+    /** The gear facts of a weapon, armour piece or crossbow with a level; null for any other item. */
+    static UpgradeModel.Gear gear(ItemStack stack, List<String> text) {
+        if (stack == null || stack.isEmpty()) return null;
+        String kind = UpgradeModel.kindOf(
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        int level = DrItem.num(stack, DrTags.LEVEL, 0);
+        if (kind == null || level < 1) return null;
+        boolean chaosed = Chaos.chaosed(DrItem.num(stack, DrTags.ITEM_FLAGS, 0), text);
+        return new UpgradeModel.Gear(
+                kind, level, DrItem.rarity(stack), DrItem.num(stack, DrTags.ENCHANT_LEVEL, 0), chaosed);
     }
 
     /** Notes {@code n} as the hovered item (the tooltip event does it in the game). */
@@ -143,8 +153,9 @@ public final class UpgradePreview {
     }
 
     /**
-     * The preview tooltips of a note, each starting with its header line: level +1 (not at the tier's last level), enchant +1
-     * (not past +8) and the Orb of Chaos (+3 up to +9, not on an item already chaosed).
+     * The preview tooltips of a note, each starting with its header line: level +1 (not at the tier's last level, not on a chaosed item), enchant +1
+     * (not past +8), the Orb of Chaos (+3 up to +9, not on an item already chaosed) and, on a normal mythic, the Orb of
+     * Transmutation (the red mythic).
      */
     static List<List<Component>> previews(Note n) {
         List<String> text = new ArrayList<>();
@@ -153,19 +164,56 @@ public final class UpgradePreview {
         if (UpgradeModel.hasNextLevel(n.gear())) out.add(build(n, UpgradeModel.level(n.gear(), text)));
         if (UpgradeModel.hasNextEnchant(n.gear())) out.add(build(n, UpgradeModel.enchant(n.gear(), 1, text)));
         if (UpgradeModel.canChaos(n.gear())) out.add(build(n, UpgradeModel.chaos(n.gear(), text)));
+        if (UpgradeModel.canTransmute(n.gear())) out.add(build(n, UpgradeModel.transmute(n.gear(), text), true));
         return out;
     }
 
     private static List<Component> build(Note n, UpgradeModel.Result r) {
+        return build(n, r, false);
+    }
+
+    /** A preview tooltip; {@code red} colours the rarity word dark red, as on a red mythic. */
+    private static List<Component> build(Note n, UpgradeModel.Result r, boolean red) {
         List<Component> out = new ArrayList<>();
         out.add(Component.literal(r.header())
                 .withStyle(Style.EMPTY.withColor(HEADER).withBold(true)));
         List<Component> lines = new ArrayList<>();
         for (int i = 0; i < n.raw().size(); i++)
-            lines.add(edited(n.raw().get(i), r.edits().get(i)));
-        // The same roll-quality lines as the item's own tooltip.
-        if (Settings.MODULE_HUD.get()) QualityRoll.onTooltip(lines);
+            lines.add(
+                    red
+                            ? redMythic(edited(n.raw().get(i), r.edits().get(i)))
+                            : edited(n.raw().get(i), r.edits().get(i)));
+        // The same roll-quality lines (and mythic grade scale) as the item's own tooltip; only the transmutation
+        // preview moves the grade marker, the others keep the item's own grade.
+        if (Settings.MODULE_HUD.get()) {
+            List<String> own = null;
+            if (!red) {
+                own = new ArrayList<>();
+                for (Component c : n.raw()) own.add(c.getString());
+            }
+            QualityRoll.onTooltip(lines, n.gear(), own);
+        }
         out.addAll(lines);
+        return out;
+    }
+
+    /** The rarity line "Mythic [Lv 13]" with the word "Mythic" dark red (a red mythic's colour); other lines as they are. */
+    static Component redMythic(Component line) {
+        if (!QualityRoll.MYTHIC_LINE.matcher(line.getString()).matches()) return line;
+        MutableComponent out = Component.empty();
+        int[] pos = {0};
+        line.visit(
+                (style, s) -> {
+                    int cut = Math.max(0, Math.min(s.length(), RED_WORD - pos[0]));
+                    if (cut > 0)
+                        out.append(Component.literal(s.substring(0, cut))
+                                .withStyle(style.withColor(ChatFormatting.DARK_RED)));
+                    if (cut < s.length())
+                        out.append(Component.literal(s.substring(cut)).withStyle(style));
+                    pos[0] += s.length();
+                    return Optional.empty();
+                },
+                Style.EMPTY);
         return out;
     }
 

@@ -90,6 +90,14 @@ public enum Proc {
         return null;
     }
 
+    /** A proc that makes its hit bigger (crit, execute, shatter, cleave, crush); the others are effects, not damage. */
+    public boolean addsDamage() {
+        return switch (this) {
+            case OUT_CRIT, OUT_EXECUTE, OUT_SHATTER, OUT_CLEAVE, OUT_CRUSH -> true;
+            default -> false;
+        };
+    }
+
     /** An ailment that lasts a while on its victim (and can change what hits do). */
     public boolean ailment() {
         return switch (this) {

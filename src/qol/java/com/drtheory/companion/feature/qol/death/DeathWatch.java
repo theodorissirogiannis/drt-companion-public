@@ -4,6 +4,8 @@ import com.drtheory.companion.api.v0.fact.EnchantStats;
 import com.drtheory.companion.api.v0.fact.PlayerSlain;
 import com.drtheory.companion.core.domain.DrWorlds;
 import com.drtheory.companion.core.domain.DropRule;
+import com.drtheory.companion.core.domain.Elimination;
+import com.drtheory.companion.core.domain.LevelUp;
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.SlainLine;
 import com.drtheory.companion.core.io.DataDirs;
@@ -18,6 +20,7 @@ import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.session.Identity;
 import com.drtheory.companion.platform.session.OnlinePlayers;
 import com.drtheory.companion.platform.session.SessionLocation;
+import com.drtheory.companion.platform.sound.ProcSounds;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +64,10 @@ public final class DeathWatch {
     private static Pending pending;
     private static int lastLine;
     private static int memoryDeaths;
+    /** A death and an elimination (or two death signals) this close together are one death. */
+    private static final long SAME_DEATH_MS = 10_000L;
+
+    private static long diedAt;
 
     /** Client tick: keeps the loadout history while the player is alive and announces a death that has waited long enough. */
     public static void tick(Minecraft mc) {
@@ -77,12 +84,24 @@ public final class DeathWatch {
         }
     }
 
+    private static final RampageCounter RAMPAGES = new RampageCounter();
+    private static final String PENTAKILL = "assets/drtcompanion/sounds/death/pentakill.ogg";
+
+    /** Any player killed a player (chat line): the fifth kill within five minutes announces a rampage with the pentakill sound. */
+    public static void playerKilled(String killer) {
+        if (!DeathSettings.RAMPAGE_ALERTS.get()) return;
+        if (!RAMPAGES.kill(killer, System.currentTimeMillis())) return;
+        DeathAnnouncement.show(killer + " is on a rampage", true);
+        ProcSounds.playBundled(PENTAKILL);
+    }
+
     /** Disconnect: forgets everything of the world that was left. */
     public static void reset() {
         RING.clear();
         lastSlain = null;
         pending = null;
         STREAK.reset();
+        RAMPAGES.reset();
         DeathAnnouncement.reset();
     }
 
@@ -101,6 +120,8 @@ public final class DeathWatch {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.player == null || mc.level == null) return;
         long now = System.currentTimeMillis();
+        if (now - diedAt < SAME_DEATH_MS) return;
+        diedAt = now;
         int deaths = count(mc.player);
         pending = new Pending(now, deaths, placeOf(mc), RING.before(now, LOADOUT_MARGIN_MS));
     }
@@ -112,9 +133,39 @@ public final class DeathWatch {
         show(DeathMessages.pick(DeathMessages.bundled(), On.KILL, c, ThreadLocalRandom.current(), lastLine), true);
     }
 
-    /** A chat line (colour codes removed): a failed enchant scroll or a destroyed item ends the enchant streak. */
+    /**
+     * A system line (colour codes removed): a failed enchant scroll or a destroyed item ends the enchant streak; the player's own
+     * elimination in a dungeon or rift passage is their death there (DR prints no death-penalty line and the player does not die);
+     * "New Level: N" tries the level messages.
+     */
     public static void onChat(String clean) {
         if (EnchantStreak.isFailure(clean)) STREAK.failed();
+        Minecraft mc = Minecraft.getInstance();
+        String me = mc == null || mc.player == null ? null : mc.player.getName().getString();
+        if (Elimination.isOf(clean, me)) died();
+        java.util.OptionalInt level = LevelUp.parse(clean);
+        if (level.isPresent() && DeathSettings.DEATH_MESSAGES.get())
+            show(
+                    DeathMessages.pick(
+                            DeathMessages.bundled(),
+                            On.LEVEL,
+                            DeathContext.empty().withLevel(level.getAsInt()),
+                            ThreadLocalRandom.current(),
+                            lastLine),
+                    true);
+    }
+
+    /** Gear the player gathered as a fresh drop ({@code rarity}: DR's effective rarity): the drop messages are tried where they stand. */
+    public static void dropped(String rarity) {
+        if (!DeathSettings.DEATH_MESSAGES.get()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.player == null || mc.level == null) return;
+        Rarity r = Rarity.parse(rarity);
+        Place p = placeOf(mc);
+        DeathContext c = DeathContext.empty()
+                .withPlace(p.region(), p.sub(), p.dungeon(), p.rift(), p.outpost())
+                .withDrop(r == Rarity.MYTHIC || r == Rarity.RED_MYTHIC);
+        show(DeathMessages.pick(DeathMessages.bundled(), On.DROP, c, ThreadLocalRandom.current(), lastLine), true);
     }
 
     /**

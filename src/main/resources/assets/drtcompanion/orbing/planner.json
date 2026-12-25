@@ -1,0 +1,201 @@
+{
+ "_doc": "Orbing planner baseline: per item kind the relative weight of each bonus modifier type (1.0 = an average type; weighted draws without replacement, one per family) and its share of items at baseline (for learning). Fitted 2026-12-25 from 4,053 non-mythic modifier sets (shop listings and logged items). Prices are medians of listings per tier; the player's own data and answers replace them.",
+ "families": {
+  "element": ["fire_damage","ice_damage","poison_damage","pure_damage","lightning_damage","void_damage"],
+  "vs": ["vs_monsters","vs_players","vs_elites"],
+  "defence": ["block","dodge","reflection"],
+  "find": ["item_find","gem_find","key_find"]
+ },
+ "attributes": ["strength","dexterity","intellect","vitality"],
+ "caps": {"COMMON":3,"UNCOMMON":3,"RARE":4,"EPIC":4,"LEGENDARY":5},
+ "prices": {
+  "alteration": {"1":10,"2":25,"3":50,"4":200,"5":999},
+  "augmentation": {"1":10,"2":11,"3":30,"4":199,"5":1242},
+  "nullification": {"1":7,"2":15,"3":35,"4":100,"5":1168},
+  "ore": {"2":1,"3":4,"4":20,"5":35}
+ },
+ "kinds": {
+  "SWORD": {
+   "items": 362,
+   "types": [
+    {"id":"fire_damage","weight":1.63,"share":0.1796},
+    {"id":"execute","weight":1.43,"share":0.3508},
+    {"id":"poison_damage","weight":1.34,"share":0.1492},
+    {"id":"pure_damage","weight":1.31,"share":0.1436},
+    {"id":"ice_damage","weight":1.25,"share":0.1243},
+    {"id":"lightning_damage","weight":1.24,"share":0.1326},
+    {"id":"piercing","weight":1.17,"share":0.2873},
+    {"id":"accuracy","weight":0.98,"share":0.2652},
+    {"id":"vs_players","weight":0.92,"share":0.1796},
+    {"id":"vs_monsters","weight":0.92,"share":0.1851},
+    {"id":"vs_elites","weight":0.9,"share":0.1713},
+    {"id":"void_damage","weight":0.83,"share":0.0884},
+    {"id":"critical_hit","weight":0.63,"share":0.1685},
+    {"id":"life_steal","weight":0.62,"share":0.174},
+    {"id":"cleave","weight":0.49,"share":0.1381},
+    {"id":"shatter","weight":0.36,"share":0.1022}
+   ]
+  },
+  "CHESTPLATE": {
+   "items": 548,
+   "types": [
+    {"id":"dexterity","weight":1.9,"share":0.3942},
+    {"id":"vitality","weight":1.75,"share":0.365},
+    {"id":"strength","weight":1.7,"share":0.3613},
+    {"id":"intellect","weight":1.41,"share":0.3193},
+    {"id":"healing","weight":1.13,"share":0.2701},
+    {"id":"block","weight":0.88,"share":0.1752},
+    {"id":"elemental_resistance","weight":0.77,"share":0.1971},
+    {"id":"dodge","weight":0.76,"share":0.1423},
+    {"id":"reflection","weight":0.74,"share":0.1423},
+    {"id":"thorns","weight":0.71,"share":0.1715},
+    {"id":"item_find","weight":0.51,"share":0.1223},
+    {"id":"key_find","weight":0.38,"share":0.0785},
+    {"id":"gem_find","weight":0.37,"share":0.0876}
+   ]
+  },
+  "BOOTS": {
+   "items": 560,
+   "types": [
+    {"id":"dexterity","weight":1.79,"share":0.3696},
+    {"id":"intellect","weight":1.65,"share":0.3518},
+    {"id":"vitality","weight":1.61,"share":0.3375},
+    {"id":"strength","weight":1.6,"share":0.3321},
+    {"id":"movement_speed","weight":1.21,"share":0.2643},
+    {"id":"elemental_resistance","weight":0.88,"share":0.2089},
+    {"id":"reflection","weight":0.78,"share":0.1607},
+    {"id":"thorns","weight":0.77,"share":0.1821},
+    {"id":"dodge","weight":0.75,"share":0.1446},
+    {"id":"block","weight":0.67,"share":0.1321},
+    {"id":"item_find","weight":0.54,"share":0.1161},
+    {"id":"gem_find","weight":0.41,"share":0.0946},
+    {"id":"key_find","weight":0.36,"share":0.0768}
+   ]
+  },
+  "SCYTHE": {
+   "items": 296,
+   "types": [
+    {"id":"fire_damage","weight":2.04,"share":0.1892},
+    {"id":"cleave","weight":1.91,"share":0.4358},
+    {"id":"pure_damage","weight":1.57,"share":0.152},
+    {"id":"poison_damage","weight":1.53,"share":0.1453},
+    {"id":"lightning_damage","weight":1.34,"share":0.1216},
+    {"id":"ice_damage","weight":1.28,"share":0.1182},
+    {"id":"void_damage","weight":1.22,"share":0.1216},
+    {"id":"life_steal","weight":1.2,"share":0.3108},
+    {"id":"vs_monsters","weight":1.02,"share":0.223},
+    {"id":"execute","weight":0.91,"share":0.2365},
+    {"id":"vs_players","weight":0.61,"share":0.1318},
+    {"id":"critical_hit","weight":0.51,"share":0.1419},
+    {"id":"accuracy","weight":0.49,"share":0.1419},
+    {"id":"piercing","weight":0.46,"share":0.125},
+    {"id":"vs_elites","weight":0.39,"share":0.0912},
+    {"id":"shatter","weight":0.26,"share":0.0743},
+    {"id":"crushing","weight":0.23,"share":0.0642}
+   ]
+  },
+  "AXE": {
+   "items": 343,
+   "types": [
+    {"id":"shatter","weight":2.15,"share":0.4169},
+    {"id":"fire_damage","weight":1.67,"share":0.1808},
+    {"id":"vs_monsters","weight":1.46,"share":0.2507},
+    {"id":"poison_damage","weight":1.21,"share":0.1341},
+    {"id":"life_steal","weight":1.17,"share":0.2566},
+    {"id":"lightning_damage","weight":1.14,"share":0.1312},
+    {"id":"void_damage","weight":1.08,"share":0.1108},
+    {"id":"ice_damage","weight":1.05,"share":0.1079},
+    {"id":"pure_damage","weight":1.0,"share":0.105},
+    {"id":"vs_elites","weight":0.98,"share":0.1574},
+    {"id":"crushing","weight":0.96,"share":0.2274},
+    {"id":"vs_players","weight":0.81,"share":0.1312},
+    {"id":"critical_hit","weight":0.7,"share":0.172},
+    {"id":"accuracy","weight":0.7,"share":0.1574},
+    {"id":"execute","weight":0.33,"share":0.0787},
+    {"id":"cleave","weight":0.31,"share":0.07},
+    {"id":"piercing","weight":0.29,"share":0.0671}
+   ]
+  },
+  "CROSSBOW": {
+   "items": 470,
+   "types": [
+    {"id":"poison_damage","weight":1.48,"share":0.1383},
+    {"id":"fire_damage","weight":1.43,"share":0.1426},
+    {"id":"chain","weight":1.36,"share":0.2383},
+    {"id":"void_damage","weight":1.19,"share":0.1106},
+    {"id":"impale","weight":1.19,"share":0.1957},
+    {"id":"piercing","weight":1.18,"share":0.2128},
+    {"id":"ice_damage","weight":1.17,"share":0.1128},
+    {"id":"lightning_damage","weight":1.16,"share":0.1106},
+    {"id":"pure_damage","weight":1.13,"share":0.1064},
+    {"id":"accuracy","weight":1.01,"share":0.1745},
+    {"id":"vs_players","weight":1.0,"share":0.1532},
+    {"id":"glowing","weight":0.99,"share":0.1702},
+    {"id":"vs_elites","weight":0.82,"share":0.1234},
+    {"id":"slow","weight":0.81,"share":0.1404},
+    {"id":"multishot","weight":0.74,"share":0.1362},
+    {"id":"vs_monsters","weight":0.65,"share":0.1},
+    {"id":"critical_hit","weight":0.62,"share":0.1085},
+    {"id":"execute","weight":0.53,"share":0.0979},
+    {"id":"life_steal","weight":0.52,"share":0.0979}
+   ]
+  },
+  "HELMET": {
+   "items": 551,
+   "types": [
+    {"id":"strength","weight":1.76,"share":0.3721},
+    {"id":"vitality","weight":1.73,"share":0.363},
+    {"id":"dexterity","weight":1.72,"share":0.363},
+    {"id":"intellect","weight":1.48,"share":0.3176},
+    {"id":"cooldown_recovery","weight":1.27,"share":0.2704},
+    {"id":"reflection","weight":0.93,"share":0.1833},
+    {"id":"thorns","weight":0.78,"share":0.1851},
+    {"id":"block","weight":0.7,"share":0.1361},
+    {"id":"dodge","weight":0.64,"share":0.1343},
+    {"id":"elemental_resistance","weight":0.56,"share":0.1397},
+    {"id":"item_find","weight":0.5,"share":0.1107},
+    {"id":"key_find","weight":0.47,"share":0.1034},
+    {"id":"gem_find","weight":0.46,"share":0.1053}
+   ]
+  },
+  "LEGGINGS": {
+   "items": 578,
+   "types": [
+    {"id":"dexterity","weight":1.9,"share":0.3979},
+    {"id":"strength","weight":1.87,"share":0.3962},
+    {"id":"vitality","weight":1.56,"share":0.3512},
+    {"id":"intellect","weight":1.41,"share":0.3183},
+    {"id":"energy_drain","weight":1.14,"share":0.2647},
+    {"id":"dodge","weight":0.82,"share":0.1626},
+    {"id":"block","weight":0.82,"share":0.1626},
+    {"id":"reflection","weight":0.76,"share":0.1505},
+    {"id":"elemental_resistance","weight":0.71,"share":0.1747},
+    {"id":"thorns","weight":0.69,"share":0.1799},
+    {"id":"item_find","weight":0.56,"share":0.1211},
+    {"id":"gem_find","weight":0.42,"share":0.0952},
+    {"id":"key_find","weight":0.34,"share":0.0779}
+   ]
+  },
+  "POLEARM": {
+   "items": 341,
+   "types": [
+    {"id":"poison_damage","weight":1.66,"share":0.173},
+    {"id":"critical_hit","weight":1.64,"share":0.3754},
+    {"id":"crushing","weight":1.5,"share":0.349},
+    {"id":"ice_damage","weight":1.35,"share":0.1437},
+    {"id":"fire_damage","weight":1.35,"share":0.1466},
+    {"id":"void_damage","weight":1.24,"share":0.1202},
+    {"id":"vs_elites","weight":1.14,"share":0.2229},
+    {"id":"pure_damage","weight":1.12,"share":0.1202},
+    {"id":"lightning_damage","weight":0.99,"share":0.1026},
+    {"id":"shatter","weight":0.99,"share":0.2522},
+    {"id":"vs_monsters","weight":0.85,"share":0.1642},
+    {"id":"vs_players","weight":0.73,"share":0.1408},
+    {"id":"life_steal","weight":0.47,"share":0.129},
+    {"id":"accuracy","weight":0.43,"share":0.1085},
+    {"id":"cleave","weight":0.28,"share":0.0792},
+    {"id":"piercing","weight":0.26,"share":0.0704}
+   ]
+  }
+ }
+}

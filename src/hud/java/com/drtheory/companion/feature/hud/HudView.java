@@ -34,6 +34,20 @@ final class HudView {
         return l == null ? 100 : l.pct(id);
     }
 
+    /**
+     * Whether element {@code id} still sits where the element {@code with} stacks it: the same offset and scale (a scale
+     * other than 100 % moves the element's top-left pivot, so the offsets may differ by up to {@code pivot} px down).
+     * True with no layout.
+     */
+    static boolean stackedWith(String id, String with, int pivot) {
+        UiLayout l = layout;
+        if (l == null) return true;
+        int pct = l.pct(id);
+        if (pct != l.pct(with) || l.dx(id) != l.dx(with)) return false;
+        int shift = (int) Math.round((pct / 100.0 - 1) * pivot);
+        return Math.abs(l.dy(id) - l.dy(with) - shift) <= 2;
+    }
+
     /** Whether the element is in Preview mode: it draws sample data instead of the real one. */
     static boolean preview(String id) {
         return mode(id).sample();

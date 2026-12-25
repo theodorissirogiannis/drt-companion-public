@@ -3,6 +3,8 @@ package com.drtheory.companion.feature.orbing.model;
 import static com.drtheory.companion.ui.PanelDraw.pct;
 
 import com.drtheory.companion.core.domain.OrbType;
+import com.drtheory.companion.core.domain.orbing.BonusRules;
+import com.drtheory.companion.feature.orbing.DivinityAffixes;
 import com.drtheory.companion.feature.orbing.OrbItem;
 import com.drtheory.companion.feature.orbing.OrbLine;
 import com.drtheory.companion.feature.orbing.OrbOdds;
@@ -14,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** The Orbing odds box (pure): its rows for the marked item, and the chance per orb kept until its inputs change. */
 public final class OrbOddsRows {
@@ -34,6 +37,18 @@ public final class OrbOddsRows {
 
     /** The odds box's rows ({left, right}; right null = heading / text) for the marked item under the current rule sets; {@code min} is the enchanter's minimum as a fraction and {@code minPct} as a percentage. */
     public List<String[]> rows(OrbItem item, OrbRules rules, int activeSet, OrbType type, double min, int minPct) {
+        return rows(item, rules, activeSet, type, min, minPct, false);
+    }
+
+    /**
+     * As {@link #rows(OrbItem, OrbRules, int, OrbType, double, int)}; with {@code affixes} the rows an affix converts are
+     * not Divinity targets: the odds cover the other rows (a set left with none is certain) and each set lists the
+     * expected affix uses of those rows.
+     */
+    public List<String[]> rows(
+            OrbItem item, OrbRules rules, int activeSet, OrbType type, double min, int minPct, boolean affixes) {
+        BonusRules br = BonusRules.get();
+        Predicate<String> skip = DivinityAffixes.skipFor(affixes);
         List<String[]> rows = new ArrayList<>();
         rows.add(OddsBox.section("ROLL PER ORB", type.label));
         rows.add(new String[] {"§7Enchanter minimum", minPct == 0 ? "§f0% §8(none)" : "§f" + minPct + "%"});
@@ -43,16 +58,26 @@ public final class OrbOddsRows {
         }
         Map<String, OrbLine.Row> byKey = new LinkedHashMap<>();
         for (OrbLine.Row r : item.rows()) byKey.put(r.rowKey(), r);
-        List<Map<String, Double>> sets = rules.fractionSets();
-        List<Set<String>> must = rules.effectiveMust();
+        List<Map<String, Double>> sets = rules.fractionSets(skip);
+        List<Set<String>> must = rules.effectiveMust(skip);
         Map<String, OrbSpread> spreads = item.spreads();
         // Each targeted row once, at the easiest target any set gives it: the value it needs and how many values reach
         // it.
         for (Map.Entry<String, Integer> e : rules.merged().entrySet()) {
             OrbLine.Row r = byKey.get(e.getKey());
-            if (r == null) continue;
+            if (r == null || skip.test(e.getKey())) continue;
             double t = e.getValue() / 100.0;
             OrbSpread sp = r.spread();
+            if (OrbLine.isAvg(r.rowKey())) {
+                String[] p = OrbLine.parts(r.rowKey());
+                OrbSpread lo = spreads.get(p[0]), hi = spreads.get(p[1]);
+                if (lo == null || hi == null) continue;
+                rows.add(new String[] {
+                    "§f" + r.label() + " §7≥ " + e.getValue() + "%", "§f" + pct(OrbOdds.avgAtLeast(lo, hi, t, min))
+                });
+                rows.add(new String[] {"§7  mean of Low % and High %", null});
+                continue;
+            }
             rows.add(new String[] {
                 "§f" + r.label() + " §7≥ " + sp.format(OrbOdds.needValue(sp, t, min)) + " §8(" + e.getValue() + "%)",
                 "§f" + pct(OrbOdds.atLeast(sp, t, min))
@@ -62,9 +87,9 @@ public final class OrbOddsRows {
             });
         }
         rows.add(OddsBox.section("YOUR SETS", "on " + item.lines().size() + " lines"));
-        int met = rules.metSet(item.rolls());
+        int met = rules.metSet(item.rolls(), skip);
         if (met >= 0) rows.add(new String[] {"§aTargets already met", "Set " + (met + 1)});
-        OrbOdds.Chance c = chanceFor(min, sets, must, spreads);
+        OrbOdds.Chance c = withSkippedSets(chanceFor(min, sets, must, spreads), rules, sets);
         int used = 0;
         for (int i = 0; i < OrbRules.SETS; i++) {
             if (!rules.hasTargets(i)) continue;
@@ -81,6 +106,7 @@ public final class OrbOddsRows {
                             + Math.round(e.getValue() * 100) + "%)"
                 });
             }
+            if (affixes) affixRows(rows, rules, i, byKey, min, br);
             expect(rows, c.perSet()[i]);
         }
         if (used == 0) rows.add(new String[] {"§8pick target % in the panel", null});
@@ -90,6 +116,36 @@ public final class OrbOddsRows {
         }
         if (!c.exact()) rows.add(new String[] {"§8≈ simulated estimate (many combinations)", null});
         return rows;
+    }
+
+    /** A set whose rows were all skipped has nothing left for the orb to roll: it is met with certainty. */
+    private static OrbOdds.Chance withSkippedSets(OrbOdds.Chance c, OrbRules rules, List<Map<String, Double>> sets) {
+        double[] per = c.perSet().clone();
+        double met = c.met();
+        for (int i = 0; i < OrbRules.SETS; i++)
+            if (rules.hasTargets(i) && sets.get(i).isEmpty()) {
+                per[i] = 1;
+                met = 1;
+            }
+        return new OrbOdds.Chance(met, per, c.exact());
+    }
+
+    /** The affix lines of set {@code i}: each converted line with the expected uses of its affix. */
+    private static void affixRows(
+            List<String[]> rows, OrbRules rules, int i, Map<String, OrbLine.Row> byKey, double min, BonusRules br) {
+        for (DivinityAffixes.Need n : DivinityAffixes.needs(rules, i, br)) {
+            OrbLine.Row r = byKey.get(n.rowKey());
+            if (r == null) continue;
+            double uses = n.attribute()
+                    ? DivinityAffixes.expectedClassUses(r.spread(), n.pct() / 100.0, min)
+                    : DivinityAffixes.expectedUses(br.members(n.family()).size(), r.spread(), n.pct() / 100.0, min);
+            rows.add(new String[] {
+                "§d  " + DivinityAffixes.label(n.affix()) + " §8" + r.label() + " ≥ " + n.pct() + "%",
+                Double.isInfinite(uses)
+                        ? "§cnever"
+                        : "§f≈ " + String.format(java.util.Locale.ROOT, "%.1f", uses) + " uses"
+            });
+        }
     }
 
     /** Average orbs (1/P) and the orbs for a 90 % chance. */

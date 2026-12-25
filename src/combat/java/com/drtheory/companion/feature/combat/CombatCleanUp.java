@@ -28,7 +28,7 @@ public final class CombatCleanUp implements CleanUpTarget {
 
     @Override
     public String title() {
-        return "Clean up Combat (Beta)";
+        return "Clean up Combat";
     }
 
     @Override

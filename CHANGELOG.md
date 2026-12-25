@@ -1,5 +1,38 @@
 # Changelog
 
+## 3.2.2
+
+### Added
+- Orbing planner. Pick the lines you want on an item and the planner shows the odds, the expected orbs and the cost, then runs the orbs for you and stops when the target is met. Reforge, Divinity, the planner and the Enchanter imprint each have their own switch.
+- Divinity "use affixes": the planner finishes a line with affixes (class affixes for STR, DEX, INT and VIT included), which is cheaper than another Divinity.
+- Hands-free Enchanter: the planner picks the item, the target line and starts the imprint or its removal by itself.
+- Shop price history: a price graph in the Sell and Buy boxes and in the Shops tab. Ignored listings and placeholder prices are left out of prices.
+- Made-from values in the shop: what refinery orbs and altar gear are worth from what they are made of.
+- Party HUD: a far member's arrow points at them, with a line for the region and place they are in (worked out from their distance as you look around), and "In <dungeon>" while they are in one.
+- Treasure scrolls (parchment quests) show as one window under the Headhunter bar, on by default.
+- Rampage alert with a pentakill sound.
+- Combat: weapon, crossbow, ability, Thorns and Reflect lines; per-mob ailments, shock and void; proc combinations by weapon; switches for each meter line, proc and defence; environment damage lines and DPS Dummy records.
+- Headhunter quick buy buttons, a Profession XP element in Move HUD, bakery restock timer, potion and fish counters.
+- Settings export, import and restore.
+- Skill-tree passives as status rows, with class icons; Warrior passive heals in the Combat tab.
+- The killer's weapon with its tooltip in death records; dungeon and rift death messages; Blayshan's Tree mythic and level 105 messages.
+- Wiki: red mythic variants with rarity grades, and an Orb of Transmutation panel in the Shift preview.
+- Dungeoneer key builder copies the key to the clipboard to paste in chat.
+
+### Changed
+- Combat is out of Beta: one fight window for PvE and PvP, effects that stack multiply, measured proc values, and no separate Estimates section.
+- In a dungeon only the dungeon objective shows, and in a conquest only the conquest bar (no Refinery, Bakery or scrolls).
+- T5 dungeon sounds are on by default; the "stay still" voice is no longer played.
+- Buffs can stack under the HP / EXP frame, and the frame grows downward with many rows.
+- Long dropdowns (Shop: All) scroll.
+
+### Fixed
+- Ability bars keep their own length and name per ability and per artifact.
+- The orbing panels no longer flicker or redraw during a run, and roll numbers start at #1.
+- The mouse wheel works in the shop's Buy and Price boxes; tierless orbs have their recipes.
+- The Dungeoneer key panel fits its frame.
+- Skill-tree passives are read again and only count for your class.
+
 ## 3.2.1
 
 ### Added

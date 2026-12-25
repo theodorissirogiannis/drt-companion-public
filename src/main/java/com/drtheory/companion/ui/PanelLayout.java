@@ -45,6 +45,20 @@ public final class PanelLayout {
         return ctxOf.apply(s);
     }
 
+    /** The widest a docked side panel gets (a long row is trimmed, never widens it). */
+    public static final int SIDE_MAX_W = 260;
+
+    /** The gap between the container and a docked panel, and the least kept free at the screen's edge. */
+    public static final int DOCK_GAP = 4, EDGE = 4;
+
+    /**
+     * The width a side panel docked right of a container ending at {@code containerRight} may take: what the screen leaves
+     * right of it, capped at {@link #SIDE_MAX_W}. A panel never exceeds it, so it never moves over the container.
+     */
+    public static int sideWidth(int screenW, int containerRight) {
+        return Math.max(0, Math.min(SIDE_MAX_W, screenW - containerRight - DOCK_GAP - EDGE));
+    }
+
     /** The expanded panel's x: right of the container, else left of it, else -1 (it fits nowhere). */
     public static int panelX(int screenW, int left) {
         int w = PanelDraw.W, right = left + SCREEN_W + 6, leftX = left - w - 6;

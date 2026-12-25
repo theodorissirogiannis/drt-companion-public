@@ -9,9 +9,11 @@ import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.api.v0.TickGate;
 import com.drtheory.companion.api.v0.fact.AbilityUsed;
 import com.drtheory.companion.api.v0.fact.BuffStarted;
+import com.drtheory.companion.api.v0.fact.CombatLine;
 import com.drtheory.companion.api.v0.fact.ConquestBarSeen;
 import com.drtheory.companion.api.v0.fact.DurabilityLow;
 import com.drtheory.companion.api.v0.fact.HearthCast;
+import com.drtheory.companion.api.v0.fact.MobKilled;
 import com.drtheory.companion.api.v0.fact.ProcFired;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
@@ -21,6 +23,7 @@ import com.drtheory.companion.feature.hud.event.EventWatch;
 import com.drtheory.companion.feature.hud.refinery.Refinery;
 import com.drtheory.companion.feature.hud.refinery.RefineryHud;
 import com.drtheory.companion.feature.hud.refinery.RefinerySettings;
+import com.drtheory.companion.feature.hud.skills.PassiveWatch;
 import com.drtheory.companion.platform.GameHooks;
 import com.drtheory.companion.platform.HudSeams;
 import com.drtheory.companion.platform.hudtext.ObjectivesEntry;
@@ -31,6 +34,7 @@ import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.ContainerClick;
 import com.drtheory.companion.platform.input.LineKind;
 import com.drtheory.companion.platform.input.TabHeader;
+import com.drtheory.companion.platform.map.PlaceNames;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -85,7 +89,10 @@ public final class HudDrtModule implements DrtModule {
     @Override
     public void register(ModuleContext ctx) {
         ServiceRef<RunHud> runHud = ctx.services().ref(RunHud.class);
-        PanelsHud.bind(ctx.services().ref(ObjectivesEntry.class), runHud);
+        PanelsHud.bind(
+                ctx.services().ref(ObjectivesEntry.class),
+                runHud,
+                ctx.services().ref(PlaceNames.class));
         HudView.bind(ctx.ui().layout());
         bindCore(ctx);
         HudSettings.register(ctx);
@@ -97,6 +104,7 @@ public final class HudDrtModule implements DrtModule {
         ModuleContext.Lifecycle l = ctx.lifecycle();
         l.onReset("mob-health-hud", MobHealthHud::reset);
         l.onReset("hud-live", HudLive::reset);
+        l.onReset("party-place", PartyPlace::reset);
         l.onReset("proc-title", ProcTitle::reset);
         l.onReset("gear-hud", GearHud::reset);
         l.onReset("mini-quests", MiniQuests::reset);
@@ -105,6 +113,11 @@ public final class HudDrtModule implements DrtModule {
         l.onReset("ability-timers", AbilityTimers::reset);
         l.onReset("energy-hud", EnergyHud::reset);
         l.onReset("crossbow-hud", CrossbowHud::reset);
+        l.onReset("passives", PassiveWatch::reset);
+        ctx.facts().subscribe(MobKilled.class, "passives-kill", f -> PassiveWatch.kill());
+        ctx.facts().subscribe(CombatLine.class, "passives-combat", f -> PassiveWatch.combatLine());
+        ctx.facts()
+                .subscribe(AbilityUsed.class, "passives-ability", a -> PassiveWatch.abilityLine(a.clean(), a.player()));
 
         ModuleContext.Ticks t = ctx.ticks();
         t.every("hud-live", HUD_LIVE_ORDER, TickGate.NONE, () -> HudLive.tick(Minecraft.getInstance()));

@@ -14,6 +14,7 @@ import com.drtheory.companion.core.text.BuffTime;
 import com.drtheory.companion.core.text.LineKinds;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.input.ActionBarLine;
+import com.drtheory.companion.platform.session.CastArtifact;
 import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.platform.text.Legacy;
 import com.drtheory.companion.ui.CoreTokens;
@@ -53,7 +54,10 @@ public final class AbilityTimers {
     /** Upper-case timers ("COOKED RABBIT [7m 59s]", "RESISTANCE [1m 59s]"): only hidden when one is a bakery buff. */
     private static final Pattern NAMED_TIMER = Pattern.compile("^([A-Z][A-Z' ]+) \\[(?:(\\d+)m)?\\s*(?:(\\d+)s)?\\]$");
 
-    private static final String ABILITIES = "The Fast|Death's Grasp|Berserker|Divine Protection";
+    private static final String ABILITIES = "The Fast|Death's Grasp|Berserker|Berserk|Divine Protection";
+    /** The class abilities as chat names them; DR's cooldown line spells Death's Grasp without the apostrophe. */
+    private static final Pattern CLASS_ABILITY = Pattern.compile(ABILITIES + "|Deaths Grasp");
+
     private static final Pattern ABILITY_TIMER = Pattern.compile("^(" + ABILITIES + "):? ?\\[(\\d+)s\\]$");
     private static final Pattern ABILITY_READY = Pattern.compile("^(" + ABILITIES + ") is ready.*$");
 
@@ -98,6 +102,11 @@ public final class AbilityTimers {
     private static boolean abilityActive;
 
     private static long abilityReadyAt = 0;
+
+    /** Whether the class ability seen in chat or on the action bar is The Fast (the Rogue's). */
+    static boolean rogue() {
+        return "The Fast".equals(abilityName);
+    }
 
     /** Whether DR's "PvP Combat: [Ns]" timer is running at {@code now}. */
     public static boolean pvpActive(long now) {
@@ -222,7 +231,9 @@ public final class AbilityTimers {
 
     /**
      * Chat (2026-11): "[DOG] Player1 has activated The Fast.", "[DOG] Player1's The Fast has worn off.", "The Fast is on
-     * cooldown for another 34s." — only for the ability's name and its active phase (the timing comes from DR's slot).
+     * cooldown for another 34s." — for the names, the class ability's active phase and the framed slot's length (the
+     * timing comes from DR's slot). DR announces only class abilities; an artifact is named by its cooldown line ("Smite
+     * is on cooldown for another 3s."). "Dash is on cooldown" names nothing.
      */
     public static void onChat(String clean, String me) {
         long now = System.currentTimeMillis();
@@ -231,13 +242,48 @@ public final class AbilityTimers {
             abilityName = m.group(2).trim();
             abilityActive = true;
             ABILITY_T.restart(60, now);
+            DrSlots.named(abilityName, -1);
+            DrSlots.activated(abilityName);
         } else if ((m = WORN_OFF.matcher(clean)).matches() && m.group(1).equals(me)) {
             abilityName = m.group(2).trim();
             abilityActive = false;
             ABILITY_T.endsAt = 0;
         } else if ((m = ON_COOLDOWN.matcher(clean)).matches()) {
-            abilityName = m.group(1).trim();
+            String name = m.group(1).trim();
+            if (name.equals("Dash")) return;
+            boolean classAbility = CLASS_ABILITY.matcher(name).matches();
+            if (name.equals("Deaths Grasp")) name = "Death's Grasp";
+            if (classAbility) abilityName = name;
+            int secs = Integer.parseInt(m.group(2));
+            DrSlots.named(name, secs);
+            DrSlots.cooldownLine(name, classAbility, secs, now);
         }
+    }
+
+    /**
+     * The chat's "active" phase applies to the class ability's slot only while DR's overlay is still full: once it
+     * shrinks the ability is cooling down (Death's Grasp sends no "worn off" line).
+     */
+    private static boolean chatActive(DrSlots.Cd c, long now) {
+        if (!c.name.equals("ability") || !abilityActive || !ABILITY_T.active(now)) return false;
+        if (c.cooling && c.overlay < 0.999F) return false;
+        String learned = c.learnedName();
+        return learned == null || learned.equals(abilityName);
+    }
+
+    /**
+     * A framed slot's name: what started its cycle (the class ability activated, the artifact a quickcast fired), else what chat
+     * taught for its sprite, else the only artifact on the hotbar for the artifact, else the class ability's.
+     */
+    static String slotName(DrSlots.Cd c, Minecraft mc) {
+        if (c.cycle != null) return c.cycle;
+        String learned = c.learnedName();
+        if (learned != null) return learned;
+        if (c.name.equals("artifact")) {
+            String artifact = Artifacts.equipped(mc);
+            return artifact != null ? artifact : "Artifact";
+        }
+        return abilityName != null ? abilityName : "Ability";
     }
 
     /** The element's layout key and contribution id. */
@@ -264,6 +310,8 @@ public final class AbilityTimers {
     private static UiNode model() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator()) return null;
+        // A quickcast holds the artifact for a moment only: look every frame, not just every tick.
+        CastArtifact.watch(mc);
         int food = EnergyHud.centreFoodHeight(mc.player);
         // One dry run learns how tall the bars are now (and keeps liveHeight current, even while the element is
         // hidden).
@@ -332,7 +380,6 @@ public final class AbilityTimers {
         }
         // DR's status-row slots (2026-11): the class ability [F] (gold while it runs), dash / double jump [J].
         if (DrSlots.active()) {
-            String an = abilityName != null ? abilityName : "Ability";
             for (String slot : new String[] {"ability", "artifact", "dash"})
                 if (slotShown(DrSlots.get(slot), now)) live += h + 9;
             y = slotBar(
@@ -343,10 +390,20 @@ public final class AbilityTimers {
                     w,
                     h,
                     DrSlots.get("ability"),
-                    an + " [" + DrSlots.abilityKey() + "]",
+                    slotName(DrSlots.get("ability"), mc) + " [" + DrSlots.abilityKey() + "]",
                     now,
                     preview);
-            y = slotBar(g, mc, cx - w / 2, y, w, h, DrSlots.get("artifact"), "Ability artifact", now, false);
+            y = slotBar(
+                    g,
+                    mc,
+                    cx - w / 2,
+                    y,
+                    w,
+                    h,
+                    DrSlots.get("artifact"),
+                    slotName(DrSlots.get("artifact"), mc),
+                    now,
+                    false);
             y = slotBar(
                     g,
                     mc,
@@ -417,10 +474,7 @@ public final class AbilityTimers {
      * full bar), green "ready" for 2 s once it is back. Returns the next y.
      */
     private static boolean slotShown(DrSlots.Cd c, long now) {
-        return c.active
-                || (c.name.equals("ability") && abilityActive && ABILITY_T.active(now))
-                || c.cooling
-                || (c.readyAt > 0 && now - c.readyAt < 2000L);
+        return c.active || chatActive(c, now) || c.cooling || (c.readyAt > 0 && now - c.readyAt < 2000L);
     }
 
     /** Whether the class-ability bar of the old (chat-driven) timers shows for real state. */
@@ -451,18 +505,8 @@ public final class AbilityTimers {
             String label,
             long now,
             boolean preview) {
-        if (c.active || (c.name.equals("ability") && abilityActive && ABILITY_T.active(now))) {
-            bar(
-                    g,
-                    mc,
-                    x,
-                    y,
-                    w,
-                    h,
-                    1F,
-                    CoreTokens.AMBER,
-                    label + " \u00a7e(active)",
-                    c.cooling ? String.format("%.0fs", (now - c.start) / 1000F) : "");
+        if (c.active || chatActive(c, now)) {
+            bar(g, mc, x, y, w, h, 1F, CoreTokens.AMBER, label, "\u00a7eactive");
             return y + h + 9;
         }
         if (c.cooling) {
@@ -494,8 +538,17 @@ public final class AbilityTimers {
             ColourToken colour,
             String label,
             String value) {
-        EnergyHud.label(g, "\u00a77" + label, x, y, 0.5F, false);
         int vw = (int) Math.ceil(mc.font.width(value) * 0.5F);
+        // The label gives way to the value: cut with "…" so the two never overlap (the text is drawn at half size).
+        int room = (w - vw - 3) * 2;
+        String shown = label;
+        if (mc.font.width(shown) > room) {
+            while (!shown.isEmpty() && mc.font.width(shown + "\u2026") > room)
+                shown = shown.substring(0, shown.length() - 1);
+            if (shown.endsWith("\u00a7")) shown = shown.substring(0, shown.length() - 1);
+            shown = shown.stripTrailing() + "\u2026";
+        }
+        EnergyHud.label(g, "\u00a77" + shown, x, y, 0.5F, false);
         EnergyHud.label(g, "\u00a7f" + value, x + w - vw, y, 0.5F, false);
         int by = y + 5;
         g.fill(x - 1, by - 1, w + 2, h + 2, CoreTokens.SCRIM_50);

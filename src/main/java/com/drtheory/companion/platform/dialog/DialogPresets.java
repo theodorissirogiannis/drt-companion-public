@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * The quick-amount buttons of the Buy and Withdraw Gems dialogs ({@link DrDialogs#presets}): the mod's own buttons, added to the
+ * The quick-amount buttons of the Buy (shops and the Headhunter) and Withdraw Gems dialogs ({@link DrDialogs#presets}): the mod's own buttons, added to the
  * dialog screen so they are focusable and clickable like DR's. A click only puts the number in the dialog's text field and focuses
  * it; the player confirms with the dialog's own button, so nothing is sent from here.
  */

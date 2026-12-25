@@ -92,7 +92,7 @@ final class OrbInventory {
 
     static boolean carriedOrb() {
         ItemStack c = carried();
-        return !c.isEmpty() && OrbItem.orbType(c) != null;
+        return !c.isEmpty() && (OrbItem.orbType(c) != null || PlanItemReader.isPlannerOrb(c));
     }
 
     static String describe(ItemStack st) {

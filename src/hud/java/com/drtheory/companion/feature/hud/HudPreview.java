@@ -56,7 +56,10 @@ public final class HudPreview {
         p.max = 15;
         p.bonus = "+6% loot";
         p.members.add(member("Leader", "golden_sword", 105, 25240, 100, true, false));
-        p.members.add(member("Archer", "golden_axe", 98, 14032, 56, false, true));
+        DrPanels.Member archer = member("Archer", "golden_axe", 98, 14032, 56, false, true);
+        archer.distance = 86; // shows the direction arrow
+        archer.arrow = 1;
+        p.members.add(archer);
         p.members.add(member("Healer", "golden_hoe", 101, 6310, 18, false, false));
         return p;
     }

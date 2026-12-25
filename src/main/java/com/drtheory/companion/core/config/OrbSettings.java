@@ -70,6 +70,27 @@ public final class OrbSettings {
         return Math.max(shift ? 100 : 10, stepLimit(cur, up, shift));
     }
 
+    /** The orbing parts a Settings switch can hide: the config keys in section {@code orbing}. */
+    public static final String PART_REFORGE = "partReforge",
+            PART_DIVINITY = "partDivinity",
+            PART_PLANNER = "partPlanner",
+            PART_IMPRINT = "partImprint";
+
+    /** Whether a part ({@code PART_*} key) is switched on; all are on by default. */
+    public static boolean partOn(String key) {
+        return CompanionConfig.getBool("orbing", key, true);
+    }
+
+    /** The part of an orb type's tab. */
+    public static String partOf(OrbType t) {
+        return t == OrbType.REFORGE ? PART_REFORGE : PART_DIVINITY;
+    }
+
+    /** Whether any of the three item parts (Reforge, Divinity, Planner) is on: else the orbing side panel has nothing to show. */
+    public static boolean anyItemPart() {
+        return partOn(PART_REFORGE) || partOn(PART_DIVINITY) || partOn(PART_PLANNER);
+    }
+
     /** Whether the panel's "No cap" toggle is on: the run has no orb limit. */
     public static boolean noCap() {
         return CompanionConfig.getInt("orbing", "noCap", 0) == 1;
@@ -77,6 +98,15 @@ public final class OrbSettings {
 
     public static void toggleNoCap() {
         CompanionConfig.setInt("orbing", "noCap", noCap() ? 0 : 1);
+    }
+
+    /** Whether the Divinity tab's "Use affixes" is on: affix-convertible lines leave the Divinity targets and the run finishes them with affixes. */
+    public static boolean divinityAffixes() {
+        return CompanionConfig.getBool("orbing", "divinityAffixes", false);
+    }
+
+    public static void toggleDivinityAffixes() {
+        CompanionConfig.setBool("orbing", "divinityAffixes", !divinityAffixes());
     }
 
     public static int defaultLimit() {

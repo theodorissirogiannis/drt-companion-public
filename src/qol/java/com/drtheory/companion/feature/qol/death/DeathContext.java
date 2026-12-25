@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * @param scythe the weapon in hotbar slot 1 is a scythe
  * @param kills the player's kills in the current run, the one being announced included (kill messages)
  * @param victim the player who was killed (kill messages), or null
+ * @param mythicDrop the gear just gathered is mythic (drop messages)
+ * @param level the level just reached (level messages), 0 otherwise
  */
 public record DeathContext(
         int deaths,
@@ -39,12 +41,15 @@ public record DeathContext(
         boolean pickaxe,
         boolean scythe,
         int kills,
-        @Nullable String victim) {
+        @Nullable String victim,
+        boolean mythicDrop,
+        int level) {
 
     /** A context where nothing is known and nothing was carried. */
     public static DeathContext empty() {
         return new DeathContext(
-                0, null, null, false, false, false, null, false, false, 0, false, false, false, false, 0, null);
+                0, null, null, false, false, false, null, false, false, 0, false, false, false, false, 0, null, false,
+                0);
     }
 
     public DeathContext withDeaths(int n) {
@@ -64,7 +69,9 @@ public record DeathContext(
                 pickaxe,
                 scythe,
                 kills,
-                victim);
+                victim,
+                mythicDrop,
+                level);
     }
 
     public DeathContext withPlace(
@@ -85,13 +92,31 @@ public record DeathContext(
                 pickaxe,
                 scythe,
                 kills,
-                victim);
+                victim,
+                mythicDrop,
+                level);
     }
 
     public DeathContext withKiller(@Nullable String name, boolean player, boolean named, int tier) {
         return new DeathContext(
-                deaths, region, sub, dungeon, rift, outpost, name, player, named, tier, epicDrops, spear, pickaxe,
-                scythe, kills, victim);
+                deaths,
+                region,
+                sub,
+                dungeon,
+                rift,
+                outpost,
+                name,
+                player,
+                named,
+                tier,
+                epicDrops,
+                spear,
+                pickaxe,
+                scythe,
+                kills,
+                victim,
+                mythicDrop,
+                level);
     }
 
     public DeathContext withLoadout(Loadout l) {
@@ -111,7 +136,9 @@ public record DeathContext(
                 l.pickaxe(),
                 l.scythe(),
                 kills,
-                victim);
+                victim,
+                mythicDrop,
+                level);
     }
 
     public DeathContext withKill(int runKills, @Nullable String killedPlayer) {
@@ -131,6 +158,54 @@ public record DeathContext(
                 pickaxe,
                 scythe,
                 runKills,
-                killedPlayer);
+                killedPlayer,
+                mythicDrop,
+                level);
+    }
+
+    /** A drop: whether the gear just gathered is mythic. */
+    public DeathContext withDrop(boolean mythic) {
+        return new DeathContext(
+                deaths,
+                region,
+                sub,
+                dungeon,
+                rift,
+                outpost,
+                killer,
+                killerIsPlayer,
+                weaponNamed,
+                killerTier,
+                epicDrops,
+                spear,
+                pickaxe,
+                scythe,
+                kills,
+                victim,
+                mythic,
+                level);
+    }
+
+    /** A level-up: the level reached. */
+    public DeathContext withLevel(int reached) {
+        return new DeathContext(
+                deaths,
+                region,
+                sub,
+                dungeon,
+                rift,
+                outpost,
+                killer,
+                killerIsPlayer,
+                weaponNamed,
+                killerTier,
+                epicDrops,
+                spear,
+                pickaxe,
+                scythe,
+                kills,
+                victim,
+                mythicDrop,
+                reached);
     }
 }

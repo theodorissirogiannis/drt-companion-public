@@ -28,6 +28,8 @@ public final class DrPanels {
         public int distance = -1;
         /** DR's direction arrow glyph ({@code arrow_N}, N = 0..7) that comes with the distance, -1 when DR draws none. */
         public int arrow = -1;
+        /** "In Bandit Lives Matter": what DR prints in the place of the distance for a member inside a dungeon or other instance, "" when none. */
+        public String instance = "";
 
         public final List<String> effects = new ArrayList<>();
 
@@ -99,6 +101,8 @@ public final class DrPanels {
         CONQUEST,
         TIERLOCK,
         QUEST,
+        /** A parchment (clue scroll) of the inventory, one bar each (built by the HUD, never parsed). */
+        PARCHMENT,
         REFINERY,
         OTHER
     }

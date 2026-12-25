@@ -5,6 +5,7 @@ import com.drtheory.companion.core.config.ModInfo;
 import com.drtheory.companion.core.config.OrbSettings;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.OrbType;
+import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.feature.orbing.model.OrbMarking;
 import com.drtheory.companion.feature.orbing.model.OrbOddsRows;
 import com.drtheory.companion.feature.orbing.model.OrbPanelLayout;
@@ -73,7 +74,12 @@ public final class OrbingModule {
     private static int activeSet;
     private static int limitOverride = -1;
     private static final Map<String, OrbRules> RULES = new HashMap<>();
+    /** The most lines the panel's log shows. */
+    static final int LOG_ROWS = 6;
+
     private static final ArrayDeque<String> LOG = new ArrayDeque<>();
+    /** Every roll line of the current run, oldest first (what the history row keeps; {@link #LOG} shows only the last few). */
+    private static final java.util.ArrayList<String> RUN_LINES = new java.util.ArrayList<>();
 
     public static boolean enabled() {
         return Settings.MODULE_ORBING.get();
@@ -101,6 +107,7 @@ public final class OrbingModule {
 
     public static void init(ModuleContext ctx) {
         OrbSidePanel.contributions().forEach(c -> ctx.ui().contribute(c));
+        ImprintSidePanel.contributions().forEach(c -> ctx.ui().contribute(c));
         ctx.screens().afterInit("orbing-panel", (screen, in) -> {
             if (!(screen instanceof InventoryScreen)) return;
             in.allowClick((s, e) -> {
@@ -151,7 +158,9 @@ public final class OrbingModule {
                         running,
                         returning,
                         OrbInventory.describe(OrbInventory.carried()));
-                if (running && !once) logRun("Inventory closed");
+                if (running && !once && !PlannerSession.engaged()) logRun("Inventory closed");
+                PlannerSession.onClosed(running);
+                AffixRun.reset();
                 running = false;
                 once = false;
                 state = State.IDLE;
@@ -180,7 +189,7 @@ public final class OrbingModule {
      * The only way the module clicks: a PICKUP (left button) on a real slot of the player inventory menu. Anything else
      * (outside -999, out of range) is refused, so the module can never throw items. Every click is logged.
      */
-    private static boolean clickSlot(Minecraft mc, InventoryMenu m, int slot, String why) {
+    static boolean clickSlot(Minecraft mc, InventoryMenu m, int slot, String why) {
         if (!OrbRun.safeSlot(slot, m.slots.size())) {
             LOGGER.warn("[orbing] REFUSED click on slot {} ({}): not a safe slot", slot, why);
             return false;
@@ -223,13 +232,50 @@ public final class OrbingModule {
 
     // ------------------------------------------------------------------ run
 
+    /**
+     * Keeps the shown tab and a running orb loop within the parts Settings → Orbing leaves on: a run of a part
+     * switched off stops (as a Stop click would), and a hidden tab gives way to the first one that is on.
+     */
+    static void partsGuard() {
+        boolean planner = OrbSettings.partOn(OrbSettings.PART_PLANNER);
+        boolean onPlanner = PlannerSession.engaged() || PlannerSession.armed() || PlannerSession.active();
+        if (running && (PlannerSession.engaged() ? !planner : !OrbSettings.partOn(OrbSettings.partOf(type))))
+            stop("Part switched off");
+        else if (!running && PlannerSession.armed() && !planner) PlannerSession.cancelWait();
+        if (running || returning || PlannerSession.armed() || PlannerSession.engaged()) return;
+        if (onPlanner && !planner) PlannerSession.setActive(false);
+        if (!PlannerSession.active() && !OrbSettings.partOn(OrbSettings.partOf(type))) {
+            for (OrbType t : OrbType.values())
+                if (OrbSettings.partOn(OrbSettings.partOf(t))) {
+                    type = t;
+                    return;
+                }
+            if (planner) PlannerSession.setActive(true);
+        }
+    }
+
     /** Client tick: drives a running orb loop. */
     public static void tick(Minecraft mc) {
+        partsGuard();
         Screen s = mc.gui.screen();
         boolean open = enabled() && s instanceof InventoryScreen && mc.player != null && mc.gameMode != null;
         if (returning) {
             if (open) tickReturn(mc);
             else returning = false; // closed: the server returns the cursor stack
+        }
+        if (open && !running && !returning && PlannerSession.armed()) {
+            PlannerSession.tickArmed(mc, mc.player.inventoryMenu, System.currentTimeMillis());
+            return;
+        }
+        if (open && !running && !returning) {
+            if (AffixRun.pending()) {
+                AffixRun.startPending(mc.player.inventoryMenu);
+                return;
+            }
+            if (AffixRun.armed()) {
+                AffixRun.tickArmed(mc.player.inventoryMenu, System.currentTimeMillis());
+                return;
+            }
         }
         if (!running) return;
         if (!open) {
@@ -238,6 +284,14 @@ public final class OrbingModule {
         }
         InventoryMenu m = mc.player.inventoryMenu;
         long now = System.currentTimeMillis();
+        if (PlannerSession.engaged()) {
+            PlannerSession.tick(mc, m, now);
+            return;
+        }
+        if (AffixRun.engaged()) {
+            AffixRun.tick(mc, m, now);
+            return;
+        }
         int slot = findMarked(m);
         if (state == State.CLICKED) {
             // (client prediction may show the item on the cursor until DR's resync: slot -1 simply waits)
@@ -288,7 +342,18 @@ public final class OrbingModule {
                     stop(ItemRefusals.reason());
                     return;
                 } // protected after it was marked
-                beforeQs = OrbItem.of(st, type).qs().toString();
+                OrbItem before = OrbItem.of(st, type);
+                // DR may update the tooltip after the stored roll that settled the last orb: check the item as it is
+                // now
+                // before paying another orb
+                int metNow = once ? -1 : rules().metSet(before.rolls(), affixSkip());
+                if (metNow >= 0) {
+                    lastMet = metNow;
+                    LOGGER.info("[orbing] targets met before the next orb: {}", Strip.strip(rollText(before)));
+                    targetsReached(metNow, st, before);
+                    return;
+                }
+                beforeQs = before.qs().toString();
                 if (!clickSlot(mc, m, slot, "orb-on-item")) {
                     stop("Unsafe click blocked");
                     return;
@@ -302,31 +367,86 @@ public final class OrbingModule {
     /** The item's rolls changed: count the orb, log it and decide whether to go on. */
     private static void settle(Minecraft mc, InventoryMenu m, ItemStack st, long now) {
         used++;
-        rollNo++;
+        nextRoll();
         OrbItem after = OrbItem.of(st, type);
-        lastMet = rules().metSet(after.rolls());
+        lastMet = rules().metSet(after.rolls(), affixSkip());
         logRoll(after);
         state = State.IDLE;
         nextAt = now + 250 + (long) (Math.random() * 150);
         if (deferredStop != null) finishStop(deferredStop);
-        else if (lastMet >= 0) stop("§aTargets reached (Set " + (lastMet + 1) + ")");
+        else if (lastMet >= 0) targetsReached(lastMet, st, after);
         else if (OrbRun.limitReached(runLimit, used)) stop(once ? "" : "Orb limit reached");
     }
 
+    /** What the run skips: with Divinity's "Use affixes" the rows an affix converts. */
+    static java.util.function.Predicate<String> affixSkip() {
+        return DivinityAffixes.skipFor(type == OrbType.DIVINITY && OrbSettings.divinityAffixes());
+    }
+
+    /** A set is met: the run ends, handing the lines an affix finishes to the affix step when the item still lacks them. */
+    private static void targetsReached(int set, ItemStack st, OrbItem it) {
+        if (type == OrbType.DIVINITY && OrbSettings.divinityAffixes() && AffixRun.queue(rules(), set, st, it.rolls())) {
+            stop("§aDivinity done (Set " + (set + 1) + "), applying affixes");
+            return;
+        }
+        stop("§aTargets reached (Set " + (set + 1) + ")");
+    }
+
+    private static String rollText(OrbItem it) {
+        return OrbRunLog.rollLine(rollNo, it.rows(), rules().merged());
+    }
+
     private static void logRoll(OrbItem after) {
-        LOG.addFirst(OrbRunLog.rollLine(rollNo, after.rows(), rules().merged()));
-        while (LOG.size() > 6) LOG.removeLast();
+        String line = rollText(after);
+        // every roll with its values in the game log, so a report of a missed stop can be checked
+        LOGGER.info("[orbing] roll {} met={} {}", rollNo, lastMet, Strip.strip(OrbRunLog.valuesLine(after.rows())));
+        LOG.addFirst(line);
+        while (LOG.size() > LOG_ROWS) LOG.removeLast();
+        addRunLine(line);
+    }
+
+    private static void addRunLine(String line) {
+        RUN_LINES.add(line);
+        if (RUN_LINES.size() > 2 * OrbLog.MAX_ROLLS)
+            RUN_LINES.subList(0, OrbLog.MAX_ROLLS).clear();
+    }
+
+    /** The current run's roll lines (a copy, capped), for its history row. */
+    static java.util.List<String> runLines() {
+        return OrbLog.capRolls(RUN_LINES);
+    }
+
+    /** Forgets the roll lines and the roll numbering of the run before (a run starts), so each run counts from #1. */
+    static void clearRunLines() {
+        RUN_LINES.clear();
+        rollNo = 0;
+    }
+
+    /** Counts a roll of the current run and returns its number. */
+    static int nextRoll() {
+        return ++rollNo;
     }
 
     /** The run's start, kept for the history record written when it stops. */
     private static void snapshotRun(OrbItem it) {
+        clearRunLines();
         snapshot = OrbRunLog.snapshot(
-                it, rules(), type, OrbSettings.minimumPct(type), OrbSettings.minimum(type), ODDS, markedName);
+                it,
+                rules(),
+                type,
+                OrbSettings.minimumPct(type),
+                OrbSettings.minimum(type),
+                ODDS,
+                markedName,
+                affixSkip());
     }
 
     private static void logRun(String why) {
         OrbLog.Run r = OrbRunLog.record(snapshot, used, lastMet, why);
-        if (r != null) OrbLog.run(r);
+        if (r != null) {
+            r.rolls = runLines();
+            OrbLog.run(r);
+        }
     }
 
     private static void start(InventoryMenu m, boolean single) {
@@ -349,8 +469,13 @@ public final class OrbingModule {
                 stopReason = "Pick at least one target";
                 return;
             }
-            if (rules().metSet(it.rolls()) >= 0) {
-                stopReason = "§aTargets already met";
+            int met = rules().metSet(it.rolls(), affixSkip());
+            if (met >= 0) {
+                // Divinity has nothing to roll: only the affix lines are open (the step starts on the next tick)
+                boolean affixes = type == OrbType.DIVINITY
+                        && OrbSettings.divinityAffixes()
+                        && AffixRun.queue(rules(), met, m.getSlot(slot).getItem(), it.rolls());
+                stopReason = affixes ? "" : "§aTargets already met";
                 return;
             }
         }
@@ -379,19 +504,101 @@ public final class OrbingModule {
 
     private static void finishStop(String why) {
         boolean wasRunning = running;
-        if (wasRunning && !once) logRun(why);
+        if (wasRunning && !once) {
+            if (PlannerSession.engaged()) PlannerSession.onStopped(why);
+            else if (AffixRun.engaged()) AffixRun.onStopped(why);
+            else logRun(why);
+        }
         running = false;
         once = false;
         state = State.IDLE;
         deferredStop = null;
         if (wasRunning || !why.isEmpty()) stopReason = why;
-        if (origin >= 0) { // we hold the orb stack: give it back once the cursor is settled
-            returning = true;
-            returnDeadline = System.currentTimeMillis() + 8000L;
-            returnClickAt = 0;
-            returnTries = 0;
-            tickReturn(Minecraft.getInstance());
-        } else origin = -1;
+        if (origin >= 0) beginReturn();
+        else origin = -1;
+    }
+
+    /** We hold the orb stack: gives it back once the cursor is settled. */
+    static void beginReturn() {
+        returning = true;
+        returnDeadline = System.currentTimeMillis() + 8000L;
+        returnClickAt = 0;
+        returnTries = 0;
+        tickReturn(Minecraft.getInstance());
+    }
+
+    // ---- the planner run's use of the click, wait and return machinery (PlannerSession)
+
+    static boolean returning() {
+        return returning;
+    }
+
+    static boolean inFlight() {
+        return state == State.CLICKED;
+    }
+
+    /** An orb was clicked onto the item: wait for DR's answer. */
+    static void flight() {
+        state = State.CLICKED;
+    }
+
+    /** DR answered: pauses 250-400 ms and returns the stop that was requested meanwhile (null for none). */
+    static String endFlight(long now) {
+        state = State.IDLE;
+        nextAt = now + 250 + (long) (Math.random() * 150);
+        return deferredStop;
+    }
+
+    static long nextAt() {
+        return nextAt;
+    }
+
+    static void delay(long until) {
+        nextAt = until;
+    }
+
+    static void setOrigin(int slot) {
+        origin = slot;
+    }
+
+    static void stopRun(String why) {
+        stop(why);
+    }
+
+    static void finishRun(String why) {
+        finishStop(why);
+    }
+
+    static void setStopReason(String why) {
+        stopReason = why;
+    }
+
+    static void logLine(String line) {
+        LOG.addFirst(line);
+        while (LOG.size() > LOG_ROWS) LOG.removeLast();
+        addRunLine(line);
+    }
+
+    /** Starts (or resumes) a planner run: the run loop goes, the cursor is empty. */
+    static void beginRun(int limit) {
+        running = true;
+        once = false;
+        runLimit = limit;
+        stopReason = "";
+        state = State.IDLE;
+        nextAt = 0;
+        origin = -1;
+        pickups = 0;
+        deferredStop = null;
+    }
+
+    private static OrbRun.Cursor cursorNow(InventoryMenu m) {
+        OrbRun.Cursor c = OrbInventory.cursor(m, type);
+        // the planner's orbs (also while its stack goes back after the run ended) are not Reforge or Divinity orbs
+        return c == OrbRun.Cursor.OTHER
+                        && (PlannerSession.cursor(m) == OrbRun.Cursor.ORB || AffixRun.cursor(m) == OrbRun.Cursor.ORB)
+                ? OrbRun.Cursor.ORB
+                : c;
     }
 
     /**
@@ -413,7 +620,7 @@ public final class OrbingModule {
         boolean recent = returnClickAt > 0
                 && now - returnClickAt < 400L; // the server has not answered the last return click yet
         switch (OrbRun.returnAction(
-                state == State.CLICKED || recent, OrbInventory.cursor(m, type), markedDupe == null || slot > 0, to)) {
+                state == State.CLICKED || recent, cursorNow(m), markedDupe == null || slot > 0, to)) {
             case WAIT -> {
                 if (now > returnDeadline) giveUpReturn(m);
             }
@@ -426,7 +633,7 @@ public final class OrbingModule {
                 returnClickAt = now;
             }
             case DONE -> {
-                if (OrbInventory.cursor(m, type) == OrbRun.Cursor.ORB) giveUpReturn(m); // no free slot
+                if (cursorNow(m) == OrbRun.Cursor.ORB) giveUpReturn(m); // no free slot
                 else endReturn();
             }
         }
@@ -454,7 +661,10 @@ public final class OrbingModule {
         ItemStack st = slot.getItem();
         markMode = false;
         String d = OrbInventory.dupe(st);
-        boolean reforge = !OrbItem.of(st, OrbType.REFORGE).lines().isEmpty(),
+        boolean
+                reforge =
+                        !OrbItem.of(st, OrbType.REFORGE).lines().isEmpty()
+                                || (PlannerSession.active() && PlanItemReader.read(st) != null),
                 divinity = !OrbItem.of(st, OrbType.DIVINITY).lines().isEmpty();
         String refusal = OrbMarking.refusal(
                 st.isEmpty(),
@@ -488,6 +698,7 @@ public final class OrbingModule {
     /** Collapses the panel (the Shopping panel opened in its place). */
     private static void collapse() {
         markMode = false;
+        LOGGER.info("[orbing] panel collapsed by another panel opening (running={})", running);
         OrbSettings.setCollapsed(true);
     }
 
@@ -574,6 +785,7 @@ public final class OrbingModule {
     private static OrbSpread spreadOf(String rowKey) {
         InventoryMenu m = OrbInventory.menu();
         if (m == null) return null;
+        if (OrbLine.isAvg(rowKey)) return null; // an average has no even spread to snap to: plain 5 % steps
         for (OrbLine.Row r : current(m).rows()) if (r.rowKey().equals(rowKey)) return r.spread();
         return null;
     }
@@ -591,6 +803,7 @@ public final class OrbingModule {
         Minecraft mc = Minecraft.getInstance();
         if (k.equals("collapse")) {
             markMode = false;
+            LOGGER.info("[orbing] panel collapsed by its collapse button (running={})", running);
             OrbSettings.setCollapsed(true);
         } else if (k.equals("expand")) {
             OrbSettings.setCollapsed(false);
@@ -601,18 +814,37 @@ public final class OrbingModule {
             if (!running) stepLimit(k.equals("lim+"), shift);
         } else if (k.equals("nocap")) {
             if (!running) OrbSettings.toggleNoCap();
+        } else if (k.equals("affixes")) {
+            if (!running && !AffixRun.armed()) OrbSettings.toggleDivinityAffixes();
         } else if (k.equals("run")) {
             if (running) stop("Stopped");
-            else {
+            else if (AffixRun.armed()) AffixRun.cancel();
+            else if (AffixRun.pending()) AffixRun.reset();
+            else if (PlannerSession.armed()) PlannerSession.cancelWait();
+            else if (PlannerSession.active()) {
+                markMode = false;
+                int sl = findMarked(m);
+                if (returning) stopReason = "Returning the orbs, one moment";
+                else if (sl < 0) stopReason = "Mark an item first";
+                else PlannerSession.start(m, sl);
+            } else {
                 markMode = false;
                 start(m, false);
             }
-        } else if (running) {
+        } else if (running || PlannerSession.armed() || AffixRun.armed() || AffixRun.pending()) {
             // everything below edits the run's setup: locked while it is going
         } else if (k.equals("mark")) {
             markMode = !markMode;
             stopReason = "";
+        } else if (k.equals("plan")) {
+            PlannerSession.setActive(true);
+            LOG.clear();
+            stopReason = "";
+        } else if (PlannerSession.active() && PlannerPanel.press(k, m)) {
+            // a planner panel button
         } else if (k.equals("unmark")) {
+            PlannerSession.reset();
+            AffixRun.reset();
             markedDupe = null;
             markedName = "";
             cachedSlot = -1;
@@ -621,6 +853,8 @@ public final class OrbingModule {
             stopReason = "";
         } else if (k.startsWith("type:")) {
             type = OrbType.values()[Integer.parseInt(k.substring(5))];
+            AffixRun.reset();
+            PlannerSession.setActive(false);
             LOG.clear();
             stopReason = "";
         } else if (k.equals("once")) {

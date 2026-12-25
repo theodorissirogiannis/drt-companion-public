@@ -30,6 +30,7 @@ final class HudLayoutStore implements UiLayout {
             "stats",
             "player",
             "buffs",
+            "profession",
             "elites",
             "target",
             "party",

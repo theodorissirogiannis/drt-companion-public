@@ -27,5 +27,5 @@
   "drtcompanion.settings.dungeon.keyBuilder.name": "Key builder",
   "drtcompanion.settings.dungeon.keyBuilder.desc": "A panel beside the Dungeoneer modifier page to stack modifiers into named keys, with the loot multiplier, the damage and the fragments they cost",
   "drtcompanion.settings.dungeon.keyPrefix.name": "Key message prefix",
-  "drtcompanion.settings.dungeon.keyPrefix.desc": "What the key message starts with, e.g. /p for the party chat. Send only types it into the chat box: press Enter to send it"
+  "drtcompanion.settings.dungeon.keyPrefix.desc": "What the key message starts with, e.g. /p for the party chat. Copy puts the message on the clipboard: paste it in chat to send it"
 }

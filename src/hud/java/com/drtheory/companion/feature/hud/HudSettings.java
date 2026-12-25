@@ -40,6 +40,14 @@ public final class HudSettings {
     public static final Setting<Boolean> DROP_HUD =
             Setting.bool("hud", "dropHud", true).gatedBy(Settings.MODULE_HUD);
 
+    /** Beside the drops: the potions in the inventory, with a potion of the tier held most of. */
+    public static final Setting<Boolean> POTION_COUNT_HUD =
+            Setting.bool("hud", "potionCountHud", true).gatedBy(Settings.MODULE_HUD);
+
+    /** Beside the potions: the raw fish in the inventory (plain, of Luck and of Agility). */
+    public static final Setting<Boolean> FISH_HUD =
+            Setting.bool("hud", "fishHud", true).gatedBy(Settings.MODULE_HUD);
+
     /** DR boss bars (quest, player Lv/HP/XP, named elite, rift, gateway) restyled as vertical bars. */
     public static final Setting<Boolean> RESTYLE_BOSS_BARS =
             Setting.bool("ui", "restyleBossBars", true).gatedBy(Settings.MODULE_HUD);
@@ -106,6 +114,14 @@ public final class HudSettings {
     public static final Setting<Boolean> ABILITY_BARS =
             Setting.bool("hud", "abilityBars", true).gatedBy(Settings.MODULE_HUD);
 
+    /** Skill-tree passives that are working now (after a kill, at a fight's start, below 50 % HP...) as rows with the timed buffs. */
+    public static final Setting<Boolean> PASSIVE_HUD =
+            Setting.bool("hud", "passiveHud", true).gatedBy(Settings.MODULE_HUD);
+
+    /** The timed buffs and passive rows drawn by the HP / EXP frame, stacked under it, instead of as their own Move HUD element. */
+    public static final Setting<Boolean> BUFFS_IN_FRAME =
+            Setting.bool("hud", "buffsInFrame", false).gatedBy(Settings.MODULE_HUD);
+
     /** Big "EAT" indicator above the crosshair at 10 food or below. */
     public static final Setting<Boolean> FOOD_WARNING =
             Setting.bool("hud", "foodWarning", true).gatedBy(Settings.MODULE_HUD);
@@ -140,6 +156,10 @@ public final class HudSettings {
     /** In PvP combat party and guild members get no card and no DR plate, only their coloured name. */
     public static final Setting<Boolean> LIGHT_PVP_NAMES =
             Setting.bool("hud", "lightPvpNames", true).gatedBy(Settings.MODULE_HUD);
+
+    /** The place line under each party member's name ("Region · Place", from the map's regions). */
+    public static final Setting<Boolean> PARTY_PLACE =
+            Setting.bool("hud", "partyPlace", true).gatedBy(Settings.MODULE_HUD);
 
     /** Headhunter coins (yours and the guild's) in the Headhunter objective. */
     public static final Setting<Boolean> HEADHUNTER_COINS =
@@ -183,6 +203,10 @@ public final class HudSettings {
     public static final Setting<Boolean> MINI_QUESTS =
             Setting.bool("hud", "miniQuests", true).gatedBy(Settings.MODULE_HUD);
 
+    /** The parchment cards continue the objectives' column instead of the bottom-right corner. */
+    public static final Setting<Boolean> MINI_QUESTS_UNDER_OBJECTIVES =
+            Setting.bool("hud", "miniQuestsUnderObjectives", true).gatedBy(Settings.MODULE_HUD);
+
     public static final Setting<Boolean> DURABILITY_POP =
             Setting.bool("hud", "durabilityPop", true).gatedBy(Settings.MODULE_HUD);
 
@@ -202,6 +226,8 @@ public final class HudSettings {
             POUCH_HUD,
             ORE_HUD,
             DROP_HUD,
+            POTION_COUNT_HUD,
+            FISH_HUD,
             RESTYLE_BOSS_BARS,
             OBJ_PLAYER_BAR,
             OBJ_ZONE_POPUP,
@@ -221,6 +247,8 @@ public final class HudSettings {
             RESTYLE_CONTAINERS,
             HIDE_VANILLA_STATUS,
             ABILITY_BARS,
+            PASSIVE_HUD,
+            BUFFS_IN_FRAME,
             FOOD_WARNING,
             WEAPON_HUD,
             HEARTH_HUD,
@@ -233,6 +261,7 @@ public final class HudSettings {
             HEADHUNTER_COINS,
             PLATE_SCALE,
             PARTY_HUD,
+            PARTY_PLACE,
             OBJECTIVES_HUD,
             CROSSBOW_HUD,
             HIDE_OFFHAND_CROSSBOW,
@@ -243,6 +272,7 @@ public final class HudSettings {
             SHOW_COORDS,
             TRINKET_HUD,
             MINI_QUESTS,
+            MINI_QUESTS_UNDER_OBJECTIVES,
             DURABILITY_POP,
             PROC_ITEM_FIND_TITLE,
             DETACH_67
@@ -266,6 +296,8 @@ public final class HudSettings {
                         new SettingsEntry.Header("combat"),
                         toggle("energyHud", ENERGY_HUD),
                         toggle("abilityBars", ABILITY_BARS),
+                        toggle("passiveHud", PASSIVE_HUD),
+                        toggle("buffsInFrame", BUFFS_IN_FRAME),
                         toggle("readyHud", READY_HUD),
                         toggle("mobHealthHud", MOB_HEALTH_HUD),
                         toggle("partyNameColours", PARTY_NAME_COLOURS),
@@ -282,6 +314,8 @@ public final class HudSettings {
                         toggle("pouchHud", POUCH_HUD),
                         toggle("oreHud", ORE_HUD),
                         toggle("dropHud", DROP_HUD),
+                        toggle("potionCountHud", POTION_COUNT_HUD),
+                        toggle("fishHud", FISH_HUD),
                         toggle("hearthHud", HEARTH_HUD),
                         toggle("trinketHud", TRINKET_HUD),
                         new SettingsEntry.Action("resetTrinkets", HudSettings::resetTrinkets),
@@ -307,10 +341,12 @@ public final class HudSettings {
                         new SettingsEntry.Header("dr"),
                         toggle("partyHud", PARTY_HUD),
                         element("party"),
+                        toggle("partyPlace", PARTY_PLACE),
                         toggle("objectivesHud", OBJECTIVES_HUD),
                         element("objectives"),
                         element("elites"),
                         toggle("miniQuests", MINI_QUESTS),
+                        toggle("miniQuestsUnderObjectives", MINI_QUESTS_UNDER_OBJECTIVES),
                         toggle("headhunterCoins", HEADHUNTER_COINS),
                         new SettingsEntry.Header("screen"),
                         toggle("slotOverlay", SLOT_OVERLAY),

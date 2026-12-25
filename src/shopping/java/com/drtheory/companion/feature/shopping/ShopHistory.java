@@ -42,7 +42,7 @@ public final class ShopHistory {
     public record Observed(int slot, ShopItem item, Supplier<String> snbt) {}
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
-    /** Keys the owner ignores: skipped by scans, listed only under Show ignored, and left out of every price stat (their own included). */
+    /** Keys the owner leaves out of prices: still recorded and listed, but left out of every price stat (their own included). */
     private final Set<String> ignored = new HashSet<>();
 
     public synchronized Set<String> ignored() {
@@ -102,7 +102,6 @@ public final class ShopHistory {
         for (Observed o : stock) {
             ShopItem it = o.item();
             String key = key(it, owner);
-            if (isIgnored(key)) continue; // never recorded
             ShopRow prev = now.get(key);
             if (prev != null) { // the same stackable in two slots: one tracked item, counts added
                 now.put(key, withCount(prev, prev.count() + it.count()));
@@ -251,6 +250,17 @@ public final class ShopHistory {
         return out;
     }
 
+    /**
+     * The prices seen from {@code since} of every listing whose item matches {@code match} (tested on each item's latest row), counted like
+     * {@link #similarPrices(Entry, long)}: ignored items and placeholder prices left out.
+     */
+    public List<Integer> pricesWhere(java.util.function.Predicate<ShopRow> match, long since) {
+        List<ShopRow> rows = new ArrayList<>();
+        for (Entry o : entries.values())
+            if (o.last != null && !isIgnored(o.key) && match.test(o.last)) rows.addAll(o.rows);
+        return prices(rows, since);
+    }
+
     /** A row describing what {@code it} is (no owner, no slot) to look its kind up with {@link #similarSamples}. */
     public static ShopRow probe(ShopItem it) {
         return row(0, "", new Observed(0, it, null), "");
@@ -315,8 +325,11 @@ public final class ShopHistory {
         Set<String> seen = new HashSet<>();
         List<ShopRow> out = new ArrayList<>();
         for (ShopRow r : rows)
-            if (!r.gone() && !isIgnored(r.key()) && inPeriod(r, since) && seen.add(r.key() + "|" + r.price()))
-                out.add(r);
+            if (!r.gone()
+                    && !placeholder(r.price())
+                    && !isIgnored(r.key())
+                    && inPeriod(r, since)
+                    && seen.add(r.key() + "|" + r.price())) out.add(r);
         return out;
     }
 
@@ -326,22 +339,36 @@ public final class ShopHistory {
         return e != null && e.lastSeen >= since && e.last == r;
     }
 
+    /**
+     * Whether a listing price is a placeholder: all nines with at least six digits (999,999, 9,999,999...). Sellers list an item at one so
+     * nobody can buy it (buyers ask for a quote), so it is left out of prices and graphs like an item left out by hand.
+     */
+    public static boolean placeholder(long price) {
+        if (price < 999_999) return false;
+        for (long p = price; p > 0; p /= 10) if (p % 10 != 9) return false;
+        return true;
+    }
+
     /** The rows that make up an entry's price history: a unique item's own, a stackable's together with the other prices of the same kind in the same shop. Oldest first. */
     public List<ShopRow> history(Entry e) {
-        if (e.last == null || e.last.uniqueId() != null) return new ArrayList<>(e.rows);
         List<ShopRow> out = new ArrayList<>();
+        if (e.last == null || e.last.uniqueId() != null) {
+            for (ShopRow r : e.rows) if (!placeholder(r.price())) out.add(r);
+            return out;
+        }
         for (Entry o : entries.values()) {
             if (o != e && isIgnored(o.key)) continue;
             if (o.last != null
                     && o.last.uniqueId() == null
                     && o.last.owner().equals(e.last.owner())
-                    && o.last.kindKey().equals(e.last.kindKey())) out.addAll(o.rows);
+                    && o.last.kindKey().equals(e.last.kindKey()))
+                for (ShopRow r : o.rows) if (!placeholder(r.price())) out.add(r);
         }
         out.sort(Comparator.comparingLong(ShopRow::t));
         return out;
     }
 
-    /** The entries matching {@code f}, last seen first: only ignored ones under Show ignored, otherwise only the others. */
+    /** The entries matching {@code f}, last seen first: all of them, or only the ones left out of prices under the Left out of prices filter. */
     public List<Entry> list(ShopFilter f) {
         return list(f, System.currentTimeMillis());
     }
@@ -350,7 +377,7 @@ public final class ShopHistory {
     public List<Entry> list(ShopFilter f, long now) {
         List<Entry> out = new ArrayList<>();
         for (Entry e : entries.values())
-            if (e.last != null && f.matches(e, now) && f.showIgnored() == isIgnored(e.key)) out.add(e);
+            if (e.last != null && f.matches(e, now) && (!f.showIgnored() || isIgnored(e.key))) out.add(e);
         out.sort((a, b) -> Long.compare(b.lastSeen, a.lastSeen));
         return out;
     }

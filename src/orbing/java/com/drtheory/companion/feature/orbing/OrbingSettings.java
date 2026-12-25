@@ -5,6 +5,7 @@ import com.drtheory.companion.api.v0.SettingsEntry;
 import com.drtheory.companion.api.v0.SettingsPage;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.config.OrbSettings;
+import com.drtheory.companion.core.config.Setting;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.io.Lang;
 import java.util.List;
@@ -14,6 +15,11 @@ import java.util.List;
  * stay in section {@code orbing} of drtcompanion.json, read through {@link OrbSettings}.
  */
 public final class OrbingSettings {
+
+    static final Setting<Boolean> PART_REFORGE = Setting.bool("orbing", OrbSettings.PART_REFORGE, true),
+            PART_DIVINITY = Setting.bool("orbing", OrbSettings.PART_DIVINITY, true),
+            PART_PLANNER = Setting.bool("orbing", OrbSettings.PART_PLANNER, true),
+            PART_IMPRINT = Setting.bool("orbing", OrbSettings.PART_IMPRINT, true);
 
     private OrbingSettings() {}
 
@@ -26,6 +32,11 @@ public final class OrbingSettings {
                 "modules",
                 25,
                 List.of(
+                        new SettingsEntry.Header("parts"),
+                        new SettingsEntry.Toggle("partReforge", PART_REFORGE),
+                        new SettingsEntry.Toggle("partDivinity", PART_DIVINITY),
+                        new SettingsEntry.Toggle("partPlanner", PART_PLANNER),
+                        new SettingsEntry.Toggle("partImprint", PART_IMPRINT),
                         new SettingsEntry.Header("minimums"),
                         new SettingsEntry.Custom("reforgeMin", new Minimum("reforgeMin")),
                         new SettingsEntry.Custom("divinityMin", new Minimum("divinityMin")),

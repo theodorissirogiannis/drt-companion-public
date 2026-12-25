@@ -21,6 +21,9 @@ public final class RefinerySettings {
     /** The stored ore of the Village Refinery (and the smelting time, once measured) in the refinery element. */
     public static final Setting<Boolean> ORES =
             Setting.bool("refinery", "refineryOres", true).gatedBy(Settings.MODULE_HUD);
+    /** The guild village bakery's restock timer, in its own block under the refinery's. */
+    public static final Setting<Boolean> BAKERY =
+            Setting.bool("refinery", "bakeryHud", true).gatedBy(Settings.MODULE_HUD);
     /** A note in the DRT chat when an orb refinement of yours is ready. */
     public static final Setting<Boolean> CHAT = Setting.bool("refinery", "refineryChat", true);
 
@@ -35,12 +38,13 @@ public final class RefinerySettings {
                         new SettingsEntry.Header("refineryGroup"),
                         new SettingsEntry.Toggle("refineryHud", HUD),
                         new SettingsEntry.Toggle("refineryOres", ORES),
-                        new SettingsEntry.Toggle("refineryChat", CHAT)));
+                        new SettingsEntry.Toggle("refineryChat", CHAT),
+                        new SettingsEntry.Toggle("bakeryHud", BAKERY)));
     }
 
     /** Registers the settings and the page with the host. */
     public static void register(ModuleContext ctx) {
-        ctx.settings().register(HUD, ORES, CHAT);
+        ctx.settings().register(HUD, ORES, CHAT, BAKERY);
         ctx.settings().page(page());
     }
 

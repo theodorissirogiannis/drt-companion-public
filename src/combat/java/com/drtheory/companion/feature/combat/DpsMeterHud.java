@@ -52,7 +52,7 @@ public final class DpsMeterHud {
 
     /**
      * WoW-meter style (Details! / Skada): a title strip, then one full-width bar per line — PvE Dealt, PvE Taken, PvP
-     * Dealt, PvP Taken (those with a fight in the last ~28 s) — filled relative to the biggest DPS shown, with the name on
+     * Dealt, PvP Taken (those switched on with a fight to show) — filled relative to the biggest DPS shown, with the name on
      * the left and "DPS · fight total" on the right, all in one text size. Dealt green / gold, taken red; a finished
      * fight's bar dims. No target names (the Damage chat has them).
      */
@@ -66,8 +66,9 @@ public final class DpsMeterHud {
         List<DpsMeter.Line> lines = DpsMeter.lines(now, preview);
         List<CombatLines.Row> extra = List.of();
         if (full) {
-            long window = DpsMeter.FIGHT_GAP + DpsMeter.LINGER;
-            extra = preview ? CombatLines.sample() : CombatLines.rows(CombatLive.live(window), CombatLive.pvp(window));
+            extra = preview
+                    ? CombatLines.sample()
+                    : CombatLines.rows(CombatLive.live(Long.MAX_VALUE), CombatLive.pvp(Long.MAX_VALUE));
         }
         int h = TITLE_H + lines.size() * ROW_H + 1 + (extra.isEmpty() ? 0 : (extra.size() + 1) * ROW_H);
         View view = new View(lines, extra, full, h);
@@ -105,12 +106,10 @@ public final class DpsMeterHud {
         if (!v.extra().isEmpty()) drawExtra(p, v.extra(), ry);
     }
 
-    /** The Beta lines: a thin header, then one row each (label left, value right, cut to the window's width). */
+    /** The estimate lines: a thin header, then one row each (label left, value right, cut to the window's width). */
     private static void drawExtra(Painter p, List<CombatLines.Row> rows, int y) {
         p.fill(1, y, W - 2, ROW_H - 1, CombatTokens.EXTRA_HEADER);
         text(p, "Combat estimates", 4, y + 2, CoreTokens.COMBAT_GOLD);
-        String beta = "Beta";
-        text(p, beta, W - 4 - w(p, beta), y + 2, CoreTokens.COMBAT_GOLD);
         y += ROW_H;
         for (CombatLines.Row r : rows) {
             p.fill(1, y, W - 2, ROW_H - 1, CoreTokens.SCRIM_19);

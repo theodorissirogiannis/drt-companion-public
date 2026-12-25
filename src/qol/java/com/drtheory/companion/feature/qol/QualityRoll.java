@@ -1,6 +1,8 @@
 package com.drtheory.companion.feature.qol;
 
 import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.world.MythicGrade;
+import com.drtheory.companion.platform.text.LegacyText;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +18,9 @@ import net.minecraft.network.chat.Style;
  * the range ("28%"; a two-range line averages both); a fixed value ("EXECUTE: +5% (5)") gets nothing. A
  * "Quality 64%" line under the name averages the item's lines. Coloured by fifths of the range like rarities:
  * common < 20 % ≤ uncommon < 40 % ≤ rare < 60 % ≤ epic < 80 % ≤ legendary, a perfect 100 % mythic gold.
- * Off with Settings → Quality of Life → "Roll quality on tooltips".
+ * On a mythic the rarity line ("Mythic [Lv 13]") gets the R─◆─E───L scale of where its main base stat sits
+ * ({@link MythicGrade#bar}, the same as the wiki's named elites). Off with Settings → Quality of Life → "Roll quality on
+ * tooltips".
  */
 public final class QualityRoll {
 
@@ -26,8 +30,18 @@ public final class QualityRoll {
     private static final Pattern NUM = Pattern.compile("[-+]?\\d+(?:\\.\\d+)?");
     private static final Pattern RANGE = Pattern.compile("^\\s*(-?\\d+(?:\\.\\d+)?)\\s*-\\s*(-?\\d+(?:\\.\\d+)?)\\s*$");
 
-    public static void onTooltip(List<Component> lines) {
+    /** The rarity line of a mythic: "Mythic [Lv 13]" (gold on a normal mythic, dark red on a red one). */
+    static final Pattern MYTHIC_LINE = Pattern.compile("^Mythic(?:\\s*\\[[^\\]]*\\])?\\s*$");
+
+    /** The roll lines of a tooltip; {@code gear} (null for other items) adds the grade scale on a mythic's rarity line. */
+    public static void onTooltip(List<Component> lines, UpgradeModel.Gear gear) {
+        onTooltip(lines, gear, null);
+    }
+
+    /** As {@link #onTooltip(List, UpgradeModel.Gear)}, the grade read from {@code gradeFrom} (the item's own lines) when given. */
+    public static void onTooltip(List<Component> lines, UpgradeModel.Gear gear, List<String> gradeFrom) {
         if (!QolSettings.QUALITY_ROLL.get() || lines.isEmpty()) return;
+        gradeBar(lines, gear, gradeFrom);
         double sum = 0;
         int n = 0;
         for (int i = 1; i < lines.size(); i++) {
@@ -48,6 +62,25 @@ public final class QualityRoll {
                         .append(Component.literal(pct(avg)).withStyle(style(avg).withBold(true)))
                         .append(Component.literal("  (" + n + " roll" + (n == 1 ? "" : "s") + ")")
                                 .withStyle(Style.EMPTY.withColor(0x555555).withItalic(false))));
+    }
+
+    /** Appends the grade scale to a mythic's rarity line; nothing for other items or an unknown grade. */
+    static void gradeBar(List<Component> lines, UpgradeModel.Gear gear) {
+        gradeBar(lines, gear, null);
+    }
+
+    /** As above; the grade is read from {@code gradeFrom} when given, else from the lines. */
+    static void gradeBar(List<Component> lines, UpgradeModel.Gear gear, List<String> gradeFrom) {
+        if (gear == null || gear.rarity() == null || !gear.rarity().endsWith("MYTHIC")) return;
+        List<String> text = new ArrayList<>();
+        for (Component c : lines) text.add(c.getString());
+        for (int i = 1; i < text.size(); i++) {
+            if (!MYTHIC_LINE.matcher(text.get(i)).matches()) continue;
+            String bar = MythicGrade.bar(UpgradeModel.grade(gear, gradeFrom != null ? gradeFrom : text));
+            if (!bar.isEmpty())
+                lines.set(i, lines.get(i).copy().append(Component.literal("  ")).append(LegacyText.of(bar)));
+            return;
+        }
     }
 
     /** Where the line's roll sits in its range, 0..1; null when the line has no range with a spread. */

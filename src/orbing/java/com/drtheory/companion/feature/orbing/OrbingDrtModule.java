@@ -49,6 +49,9 @@ public final class OrbingDrtModule implements DrtModule {
         OrbingSettings.register(ctx);
         OrbingModule.init(ctx);
         OrbingModule.wire();
-        ctx.ticks().every("orbing", TICK_ORDER, TickGate.NONE, () -> OrbingModule.tick(Minecraft.getInstance()));
+        ctx.ticks().every("orbing", TICK_ORDER, TickGate.NONE, () -> {
+            OrbingModule.tick(Minecraft.getInstance());
+            AutoImprint.tick(Minecraft.getInstance());
+        });
     }
 }

@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.Chaos;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
@@ -102,7 +103,7 @@ public record ShopItem(
     private static final Pattern FISH_TIER = Pattern.compile("🔱\\s*T(\\d)");
     private static final Set<String> RARITIES = Set.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
     /** {@code dr:item_flags} bits: 4 untradeable, 8 duplicated, 16 chaotic. */
-    public static final int FLAG_CHAOTIC = 16;
+    public static final int FLAG_CHAOTIC = Chaos.FLAG;
 
     public boolean hasPrice() {
         return price >= 0;
@@ -144,7 +145,7 @@ public record ShopItem(
         else if ("TRINKET".equals(type)) rarity = trinketRarity(l, sub);
 
         int flags = DrItem.num(raw, DrTags.ITEM_FLAGS, 0);
-        boolean chaotic = (flags & FLAG_CHAOTIC) != 0;
+        boolean chaotic = Chaos.chaosed(flags, lore);
         String gearKind = ShopKinds.hasGearKind(cat) ? ShopKinds.gearKind(itemId) : null;
         int level = ShopKinds.hasLevel(cat) ? DrItem.num(raw, DrTags.LEVEL, 0) : 0;
         boolean cooked = DrItem.num(raw, DrTags.FISH_COOKED, 0) != 0;

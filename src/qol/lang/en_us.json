@@ -2,6 +2,8 @@
   "drtcompanion.settings.death.deathGroup.name": "DEATH MESSAGES",
   "drtcompanion.settings.death.deathMessages.desc": "A line of banter in the middle of your own screen when you die (and when you get kills); never sent to chat",
   "drtcompanion.settings.death.deathMessages.name": "Death messages",
+  "drtcompanion.settings.death.rampageAlerts.desc": "A line and a pentakill sound when a player gets 5 kills within 5 minutes (any player's kill line in chat)",
+  "drtcompanion.settings.death.rampageAlerts.name": "Rampage alerts",
   "drtcompanion.settings.modules.m.qol.desc": "Small extras: tooltips, quality of life and the death messages",
   "drtcompanion.settings.modules.m.qol.name": "Quality of Life",
   "drtcompanion.settings.qol.fishGlow.desc": "Fish glow while you hold a spear",

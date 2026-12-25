@@ -212,7 +212,11 @@ final class UiItem {
                 || node instanceof UiNode.Canvas
                 || node instanceof UiNode.Button
                 || node instanceof UiNode.Choice;
-        w = fixed && !(node instanceof UiNode.Canvas cv && cv.width() == UiNode.Canvas.FILL) ? nw : Math.max(width, 0);
+        // A fixed canvas wider than the room it is given (a table in a docked panel capped to the side room) is
+        // narrowed to it.
+        w = node instanceof UiNode.Canvas cv && cv.width() != UiNode.Canvas.FILL
+                ? Math.min(nw, Math.max(width, 0))
+                : fixed && !(node instanceof UiNode.Canvas) ? nw : Math.max(width, 0);
         boolean fills = node instanceof UiNode.Split
                 || node instanceof UiNode.Stack
                 || node instanceof UiNode.ListView

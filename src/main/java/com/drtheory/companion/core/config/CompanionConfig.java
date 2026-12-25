@@ -99,7 +99,7 @@ public final class CompanionConfig {
     }
 
     /** The config's file version; a file without one is version 0. */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     /**
      * Step 0 to 1: the old "Pending chests" layer switch {@code map["markers.ov_pending"]} becomes the leaf switch
@@ -111,7 +111,20 @@ public final class CompanionConfig {
             new Schema.Migration(0, 1, CompanionConfig::pendingChestsLeaf),
             new Schema.Migration(1, 2, CompanionConfig::minimapAnchorMarker),
             new Schema.Migration(2, 3, CompanionConfig::hudStep3),
-            new Schema.Migration(3, 4, CompanionConfig::procsToEffects));
+            new Schema.Migration(3, 4, CompanionConfig::procsToEffects),
+            new Schema.Migration(4, 5, CompanionConfig::professionFromPlayer));
+
+    /** The profession bar sat on the player frame's last row, about this far under the frame's top (Move HUD ids). */
+    private static final int PROFESSION_BELOW_FRAME_TOP = 64;
+
+    /**
+     * Step 4 to 5: the profession bar was drawn inside the HP / EXP frame's element and moved and scaled with it. The new {@code profession}
+     * element gets the frame's offset and scale and the shift its own pivot needs (like {@link #buffsFromPlayer}), so it starts where it was;
+     * only when {@code profession} has no saved value.
+     */
+    private static JsonObject professionFromPlayer(JsonObject root) {
+        return fromPlayer(root, "profession", PROFESSION_BELOW_FRAME_TOP);
+    }
 
     /**
      * Step 3 to 4: the Procs tab became Effects. Every {@code procs.*} value is copied to {@code effects.*} (an {@code effects} value that is
@@ -142,20 +155,25 @@ public final class CompanionConfig {
      * top, and a scale pivots on the element's top-left), so it starts where the buffs were; only when {@code buffs} has no saved value.
      */
     private static JsonObject buffsFromPlayer(JsonObject root) {
+        return fromPlayer(root, "buffs", BUFFS_BELOW_FRAME_TOP);
+    }
+
+    /** The element {@code id} gets the player frame's offset and scale, shifted for a part {@code below} px under the frame's top. */
+    private static JsonObject fromPlayer(JsonObject root, String id, int below) {
         if (!root.has("hud_offsets") || !root.get("hud_offsets").isJsonObject()) return root;
         JsonObject o = root.getAsJsonObject("hud_offsets");
-        if (o.has("buffs.x") || o.has("buffs.y") || o.has("buffs.scale") || o.has("buffs.chatOnly")) return root;
+        if (o.has(id + ".x") || o.has(id + ".y") || o.has(id + ".scale") || o.has(id + ".chatOnly")) return root;
         try {
             int px = o.has("player.x") ? o.get("player.x").getAsInt() : 0;
             int py = o.has("player.y") ? o.get("player.y").getAsInt() : 0;
             int pct = o.has("player.scale") ? o.get("player.scale").getAsInt() : 100;
             int chat = o.has("player.chatOnly") ? o.get("player.chatOnly").getAsInt() : 0;
-            o.addProperty("buffs.x", px);
-            o.addProperty("buffs.y", py + (int) Math.round((pct / 100.0 - 1) * BUFFS_BELOW_FRAME_TOP));
-            o.addProperty("buffs.scale", pct);
-            o.addProperty("buffs.chatOnly", chat);
+            o.addProperty(id + ".x", px);
+            o.addProperty(id + ".y", py + (int) Math.round((pct / 100.0 - 1) * below));
+            o.addProperty(id + ".scale", pct);
+            o.addProperty(id + ".chatOnly", chat);
         } catch (RuntimeException notANumber) {
-            // a player value that is not a number never counted: buffs stay at their default
+            // a player value that is not a number never counted: the element stays at its default
         }
         return root;
     }
@@ -316,6 +334,79 @@ public final class CompanionConfig {
     public static void save() {
         if (file == null) return;
         AtomicFiles.tryWrite(file, Gsons.PRETTY.toJson(root));
+    }
+
+    // ---- sharing: export, import with a backup, restore ----
+
+    /** The start of an exported file's name ({@code drtcompanion-settings-2026-12-24.json}). */
+    public static final String EXPORT_PREFIX = "drtcompanion-settings-";
+
+    /** The copy of the settings an import replaced, next to the config; "Restore previous" reads it back. */
+    public static final String BEFORE_IMPORT = "drtcompanion.json.before-import";
+
+    /** What an import or a restore did. */
+    public enum Transfer {
+        DONE,
+        /** Not a settings file: not JSON, not an object, or no {@code version}. */
+        NOT_SETTINGS,
+        /** Written by a newer jar than this one. */
+        NEWER,
+        /** No file to read (a restore with no import before it). */
+        MISSING,
+        /** The config is read-only this session (a newer jar's file) or could not be written. */
+        FAILED
+    }
+
+    /**
+     * Writes the settings as they are now to {@code dir/drtcompanion-settings-<day>.json} ({@code -2}, {@code -3}, ... when that name is
+     * taken) and returns the file, or null when it could not be written.
+     */
+    public static @Nullable File exportTo(File dir, java.time.LocalDate day) {
+        String base = EXPORT_PREFIX + day;
+        File out = new File(dir, base + ".json");
+        for (int n = 2; out.exists(); n++) out = new File(dir, base + "-" + n + ".json");
+        return AtomicFiles.tryWrite(out, Gsons.PRETTY.toJson(root)) ? out : null;
+    }
+
+    /**
+     * Replaces the settings with those of {@code src}: the current ones are kept first as {@link #BEFORE_IMPORT} next to the config
+     * (one copy, replaced by the next import or restore). An older file is upgraded like one loaded at launch; keys the file lacks get
+     * their defaults. Game data ({@code state/}) is not touched.
+     */
+    public static Transfer importFrom(File src) {
+        if (file == null || newerFile) return Transfer.FAILED;
+        String text = AtomicFiles.readText(src);
+        if (text == null) return Transfer.MISSING;
+        JsonObject next;
+        try {
+            JsonElement parsed = JsonParser.parseString(text);
+            if (!parsed.isJsonObject() || !parsed.getAsJsonObject().has(Schema.KEY)) return Transfer.NOT_SETTINGS;
+            Schema.Upgraded up = SCHEMA.upgrade(text);
+            if (up.newer()) return Transfer.NEWER;
+            next = versionFirst(JsonParser.parseString(up.text()).getAsJsonObject(), VERSION);
+        } catch (RuntimeException e) {
+            return Transfer.NOT_SETTINGS;
+        }
+        File backup = new File(file.getParentFile(), BEFORE_IMPORT);
+        if (!AtomicFiles.tryWrite(backup, Gsons.PRETTY.toJson(root))) return Transfer.FAILED;
+        root = next;
+        AdvancedMapSettings.reload();
+        MiniMapConfig.reload();
+        for (Extension e : EXTENSIONS) e.loaded(root);
+        sync();
+        save();
+        return Transfer.DONE;
+    }
+
+    /** Puts back the settings the last import (or restore) replaced; the ones now in use become the new {@link #BEFORE_IMPORT}. */
+    public static Transfer restoreBeforeImport() {
+        if (file == null) return Transfer.FAILED;
+        return importFrom(new File(file.getParentFile(), BEFORE_IMPORT));
+    }
+
+    /** Whether there is a copy to restore. */
+    public static boolean canRestore() {
+        return file != null && new File(file.getParentFile(), BEFORE_IMPORT).isFile();
     }
 
     /** Set a boolean (used by the HUD settings page), persist and re-sync. */

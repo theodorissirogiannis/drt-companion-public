@@ -11,7 +11,9 @@ import com.drtheory.companion.feature.qol.death.DeathFeature;
 import com.drtheory.companion.platform.QolPolicy;
 import com.drtheory.companion.platform.input.Tooltip;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 
 /**
  * The Quality of Life module: the tooltip extras (roll quality, NBT, upgrade preview) and the three small switches the
@@ -57,7 +59,10 @@ public final class QolDrtModule implements DrtModule {
                 });
         // The quality roll lines, with the HUD module on.
         ctx.inputs().row(Tooltip.class, InputPhase.MODIFY, "quality-roll", "quality-roll", InputFailure.PASS, t -> {
-            if (Settings.MODULE_HUD.get()) QualityRoll.onTooltip(t.lines());
+            if (!Settings.MODULE_HUD.get()) return false;
+            List<String> text = new ArrayList<>();
+            for (Component c : t.lines()) text.add(c.getString());
+            QualityRoll.onTooltip(t.lines(), UpgradePreview.gear(t.stack(), text));
             return false;
         });
         // Hold Alt over an item: its custom data (NBT) under the tooltip, when the setting is on.

@@ -3,10 +3,11 @@ package com.drtheory.companion.feature.dungeon;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.SettingsEntry;
 import com.drtheory.companion.api.v0.SettingsPage;
+import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.config.Setting;
 import java.util.List;
 
-/** The dungeon module's settings: section {@code dungeon} of drtcompanion.json. A line is on by default, its sound off. */
+/** The dungeon module's settings: section {@code dungeon} of drtcompanion.json. A line and its sound are on by default. */
 public final class DungeonSettings {
 
     /** The T5 helper window (layout key {@code drtcompanion:dungeon/t5}). */
@@ -15,7 +16,7 @@ public final class DungeonSettings {
     /** The key builder beside the Dungeoneer modifier page. */
     public static final Setting<Boolean> KEY_BUILDER = Setting.bool("dungeon", "keyBuilder", true);
 
-    /** What the key message starts with (DR's party chat command); the player presses Enter, the mod never sends it. */
+    /** What the key message starts with (DR's party chat command); Copy puts it on the clipboard, the mod never sends it. */
     public static final Setting<String> KEY_PREFIX = Setting.string("dungeon", "keyPrefix", "/p ");
 
     public static final Setting<Boolean> T5_GLACIALS = Setting.bool("dungeon", "t5Glacials", true);
@@ -23,12 +24,28 @@ public final class DungeonSettings {
     public static final Setting<Boolean> T5_RAMPAGE = Setting.bool("dungeon", "t5Rampage", true);
     public static final Setting<Boolean> T5_CYCLONE = Setting.bool("dungeon", "t5Cyclone", true);
 
-    public static final Setting<Boolean> T5_GLACIALS_SOUND = Setting.bool("dungeon", "t5GlacialsSound", false);
-    public static final Setting<Boolean> T5_CRYSTALS_SOUND = Setting.bool("dungeon", "t5CrystalsSound", false);
-    public static final Setting<Boolean> T5_RAMPAGE_SOUND = Setting.bool("dungeon", "t5RampageSound", false);
-    public static final Setting<Boolean> T5_CYCLONE_SOUND = Setting.bool("dungeon", "t5CycloneSound", false);
+    public static final Setting<Boolean> T5_GLACIALS_SOUND = Setting.bool("dungeon", "t5GlacialsSound", true);
+    public static final Setting<Boolean> T5_CRYSTALS_SOUND = Setting.bool("dungeon", "t5CrystalsSound", true);
+    public static final Setting<Boolean> T5_RAMPAGE_SOUND = Setting.bool("dungeon", "t5RampageSound", true);
+    public static final Setting<Boolean> T5_CYCLONE_SOUND = Setting.bool("dungeon", "t5CycloneSound", true);
 
     /** The line's switch. */
+    /**
+     * Not shown: 1 once the T5 sounds were turned on for a config that 3.2.1 saved with them off (the default was off then). Later
+     * changes by the player stay.
+     */
+    static final Setting<Integer> T5_SOUNDS_REV = Setting.integer("dungeon", "t5SoundsRev", 0, 0, 9);
+
+    /** Once per config: turns the four T5 sounds on; true when it changed the file. */
+    static boolean soundsOnOnce() {
+        if (T5_SOUNDS_REV.get() >= 1) return false;
+        for (Setting<Boolean> s : List.of(T5_GLACIALS_SOUND, T5_CRYSTALS_SOUND, T5_RAMPAGE_SOUND, T5_CYCLONE_SOUND))
+            s.set(true);
+        T5_SOUNDS_REV.set(1);
+        CompanionConfig.save();
+        return true;
+    }
+
     static Setting<Boolean> line(T5Helper.Kind k) {
         return switch (k) {
             case GLACIALS -> T5_GLACIALS;
@@ -61,7 +78,8 @@ public final class DungeonSettings {
             T5_GLACIALS_SOUND,
             T5_CRYSTALS_SOUND,
             T5_RAMPAGE_SOUND,
-            T5_CYCLONE_SOUND
+            T5_CYCLONE_SOUND,
+            T5_SOUNDS_REV
         };
     }
 

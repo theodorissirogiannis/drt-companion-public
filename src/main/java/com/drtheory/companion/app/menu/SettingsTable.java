@@ -368,6 +368,10 @@ final class SettingsTable {
         mods.add(new Row(7, "modulesNote", n("modulesNote"), null, null));
         mods.add(entryRow(CUSTOM, new SettingsEntry.Custom("uiHost", UiHostRow.running())));
         for (ModuleTree.Node nd : ModuleTree.nodes()) mods.add(moduleRow(nd));
+        mods.add(head("share"));
+        mods.add(entryRow(CUSTOM, SettingsShare.exportRow()));
+        mods.add(entryRow(CUSTOM, SettingsShare.importRow()));
+        mods.add(entryRow(CUSTOM, SettingsShare.restoreRow()));
         CATEGORIES.add(new Category("modules", title("modules"), mods));
 
         CATEGORIES.add(themeTab());

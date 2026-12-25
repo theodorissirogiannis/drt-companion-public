@@ -16,6 +16,11 @@ public final class Names {
         return n.substring(i);
     }
 
+    /** Whether the name is a training dummy ("Player1's DPS Dummy"): its fights are their own records, outside the PvE total. */
+    public static boolean dummy(String name) {
+        return clean(name).toLowerCase(Locale.ROOT).endsWith("dps dummy");
+    }
+
     /**
      * Whether the name is an environment source, not a mob: DR prints fall, lava, fire and the like in capitals ("FALL", "CONTACT",
      * "IN FIRE"). A name with a digit is not one. (A player is checked first by the caller.)

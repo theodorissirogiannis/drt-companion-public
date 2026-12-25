@@ -10,6 +10,8 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.core.skills.Passives;
+import com.drtheory.companion.feature.hud.skills.PassiveWatch;
 import com.drtheory.companion.hud.ProfessionXp;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Around the crosshair. Since the 2026-11 update DR draws ENERGY / MANA as a ring in its glyph HUD (DrBarsState.energy() /
@@ -73,6 +76,7 @@ public final class EnergyHud {
     static final Id PLAYER_ID = Id.of("hud", "player");
 
     static final Id BUFFS_ID = Id.of("hud", "buffs");
+    static final Id PROFESSION_ID = Id.of("hud", "profession");
     static final Id FOOD_ID = Id.of("hud", "food");
 
     /** Not Move HUD elements of their own: the ring and the vignette have no layout key. */
@@ -91,15 +95,8 @@ public final class EnergyHud {
 
     /** The energy elements as contributions, in the order they draw. */
     static List<UiContribution> contributions() {
-        // The frame's bottom edge: 30 px above the slot row's top (the quest row and the air above it), its left edge
-        // FRAME_OFFSET + FRAME_W left of the screen's centre (the hotbar part's top centre); both canvases keep PAD
-        // round it.
-        UiAnchor frame = UiAnchor.to(
-                VanillaPart.HOTBAR,
-                UiAnchor.Edge.TOP,
-                UiAnchor.Edge.BOTTOM_LEFT,
-                -(FRAME_OFFSET + FRAME_W) - PAD,
-                PAD - SlotPairs.FRAME_GAP);
+        // The default anchor, for a host that does not ask the sources below.
+        UiAnchor frame = frameAnchor(0);
         UiAnchor food = UiAnchor.to(
                 VanillaPart.CROSSHAIR, UiAnchor.Edge.CENTER, UiAnchor.Edge.TOP_LEFT, -(90 / 2 + 7), R + 8 - 2);
         UiAnchor ring = UiAnchor.to(VanillaPart.CROSSHAIR, UiAnchor.Edge.CENTER, UiAnchor.Edge.CENTER, 0, 0);
@@ -111,20 +108,62 @@ public final class EnergyHud {
                         .asFixed()
                         .inPhase(HudPhase.PANELS),
                 UiContribution.of(PLAYER_ID, UiSurface.OVERLAY, frame, 54, EnergyHud::playerModel)
+                        .withAnchor(() -> frameAnchor(frameGrowth))
                         .inPhase(HudPhase.PANELS),
                 UiContribution.of(BUFFS_ID, UiSurface.OVERLAY, frame, 55, EnergyHud::buffsModel)
+                        .withAnchor(() -> frameAnchor(buffsGrowth))
                         .inPhase(HudPhase.PANELS),
                 UiContribution.of(FOOD_ID, UiSurface.OVERLAY, food, 56, EnergyHud::foodModel)
                         .inPhase(HudPhase.PANELS),
                 UiContribution.of(RING, UiSurface.OVERLAY, ring, 57, EnergyHud::ringModel)
                         .visibleWhen(HudSettings.ENERGY_HUD)
                         .asFixed()
+                        .inPhase(HudPhase.PANELS),
+                UiContribution.of(PROFESSION_ID, UiSurface.OVERLAY, frame, 58, EnergyHud::professionModel)
+                        .withAnchor(() -> frameAnchor(frameGrowth))
                         .inPhase(HudPhase.PANELS));
+    }
+
+    /**
+     * How far the frame's rows reach below its own room, and how far a moved buffs element's rows reach below its first row,
+     * as the last model build measured them. The anchors move down by that much, so the rows grow downward and the HP / XP
+     * bars (and a moved element's first row) stay where they are.
+     */
+    private static volatile int frameGrowth, buffsGrowth;
+
+    /**
+     * The frame's anchor: its bottom edge 30 px above the slot row's top (the quest row and the air above it), plus
+     * {@code growth}; its left edge FRAME_OFFSET + FRAME_W left of the screen's centre (the hotbar part's top centre). Both
+     * canvases keep PAD round it.
+     */
+    static UiAnchor frameAnchor(int growth) {
+        return UiAnchor.to(
+                VanillaPart.HOTBAR,
+                UiAnchor.Edge.TOP,
+                UiAnchor.Edge.BOTTOM_LEFT,
+                -(FRAME_OFFSET + FRAME_W) - PAD,
+                PAD - SlotPairs.FRAME_GAP + growth);
+    }
+
+    /** The frame's growth below its own room for a frame {@code height} tall. */
+    static int growth(int height) {
+        return Math.max(0, height - FRAME_H);
     }
 
     /** What stacks under the HP / XP bars, packed with no gaps (user): hunger, fish buff, beacon, bakery, status effects, profession. */
     private record Stack(
-            boolean hunger, boolean fish, boolean beacon, boolean bakery, List<DrHudText.Effect> effs, boolean prof) {
+            boolean hunger,
+            boolean fish,
+            boolean beacon,
+            boolean bakery,
+            List<Passives.Line> passives,
+            List<DrHudText.Effect> effs,
+            boolean prof,
+            boolean buffsIn,
+            boolean profIn) {
+
+        /** The Move HUD ids of the frame, the buffs and the profession bar. */
+        static final String PLAYER = "player", BUFFS = "buffs", PROFESSION = "profession";
 
         static Stack of(Player p) {
             boolean ed = HudView.editing();
@@ -133,35 +172,90 @@ public final class EnergyHud {
                     BuffBar.active(System.currentTimeMillis()) || ed,
                     !PlayerState.activeBeacons().isEmpty() || ed,
                     !PlayerState.activeBakery().isEmpty() || ed,
+                    passives(p, ed),
                     BossBars.statusHidden() ? DrBarsState.effects() : List.of(),
-                    professionType(p) != null);
+                    professionType(p) != null,
+                    HudSettings.BUFFS_IN_FRAME.get() || HudView.stackedWith(BUFFS, PLAYER, BUFFS_PIVOT),
+                    HudView.stackedWith(PROFESSION, PLAYER, PROFESSION_PIVOT));
         }
 
-        int rows() {
-            return (hunger ? 1 : 0) + buffRows() + effs.size() + (prof ? 1 : 0);
+        /** The buff rows' height the frame keeps room for: none once the buffs element is moved or scaled on its own. */
+        int frameBuffHeight() {
+            return buffsIn ? buffsHeight(buffRows()) : 0;
+        }
+
+        /** Whether the frame keeps the profession bar's row: only while it is stacked there. */
+        boolean frameProf() {
+            return prof && profIn;
+        }
+
+        /** The skill-tree passives working now (one sample row in the Move HUD editor). */
+        private static List<Passives.Line> passives(Player p, boolean editing) {
+            if (!HudSettings.PASSIVE_HUD.get()) return List.of();
+            List<Passives.Line> live = PassiveWatch.lines(p, hpShare(p), AbilityTimers.rogue());
+            if (!live.isEmpty() || !editing) return live;
+            long now = System.currentTimeMillis();
+            return List.of(new Passives.Line("Adrenaline", "+6/s energy regen", now - 3000L, now + 5000L, 0, 0));
+        }
+
+        /** The height of everything under the HP / XP bars: full rows plus the buff rows at their scale. */
+        int content() {
+            return ((hunger ? 1 : 0) + effs.size() + (frameProf() ? 1 : 0)) * ROW + frameBuffHeight();
         }
 
         int buffRows() {
-            return (fish ? 1 : 0) + (beacon ? 1 : 0) + (bakery ? 1 : 0);
+            return (fish ? 1 : 0) + (beacon ? 1 : 0) + (bakery ? 1 : 0) + passives.size();
         }
 
         /**
          * The frame's height down to its last row: at least the frame's own, taller when more rows than its room stack
-         * (the frame's bottom stays on the slot row, so it grows upward).
+         * (the anchors move down by the difference, so it grows downward).
          */
         int height() {
-            return frameHeight(rows());
+            return frameHeightPx(content());
         }
     }
 
-    /** The frame's height with {@code rows} rows under its HP / XP bars. */
+    /** How far under the frame's top the buff rows and the profession bar start (the scale pivot of their elements). */
+    private static final int BUFFS_PIVOT = 44, PROFESSION_PIVOT = 64;
+
+    /** The frame's height with {@code rows} full rows under its HP / XP bars. */
     static int frameHeight(int rows) {
-        return Math.max(FRAME_H, HUNGER_Y + rows * ROW);
+        return frameHeightPx(rows * ROW);
+    }
+
+    /** The frame's height with {@code content} px of rows under its HP / XP bars. */
+    static int frameHeightPx(int content) {
+        return Math.max(FRAME_H, HUNGER_Y + content);
     }
 
     /** The buffs canvas's content height: from the first buff row down to the frame's bottom edge. */
-    static int buffsRoom(int rows, int hungerRows) {
-        return frameHeight(rows) - HUNGER_Y - hungerRows * ROW;
+    static int buffsRoom(int content, int hungerRows) {
+        return frameHeightPx(content) - HUNGER_Y - hungerRows * ROW;
+    }
+
+    /** Buff rows past this many draw smaller, so a long list stays on screen. */
+    static final int FULL_BUFF_ROWS = 3;
+
+    /**
+     * The step from one buff row to the next with {@code rows} rows: a full row up to {@link #FULL_BUFF_ROWS}, then one
+     * pixel (10 %) less per extra row, down to half a row.
+     */
+    static int buffStride(int rows) {
+        return Math.max(ROW / 2, ROW - Math.max(0, rows - FULL_BUFF_ROWS));
+    }
+
+    /** The height of {@code rows} buff rows at their scale. */
+    static int buffsHeight(int rows) {
+        return rows * buffStride(rows);
+    }
+
+    /**
+     * DRT's HP / XP frame follows the Player bar switch: it is drawn exactly while DRT hides DR's own player bar, so one of
+     * the two is on screen, never both.
+     */
+    static boolean frameShown() {
+        return HudSettings.OBJ_PLAYER_BAR.get();
     }
 
     private static boolean shown(Minecraft mc) {
@@ -173,28 +267,56 @@ public final class EnergyHud {
         if (!shown(mc)) return null;
         Player p = mc.player;
         Stack s = Stack.of(p);
+        frameGrowth = growth(s.height());
         return new UiNode.Canvas(
                 "player", FRAME_W + 2 * PAD, s.height() + 2 * PAD, (g, w, h, pt) -> drawPlayer(g, p, s));
     }
 
-    /** The frame, the hunger row, the room of the buff rows (their own element), the status effects and the profession. */
+    /** The frame, the hunger row, the room of the buff rows (their own element), the status effects and the profession's room. */
     private static void drawPlayer(Painter g, Player p, Stack s) {
         long now = System.currentTimeMillis();
         DrBarsState.Player pl =
                 DrBarsState.player() != null ? DrBarsState.player() : HudView.editing() ? sample() : null;
-        if (pl != null) playerFrame(g, pl, PAD, PAD);
+        if (pl != null && frameShown()) playerFrame(g, pl, PAD, PAD);
         int y = PAD + HUNGER_Y;
         if (s.hunger()) {
             hungerBar(g, p, PAD, y, FRAME_W);
             y += ROW;
         }
-        y += s.buffRows() * ROW;
+        if (HudSettings.BUFFS_IN_FRAME.get()) drawBuffs(g, s, y); // the frame draws them: no element of their own
+        y += s.frameBuffHeight();
         for (DrHudText.Effect e : s.effs()) {
             effectBar(g, e, PAD, y, now);
             y += ROW;
         }
-        if (s.prof()) professionBar(g, p, PAD, y);
         forgetEffects(s.effs());
+    }
+
+    /**
+     * The profession bar, its own Move HUD element: by default on the frame's last row. The canvas runs from that row down to the frame's
+     * bottom edge, so the frame's bottom anchor puts it where it stacked; the frame keeps the row's room.
+     */
+    private static UiNode professionModel() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!shown(mc)) return null;
+        Player p = mc.player;
+        Stack s = Stack.of(p);
+        if (!s.prof()) {
+            // Without a tool in hand there is no bar; the Move HUD editor shows a sample so the element can be found
+            // and moved.
+            if (!HudView.editing()) return null;
+            return new UiNode.Canvas(
+                    "profession", FRAME_W + 2 * PAD, ROW + 2 * PAD, (g, w, h, pt) -> professionSample(g, PAD, PAD));
+        }
+        if (!s.profIn()) // moved on its own: just its row
+        return new UiNode.Canvas(
+                    "profession", FRAME_W + 2 * PAD, ROW + 2 * PAD, (g, w, h, pt) -> professionBar(g, p, PAD, PAD));
+        int top = HUNGER_Y + s.content() - ROW;
+        return new UiNode.Canvas(
+                "profession",
+                FRAME_W + 2 * PAD,
+                s.height() - top + 2 * PAD,
+                (g, w, h, pt) -> professionBar(g, p, PAD, PAD));
     }
 
     /**
@@ -206,22 +328,83 @@ public final class EnergyHud {
         Minecraft mc = Minecraft.getInstance();
         if (!shown(mc)) return null;
         Stack s = Stack.of(mc.player);
-        if (s.buffRows() == 0) return null;
-        int h = buffsRoom(s.rows(), s.hunger() ? 1 : 0);
-        return new UiNode.Canvas("buffs", FRAME_W + 2 * PAD, h + 2 * PAD, (g, w, ch, pt) -> drawBuffs(g, s));
+        int n = s.buffRows();
+        buffsGrowth = s.buffsIn() ? growth(s.height()) : Math.max(0, buffsHeight(n) - buffStride(n));
+        if (s.buffRows() == 0 || HudSettings.BUFFS_IN_FRAME.get()) return null;
+        // stacked: from the first buff row down to the frame's bottom; moved on its own: just its rows
+        int h = s.buffsIn() ? buffsRoom(s.content(), s.hunger() ? 1 : 0) : buffsHeight(n);
+        return new UiNode.Canvas("buffs", FRAME_W + 2 * PAD, h + 2 * PAD, (g, w, ch, pt) -> drawBuffs(g, s, PAD));
     }
 
-    private static void drawBuffs(Painter g, Stack s) {
-        int y = PAD;
+    /** The buff and passive rows from {@code y} down, smaller once there are more than {@link #FULL_BUFF_ROWS}. */
+    private static void drawBuffs(Painter g, Stack s, int top) {
+        int stride = buffStride(s.buffRows());
+        float scale = stride / (float) ROW;
+        int y = top;
         if (s.fish()) {
+            g.pushScale(PAD, y, scale);
             buffBar(g, PAD, y);
-            y += ROW;
+            g.popScale();
+            y += stride;
         }
         if (s.beacon()) {
+            g.pushScale(PAD, y, scale);
             beaconBar(g, PAD, y);
-            y += ROW;
+            g.popScale();
+            y += stride;
         }
-        if (s.bakery()) bakeryBar(g, PAD, y);
+        if (s.bakery()) {
+            g.pushScale(PAD, y, scale);
+            bakeryBar(g, PAD, y);
+            g.popScale();
+            y += stride;
+        }
+        for (Passives.Line l : s.passives()) {
+            g.pushScale(PAD, y, scale);
+            passiveRow(g, PAD, y, l);
+            g.popScale();
+            y += stride;
+        }
+    }
+
+    private static ItemStack PASSIVE_ICON;
+
+    /** The class's icon from DR's skill tree at {@code (x, y)}, scaled; returns its width, 0 when the class has none. */
+    static int classIcon(Painter g, @Nullable String cls, int x, int y, float scale) {
+        Component icon = DrHudText.classIcon(cls);
+        if (icon == null) return 0;
+        g.pushScale(x, y, scale);
+        g.text(icon, x, y, CoreTokens.WHITE, false);
+        g.popScale();
+        return (int) Math.ceil(g.width(icon) * scale);
+    }
+
+    /**
+     * One skill-tree passive: the class's skill-tree icon (a book before the class is known), "Name · text" and its time left (amber, draining), its stacks (green, filling) or the
+     * HP condition it holds under (red, full).
+     */
+    private static void passiveRow(Painter g, int x, int y, Passives.Line l) {
+        DrBarsState.Player pl = DrBarsState.player();
+        if (classIcon(g, pl == null ? null : pl.cls, x + 2, y - 1, 0.75F) == 0) {
+            if (PASSIVE_ICON == null) PASSIVE_ICON = new ItemStack(Items.ENCHANTED_BOOK);
+            ScaledText.icon(g, PASSIVE_ICON, x + 2, y - 2, 0.5F);
+        }
+        long now = System.currentTimeMillis();
+        String desc = l.name() + " \u00b7 " + l.text();
+        if (l.end() > 0) {
+            float frac = Math.max(0, Math.min(1, (l.end() - now) / (float) Math.max(1L, l.end() - l.start())));
+            row(g, x, y, frac, CoreTokens.AMBER, desc, String.format("%.1fs", Math.max(0, l.end() - now) / 1000F));
+        } else if (l.max() > 0) {
+            row(g, x, y, l.stacks() / (float) l.max(), CoreTokens.ON, desc, l.stacks() + "/" + l.max());
+        } else {
+            row(g, x, y, 1F, CoreTokens.RED, desc, "low HP");
+        }
+    }
+
+    /** The player's HP share: DR's Lv / HP bar (x / X HP), vanilla health as a fallback. */
+    static float hpShare(Player p) {
+        DrBarsState.Player pl = DrBarsState.player();
+        return pl != null && pl.hpMax > 0 ? pl.hp / (float) pl.hpMax : p.getHealth() / Math.max(1F, p.getMaxHealth());
     }
 
     private static UiNode foodModel() {
@@ -352,21 +535,6 @@ public final class EnergyHud {
         return w + (int) Math.ceil(g.width(Component.literal(v)) * 0.55F) + 1;
     }
 
-    /** As {@link DrHudText#drawArrow} on a {@link Painter}: a solid white arrow with a 2 px black outline. */
-    static void drawArrow(Painter g, DrHudText.Effect e, int x, int cy) {
-        Component icon = e.glyph();
-        g.pushPose();
-        g.translate(x, cy);
-        g.scale(1.25F, 1.25F);
-        for (int[] o : ARROW_OUTLINE) g.text(icon, o[0], -2 + o[1], CoreTokens.BLACK, false);
-        g.text(icon, 0, -2, CoreTokens.WHITE, false);
-        g.popPose();
-    }
-
-    private static final int[][] ARROW_OUTLINE = {
-        {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-2, 0}, {2, 0}, {0, -2}, {0, 2}
-    };
-
     /** Effects gone from DR's row: forget their full length. */
     private static void forgetEffects(List<DrHudText.Effect> fx) {
         if (EFFECT_MAX.isEmpty()) return;
@@ -436,6 +604,24 @@ public final class EnergyHud {
                 maxed ? "" : max > 0 ? String.format("%,d / %,d", cur, max) : String.format("%,d XP", cur));
     }
 
+    /** The Move HUD editor's profession bar when no tool is in hand. */
+    private static void professionSample(Painter g, int x, int y) {
+        int badge = 12;
+        g.fill(x + badge - 1, y - 1, 13, PROF_H + 2, CoreTokens.SCRIM_50);
+        label(g, "\u00a7e7", x + badge + 4, y + 1, 0.55F, false);
+        bar(
+                g,
+                x + badge + 14,
+                y,
+                FRAME_W - badge - 14,
+                PROF_H,
+                0.6F,
+                alpha(HudTokens.PROF_BAR_DARK),
+                alpha(HudTokens.PROF_BAR_LIGHT),
+                "60%",
+                "Profession XP");
+    }
+
     /** "XP: §a||||§c||||…" → filled / total segments, or -1 when the lore has no XP bar. */
     private static float loreXpFraction(ItemStack st) {
         ItemLore lore = st.get(DataComponents.LORE);
@@ -470,9 +656,7 @@ public final class EnergyHud {
      */
     private static void screenTint(Painter g, Player p, int w, int h) {
         if (p.isDeadOrDying()) return;
-        DrBarsState.Player pl = DrBarsState.player();
-        float hp =
-                pl != null && pl.hpMax > 0 ? pl.hp / (float) pl.hpMax : p.getHealth() / Math.max(1F, p.getMaxHealth());
+        float hp = hpShare(p);
         ScreenTint.Tint t = ScreenTint.pick(
                 HudSettings.LOW_HP_TINT.get(),
                 hp,
@@ -620,8 +804,16 @@ public final class EnergyHud {
                     .append(PlayerState.alignmentColour(align))
                     .append(align);
         Minecraft mc = Minecraft.getInstance();
+        // The class's skill-tree icon in front of "Rogue · Lawful".
+        int icon = classIcon(g, pl.cls, x + 1, top - 1, 0.75F);
+        int lx = x + 1 + (icon > 0 ? icon + 2 : 0);
         PanelDraw.fitLabel(
-                g, head.toString(), x + 1, top, FRAME_W - 2, 0.65F); // shrinks with the frame instead of sticking out
+                g,
+                head.toString(),
+                lx,
+                top,
+                FRAME_W - 2 - (lx - x - 1),
+                0.65F); // shrinks with the frame instead of sticking out
         float hpFrac = pl.hpMax > 0 ? pl.hp / (float) pl.hpMax : DrBarsState.liveProgress(pl.barId, pl.progress);
         String hpPct = Math.round(hpFrac * 100) + "%";
         String hpText = String.format("%,d / %,d HP", pl.hp, pl.hpMax);

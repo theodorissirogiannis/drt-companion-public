@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.qol;
 
+import com.drtheory.companion.core.domain.world.MythicGrade;
 import com.drtheory.companion.core.domain.world.WikiLevels;
 import com.drtheory.companion.core.domain.world.WikiRanges;
 import java.util.ArrayList;
@@ -44,10 +45,6 @@ public final class UpgradeModel {
     /** The enchant levels an Orb of Chaos adds. */
     static final int CHAOS_STEP = 3;
 
-    /**
-     * What the item says about itself: the wiki kind (SWORD...), its level, rarity (COMMON...), enchant and whether an Orb of
-     * Chaos was used on it (an item takes one Orb of Chaos).
-     */
     public record Gear(String kind, int level, String rarity, int enchant, boolean chaosed) {
         public Gear(String kind, int level, String rarity, int enchant) {
             this(kind, level, rarity, enchant, false);
@@ -64,6 +61,9 @@ public final class UpgradeModel {
     public record Result(String header, List<List<Edit>> edits, boolean approx) {}
 
     private static final Pattern STAT = Pattern.compile("^(DMG|HP|ENERGY REGEN):\\s*(.*?)\\s*\\(([^()]*)\\)\\s*$");
+    /** The base stats an Orb of Transmutation raises: the level ones and ARMOR. */
+    private static final Pattern TRANSMUTED_STAT =
+            Pattern.compile("^(DMG|HP|ENERGY REGEN|ARMOR):\\s*(.*?)\\s*\\(([^()]*)\\)\\s*$");
     /** An attribute line: "ACCURACY: +11 (10-16)", "* ITEM FIND: +4% +1% (3-5)" (groups: name, roll, min, max). */
     private static final Pattern ATTRIBUTE = Pattern.compile(
             "^(?:\\* )?([A-Za-z][A-Za-z .\\-]*?): \\+?(\\d+(?:\\.\\d+)?)%?(?: \\+\\d+(?:\\.\\d+)?%?)? \\((\\d+(?:\\.\\d+)?)-(\\d+(?:\\.\\d+)?)\\)$");
@@ -78,19 +78,7 @@ public final class UpgradeModel {
 
     /** The gear kind of a vanilla item id ("minecraft:diamond_hoe" is SCYTHE), or null when it is not gear. */
     public static String kindOf(String itemId) {
-        if (itemId == null) return null;
-        String id = itemId.contains(":") ? itemId.substring(itemId.indexOf(':') + 1) : itemId;
-        if (id.equals("crossbow") || id.equals("bow")) return "CROSSBOW";
-        if (id.equals("shield")) return "SHIELD";
-        if (id.endsWith("_sword")) return "SWORD";
-        if (id.endsWith("_axe")) return "AXE";
-        if (id.endsWith("_hoe")) return "SCYTHE";
-        if (id.endsWith("_shovel")) return "POLEARM";
-        if (id.endsWith("_helmet")) return "HELMET";
-        if (id.endsWith("_chestplate")) return "CHESTPLATE";
-        if (id.endsWith("_leggings")) return "LEGGINGS";
-        if (id.endsWith("_boots")) return "BOOTS";
-        return null;
+        return WikiRanges.kindOf(itemId);
     }
 
     /** True when the lines carry a base stat the preview can change (DMG, HP or ENERGY REGEN with a bracket). */
@@ -104,6 +92,7 @@ public final class UpgradeModel {
      * preview is not shown then, only the enchant ones.
      */
     public static boolean hasNextLevel(Gear g) {
+        if (g.chaosed()) return false; // an item an Orb of Chaos was used on gets no level preview
         int t = tier(g.level());
         return t > 0 && g.level() < MAX_WISDOM_LEVEL && tier(g.level() + 1) == t;
     }
@@ -116,6 +105,46 @@ public final class UpgradeModel {
     /** True for an item no Orb of Chaos was used on, below +9. */
     public static boolean canChaos(Gear g) {
         return !g.chaosed() && g.enchant() < MAX_CHAOS_ENCHANT;
+    }
+
+    /**
+     * Where a mythic's main base stat (DMG, else HP) sits on the rarity scale ({@link MythicGrade#position}), its enchant
+     * taken out; NaN for an unknown kind or without the stat.
+     */
+    public static double grade(Gear g, List<String> lines) {
+        if (g.kind() == null) return Double.NaN;
+        return MythicGrade.gradeOf(g.kind(), g.level(), lines, 1 + ENCHANT_STEP * g.enchant());
+    }
+
+    /** True for a normal mythic (not yet red) of a kind the item ranges know: an Orb of Transmutation can make it red. */
+    public static boolean canTransmute(Gear g) {
+        return "MYTHIC".equals(g.rarity()) && g.kind() != null && WikiRanges.kind(g.kind()) != null;
+    }
+
+    /**
+     * The item after an Orb of Transmutation (a red mythic): every base stat one rarity up from where its spread sits
+     * ({@link MythicGrade#transmuted}), the roll at the same place in its bracket; the bonus lines stay. Only when
+     * {@link #canTransmute}.
+     */
+    public static Result transmute(Gear g, List<String> lines) {
+        double f = 1 + ENCHANT_STEP * g.enchant();
+        List<List<Edit>> out = new ArrayList<>();
+        for (String line : lines) {
+            List<Edit> e = new ArrayList<>();
+            statLine(line, e, TRANSMUTED_STAT, (parts, name) -> {
+                double[][] plain = new double[parts.length][];
+                for (int p = 0; p < parts.length; p++) plain[p] = new double[] {parts[p][0] / f, parts[p][1] / f};
+                double[][] t = MythicGrade.transmuted(g.kind(), g.level(), name, plain);
+                if (t == null) return null;
+                for (double[] b : t) {
+                    b[0] *= f;
+                    b[1] *= f;
+                }
+                return t;
+            });
+            out.add(e);
+        }
+        return new Result("Orb of Transmutation (red mythic)", out, false);
     }
 
     /** The item after an Orb of Chaos: +3, at most +9 (+6, +7 and +8 all become +9); only when {@link #canChaos}. */
@@ -205,7 +234,12 @@ public final class UpgradeModel {
 
     /** Adds the edits that move the roll(s) and bracket(s) of a base stat line, when the line is one. */
     private static void statLine(String line, List<Edit> out, Rebracket re) {
-        Matcher m = STAT.matcher(line);
+        statLine(line, out, STAT, re);
+    }
+
+    /** As {@link #statLine(String, List, Rebracket)}, for the stats {@code stat} matches. */
+    private static void statLine(String line, List<Edit> out, Pattern stat, Rebracket re) {
+        Matcher m = stat.matcher(line);
         if (!m.matches()) return;
         // The brackets: one part each, "min-max" (a fixed value has no spread and is left alone).
         List<double[]> parts = new ArrayList<>();

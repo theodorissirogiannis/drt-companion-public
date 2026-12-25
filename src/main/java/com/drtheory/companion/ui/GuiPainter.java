@@ -182,7 +182,9 @@ public final class GuiPainter implements Painter {
             int textureH,
             @Nullable ColourToken tint) {
         if (g == null) return;
-        Identifier id = Identifier.fromNamespaceAndPath(texture.namespace(), texture.path());
+        // a path under textures/ is a packed PNG (an id has no dot); any other id is a texture the host registered
+        String path = texture.path().startsWith("textures/") ? texture.path() + ".png" : texture.path();
+        Identifier id = Identifier.fromNamespaceAndPath(texture.namespace(), path);
         begin();
         g.blit(
                 RenderPipelines.GUI_TEXTURED,
@@ -314,6 +316,14 @@ public final class GuiPainter implements Painter {
         g.pose().translate(ox, oy);
         g.pose().scale(sx, sy);
         g.pose().translate(-ox, -oy);
+    }
+
+    @Override
+    public void rotate(int cx, int cy, float radians) {
+        if (g == null) return;
+        g.pose().translate(ox + cx, oy + cy);
+        g.pose().rotate(radians);
+        g.pose().translate(-(ox + cx), -(oy + cy));
     }
 
     @Override

@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -35,8 +36,28 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class DialogState {
 
-    /** One clickable piece of the dialog. */
-    public record Click(ClickEvent event, String hover, DrDialogs.Kind kind, String key) {}
+    /**
+     * One clickable piece of the dialog. {@code hoverRgb} is the colour of the hover's first text (-1 without one): DR colours a
+     * skill-tree node's title by its state (dark green chosen or levelled, yellow available, purple or grey not).
+     */
+    public record Click(ClickEvent event, String hover, DrDialogs.Kind kind, String key, int hoverRgb) {
+        public Click(ClickEvent event, String hover, DrDialogs.Kind kind, String key) {
+            this(event, hover, kind, key, -1);
+        }
+    }
+
+    /** The colour of the first non-blank text in {@code c}, -1 when it has none or no colour. */
+    static int headRgb(Component c) {
+        int[] rgb = {-2};
+        c.visit(
+                (Style style, String text) -> {
+                    if (rgb[0] != -2 || text.isBlank()) return Optional.empty();
+                    rgb[0] = style.getColor() == null ? -1 : style.getColor().getValue();
+                    return Optional.of(Boolean.TRUE);
+                },
+                Style.EMPTY);
+        return rgb[0] == -2 ? -1 : rgb[0];
+    }
 
     /**
      * What was read from one dialog. {@code yesKey} is the {@code dr_click} of a confirmation dialog's confirm button (the Destroy Item
@@ -111,6 +132,10 @@ public final class DialogState {
         return read(rawTitle, bodies, null);
     }
 
+    private static boolean hasData(ItemStack st) {
+        return !st.isEmpty() && st.get(DataComponents.CUSTOM_DATA) != null;
+    }
+
     static Shown read(String rawTitle, List<Component> bodies, String yesKey) {
         String title = rawTitle.trim();
         ItemStack[] item = {ItemStack.EMPTY};
@@ -121,8 +146,10 @@ public final class DialogState {
                     (Style style, String text) -> {
                         vis.append(DrDialogs.visible(text));
                         HoverEvent h = style.getHoverEvent();
-                        if (h instanceof HoverEvent.ShowItem si && item[0].isEmpty())
-                            item[0] = si.item().create();
+                        if (h instanceof HoverEvent.ShowItem si && !hasData(item[0])) {
+                            ItemStack st = si.item().create();
+                            if (item[0].isEmpty() || hasData(st)) item[0] = st; // a DR item (with data) beats an icon
+                        }
                         if (style.getClickEvent() instanceof ClickEvent.Custom c) {
                             String key = DrDialogs.clickKey(
                                     c.payload().map(String::valueOf).orElse(null));
@@ -131,7 +158,12 @@ public final class DialogState {
                                     : text;
                             clicks.putIfAbsent(
                                     key == null ? "?" + clicks.size() : key,
-                                    new Click(c, hover, DrDialogs.kindOf(hover), key));
+                                    new Click(
+                                            c,
+                                            hover,
+                                            DrDialogs.kindOf(hover),
+                                            key,
+                                            h instanceof HoverEvent.ShowText st2 ? headRgb(st2.value()) : -1));
                         }
                         return Optional.empty();
                     },

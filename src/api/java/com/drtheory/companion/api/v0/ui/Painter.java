@@ -59,6 +59,8 @@ public interface Painter {
      * Draws the region {@code (u, v, regionW, regionH)} of the texture {@code texture} (a texture id such as
      * {@code drtcompanion:textures/gui/x.png}, whose size is {@code textureW x textureH}) into the rectangle, tinted by
      * {@code tint} when given. The tint is a token, so a theme can change it; no raw ARGB is accepted.
+     * An id is a texture the host registered, except that a path under {@code textures/} names the PNG file packed in a mod's assets
+     * ({@code drtcompanion:textures/hud/arrow_right} is {@code assets/drtcompanion/textures/hud/arrow_right.png}; an id has no dot).
      */
     void texture(
             Id texture,
@@ -123,6 +125,12 @@ public interface Painter {
 
     /** Scales what follows around this painter's current origin until the matching {@link #popPose}. */
     default void scale(float sx, float sy) {}
+
+    /**
+     * Rotates what follows by {@code radians} (clockwise on screen) around the point {@code (cx, cy)} in this painter's
+     * coordinates until the matching {@link #popPose}.
+     */
+    default void rotate(int cx, int cy, float radians) {}
 
     /** Width of the frame this painter draws into (the screen's GUI-scaled width), 0 for a painter that only measures. */
     default int frameWidth() {

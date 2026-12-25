@@ -10,6 +10,7 @@ import com.drtheory.companion.core.config.OrbSettings;
 import com.drtheory.companion.core.domain.OrbType;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.text.TextFit;
 import com.drtheory.companion.feature.orbing.model.OrbPanelLayout;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
@@ -49,6 +50,9 @@ final class OrbSidePanel {
             String key, String label, String now, boolean locked, boolean met, int tgt, String needed, boolean must) {}
 
     /** What the panel shows: plain values, so the model is built without the game. */
+    /** A view with the odds rows shown beside it. */
+    record Shown(View view, List<String[]> odds) {}
+
     record View(
             boolean collapsed,
             boolean running,
@@ -68,7 +72,80 @@ final class OrbSidePanel {
             int minPct,
             String emptyNote,
             List<Roll> rolls,
-            List<String> log) {}
+            List<String> log,
+            int affixes) {
+
+        /** The affix toggle is hidden: no Use affixes button. */
+        static final int NO_AFFIXES = -1;
+
+        View(
+                boolean collapsed,
+                boolean running,
+                String status,
+                String itemLine,
+                String itemRight,
+                boolean markMode,
+                boolean marked,
+                OrbType type,
+                int orbs,
+                String limit,
+                boolean noCap,
+                int used,
+                int activeSet,
+                int metNow,
+                boolean[] hasTargets,
+                int minPct,
+                String emptyNote,
+                List<Roll> rolls,
+                List<String> log) {
+            this(
+                    collapsed,
+                    running,
+                    status,
+                    itemLine,
+                    itemRight,
+                    markMode,
+                    marked,
+                    type,
+                    orbs,
+                    limit,
+                    noCap,
+                    used,
+                    activeSet,
+                    metNow,
+                    hasTargets,
+                    minPct,
+                    emptyNote,
+                    rolls,
+                    log,
+                    NO_AFFIXES);
+        }
+
+        /** This view with the item's lines (name, rolls, set state) taken from {@code last}; the run's live fields stay. */
+        View withItem(View last) {
+            return new View(
+                    collapsed,
+                    running,
+                    status,
+                    last.itemLine,
+                    last.itemRight,
+                    markMode,
+                    marked,
+                    type,
+                    orbs,
+                    limit,
+                    noCap,
+                    used,
+                    activeSet,
+                    last.metNow,
+                    hasTargets,
+                    minPct,
+                    last.emptyNote,
+                    last.rolls,
+                    log,
+                    affixes);
+        }
+    }
 
     static List<UiContribution> contributions() {
         return List.of(
@@ -100,13 +177,99 @@ final class OrbSidePanel {
     /** Whether the panel (or its tab) shows on {@code s}: on, not in a shop, and no other panel of the group is open. */
     static boolean visible(Screen s) {
         PanelLayout.Ctx c = PanelLayout.ctx(s);
-        return OrbingModule.enabled() && PanelLayout.PANELS.visible(OrbingModule.ID, c, c.tabsStay());
+        return OrbingModule.enabled()
+                && OrbSettings.anyItemPart()
+                && PanelLayout.PANELS.visible(OrbingModule.ID, c, c.tabsStay());
     }
 
     private static @Nullable UiNode panel(@Nullable Screen s) {
         if (s == null || !visible(s)) return null;
         InventoryMenu m = OrbInventory.menu();
-        return m == null ? null : panel(view(m), oddsRows(m));
+        if (m == null) return null;
+        if (PlannerSession.active() && !OrbSettings.collapsed()) return PlannerPanel.panel(plannerView(m));
+        Shown shown = RunKeep.keep(view(m), oddsRows(m));
+        return panel(shown.view(), shown.odds());
+    }
+
+    /** What the Planner tab shows for the survival inventory {@code m}; starts the planning in the background. */
+    static PlannerPanel.View plannerView(InventoryMenu m) {
+        View base = RunKeep.keep(view(m), List.of()).view();
+        int slot = OrbingModule.findMarked(m);
+        PlanItemReader.Gear g = RunKeep.keepGear(
+                base.running(),
+                slot > 0 ? PlannerSession.gearCached(m.getSlot(slot).getItem()) : null);
+        PlannerSession.sync(g);
+        PlannerSession.Plan plan = null;
+        int[] held = new int[0];
+        double affix = Double.NaN;
+        String heldText = "";
+        if (g != null) {
+            held = PlanItemReader.held(m, g.tier());
+            PlannerSession.ensure(PlannerSession.keyOf(g, held));
+            plan = PlannerSession.wanted().isEmpty() ? null : PlannerSession.plan();
+            affix = PlannerState.prices(
+                            com.drtheory.companion.core.domain.orbing.BonusRules.get(), g.tier(), g.rarity())
+                    .affix();
+            heldText = "Held T" + g.tier() + ": " + held[0] + " Alt · " + held[1] + " Aug · " + held[2] + " Null · "
+                    + held[4] + " GNull";
+        }
+        String goal = g == null
+                ? ""
+                : PlannerSession.wanted().size() + " of "
+                        + com.drtheory.companion.core.domain.orbing.BonusRules.get()
+                                .cap(g.rarity());
+        double price = g == null ? Double.NaN : PlannerSession.imprintPrice(g);
+        return new PlannerPanel.View(
+                base.running(),
+                PlannerSession.armed(),
+                OrbPanelLayout.status(base.running(), OrbingModule.stopReason()),
+                base.itemLine(),
+                base.itemRight(),
+                base.markMode(),
+                base.marked(),
+                g != null,
+                goal,
+                g == null ? List.of() : PlannerPanel.picks(g.kind(), PlannerSession.wanted()),
+                PlannerSession.message(),
+                PlannerSession.imprintOn(),
+                PlannerSession.priceText(),
+                Double.isNaN(price),
+                PlannerSession.mode(),
+                plan,
+                PlannerSession.planning(),
+                affix,
+                heldText,
+                PlannerSession.nextText(plan, held),
+                List.copyOf(OrbingModule.log()),
+                modeLines(g, PlannerSession.mode().text),
+                g == null ? java.util.Map.of() : PlanItemReader.affixes(m, g.tier()));
+    }
+
+    /** The mode description wrapped to the panel's inner width (the room right of the inventory, which is the panel's stable width). */
+    private static List<String> modeLines(PlanItemReader.Gear g, String text) {
+        Minecraft mc = Minecraft.getInstance();
+        net.minecraft.client.gui.Font font = mc.font;
+        Screen s = mc.gui.screen();
+        int w = s == null ? 160 : innerWidth(s.width);
+        return TextFit.wrap(text, w, str -> font.width(Component.literal(str)));
+    }
+
+    /** The text width inside the panel docked right of the survival inventory on a screen {@code screenW} wide. */
+    static int innerWidth(int screenW) {
+        int right = (screenW + PanelLayout.SCREEN_W) / 2;
+        return Math.max(80, PanelLayout.sideWidth(screenW, right) - 2 * com.drtheory.companion.ui.PanelDraw.PAD);
+    }
+
+    /** The tab row: Reforge, Divinity and the Planner ({@code current} is the highlighted orb type; null: the Planner). */
+    static UiNode tabs(OrbType current) {
+        List<UiNode> tabs = new ArrayList<>();
+        for (OrbType t : OrbType.values())
+            if (OrbSettings.partOn(OrbSettings.partOf(t)))
+                tabs.add(new UiNode.Button(
+                        "type:" + t.ordinal(), Component.literal((t == current ? "§f" : "§7") + t.label)));
+        if (OrbSettings.partOn(OrbSettings.PART_PLANNER))
+            tabs.add(new UiNode.Button("plan", Component.literal((current == null ? "§f" : "§7") + "Planner")));
+        return new UiNode.Grid(Math.max(1, tabs.size()), tabs);
     }
 
     /** The odds rows of the marked item ({left, right}), empty while the panel is collapsed. */
@@ -119,7 +282,8 @@ final class OrbSidePanel {
                 OrbingModule.activeSet(),
                 type,
                 OrbSettings.minimum(type),
-                OrbSettings.minimumPct(type));
+                OrbSettings.minimumPct(type),
+                type == OrbType.DIVINITY && OrbSettings.divinityAffixes());
     }
 
     /** What the panel shows for the survival inventory {@code m}. */
@@ -177,12 +341,13 @@ final class OrbSidePanel {
                 OrbSettings.noCap(),
                 OrbingModule.used(),
                 activeSet,
-                rows.isEmpty() ? -1 : rules.metSet(item.rolls()),
+                rows.isEmpty() ? -1 : rules.metSet(item.rolls(), OrbingModule.affixSkip()),
                 has,
                 min,
                 "§8" + (markedDupe == null ? "no item marked" : "no " + type.label + " lines"),
                 rolls,
-                List.copyOf(OrbingModule.log()));
+                List.copyOf(OrbingModule.log()),
+                type == OrbType.DIVINITY ? (OrbSettings.divinityAffixes() ? 1 : 0) : View.NO_AFFIXES);
     }
 
     static UiNode panel(View v) {
@@ -196,6 +361,7 @@ final class OrbSidePanel {
                     null,
                     List.of(new UiNode.Button(
                             "expand", Component.literal((v.running() ? "§a»" : "§f»") + " §fORBING"))));
+        RunShape.begin(v.running());
         List<UiNode> c = new ArrayList<>();
         c.add(new UiNode.Button("collapse", Component.literal("§7« collapse")));
         c.add(UiNode.Line.of("§7status", v.status()));
@@ -205,11 +371,7 @@ final class OrbSidePanel {
                 List.of(
                         new UiNode.Button("mark", Component.literal(v.markMode() ? "§eCancel" : "Mark item")),
                         new UiNode.Button("unmark", Component.literal(v.marked() ? "Unmark" : "§8Unmark")))));
-        List<UiNode> tabs = new ArrayList<>();
-        for (OrbType t : OrbType.values())
-            tabs.add(new UiNode.Button(
-                    "type:" + t.ordinal(), Component.literal((t == v.type() ? "§f" : "§7") + t.label)));
-        c.add(new UiNode.Grid(tabs.size(), tabs));
+        c.add(tabs(PlannerSession.active() ? null : v.type()));
         c.add(UiNode.Line.of("§7Orbs", "§f" + v.orbs()));
         c.add(UiNode.Line.of("§7Orb limit", v.limit()));
         c.add(new UiNode.Grid(
@@ -223,6 +385,9 @@ final class OrbSidePanel {
                                         v.noCap()
                                                 ? "drtcompanion.panelDraw.noCap"
                                                 : "drtcompanion.panelDraw.noCap2"))))));
+        if (v.affixes() != View.NO_AFFIXES)
+            c.add(new UiNode.Button(
+                    "affixes", Component.literal(v.affixes() == 1 ? "§aUse affixes: on" : "§7Use affixes: off")));
         c.add(UiNode.Line.of("§7Used", "§f" + v.used() + " §7orbs"));
         List<UiNode> sets = new ArrayList<>();
         for (int i = 0; i < v.hasTargets().length; i++)
@@ -235,6 +400,7 @@ final class OrbSidePanel {
         c.add(new UiNode.Grid(sets.size(), sets));
         c.add(UiNode.Line.of(
                 "§7§lROLL §8· §7§lNOW", "§7§lTARGET" + (v.minPct() > 0 ? " §8(min " + v.minPct() + "%)" : "")));
+        int rollsAt = c.size();
         if (v.rolls().isEmpty()) c.add(UiNode.Line.of(v.emptyNote(), ""));
         for (Roll r : v.rolls()) {
             if (r.locked()) {
@@ -252,10 +418,13 @@ final class OrbSidePanel {
                                             + OrbPanelLayout.targetText(r.tgt(), r.needed()))),
                             new UiNode.Button("m:" + r.key(), Component.literal(r.must() ? "§c■" : "§7□")))));
         }
+        RunShape.fill(c, "rolls", rollsAt, v.running());
+        int oddsAt = c.size();
         if (!odds.isEmpty()) {
             c.add(UiNode.Title.of("§lODDS"));
             for (String[] row : odds) c.add(UiNode.Line.of(row[0], row[1] == null ? "" : row[1]));
         }
+        RunShape.fill(c, "odds", oddsAt, v.running());
         c.add(UiNode.Line.of(Lang.get("drtcompanion.panelDraw.aSetIsMet"), ""));
         c.add(UiNode.Line.of(Lang.get("drtcompanion.panelDraw.plusOneOfIts"), ""));
         c.add(UiNode.Line.of(Lang.get("drtcompanion.panelDraw.theRunStopsWhen"), ""));
@@ -273,7 +442,9 @@ final class OrbSidePanel {
                                         v.running()
                                                 ? "drtcompanion.panelDraw.stop"
                                                 : "drtcompanion.panelDraw.start"))))));
+        int logAt = c.size();
         for (String l : v.log()) c.add(UiNode.Line.of(l, ""));
+        RunShape.fill(c, "log", logAt, v.running(), OrbingModule.LOG_ROWS);
         return new UiNode.Panel(Component.literal("§lORBING"), c);
     }
 

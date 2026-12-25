@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The rule sets of one item and orb type (D1): up to {@link #SETS} sets, each a target percentage per roll row
@@ -118,10 +119,16 @@ public final class OrbRules {
 
     /** Targets as roll fractions (percent / 100), set by set: the shape {@code OrbOdds} takes. */
     public List<Map<String, Double>> fractionSets() {
+        return fractionSets(NONE);
+    }
+
+    /** As {@link #fractionSets()} without the rows {@code skip} accepts (a set can end up empty: see {@link #metSet(Map, Predicate)}). */
+    public List<Map<String, Double>> fractionSets(Predicate<String> skip) {
         List<Map<String, Double>> out = new ArrayList<>(SETS);
         for (Map<String, Integer> t : targets) {
             Map<String, Double> m = new LinkedHashMap<>();
-            for (Map.Entry<String, Integer> e : t.entrySet()) m.put(e.getKey(), e.getValue() / 100.0);
+            for (Map.Entry<String, Integer> e : t.entrySet())
+                if (!skip.test(e.getKey())) m.put(e.getKey(), e.getValue() / 100.0);
             out.add(m);
         }
         return out;
@@ -129,14 +136,31 @@ public final class OrbRules {
 
     /** Red rows that also have a target, set by set (a red box alone is not a rule). */
     public List<Set<String>> effectiveMust() {
+        return effectiveMust(NONE);
+    }
+
+    /** As {@link #effectiveMust()} without the rows {@code skip} accepts. */
+    public List<Set<String>> effectiveMust(Predicate<String> skip) {
         List<Set<String>> out = new ArrayList<>(SETS);
         for (int i = 0; i < SETS; i++) {
             Set<String> s = new HashSet<>(must.get(i));
             s.retainAll(targets.get(i).keySet());
+            s.removeIf(skip);
             out.add(s);
         }
         return out;
     }
+
+    /** The rows of {@code set} that {@code skip} accepts, with their target percent (the lines an affix finishes). */
+    public Map<String, Integer> skippedTargets(int set, Predicate<String> skip) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> e : targets.get(set).entrySet())
+            if (skip.test(e.getKey())) out.put(e.getKey(), e.getValue());
+        return out;
+    }
+
+    /** Skips nothing. */
+    public static final Predicate<String> NONE = k -> false;
 
     /** Every row's target over all sets, lowest percent when a row has several (the log's "targets"). */
     public Map<String, Integer> merged() {
@@ -148,10 +172,19 @@ public final class OrbRules {
 
     /** The first set the rolls (rowKey to the shown value's roll fraction) meet, or -1 (the run's stop condition). */
     public int metSet(Map<String, Double> rolls) {
-        List<Map<String, Double>> sets = fractionSets();
-        List<Set<String>> m = effectiveMust();
+        return metSet(rolls, NONE);
+    }
+
+    /**
+     * As {@link #metSet(Map)} over the rows {@code skip} does not accept; a set whose rows were all skipped has nothing
+     * left to meet and counts as met.
+     */
+    public int metSet(Map<String, Double> rolls, Predicate<String> skip) {
+        List<Map<String, Double>> sets = fractionSets(skip);
+        List<Set<String>> m = effectiveMust(skip);
         for (int i = 0; i < SETS; i++) {
-            if (sets.get(i).isEmpty()) continue;
+            if (!hasTargets(i)) continue;
+            if (sets.get(i).isEmpty()) return i;
             if (OrbOdds.met(List.of(sets.get(i)), List.of(m.get(i)), rolls)) return i;
         }
         return -1;

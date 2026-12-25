@@ -174,7 +174,7 @@ final class OrbingScreen implements UiInput {
         }
         OrbLog.Run run = r.item();
         Component title = Component.literal((run.success() ? "§a✔ §f" : "§c✘ §f") + OrbStats.runTitle(run));
-        Component sub = Component.literal("§7" + Stamp.dateTime(run.t) + " §8· §f" + run.used + " §7" + run.orb.label);
+        Component sub = Component.literal("§7" + Stamp.dateTime(run.t) + " §8· §f" + run.used + " §7" + run.orbLabel());
         return new UiNode.ListView.Row(
                 key,
                 new UiNode.Grid(

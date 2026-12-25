@@ -277,7 +277,7 @@ public final class InventoryWatcher {
                         .put("context", context(mc, ctx))
                         .toString());
         if (!newDrop) return;
-        Inputs.dispatcher().publish(new ItemAcquired(r.cleanName(), 1, source));
+        Inputs.dispatcher().publish(new ItemAcquired(r.cleanName(), 1, source, rarityOf(r)));
         RunTracker.gathered(r, 1, source);
         DungeonTracker.onInventoryGain(r, 1);
         // Announced as a drop a moment ago → tick that DRT line instead of a second one.
@@ -350,7 +350,7 @@ public final class InventoryWatcher {
         if (g.firstCensus()) KeyCensus.record(r.tag, r.itemId);
         boolean gathered = isGathered(source);
         if (gathered) {
-            Inputs.dispatcher().publish(new ItemAcquired(r.cleanName(), delta, source));
+            Inputs.dispatcher().publish(new ItemAcquired(r.cleanName(), delta, source, rarityOf(r)));
             RunTracker.gathered(r, delta, source);
             DungeonTracker.onInventoryGain(r, delta);
             announceStackGain(r, delta, source);
@@ -500,5 +500,11 @@ public final class InventoryWatcher {
         Session.flushAll();
         Session.chat("Dumped §e" + inv + "§r inventory" + (includeContainer ? " + §e" + cont + "§r container" : "")
                 + " items.");
+    }
+
+    /** The item's effective rarity for {@link ItemAcquired}, "" when it has none. */
+    private static String rarityOf(ItemRecord r) {
+        String x = r.effectiveRarity();
+        return x == null ? "" : x;
     }
 }

@@ -144,7 +144,7 @@ public final class ChatEvents {
             case VaultEvent e -> VaultEffects.apply(e);
             case ProfessionEvent e -> ProfessionEffects.apply(e);
             case DropEvent e -> DropEffects.apply(e, line);
-            case SessionEvent e -> SessionEffects.apply(e);
+            case SessionEvent e -> SessionEffects.apply(e, line);
         }
     }
 

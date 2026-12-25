@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.hud.refinery;
 
+import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.feature.hud.refinery.model.OrbTimers;
 import com.drtheory.companion.feature.hud.refinery.model.OreRates;
 import com.drtheory.companion.feature.hud.refinery.model.RefineryLines;
@@ -25,6 +26,18 @@ public final class RefineryHud {
                         RefinerySettings.ORES.get(),
                         now);
         return entry(lines);
+    }
+
+    /** The bakery's block ("Bakery": "Restock in 1h 29m" / "Restocked ✓"), or null when it is off or has no timer. */
+    public static DrPanels.@Nullable Objective bakeryEntry(boolean sample, long now) {
+        if (!RefinerySettings.BAKERY.get()) return null;
+        String line = sample
+                ? Lang.get("drtcompanion.bakery.restock", "1h 12m")
+                : Refinery.bakery().line(now);
+        if (line == null) return null;
+        DrPanels.Objective o = entry(List.of(line));
+        o.title = "Bakery";
+        return o;
     }
 
     static DrPanels.Objective entry(List<String> lines) {

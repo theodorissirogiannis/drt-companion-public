@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * The owner's death messages ({@code assets/drtcompanion/death/death_messages.json}, verbatim, each with its condition as he wrote it)
  * and the choice of one for a death or a kill. A message holds when every atom of its {@code when} list holds for the
  * {@link DeathContext}; the atoms are listed in the file's {@code _doc}. A death takes a random message among the ones that name a
- * condition and hold, else the one without a condition; a kill takes one that holds, else none. Pure.
+ * condition and hold, else the one without a condition; a kill, a drop or a level-up takes one that holds, else none. Pure.
  */
 public final class DeathMessages {
 
@@ -26,7 +26,11 @@ public final class DeathMessages {
         DEATH,
         KILL,
         /** The third success of an enchant streak ({@link EnchantStreak}). */
-        ENCHANT
+        ENCHANT,
+        /** Gear the player gathered as a fresh drop. */
+        DROP,
+        /** The player reached a new level. */
+        LEVEL
     }
 
     /**
@@ -73,6 +77,8 @@ public final class DeathMessages {
         return switch (name) {
             case "kill" -> On.KILL;
             case "enchant" -> On.ENCHANT;
+            case "drop" -> On.DROP;
+            case "level" -> On.LEVEL;
             default -> On.DEATH;
         };
     }
@@ -90,7 +96,8 @@ public final class DeathMessages {
             if (m.when().isEmpty()) generic.add(m);
             else if (holds(m, c)) specific.add(m);
         }
-        List<Message> from = !specific.isEmpty() ? specific : on == On.KILL ? List.of() : generic;
+        // only a death falls back to a message without a condition; a kill, drop or level-up needs one that holds
+        List<Message> from = !specific.isEmpty() ? specific : on == On.DEATH || on == On.ENCHANT ? generic : List.of();
         if (from.isEmpty()) return null;
         if (from.size() > 1) {
             List<Message> others = new ArrayList<>(from);
@@ -120,9 +127,10 @@ public final class DeathMessages {
                     "epicDrops",
                     "spear",
                     "pickaxe",
-                    "scythe" -> atom.equals(name);
+                    "scythe",
+                    "mythic" -> atom.equals(name);
             case "at", "atPrefix", "killer", "victimEndsWith" -> atom.length() > name.length() + 1;
-            case "kills" ->
+            case "kills", "level" ->
                 atom.length() > name.length() + 1
                         && atom.substring(name.length() + 1).chars().allMatch(Character::isDigit);
             default -> false;
@@ -149,6 +157,8 @@ public final class DeathMessages {
             case "pickaxe" -> c.pickaxe();
             case "scythe" -> c.scythe();
             case "kills" -> known(atom) && c.kills() == Integer.parseInt(arg);
+            case "level" -> known(atom) && c.level() == Integer.parseInt(arg);
+            case "mythic" -> c.mythicDrop();
             case "victimEndsWith" ->
                 c.victim() != null && c.victim().toLowerCase(Locale.ROOT).endsWith(arg.toLowerCase(Locale.ROOT));
             default -> false;

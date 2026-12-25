@@ -15,6 +15,7 @@ import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.ui.CoreTokens;
+import com.drtheory.companion.ui.PanelLayout;
 import com.drtheory.companion.ui.TextInput;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -70,6 +71,10 @@ public final class StandardUiHost implements UiHost {
     private final HudLayoutStore layout = new HudLayoutStore();
     /** The scroll offsets of side panels taller than the frame, by contribution (kept across frames). */
     private final Map<String, Integer> sideScrolls = new HashMap<>();
+    /** The widest an open docked panel has been on the current screen: it never narrows while the screen stays (so a log shrinking does not resize it). */
+    private final Map<Id, Integer> sideWidths = new HashMap<>();
+
+    private @Nullable Object sideWidthsScreen;
 
     private record Cached(@Nullable UiNode node, long at, boolean failed) {}
 
@@ -500,6 +505,7 @@ public final class StandardUiHost implements UiHost {
     }
 
     private static final int MIN_SIDE_H = 40;
+    private static final int MIN_SIDE_W = 120;
 
     /** The live bounds of the vanilla part (other than the whole frame) {@code a} is anchored to, or null. */
     private static int @Nullable [] partTarget(UiFrame frame, UiAnchor a) {
@@ -601,6 +607,10 @@ public final class StandardUiHost implements UiHost {
         int usedLeft = 0;
         int usedRight = 0;
         Painter p = frame.painter();
+        if (sideWidthsScreen != frame.screen()) {
+            sideWidths.clear();
+            sideWidthsScreen = frame.screen();
+        }
         List<Placement> layers = new ArrayList<>();
         InsideTabs inside = insideTabs(frame, r, p);
         out.addAll(inside.placements());
@@ -649,6 +659,7 @@ public final class StandardUiHost implements UiHost {
                 UiItem capped = capSide(c, node, p, room);
                 if (capped != null) it = capped;
             }
+            fitWidth(c, node, it, frame, left, a.dx());
             int x = (left
                             ? frame.containerX() - DOCK_GAP - it.nw
                             : frame.containerX() + frame.containerWidth() + DOCK_GAP)
@@ -688,6 +699,24 @@ public final class StandardUiHost implements UiHost {
         }
         out.addAll(layers);
         return out;
+    }
+
+    /**
+     * Keeps a docked panel's width stable and inside the room beside the container: at least as wide as it has been on this
+     * screen, at most the room (longer rows end in an ellipsis). It never moves over the container because a row was long.
+     */
+    private void fitWidth(UiContribution c, UiNode node, UiItem it, UiFrame frame, boolean left, int dx) {
+        if (isCollapsedTab(node)) {
+            sideWidths.remove(c.id());
+            return;
+        }
+        int room = left
+                ? frame.containerX() - PanelLayout.DOCK_GAP - PanelLayout.EDGE - dx
+                : PanelLayout.sideWidth(frame.width(), frame.containerX() + frame.containerWidth() + dx);
+        if (room < MIN_SIDE_W) return; // a tiny window: the panel falls back to a tab
+        int w = Math.min(room, Math.max(it.nw, sideWidths.getOrDefault(c.id(), 0)));
+        sideWidths.put(c.id(), w);
+        it.nw = w;
     }
 
     // ---- input
@@ -834,7 +863,9 @@ public final class StandardUiHost implements UiHost {
             double lx = hit.node instanceof UiNode.Canvas ? px - hit.x : 0;
             double ly = hit.node instanceof UiNode.Canvas ? py - hit.y : 0;
             String key = hit.key();
-            return guarded(pl.c(), () -> pl.c().input().scroll(key, lx, ly, amount));
+            // A contribution that does not take the wheel leaves it to the panels under it (a layer over a docked
+            // panel).
+            if (guarded(pl.c(), () -> pl.c().input().scroll(key, lx, ly, amount))) return true;
         }
         return false;
     }

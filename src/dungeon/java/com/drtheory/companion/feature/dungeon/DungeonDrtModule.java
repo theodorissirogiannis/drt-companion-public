@@ -40,6 +40,9 @@ public final class DungeonDrtModule implements DrtModule {
                 .withOrder(46);
     }
 
+    /** Whether the one-time T5 sound switch ({@link DungeonSettings#soundsOnOnce}) ran this launch. */
+    private static boolean soundsChecked;
+
     @Override
     public void register(ModuleContext ctx) {
         DungeonSettings.register(ctx);
@@ -54,6 +57,10 @@ public final class DungeonDrtModule implements DrtModule {
         ctx.ui().contribute(T5Hud.contribution(ctx.ui().layout()));
         ctx.lifecycle().onReset("dungeon-t5", T5Hud::reset);
         ctx.ticks().every("dungeon-t5", TICK_ORDER, TickGate.NONE, () -> {
+            if (!soundsChecked) {
+                DungeonSettings.soundsOnOnce();
+                soundsChecked = true;
+            }
             T5Hud.tick();
             ItemScan.tickStorage();
         });

@@ -47,6 +47,10 @@ final class ScreenSession implements UiScreen {
     private @Nullable UiItem canvasDrag;
     private @Nullable String openChoice;
     private int popX, popY, popW, popH;
+    /** The open list's first visible option, how many options show at once, how many there are, and the choice it was last drawn for. */
+    private int popScroll, popRows, popTotal;
+
+    private @Nullable String popKey;
     private boolean closed;
     private boolean closeRequested;
 
@@ -177,21 +181,38 @@ final class ScreenSession implements UiScreen {
         int rowH = UiItem.ROW + 2;
         int widest = 0;
         for (Component o : n.options()) widest = Math.max(widest, p.width(o));
-        popW = Math.max(it.w, widest + 2 * UiItem.PAD);
-        popH = n.options().size() * rowH + 2;
+        popW = Math.max(it.w, widest + 2 * UiItem.PAD + 4);
+        int total = n.options().size();
+        int below = frame.height() - (it.y + it.h) - 2;
+        int above = it.y - 2;
+        boolean under = below >= above;
+        popRows = Math.max(1, Math.min(total, (Math.max(below, above) - 2) / rowH));
+        popTotal = total;
+        popH = popRows * rowH + 2;
+        if (!java.util.Objects.equals(openChoice, popKey)) {
+            popKey = openChoice;
+            popScroll = n.selected() - popRows / 2;
+        }
+        popScroll = Math.max(0, Math.min(popScroll, total - popRows));
         popX = Math.max(0, Math.min(it.x, frame.width() - popW));
-        popY = it.y + it.h;
-        if (popY + popH > frame.height()) popY = Math.max(0, it.y - popH);
+        popY = under || it.y + it.h + popH <= frame.height() ? it.y + it.h : Math.max(0, it.y - popH);
         p.fill(popX, popY, popW, popH, CoreTokens.BG);
         p.outline(popX, popY, popW, popH, CoreTokens.SLATE_EDGE);
-        for (int i = 0; i < n.options().size(); i++) {
-            int ry = popY + 1 + i * rowH;
+        for (int r = 0; r < popRows; r++) {
+            int i = popScroll + r;
+            int ry = popY + 1 + r * rowH;
             if (i == n.selected()) p.fill(popX + 1, ry, popW - 2, rowH, CoreTokens.SEL);
             else if (frame.mouseX() >= popX
                     && frame.mouseX() < popX + popW
                     && frame.mouseY() >= ry
                     && frame.mouseY() < ry + rowH) p.fill(popX + 1, ry, popW - 2, rowH, CoreTokens.HOVER);
             p.text(n.options().get(i), popX + UiItem.PAD, ry + 2, CoreTokens.TEXT);
+        }
+        if (popRows < total) {
+            int track = popH - 2;
+            int thumb = Math.max(6, track * popRows / total);
+            int ty = popY + 1 + (track - thumb) * popScroll / (total - popRows);
+            p.fill(popX + popW - 4, ty, 3, thumb, CoreTokens.SLATE_EDGE);
         }
     }
 
@@ -200,9 +221,10 @@ final class ScreenSession implements UiScreen {
         UiItem it = openItem();
         String key = openChoice;
         openChoice = null;
+        popKey = null;
         if (it == null || key == null || !(it.node instanceof UiNode.Choice n)) return true;
         if (x >= popX && x < popX + popW && y >= popY + 1 && y < popY + popH - 1) {
-            int i = (int) ((y - popY - 1) / (UiItem.ROW + 2));
+            int i = popScroll + (int) ((y - popY - 1) / (UiItem.ROW + 2));
             if (i >= 0 && i < n.options().size()) guarded(() -> c.input().choose(key, i));
         }
         return true;
@@ -325,7 +347,10 @@ final class ScreenSession implements UiScreen {
 
     @Override
     public boolean scroll(double x, double y, double amount) {
-        if (openChoice != null) return true;
+        if (openChoice != null) {
+            popScroll = Math.max(0, Math.min(popScroll - (int) Math.signum(amount), popTotal - popRows));
+            return true;
+        }
         UiItem r = body == null ? null : body.scrollAt(x, y);
         if (r == null || r.scrollKey() == null) {
             UiItem over = body == null ? null : body.hit(x, y);
@@ -345,6 +370,7 @@ final class ScreenSession implements UiScreen {
     public boolean key(int keyCode, int modifiers) {
         if (openChoice != null && keyCode == InputConstants.KEY_ESCAPE) {
             openChoice = null;
+            popKey = null;
             return true;
         }
         UiNode.@Nullable Field f = focus;

@@ -23,7 +23,7 @@ final class CombatTokens {
     /** The window's title strip. */
     static final ColourToken TITLE = ColourToken.of(OWNER, "title", 0xE0181C24, ThemeRole.PANE);
 
-    /** The Beta header row under the meter lines. */
+    /** The estimates header row under the meter lines. */
     static final ColourToken EXTRA_HEADER = ColourToken.of(OWNER, "extra_header", 0x60181C24, ThemeRole.PANE);
 
     private static final Map<Integer, ColourToken> DATA = new ConcurrentHashMap<>();

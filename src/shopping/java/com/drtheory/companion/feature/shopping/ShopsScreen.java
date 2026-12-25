@@ -47,8 +47,9 @@ import org.jspecify.annotations.Nullable;
  * The Shops screen as a SCREEN contribution, drawn by the UI host: every item seen in a player shop (see {@link ShopLog}). Filters
  * on top (a name search, drop-downs for the type, tier, rarity, shop, kind and Seen period, a level range, a switch per mark), the
  * items last seen first on the left (icon with tooltip, name, badges, price, first and last seen) with a group row per archived
- * wipe, and the selected item's price history on the right. Delete drops an item from the log (a second click confirms); Ignore
- * hides it, stops it being recorded and drops its prices from every stat (Show ignored lists only those, greyed, with Unignore);
+ * wipe, and the selected item's price history on the right. Delete drops an item from the log (a second click confirms); Leave out of
+ * prices keeps it recorded and listed (greyed, tagged) but drops its prices from every stat (the Left out of prices filter lists only those;
+ * Count in prices undoes it);
  * Mark shop puts a frame and a waypoint on the item's shop. The Trades view replaces the items with the purchases and sales.
  * The filter is kept while the game runs; the rest is forgotten when the screen closes.
  */
@@ -62,7 +63,11 @@ final class ShopsScreen implements UiInput {
     /** Gem amounts are always green. */
     private static final String GEM = "§a";
 
-    private static final String SEARCH = "search", LV_MIN = "lv_min", LV_MAX = "lv_max", MARK = "mark:";
+    private static final String SEARCH = "search",
+            LV_MIN = "lv_min",
+            LV_MAX = "lv_max",
+            MARK = "mark:",
+            RANGE = "graphdays:";
 
     /** The screen of the running game, for the Seen period the price help beside DR's Price dialog counts. */
     private static @Nullable ShopsScreen running;
@@ -116,7 +121,9 @@ final class ShopsScreen implements UiInput {
         NOTE,
         FAINT,
         GAP,
-        HIST
+        HIST,
+        /** Where the price graph and its range buttons go (nothing is drawn here; the pane is split at this line). */
+        GRAPH
     }
 
     private record DLine(K kind, String a, String b, String c, String d) {
@@ -159,6 +166,11 @@ final class ShopsScreen implements UiInput {
     private List<UiNode.ListView.Row> rows = List.of();
     private List<DLine> detail = List.of();
     private int detailHeight;
+    /** The selected item's price graph (null when the detail has none) and the heights of the lines above and below it. */
+    private ShopPriceSeries.@Nullable Series graph;
+
+    private int topHeight, bottomHeight;
+    private @Nullable List<ShopTrade> graphTrades;
     private List<Component> catOpts = List.of(), tierOpts = List.of(), rarityOpts = List.of(), ownerOpts = List.of();
     private List<Component> kindOpts = List.of(), seenOpts = List.of();
 
@@ -229,8 +241,14 @@ final class ShopsScreen implements UiInput {
         for (ShopPeriod p : ShopPeriod.values()) seen.add(Component.literal(p.label));
         seenOpts = seen;
         rows = tradesView ? tradeRows() : itemRows();
+        graph = null;
         detail = tradesView ? tradeDetail() : itemDetail();
         detailHeight = paint(measure, MEASURE_W, detail);
+        int at = graphAt(detail);
+        if (at >= 0) {
+            topHeight = paint(measure, MEASURE_W, detail.subList(0, at));
+            bottomHeight = paint(measure, MEASURE_W, detail.subList(at + 1, detail.size()));
+        }
     }
 
     /** The Kind drop-down: the gear kinds for gear and elite drops, the kinds of the chosen type for the others, nothing before a type is chosen. */
@@ -331,6 +349,7 @@ final class ShopsScreen implements UiInput {
             history = now;
             archives.clear();
             combined = null;
+            graphTrades = null;
             dirty = true;
         }
         if (watch.changed()) {
@@ -411,12 +430,6 @@ final class ShopsScreen implements UiInput {
                 "drtcompanion.shopsScreen.shop",
                 ownerOpts,
                 filter.owner() == null ? 0 : Math.max(0, ownerIds.indexOf(filter.owner()))));
-        first.add(new UiNode.Button(
-                "show_ignored",
-                Component.literal(
-                        filter.showIgnored()
-                                ? Lang.get("drtcompanion.shopsScreen.showIgnored")
-                                : Lang.get("drtcompanion.shopsScreen.showIgnored2"))));
         out.add(UiNode.Grid.packed(first.size(), first));
         List<UiNode> second = new ArrayList<>();
         second.add(choice(
@@ -440,6 +453,10 @@ final class ShopsScreen implements UiInput {
             marks.add(new UiNode.Button(
                             MARK + m.name(), Component.literal((filter.marks().contains(m) ? "§a" : "") + m.label))
                     .withTooltip(Component.literal(m.label)));
+        marks.add(new UiNode.Button(
+                "show_ignored",
+                Component.literal(
+                        (filter.showIgnored() ? "§a" : "") + Lang.get("drtcompanion.shopsScreen.showIgnored"))));
         out.add(UiNode.Grid.packed(marks.size(), marks));
         return new UiNode.Grid(1, out);
     }
@@ -549,10 +566,10 @@ final class ShopsScreen implements UiInput {
                 continue;
             }
             Item it = wr.item();
-            boolean off = it.history().isIgnored(it.entry().key);
             ShopRow r = it.entry().last;
+            boolean off = it.history().isIgnored(it.entry().key) || ShopHistory.placeholder(r.price());
             String price = String.format("%,d", r.price()) + "g";
-            String marks = off ? "" : badges(r);
+            String marks = badges(r);
             String name = (off ? "§8" : "§f") + (r.count() > 1 ? r.count() + "× " : "") + r.name();
             String sub = (off ? "§8" : "§7") + r.owner()
                     + (off ? Lang.get("drtcompanion.shopsScreen.ignored") : "  ")
@@ -663,9 +680,62 @@ final class ShopsScreen implements UiInput {
 
     private UiNode pane(String key) {
         List<DLine> lines = detail;
+        int at = graphAt(lines);
+        if (graph != null && at >= 0) {
+            List<DLine> top = lines.subList(0, at), bottom = lines.subList(at + 1, lines.size());
+            List<UiNode> c = new ArrayList<>();
+            c.add(new UiNode.Canvas("detailTop", UiNode.Canvas.FILL, topHeight, (p, w, h, pt) -> paint(p, w, top)));
+            c.add(PriceGraph.node("graph", graph, UiNode.Canvas.FILL));
+            c.add(rangeButtons());
+            c.add(new UiNode.Canvas(
+                    "detailBottom", UiNode.Canvas.FILL, bottomHeight, (p, w, h, pt) -> paint(p, w, bottom)));
+            return new UiNode.Scroll(key, UiNode.Panel.bare(c));
+        }
         return new UiNode.Scroll(
                 key,
                 new UiNode.Canvas("detail", UiNode.Canvas.FILL, detailHeight, (p, w, h, pt) -> paint(p, w, lines)));
+    }
+
+    private static int graphAt(List<DLine> lines) {
+        for (int i = 0; i < lines.size(); i++) if (lines.get(i).kind == K.GRAPH) return i;
+        return -1;
+    }
+
+    /** The range buttons under the graph: 1 month, 3, 2 and 1 weeks; the chosen one is yellow. */
+    private static UiNode rangeButtons() {
+        String[] labels = {"1 mo", "3 wk", "2 wk", "1 wk"};
+        String[] names = {"1 month", "3 weeks", "2 weeks", "1 week"};
+        List<UiNode> out = new ArrayList<>();
+        for (int i = 0; i < labels.length; i++) {
+            int days = ShopSettings.GRAPH_RANGES.get(i);
+            boolean on = days == ShopSettings.graphDays();
+            out.add(new UiNode.Button(
+                    RANGE + days,
+                    Component.literal((on ? "§e" : "") + labels[i]),
+                    Component.literal("Price graph: " + names[i])));
+        }
+        return UiNode.Grid.packed(out.size(), out);
+    }
+
+    /** The selected item's graph over the chosen range; for an archived wipe it ends at that wipe's last row, else now. */
+    private ShopPriceSeries.Series graphOf(Item it, ShopHistory stats, boolean archived, long now) {
+        long end = now;
+        if (archived) {
+            end = 0;
+            for (ShopHistory.Entry en : it.history().entries().values()) end = Math.max(end, en.lastSeen);
+        }
+        if (graphTrades == null) graphTrades = store.trades();
+        int days = ShopSettings.graphDays();
+        ShopRow ref = it.entry().last;
+        return ShopPriceSeries.of(
+                stats,
+                ref,
+                graphTrades,
+                PriceHelp.tradeMatcher(ref),
+                end,
+                days,
+                ShopSettings.graphStepHours(days),
+                java.time.ZoneId.systemDefault());
     }
 
     private List<DLine> itemDetail() {
@@ -721,6 +791,11 @@ final class ShopsScreen implements UiInput {
                         + (filter.period() == ShopPeriod.ANY ? "" : " · " + filter.period().label)));
         out.add(DLine.of(K.NOTE, ShopHistory.kindNote(r)));
         stats(out, ShopStats.of(stats.similarPrices(se, since)));
+        List<String> madeFrom = ShopMadeFrom.lines(se.last == null ? r : se.last, stats, since);
+        if (!madeFrom.isEmpty()) out.add(DLine.of(K.GAP, ""));
+        for (String m : madeFrom) out.add(DLine.of(K.SECTION, m));
+        graph = graphOf(sel.item(), stats, sel.archived(), System.currentTimeMillis());
+        out.add(DLine.of(K.GRAPH, ""));
         out.add(DLine.of(K.GAP, ""));
         out.add(DLine.of(K.SECTION, Lang.get("drtcompanion.shopsScreen.priceHistory")));
         List<ShopRow> prices = new ArrayList<>(stats.history(se));
@@ -825,6 +900,7 @@ final class ShopsScreen implements UiInput {
                     }
                 }
                 case GAP -> y += 3;
+                case GRAPH -> {}
                 case HIST -> {
                     p.text(Component.literal("§7" + l.a), x, y, CoreTokens.VALUE);
                     p.text(Component.literal(GEM + l.b), priceX + priceW - wd(p, l.b), y, CoreTokens.VALUE);
@@ -894,7 +970,7 @@ final class ShopsScreen implements UiInput {
         dirty = true;
     }
 
-    /** Ignore hides the entry and stops future scans recording it (existing rows stay); Unignore undoes that. */
+    /** Leave out of prices keeps the entry recorded and listed but drops its prices from every stat; Count in prices undoes that. */
     private void toggleIgnore() {
         ShopHistory.Entry e = selected();
         if (e == null || history == null) return;
@@ -918,6 +994,11 @@ final class ShopsScreen implements UiInput {
         }
         if (key.startsWith(MARK)) {
             filter = filter.toggled(ShopMark.valueOf(key.substring(MARK.length())));
+            dirty = true;
+            return true;
+        }
+        if (key.startsWith(RANGE)) {
+            ShopSettings.setGraphDays(Integer.parseInt(key.substring(RANGE.length())));
             dirty = true;
             return true;
         }
@@ -973,6 +1054,7 @@ final class ShopsScreen implements UiInput {
         history = null;
         archives.clear();
         combined = null;
+        graphTrades = null;
         opened.clear();
         selectedKey = selectedWipe = null;
         selectedGroup = false;

@@ -9,6 +9,8 @@ import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.config.MiniMapConfig;
 import com.drtheory.companion.core.domain.worldevent.HotZone;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.map.atlas.AtlasStore;
+import com.drtheory.companion.feature.map.atlas.MapPlaceNames;
 import com.drtheory.companion.feature.map.obs.ChestObserver;
 import com.drtheory.companion.feature.map.obs.DungeonBosses;
 import com.drtheory.companion.feature.map.obs.HotZoneRegions;
@@ -23,6 +25,7 @@ import com.drtheory.companion.feature.map.view.MoveMap;
 import com.drtheory.companion.feature.map.view.PoiEditor;
 import com.drtheory.companion.platform.hudtext.FixedBosses;
 import com.drtheory.companion.platform.map.MapPlaces;
+import com.drtheory.companion.platform.map.PlaceNames;
 import com.drtheory.companion.platform.session.SessionHooks;
 import com.drtheory.companion.platform.wiki.WikiEnvs;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -105,6 +108,10 @@ public final class MapDrtModule implements DrtModule {
         wire();
         ExtraPlaces.bind(ctx.services().ref(MapPlaces.class)); // the marked shops, while the shopping module is active
         ctx.services().provide(WikiEnvs.class, WikiHost::new); // the wiki viewer's link to the map's data
+        // the party frame's place line: the region and sub-region of the world drawn now
+        ctx.services()
+                .provide(
+                        PlaceNames.class, (x, z) -> MapPlaceNames.find(AtlasStore.data(), MapModule.drawWorld(), x, z));
         PoiEditor.register(ctx);
         MapInputs.rows(ctx.inputs());
         MapInputs.facts(ctx.facts());

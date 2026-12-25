@@ -4,10 +4,12 @@ import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.feature.capture.model.RunDetails;
+import com.drtheory.companion.platform.text.Legacy;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.FitText;
 import com.drtheory.companion.ui.ScaledText;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -85,6 +87,17 @@ final class RunBrowserDetail {
             cy += 14;
             cy = lines(p, lines, x, cy, w);
         }
+        List<JsonObject> deaths = killedBy(e.id);
+        if (!deaths.isEmpty()) {
+            cy += 4;
+            p.fill(x - 2, cy, w + 4, 1, CoreTokens.DIVIDER);
+            ScaledText.text(p, Lang.get("drtcompanion.runsScreen.killedBy"), x, cy + 4, CoreTokens.FAINT, false);
+            cy += 14;
+            for (JsonObject d : deaths) {
+                killer(p, d, x, cy, w, mouseX, mouseY);
+                cy += DROP_H;
+            }
+        }
         List<JsonObject> drops = RunStore.dropsFor(e.id);
         if (!drops.isEmpty()) {
             cy += 4;
@@ -121,6 +134,41 @@ final class RunBrowserDetail {
             }
         }
         return cy;
+    }
+
+    /** The run's PvP deaths whose row kept the killer's weapon (events.jsonl {@code pvp_death} rows with a stack). */
+    private static List<JsonObject> killedBy(String runId) {
+        List<JsonObject> out = new ArrayList<>();
+        for (JsonObject o : RunStore.eventsFor(runId, "chat_event"))
+            if ("pvp_death".equals(RunStore.str(o, "kind")) && o.has(DropStacks.STACK)) out.add(o);
+        return out;
+    }
+
+    /** One death: the weapon's icon (its tooltip on hover), its name and who held it. */
+    private static void killer(Painter p, JsonObject d, int x, int y, int w, int mouseX, int mouseY) {
+        ItemStack st = DropStacks.of(d);
+        String weapon = RunStore.str(d, "weapon");
+        if (!st.isEmpty()) {
+            p.stack(st, x, y + 1);
+            if (mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + DROP_H)
+                p.stackTooltip(st, mouseX, mouseY);
+            weapon = Legacy.of(st.getHoverName());
+        }
+        int tx = x + 22;
+        p.text(
+                Component.literal(FitText.cut(p, weapon == null ? "?" : weapon, w - 22, 1f)),
+                tx,
+                y + 1,
+                CoreTokens.VALUE);
+        p.text(
+                Component.literal(FitText.cut(
+                        p,
+                        Lang.get("drtcompanion.runsScreen.killedByPlayer", String.valueOf(RunStore.str(d, "killer"))),
+                        w - 22,
+                        1f)),
+                tx,
+                y + 10,
+                CoreTokens.FAINT);
     }
 
     /** One dropped item: its icon, the name in its rarity colour and a short grey line. */

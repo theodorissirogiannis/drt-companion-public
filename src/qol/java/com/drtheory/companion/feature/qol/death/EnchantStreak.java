@@ -1,6 +1,7 @@
 package com.drtheory.companion.feature.qol.death;
 
 import com.drtheory.companion.api.v0.fact.EnchantStats;
+import com.drtheory.companion.core.domain.Chaos;
 import java.util.regex.Pattern;
 
 /**
@@ -16,7 +17,7 @@ public final class EnchantStreak {
     /** The first enchant level whose step counts: +4. */
     public static final int FIRST_COUNTED_LEVEL = 4;
     /** {@code dr:item_flags} bit of an item an Orb of Chaos was used on. */
-    public static final int CHAOS_FLAG = 16;
+    public static final int CHAOS_FLAG = Chaos.FLAG;
 
     private static final Pattern FAILURE =
             Pattern.compile("^(?:Your enchantment scroll FAILED but .*|Item destroyed\\.)$");

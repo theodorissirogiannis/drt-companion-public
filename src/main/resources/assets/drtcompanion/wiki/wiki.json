@@ -3142,7 +3142,12 @@
      "base": ["HP: +102 (98-106)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.2/s (4.92-5.2)"],
      "bonus": ["STR: +183 (175-200)","VIT: +243 (219-250)","BLOCK: +4% (3-4)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 12]",
-     "flavor": "The carrot farmer's cap. Instead of sweat, blood drips from your cheek."
+     "flavor": "The carrot farmer's cap. Instead of sweat, blood drips from your cheek.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +116 (114-122)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.34/s (5.2-5.49)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "The Shovel of Harvest",
@@ -3151,7 +3156,9 @@
      "base": ["DMG: +16 - 17 (15-16, 16-18)","CRUSHING: +5% (5)"],
      "bonus": ["vs. PLAYERS: +16% (14-22)","CRUSHING: +22% (18-27)","PIERCING: +4 (3-5)","POISON DMG: +5 (4-6)"],
      "rarity": "Mythic [Lv 12]",
-     "flavor": "The well-used shovel of a wretched carrot farmer."
+     "flavor": "The well-used shovel of a wretched carrot farmer.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +18 - 19 (18-19, 19-20)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3166,7 +3173,9 @@
      "base": ["DMG: +14 - 15 (13-14, 14-15)","CLEAVE: +5% (5)"],
      "bonus": ["vs. MONSTERS: +15% (10-16)","CLEAVE: +11% (8-12)","ICE DMG: +5 (5-6)"],
      "rarity": "Mythic [Lv 13]",
-     "flavor": "The dull blade of a wheat farmer's scythe."
+     "flavor": "The dull blade of a wheat farmer's scythe.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +16 - 17 (15-16, 16-17)","CLEAVE: +5% (5)"],"grade":"EPIC"}
     },
     {
      "name": "Tattered Farmer's Boots",
@@ -3175,7 +3184,12 @@
      "base": ["HP: +96 (91-99)","ARMOR: +4 - 4 (4, 4-5)","ENERGY REGEN: +5.03/s (4.78-5.06)"],
      "bonus": ["VIT: +181 (175-200)","INT: +247 (219-250)","HEALING: +6% (4-6)","MOVEMENT SPEED: +10% (8-10)"],
      "rarity": "Mythic [Lv 13]",
-     "flavor": "A wheat farmer's old boots that barely hold themselves together."
+     "flavor": "A wheat farmer's old boots that barely hold themselves together.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +111 (107-115)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.09/s (5.06-5.34)"],
+      "grade": "EPIC"
+     }
     }
    ]
   },
@@ -3190,7 +3204,12 @@
      "base": ["HP: +104 (101-109)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.01/s (4.92-5.2)"],
      "bonus": ["STR: +239 (219-250)","INT: +189 (175-200)","THORNS: +3% (3-4)","ELEMENTAL RESISTANCE: +16% (11-18)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "A weathered cloak that appears to have water damage."
+     "flavor": "A weathered cloak that appears to have water damage.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +122 (118-126)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.41/s (5.2-5.49)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Shrinekeeper",
@@ -3199,7 +3218,9 @@
      "base": ["DMG: +15 - 17 (15-16, 16-17)","SHATTER: +5% (5)"],
      "bonus": ["SHATTER: +6% (6-9)","ICE DMG: +5 (4-6)","PURE DMG: +4 (4-6)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "The magically infused axe of a naga shrine keeper."
+     "flavor": "The magically infused axe of a naga shrine keeper.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +18 - 19 (17-18, 18-20)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3214,7 +3235,12 @@
      "base": ["HP: +114 (109-118)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.33/s (5.06-5.34)"],
      "bonus": ["DEX: +247 (219-250)","VIT: +220 (219-250)","REFLECT: +3% (3-4)","GEM FIND: +16% (10-17)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "Goggles crafted to withstand explosions and flames."
+     "flavor": "Goggles crafted to withstand explosions and flames.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +130 (126-134)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.48/s (5.34-5.63)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Wildfire",
@@ -3223,7 +3249,9 @@
      "base": ["DMG: +19 - 20 (18-19, 19-20)","ACCURACY: +5% (5)"],
      "bonus": ["CRITICAL HIT: +7% (6-8)","CHAIN: +16% (14-22)","MULTISHOT: +6% (5-9)","FIRE DMG: +4 (4-5)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "A crossbow strung together with wicked magic and explosives."
+     "flavor": "A crossbow strung together with wicked magic and explosives.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +20 - 22 (20-21, 21-23)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3238,7 +3266,12 @@
      "base": ["HP: +113 (109-118)","ARMOR: +4 - 5 (4-5, 5)","ENERGY REGEN: +5.16/s (5.06-5.34)"],
      "bonus": ["STR: +282 (263-300)","DEX: +189 (175-200)","BLOCK: +3% (3-4)","ITEM FIND: +8% (6-10)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "Dented, battle-scarred, and yet highly protective platemail."
+     "flavor": "Dented, battle-scarred, and yet highly protective platemail.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +130 (126-134)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.61/s (5.34-5.63)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Mayel's Crackling Hatchet",
@@ -3247,7 +3280,9 @@
      "base": ["DMG: +16 - 18 (16-17, 17-18)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +5% (4-6)","SHATTER: +4% (4-7)","LIGHTNING DMG: +8 (7-9)"],
      "rarity": "Mythic [Lv 15]",
-     "flavor": "A sharpened hatchet that crackles with stolen lightning, suited for a thieving captain."
+     "flavor": "A sharpened hatchet that crackles with stolen lightning, suited for a thieving captain.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +19 - 20 (18-20, 20-21)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3262,7 +3297,12 @@
      "base": ["HP: +115 (111-120)","ARMOR: +5 - 5 (4-5, 5)","ENERGY REGEN: +5.19/s (5.06-5.34)"],
      "bonus": ["DEX: +242 (219-250)","INT: +190 (175-200)","REFLECT: +3% (3-4)","DODGE: +4% (3-4)"],
      "rarity": "Mythic [Lv 17]",
-     "flavor": "Blood stained, green-tarnished plate that reeks of rotten flesh."
+     "flavor": "Blood stained, green-tarnished plate that reeks of rotten flesh.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +136 (128-137)","ARMOR: +5 - 5 (5, 5-6)","ENERGY REGEN: +5.45/s (5.34-5.63)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Mitsuki's Sword of Bloodthirst",
@@ -3271,7 +3311,9 @@
      "base": ["DMG: +15 - 16 (15-16, 16-17)","EXECUTE: +5% (5)"],
      "bonus": ["EXECUTE: +9% (7-11)","VOID DMG: +3 (3-4)","LIFE STEAL: +17% (14-21)"],
      "rarity": "Mythic [Lv 17]",
-     "flavor": "Mitsuki's blood-stained, rigid sword."
+     "flavor": "Mitsuki's blood-stained, rigid sword.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +18 - 19 (17-18, 18-19)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3286,7 +3328,12 @@
      "base": ["HP: +279 (260-279)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.36/s (6.33-6.61)"],
      "bonus": ["DEX: +269 (250-281)","INT: +256 (250-281)","REFLECT: +6% (5-6)","ELEMENTAL RESISTANCE: +16% (10-16)"],
      "rarity": "Mythic [Lv 28]",
-     "flavor": "Even though they easily fit over the body, these robes feel slightly suffocating to wear."
+     "flavor": "Even though they easily fit over the body, these robes feel slightly suffocating to wear.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +302 (299-319)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.89/s (6.61-6.89)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Vindicta Requia",
@@ -3295,7 +3342,9 @@
      "base": ["DMG: +34 - 36 (33-35, 35-37)","EXECUTE: +5% (5)"],
      "bonus": ["CLEAVE: +10% (8-10)","VOID DMG: +8 (8-10)","LIFE STEAL: +12% (9-15)"],
      "rarity": "Mythic [Lv 28]",
-     "flavor": "The symbols engraved on this blade glow a deep red, fueled by its enemies' flesh."
+     "flavor": "The symbols engraved on this blade glow a deep red, fueled by its enemies' flesh.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +38 - 41 (37-39, 39-41)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3310,7 +3359,12 @@
      "base": ["HP: +276 (255-276)","ARMOR: +6 - 7 (6, 6-7)","ENERGY REGEN: +6.45/s (6.19-6.47)"],
      "bonus": ["STR: +206 (200-225)","DEX: +266 (250-281)","DODGE: +4% (3-4)","GEM FIND: +17% (12-20)"],
      "rarity": "Mythic [Lv 34]",
-     "flavor": "A worn-out hat, suited for a pirate captain."
+     "flavor": "A worn-out hat, suited for a pirate captain.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +308 (296-317)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.73/s (6.47-6.75)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Rival's Saber",
@@ -3319,7 +3373,9 @@
      "base": ["DMG: +35 - 35 (33-35, 35-37)","EXECUTE: +5% (5)"],
      "bonus": ["vs. ELITES: +24% (23-34)","EXECUTE: +9% (8-10)","PIERCING: +8 (6-9)","ICE DMG: +9 (8-10)"],
      "rarity": "Mythic [Lv 34]",
-     "flavor": "The blade of Mayel's rival."
+     "flavor": "The blade of Mayel's rival.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +39 - 42 (37-40, 40-42)","EXECUTE: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -3334,7 +3390,12 @@
      "base": ["HP: +303 (299-320)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.47-6.75)"],
      "bonus": ["STR: +216 (200-225)","INT: +330 (300-338)","REFLECT: +4% (3-4)","HEALING: +4% (4-5)"],
      "rarity": "Mythic [Lv 35]",
-     "flavor": "An intricate iron diadem whose metal is persistently red-hot."
+     "flavor": "An intricate iron diadem whose metal is persistently red-hot.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +353 (341-362)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.9/s (6.75-7.03)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Gladia Sangura",
@@ -3343,7 +3404,9 @@
      "base": ["DMG: +40 - 43 (40-42, 42-44)","CLEAVE: +5% (5)"],
      "bonus": ["CLEAVE: +9% (8-10)","FIRE DMG: +13 (9-13)","LIFE STEAL: +11% (9-15)"],
      "rarity": "Mythic [Lv 35]",
-     "flavor": "A scorched scythe etched with sapping runes."
+     "flavor": "A scorched scythe etched with sapping runes.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +46 - 48 (44-46, 46-49)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3358,7 +3421,12 @@
      "base": ["HP: +309 (299-320)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.47-6.75)"],
      "bonus": ["DEX: +259 (250-281)","INT: +270 (250-281)","REFLECT: +4% (3-4)","THORNS: +4% (3-6)"],
      "rarity": "Mythic [Lv 35]",
-     "flavor": "The crimson hexed breastplate of The Mistress."
+     "flavor": "The crimson hexed breastplate of The Mistress.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +361 (341-362)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +7.02/s (6.75-7.03)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Eternal Agony",
@@ -3367,7 +3435,9 @@
      "base": ["DMG: +47 - 48 (45-48, 48-50)","ACCURACY: +5% (5)"],
      "bonus": ["PIERCING: +11 (7-11)","MULTISHOT: +10% (6-12)","SLOW: +12% (9-13)","POISON DMG: +10 (9-12)"],
      "rarity": "Mythic [Lv 35]",
-     "flavor": "The gnarled, accursed crossbow of Mistress Sibyl."
+     "flavor": "The gnarled, accursed crossbow of Mistress Sibyl.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +52 - 54 (50-53, 53-55)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3388,7 +3458,12 @@
       "MOVEMENT SPEED: +8% (8-10)"
      ],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "A punishment to insubordinate bandits."
+     "flavor": "A punishment to insubordinate bandits.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +341 (323-345)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.7/s (6.61-6.89)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Death's Whisper",
@@ -3397,7 +3472,9 @@
      "base": ["DMG: +46 - 46 (43-46, 46-48)","ACCURACY: +5% (5)"],
      "bonus": ["EXECUTE: +9% (8-10)","IMPALE: +40% (24-40)","SLOW: +10% (8-12)","LIGHTNING DMG: +11 (11-14)"],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "The accurate, deadly crossbow of Merida."
+     "flavor": "The accurate, deadly crossbow of Merida.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +50 - 52 (48-51, 51-53)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3412,7 +3489,12 @@
      "base": ["HP: +285 (281-302)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.55/s (6.33-6.61)"],
      "bonus": ["VIT: +204 (200-225)","INT: +256 (250-281)","ITEM FIND: +7% (6-10)","THORNS: +6% (3-6)"],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "The leggings of an ancient adventurer, gifted to the Nest Queen."
+     "flavor": "The leggings of an ancient adventurer, gifted to the Nest Queen.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +329 (323-345)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.88/s (6.61-6.89)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "The Nest Queen's Fang",
@@ -3421,7 +3503,9 @@
      "base": ["DMG: +40 - 42 (38-40, 40-42)","CLEAVE: +5% (5)"],
      "bonus": ["CLEAVE: +10% (9-13)","PIERCING: +11 (9-13)","POISON DMG: +9 (8-11)"],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "The sharp fang of a powerful spider queen, tipped with poison."
+     "flavor": "The sharp fang of a powerful spider queen, tipped with poison.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +44 - 45 (42-45, 45-47)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3436,7 +3520,9 @@
      "base": ["DMG: +38 - 41 (37-40, 40-42)","SHATTER: +5% (5)"],
      "bonus": ["vs. MONSTERS: +16% (11-16)","CRITICAL HIT: +6% (6-8)","FIRE DMG: +10 (8-11)"],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "A waraxe faceted with marvelous gems mined by hundreds of lost souls."
+     "flavor": "A waraxe faceted with marvelous gems mined by hundreds of lost souls.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +44 - 47 (42-44, 44-47)","SHATTER: +5% (5)"],"grade":"EPIC"}
     },
     {
      "name": "Overseer's Sabatons",
@@ -3445,7 +3531,12 @@
      "base": ["HP: +279 (260-281)","ARMOR: +6 - 7 (6, 6-7)","ENERGY REGEN: +6.32/s (6.19-6.47)"],
      "bonus": ["STR: +264 (250-281)","VIT: +211 (200-225)","BLOCK: +3% (3-4)","MOVEMENT SPEED: +10% (8-10)"],
      "rarity": "Mythic [Lv 36]",
-     "flavor": "Heavy boots, fit for the Overseer."
+     "flavor": "Heavy boots, fit for the Overseer.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +308 (302-323)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.67/s (6.47-6.75)"],
+      "grade": "EPIC"
+     }
     }
    ]
   },
@@ -3460,7 +3551,12 @@
      "base": ["HP: +326 (308-329)","ARMOR: +6 - 7 (6-7, 7)","ENERGY REGEN: +6.54/s (6.47-6.75)"],
      "bonus": ["STR: +260 (250-281)","VIT: +221 (200-225)","BLOCK: +3% (3-4)","THORNS: +5% (3-6)"],
      "rarity": "Mythic [Lv 38]",
-     "flavor": "Large leggings that have been worn in many wars."
+     "flavor": "Large leggings that have been worn in many wars.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +370 (351-373)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.84/s (6.75-7.03)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Cop'Jak's Deadly War Axe",
@@ -3469,7 +3565,9 @@
      "base": ["DMG: +43 - 46 (43-45, 45-48)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +12% (9-13)","CRUSHING: +10% (9-13)","SHATTER: +10% (9-12)"],
      "rarity": "Mythic [Lv 38]",
-     "flavor": "The axe made to unite Dark Oak."
+     "flavor": "The axe made to unite Dark Oak.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +50 - 52 (48-50, 50-52)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3484,7 +3582,12 @@
      "base": ["HP: +328 (308-329)","ARMOR: +7 - 7 (6-7, 7)","ENERGY REGEN: +6.63/s (6.47-6.75)"],
      "bonus": ["VIT: +255 (250-281)","INT: +222 (200-225)","BLOCK: +4% (3-4)","DODGE: +3% (3-4)"],
      "rarity": "Mythic [Lv 38]",
-     "flavor": "A regal helmet passed down by The Lords of Helmchen."
+     "flavor": "A regal helmet passed down by The Lords of Helmchen.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +360 (351-373)","ARMOR: +7 - 7 (7, 7-8)","ENERGY REGEN: +6.95/s (6.75-7.03)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Helmchen Family Mace",
@@ -3493,7 +3596,9 @@
      "base": ["DMG: +46 - 49 (45-47, 47-50)","CRUSHING: +5% (5)"],
      "bonus": ["vs. PLAYERS: +15% (11-16)","CRITICAL HIT: +9% (8-10)","CRUSHING: +9% (8-10)","PURE DMG: +11 (10-14)"],
      "rarity": "Mythic [Lv 38]",
-     "flavor": "A timeless morningstar, forged by a legendary blacksmith."
+     "flavor": "A timeless morningstar, forged by a legendary blacksmith.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +52 - 55 (50-52, 52-55)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3508,7 +3613,9 @@
      "base": ["DMG: +88 - 90 (83-88, 88-92)","CRUSHING: +5% (5)"],
      "bonus": ["vs. PLAYERS: +17% (14-20)","ACCURACY: +19% (12-20)","CRUSHING: +16% (11-16)","PURE DMG: +20 (17-23)"],
      "rarity": "Mythic [Lv 48]",
-     "flavor": "Wielded by the great Ragnar. This mace has ended many that dared to question him."
+     "flavor": "Wielded by the great Ragnar. This mace has ended many that dared to question him.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +93 - 99 (92-97, 97-101)","CRUSHING: +5% (5)"],"grade":"EPIC"}
     },
     {
      "name": "Ironclad Walkers",
@@ -3517,7 +3624,12 @@
      "base": ["HP: +673 (637-686)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.83/s (7.59-7.88)"],
      "bonus": ["STR: +233 (225-250)","VIT: +299 (281-313)","BLOCK: +5% (5-6)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 48]",
-     "flavor": "These boots offer a sturdy foundation to tread across the entire savannah."
+     "flavor": "These boots offer a sturdy foundation to tread across the entire savannah.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +741 (735-784)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +7.96/s (7.88-8.16)"],
+      "grade": "EPIC"
+     }
     }
    ]
   },
@@ -3532,7 +3644,12 @@
      "base": ["HP: +690 (650-700)","ARMOR: +9 - 10 (9, 9-10)","ENERGY REGEN: +7.82/s (7.59-7.88)"],
      "bonus": ["STR: +291 (281-313)","INT: +246 (225-250)","REFLECT: +3% (3-4)","ELEMENTAL RESISTANCE: +16% (14-23)"],
      "rarity": "Mythic [Lv 50]",
-     "flavor": "Each pocket has some sort of explosive remnant patched inside."
+     "flavor": "Each pocket has some sort of explosive remnant patched inside.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +751 (750-800)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.02/s (7.88-8.16)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "Pyro Bandit's Molten Axe",
@@ -3546,7 +3663,9 @@
       "FIRE DMG: +27 (23-31)"
      ],
      "rarity": "Mythic [Lv 50]",
-     "flavor": "A molten axe which never seems to cool."
+     "flavor": "A molten axe which never seems to cool.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +94 - 97 (90-95, 95-99)","SHATTER: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -3567,7 +3686,12 @@
       "MOVEMENT SPEED: +9% (8-10)"
      ],
      "rarity": "Mythic [Lv 50]",
-     "flavor": "Hundreds of skeletons have been laid to rest underneath these boots."
+     "flavor": "Hundreds of skeletons have been laid to rest underneath these boots.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +784 (750-800)","ARMOR: +9 - 11 (9-10, 10-11)","ENERGY REGEN: +8.09/s (7.88-8.16)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "Yakhel's Haunted Crossbow",
@@ -3576,7 +3700,9 @@
      "base": ["DMG: +90 - 94 (89-94, 94-98)","ACCURACY: +5% (5)"],
      "bonus": ["EXECUTE: +10% (7-11)","PIERCING: +10 (10-16)","CHAIN: +20% (15-22)","LIGHTNING DMG: +28 (22-29)"],
      "rarity": "Mythic [Lv 50]",
-     "flavor": "The cries of the battlefield still ring within the bowstring."
+     "flavor": "The cries of the battlefield still ring within the bowstring.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +98 - 108 (98-103, 103-108)","ACCURACY: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -3591,7 +3717,12 @@
      "base": ["HP: +730 (714-765)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.01/s (7.74-8.02)"],
      "bonus": ["DEX: +230 (225-250)","VIT: +295 (281-313)","ITEM FIND: +8% (6-10)","GEM FIND: +15% (12-20)"],
      "rarity": "Mythic [Lv 52]",
-     "flavor": "The encrusted crown of the Goblin King."
+     "flavor": "The encrusted crown of the Goblin King.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +837 (816-867)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.26/s (8.02-8.3)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "The Thieving Mace of Greed",
@@ -3605,7 +3736,9 @@
       "LIFE STEAL: +10% (7-11)"
      ],
      "rarity": "Mythic [Lv 52]",
-     "flavor": "A broad leeching mace once wielded by the King of Greed."
+     "flavor": "A broad leeching mace once wielded by the King of Greed.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +105 - 108 (101-106, 106-110)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3620,7 +3753,12 @@
      "base": ["HP: +839 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.12/s (7.88-8.16)"],
      "bonus": ["STR: +369 (338-375)","INT: +234 (225-250)","REFLECT: +4% (3-4)","BLOCK: +4% (3-4)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "A dented and bloodstained helmet."
+     "flavor": "A dented and bloodstained helmet.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +913 (893-945)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.37/s (8.16-8.44)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Burick's Cruel Axe",
@@ -3629,7 +3767,9 @@
      "base": ["DMG: +99 - 101 (95-99, 99-104)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +10% (10-15)","CRUSHING: +6% (6-9)","SHATTER: +8% (6-9)","FIRE DMG: +17 (15-19)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "An axe stained crimson red with the blood of fallen innocents."
+     "flavor": "An axe stained crimson red with the blood of fallen innocents.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +106 - 112 (104-109, 109-113)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3644,7 +3784,12 @@
      "base": ["HP: +789 (788-840)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.99/s (7.88-8.16)"],
      "bonus": ["VIT: +230 (225-250)","INT: +298 (281-313)","ELEMENTAL RESISTANCE: +30% (19-31)","HEALING: +8% (6-9)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "Golden threads line The High Priest’s Robe."
+     "flavor": "Golden threads line The High Priest’s Robe.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +914 (893-945)","ARMOR: +11 - 12 (10-11, 11-12)","ENERGY REGEN: +8.39/s (8.16-8.44)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Sickened Restoration",
@@ -3653,7 +3798,9 @@
      "base": ["DMG: +91 - 98 (90-95, 95-99)","CLEAVE: +5% (5)"],
      "bonus": ["CRITICAL HIT: +11% (8-12)","POISON DMG: +18 (16-21)","LIFE STEAL: +15% (10-16)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "The High Priest's scythe, which sickens his foes as readily as it mends his flock."
+     "flavor": "The High Priest's scythe, which sickens his foes as readily as it mends his flock.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +101 - 105 (99-104, 104-108)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3668,7 +3815,12 @@
      "base": ["HP: +821 (788-840)","ARMOR: +10 - 11 (9-10, 10-11)","ENERGY REGEN: +7.93/s (7.88-8.16)"],
      "bonus": ["STR: +295 (281-313)","VIT: +301 (281-313)","BLOCK: +4% (4-5)","ELEMENTAL RESISTANCE: +19% (14-23)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "Unstoppable resilience against those dwelling."
+     "flavor": "Unstoppable resilience against those dwelling.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +901 (893-945)","ARMOR: +11 - 12 (10-11, 11-12)","ENERGY REGEN: +8.34/s (8.16-8.44)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Mace of Malice",
@@ -3677,7 +3829,9 @@
      "base": ["DMG: +103 - 108 (99-104, 104-109)","CRUSHING: +5% (5)"],
      "bonus": ["CRUSHING: +6% (5-8)","SHATTER: +7% (7-11)","ICE DMG: +14 (14-18)","PURE DMG: +18 (14-18)"],
      "rarity": "Mythic [Lv 55]",
-     "flavor": "Forged with malevolent energy, leaving victims in a state of despair."
+     "flavor": "Forged with malevolent energy, leaving victims in a state of despair.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +111 - 117 (109-114, 114-118)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3692,7 +3846,12 @@
      "base": ["HP: +786 (749-803)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.81/s (7.74-8.02)"],
      "bonus": ["DEX: +287 (281-313)","VIT: +238 (225-250)","DODGE: +3% (3-4)","HEALING: +8% (8-12)"],
      "rarity": "Mythic [Lv 57]",
-     "flavor": "Armor possessed with the spirits of the Skeleton King's servants."
+     "flavor": "Armor possessed with the spirits of the Skeleton King's servants.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +877 (856-910)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.05/s (8.02-8.3)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Zion's Sword of Banishment",
@@ -3701,7 +3860,9 @@
      "base": ["DMG: +84 - 89 (83-88, 88-92)","EXECUTE: +5% (5)"],
      "bonus": ["PIERCING: +8 (8-12)","PURE DMG: +38 (30-40)","LIFE STEAL: +11% (8-12)"],
      "rarity": "Mythic [Lv 57]",
-     "flavor": "A powerful sword enhanced with the soul of the Skeleton King."
+     "flavor": "A powerful sword enhanced with the soul of the Skeleton King.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +96 - 97 (92-96, 96-101)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3716,7 +3877,12 @@
      "base": ["HP: +840 (810-864)","ARMOR: +10 - 11 (9-10, 10-11)","ENERGY REGEN: +7.96/s (7.88-8.16)"],
      "bonus": ["STR: +227 (225-250)","DEX: +285 (281-313)","BLOCK: +3% (2-3)","DODGE: +3% (2-3)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "The horned skull of an abyssal being."
+     "flavor": "The horned skull of an abyssal being.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +968 (918-972)","ARMOR: +11 - 11 (10-11, 11-12)","ENERGY REGEN: +8.38/s (8.16-8.44)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Lightsbane",
@@ -3725,7 +3891,9 @@
      "base": ["DMG: +92 - 94 (89-93, 93-97)","EXECUTE: +5% (5)"],
      "bonus": ["ACCURACY: +12% (8-13)","CRITICAL HIT: +6% (6-9)","EXECUTE: +7% (6-9)","VOID DMG: +11 (10-13)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "The cursed blade of a legendary warrior."
+     "flavor": "The cursed blade of a legendary warrior.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +99 - 103 (97-102, 102-106)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3740,7 +3908,12 @@
      "base": ["HP: +857 (810-864)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +8.15/s (7.88-8.16)"],
      "bonus": ["DEX: +283 (281-313)","INT: +287 (281-313)","DODGE: +5% (4-5)","ITEM FIND: +7% (6-10)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "A frosty platemail with Priscilla's Crest."
+     "flavor": "A frosty platemail with Priscilla's Crest.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +963 (918-972)","ARMOR: +11 - 11 (10-11, 11-12)","ENERGY REGEN: +8.38/s (8.16-8.44)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Redeye's Frigid Crossbow",
@@ -3749,7 +3922,9 @@
      "base": ["DMG: +111 - 113 (106-111, 111-117)","ACCURACY: +5% (5)"],
      "bonus": ["CRITICAL HIT: +9% (7-11)","MULTISHOT: +10% (9-15)","SLOW: +9% (9-14)","ICE DMG: +23 (18-24)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "The chilled crossbow of a secluded bandit."
+     "flavor": "The chilled crossbow of a secluded bandit.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +117 - 126 (117-122, 122-127)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3764,7 +3939,9 @@
      "base": ["DMG: +92 - 93 (88-93, 93-98)","CLEAVE: +5% (5)"],
      "bonus": ["vs. ELITES: +43% (32-45)","CLEAVE: +10% (8-12)","PURE DMG: +20 (17-23)","LIFE STEAL: +12% (9-14)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "A mystical weapon, capable of sapping the life out of anything it touches."
+     "flavor": "A mystical weapon, capable of sapping the life out of anything it touches.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +99 - 104 (98-102, 102-107)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     },
     {
      "name": "Rustic Treads",
@@ -3773,7 +3950,12 @@
      "base": ["HP: +759 (756-810)","ARMOR: +9 - 10 (9-10, 10-11)","ENERGY REGEN: +7.88/s (7.74-8.02)"],
      "bonus": ["VIT: +233 (225-250)","INT: +284 (281-313)","HEALING: +7% (5-8)","MOVEMENT SPEED: +9% (8-10)"],
      "rarity": "Mythic [Lv 58]",
-     "flavor": "These lightweight boots make traversing through treacherous terrain almost effortless."
+     "flavor": "These lightweight boots make traversing through treacherous terrain almost effortless.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +915 (864-918)","ARMOR: +10 - 11 (10-11, 11-12)","ENERGY REGEN: +8.13/s (8.02-8.3)"],
+      "grade": "LEGENDARY"
+     }
     }
    ]
   },
@@ -3788,7 +3970,12 @@
      "base": ["HP: +1708 (1620-1740)","ARMOR: +12 - 13 (11-12, 13-14)","ENERGY REGEN: +9.01/s (9-9.28)"],
      "bonus": ["STR: +225 (225-248)","VIT: +315 (313-344)","ITEM FIND: +7% (6-10)","GEM FIND: +17% (12-20)"],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "Rumors say that these pockets can expand to hold any amount of treasure."
+     "flavor": "Rumors say that these pockets can expand to hold any amount of treasure.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +1972 (1860-1980)","ARMOR: +12 - 15 (12-13, 14-15)","ENERGY REGEN: +9.44/s (9.28-9.56)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Collector's Shiny Mace",
@@ -3797,7 +3984,9 @@
      "base": ["DMG: +189 - 198 (183-192, 192-201)","CRUSHING: +5% (5)"],
      "bonus": ["vs. MONSTERS: +26% (22-30)","CRITICAL HIT: +12% (8-12)","ICE DMG: +38 (35-46)"],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "A jewel encrusted mace which glimmers in the sunlight."
+     "flavor": "A jewel encrusted mace which glimmers in the sunlight.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +201 - 213 (201-210, 210-220)","CRUSHING: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -3812,7 +4001,9 @@
      "base": ["DMG: +192 - 199 (184-193, 193-201)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +10% (8-12)","CRUSHING: +11% (8-12)","FIRE DMG: +56 (53-70)"],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "A flaming cleaver forged from the great hellfires of the underworld."
+     "flavor": "A flaming cleaver forged from the great hellfires of the underworld.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +202 - 217 (201-210, 210-219)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     },
     {
      "name": "Hellfire Stompers",
@@ -3821,7 +4012,12 @@
      "base": ["HP: +1818 (1740-1860)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.24/s (9.14-9.42)"],
      "bonus": ["STR: +343 (313-344)","INT: +256 (250-275)","BLOCK: +3% (3-4)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "With every step taken, the ground trembles in fear of immense power."
+     "flavor": "With every step taken, the ground trembles in fear of immense power.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2066 (1980-2100)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.57/s (9.42-9.7)"],
+      "grade": "LEGENDARY"
+     }
     }
    ]
   },
@@ -3841,7 +4037,9 @@
       "LIGHTNING DMG: +37 (30-40)"
      ],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "The legendary sword which led in the siege of Avalon."
+     "flavor": "The legendary sword which led in the siege of Avalon.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +179 - 184 (175-183, 183-191)","EXECUTE: +5% (5)"],"grade":"EPIC"}
     },
     {
      "name": "Skeletal Death Walkers",
@@ -3850,7 +4048,12 @@
      "base": ["HP: +1625 (1620-1740)","ARMOR: +11 - 14 (11-12, 13-14)","ENERGY REGEN: +9/s (9-9.28)"],
      "bonus": ["DEX: +333 (313-344)","VIT: +255 (250-275)","DODGE: +5% (4-5)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 70]",
-     "flavor": "The boots with which Impa stood among the throne of the underworld."
+     "flavor": "The boots with which Impa stood among the throne of the underworld.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +1885 (1860-1980)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.53/s (9.28-9.56)"],
+      "grade": "EPIC"
+     }
     }
    ]
   },
@@ -3865,7 +4068,12 @@
      "base": ["HP: +1752 (1652-1775)","ARMOR: +11 - 13 (11-12, 13-14)","ENERGY REGEN: +9.13/s (9-9.28)"],
      "bonus": ["VIT: +266 (250-275)","INT: +316 (313-344)","REFLECT: +5% (4-5)","HEALING: +4% (4-5)"],
      "rarity": "Mythic [Lv 72]",
-     "flavor": "Radiant robes that give off a faint fluorescent glow, enriched by the essence of life."
+     "flavor": "Radiant robes that give off a faint fluorescent glow, enriched by the essence of life.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +1923 (1897-2020)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.45/s (9.28-9.56)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Earthweaver",
@@ -3874,7 +4082,9 @@
      "base": ["DMG: +178 - 182 (170-179, 179-187)","CLEAVE: +5% (5)"],
      "bonus": ["CLEAVE: +12% (10-16)","PURE DMG: +34 (32-42)","LIFE STEAL: +12% (8-12)"],
      "rarity": "Mythic [Lv 72]",
-     "flavor": "A fabled scythe which manipulates growth and decay."
+     "flavor": "A fabled scythe which manipulates growth and decay.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +193 - 199 (187-196, 196-205)","CLEAVE: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -3889,7 +4099,12 @@
      "base": ["HP: +1877 (1775-1897)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.35/s (9.14-9.42)"],
      "bonus": ["DEX: +257 (250-275)","INT: +313 (313-344)","REFLECT: +4% (4-5)","COOLDOWN RECOVERY: +14% (11-15)"],
      "rarity": "Mythic [Lv 72]",
-     "flavor": "Zephyr's relic, aiding in the work of dark magic."
+     "flavor": "Zephyr's relic, aiding in the work of dark magic.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2068 (2020-2142)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.52/s (9.42-9.7)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Zephyr's Arcane Scythe",
@@ -3898,7 +4113,9 @@
      "base": ["DMG: +184 - 188 (179-187, 187-196)","CLEAVE: +5% (5)"],
      "bonus": ["ICE DMG: +29 (23-30)","FIRE DMG: +26 (23-30)","LIGHTNING DMG: +28 (23-30)","VOID DMG: +29 (23-30)"],
      "rarity": "Mythic [Lv 72]",
-     "flavor": "A prismatic silver scythe infused with the magic of a powerful mage."
+     "flavor": "A prismatic silver scythe infused with the magic of a powerful mage.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +203 - 210 (196-205, 205-213)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3913,7 +4130,12 @@
      "base": ["HP: +1814 (1810-1934)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.4/s (9.14-9.42)"],
      "bonus": ["STR: +269 (250-275)","DEX: +339 (313-344)","DODGE: +4% (4-5)","ITEM FIND: +8% (6-10)"],
      "rarity": "Mythic [Lv 74]",
-     "flavor": "A magnificent crown, worn by great rulers of the past."
+     "flavor": "A magnificent crown, worn by great rulers of the past.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2101 (2059-2184)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.5/s (9.42-9.7)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Crossbow of Eternal Glory",
@@ -3922,7 +4144,9 @@
      "base": ["DMG: +215 - 223 (208-218, 218-228)","ACCURACY: +5% (5)"],
      "bonus": ["ACCURACY: +14% (14-21)","IMPALE: +44% (34-51)","SLOW: +16% (11-19)","ICE DMG: +41 (36-48)"],
      "rarity": "Mythic [Lv 74]",
-     "flavor": "A powerful crossbow which radiates an energy reminiscent of the great peaks of the Frozen North."
+     "flavor": "A powerful crossbow which radiates an energy reminiscent of the great peaks of the Frozen North.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +234 - 246 (228-238, 238-248)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3937,7 +4161,12 @@
      "base": ["HP: +2063 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.38/s (9.28-9.56)"],
      "bonus": ["STR: +260 (250-275)","INT: +389 (375-413)","REFLECT: +4% (4-5)","ELEMENTAL RESISTANCE: +19% (13-21)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "The fiery leggings of The Infernal Abyss."
+     "flavor": "The fiery leggings of The Infernal Abyss.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2262 (2205-2331)","ARMOR: +13 - 16 (13-14, 15-16)","ENERGY REGEN: +9.81/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Abyssal Accursed Scythe",
@@ -3946,7 +4175,9 @@
      "base": ["DMG: +199 - 208 (193-202, 202-211)","CLEAVE: +5% (5)"],
      "bonus": ["CRITICAL HIT: +12% (8-12)","EXECUTE: +11% (7-11)","CLEAVE: +9% (8-12)","FIRE DMG: +42 (38-50)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "The great scythe of The Infernal Abyss."
+     "flavor": "The great scythe of The Infernal Abyss.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +213 - 227 (211-219, 219-228)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3961,7 +4192,12 @@
      "base": ["HP: +2006 (1953-2079)","ARMOR: +13 - 15 (12-13, 14-15)","ENERGY REGEN: +9.51/s (9.28-9.56)"],
      "bonus": ["DEX: +325 (313-344)","INT: +329 (313-344)","REFLECT: +3% (3-4)","DODGE: +5% (4-5)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "The molten chestpiece of a greater demon."
+     "flavor": "The molten chestpiece of a greater demon.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2212 (2205-2331)","ARMOR: +14 - 15 (13-14, 15-16)","ENERGY REGEN: +9.61/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Flamehawk",
@@ -3970,7 +4206,9 @@
      "base": ["DMG: +224 - 239 (221-231, 231-241)","ACCURACY: +5% (5)"],
      "bonus": ["ACCURACY: +11% (9-13)","CHAIN: +20% (13-20)","MULTISHOT: +13% (12-18)","FIRE DMG: +47 (43-58)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "When a bolt is loosed from this crossbow, you can hear a hawk's cry."
+     "flavor": "When a bolt is loosed from this crossbow, you can hear a hawk's cry.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +249 - 261 (241-251, 251-261)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -3985,7 +4223,12 @@
      "base": ["HP: +1997 (1953-2079)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.28/s (9.28-9.56)"],
      "bonus": ["STR: +264 (250-275)","VIT: +321 (313-344)","BLOCK: +4% (4-5)","HEALING: +6% (4-6)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "The unbreakable icy chestpiece of a greater demon."
+     "flavor": "The unbreakable icy chestpiece of a greater demon.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2231 (2205-2331)","ARMOR: +13 - 16 (13-14, 15-16)","ENERGY REGEN: +9.75/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Moarri",
@@ -3994,7 +4237,9 @@
      "base": ["DMG: +217 - 228 (211-221, 221-231)","CRUSHING: +5% (5)"],
      "bonus": ["ACCURACY: +13% (11-16)","CRUSHING: +12% (9-14)","SHATTER: +12% (9-14)","ICE DMG: +45 (35-46)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "The mace aged through generations of a cruel war."
+     "flavor": "The mace aged through generations of a cruel war.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +238 - 244 (231-240, 240-250)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4009,7 +4254,9 @@
      "base": ["DMG: +182 - 189 (175-184, 184-192)","EXECUTE: +5% (5)"],
      "bonus": ["CRITICAL HIT: +11% (10-16)","POISON DMG: +40 (30-40)","LIFE STEAL: +8% (8-12)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "A corroded blade infused with both disease and famine."
+     "flavor": "A corroded blade infused with both disease and famine.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +195 - 203 (192-201, 201-209)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     },
     {
      "name": "Rim'Dol's Ritualistic Boots",
@@ -4018,7 +4265,12 @@
      "base": ["HP: +1924 (1827-1953)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.33/s (9.14-9.42)"],
      "bonus": ["DEX: +341 (313-344)","VIT: +267 (250-275)","BLOCK: +5% (4-5)","MOVEMENT SPEED: +9% (8-10)"],
      "rarity": "Mythic [Lv 75]",
-     "flavor": "A lightweight pair of ornate boots, dyed to a deep crimson."
+     "flavor": "A lightweight pair of ornate boots, dyed to a deep crimson.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2102 (2079-2205)","ARMOR: +13 - 15 (13-14, 15-16)","ENERGY REGEN: +9.68/s (9.42-9.7)"],
+      "grade": "LEGENDARY"
+     }
     }
    ]
   },
@@ -4033,7 +4285,12 @@
      "base": ["HP: +2037 (1972-2099)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.34/s (9.28-9.56)"],
      "bonus": ["STR: +251 (250-275)","VIT: +332 (313-344)","BLOCK: +4% (4-5)","HEALING: +6% (4-6)"],
      "rarity": "Mythic [Lv 76]",
-     "flavor": "A shimmering crown that strikes great fear upon Avalon."
+     "flavor": "A shimmering crown that strikes great fear upon Avalon.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2296 (2226-2353)","ARMOR: +14 - 16 (13-14, 15-16)","ENERGY REGEN: +9.78/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Duranor's Mace of Torture",
@@ -4042,7 +4299,9 @@
      "base": ["DMG: +222 - 232 (213-223, 223-233)","CRUSHING: +5% (5)"],
      "bonus": ["CRITICAL HIT: +8% (5-8)","CRUSHING: +7% (6-10)","FIRE DMG: +35 (29-39)","PURE DMG: +43 (35-46)"],
      "rarity": "Mythic [Lv 76]",
-     "flavor": "Duranor's sledge of slavery, forged at the heart of Avalon."
+     "flavor": "Duranor's sledge of slavery, forged at the heart of Avalon.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +236 - 249 (233-243, 243-252)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4057,7 +4316,12 @@
      "base": ["HP: +2090 (2009-2138)","ARMOR: +12 - 14 (12-13, 14-15)","ENERGY REGEN: +9.54/s (9.28-9.56)"],
      "bonus": ["STR: +387 (375-413)","INT: +267 (250-275)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 78]",
-     "flavor": "Thorny leggings with graceful vitality from the great tree of dreadwood."
+     "flavor": "Thorny leggings with graceful vitality from the great tree of dreadwood.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2364 (2268-2398)","ARMOR: +14 - 15 (13-14, 15-16)","ENERGY REGEN: +9.83/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Blayshan's Wicked Axe",
@@ -4066,7 +4330,9 @@
      "base": ["DMG: +211 - 220 (208-217, 217-227)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +6% (5-8)","SHATTER: +8% (5-8)","ICE DMG: +63 (53-70)","PURE DMG: +26 (20-26)"],
      "rarity": "Mythic [Lv 78]",
-     "flavor": "An axe with the face of the cursed Blayshan carved into it."
+     "flavor": "An axe with the face of the cursed Blayshan carved into it.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +233 - 240 (227-236, 236-246)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4081,7 +4347,12 @@
      "base": ["HP: +2137 (2009-2138)","ARMOR: +13 - 14 (12-13, 14-15)","ENERGY REGEN: +9.53/s (9.28-9.56)"],
      "bonus": ["DEX: +329 (313-344)","INT: +274 (250-275)","REFLECT: +5% (4-5)","THORNS: +5% (4-6)"],
      "rarity": "Mythic [Lv 78]",
-     "flavor": "Crystal-encrusted exoskeleton once worn by the Mother."
+     "flavor": "Crystal-encrusted exoskeleton once worn by the Mother.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +2354 (2268-2398)","ARMOR: +14 - 15 (13-14, 15-16)","ENERGY REGEN: +9.68/s (9.56-9.84)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Mother of Doom's Poisonous Fang",
@@ -4090,7 +4361,9 @@
      "base": ["DMG: +193 - 205 (189-198, 198-206)","EXECUTE: +5% (5)"],
      "bonus": ["vs. PLAYERS: +14% (12-17)","EXECUTE: +16% (10-16)","PIERCING: +13 (9-15)","POISON DMG: +49 (42-56)"],
      "rarity": "Mythic [Lv 78]",
-     "flavor": "A fang ripped from the Mother's mouth, oozing with venom."
+     "flavor": "A fang ripped from the Mother's mouth, oozing with venom.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +207 - 220 (206-215, 215-224)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4105,7 +4378,12 @@
      "base": ["HP: +3585 (3482-3715)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.48/s (10.41-10.69)"],
      "bonus": ["STR: +279 (275-300)","VIT: +373 (344-375)","BLOCK: +5% (4-5)","GEM FIND: +16% (12-20)"],
      "rarity": "Mythic [Lv 87]",
-     "flavor": "Armor fashioned out of enchanted books. It's really heavy, but impervious to most damage."
+     "flavor": "Armor fashioned out of enchanted books. It's really heavy, but impervious to most damage.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +3973 (3948-4181)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.83/s (10.69-10.97)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Golden Glaive",
@@ -4114,7 +4392,9 @@
      "base": ["DMG: +377 - 395 (364-382, 382-399)","CRUSHING: +5% (5)"],
      "bonus": ["CRUSHING: +12% (8-13)","SHATTER: +12% (8-13)","PURE DMG: +174 (138-184)"],
      "rarity": "Mythic [Lv 87]",
-     "flavor": "A brilliant golden glaive with an unbreakable crystal head."
+     "flavor": "A brilliant golden glaive with an unbreakable crystal head.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +411 - 422 (399-417, 417-435)","CRUSHING: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -4135,7 +4415,12 @@
       "MOVEMENT SPEED: +10% (8-10)"
      ],
      "rarity": "Mythic [Lv 88]",
-     "flavor": "These boots seem to float over open space, if only for a moment."
+     "flavor": "These boots seem to float over open space, if only for a moment.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +4137 (3989-4224)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.77/s (10.69-10.97)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "Weaver of Shadows",
@@ -4150,7 +4435,9 @@
       "VOID DMG: +73 (63-84)"
      ],
      "rarity": "Mythic [Lv 88]",
-     "flavor": "An ancient weapon rumored to devour the soul of any being pierced by its arrow."
+     "flavor": "An ancient weapon rumored to devour the soul of any being pierced by its arrow.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +438 - 442 (421-440, 440-459)","ACCURACY: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -4165,7 +4452,12 @@
      "base": ["HP: +3697 (3518-3753)","ARMOR: +15 - 18 (15-16, 17-18)","ENERGY REGEN: +10.66/s (10.41-10.69)"],
      "bonus": ["STR: +283 (275-300)","DEX: +347 (344-375)","KEY FIND: +8% (6-10)","ELEMENTAL RESISTANCE: +18% (14-23)"],
      "rarity": "Mythic [Lv 88]",
-     "flavor": "An orcish platemail chestplate that has withstood many attacks from Renegade soldiers."
+     "flavor": "An orcish platemail chestplate that has withstood many attacks from Renegade soldiers.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +4132 (3989-4224)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.73/s (10.69-10.97)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Stormweaver",
@@ -4179,7 +4471,9 @@
       "LIGHTNING DMG: +113 (96-128)"
      ],
      "rarity": "Mythic [Lv 88]",
-     "flavor": "By the power of this weapon, those who are worthy can bend the sky to their will."
+     "flavor": "By the power of this weapon, those who are worthy can bend the sky to their will.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +356 - 367 (351-367, 367-382)","EXECUTE: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -4194,7 +4488,12 @@
      "base": ["HP: +3737 (3590-3830)","ARMOR: +16 - 18 (15-16, 17-18)","ENERGY REGEN: +10.47/s (10.41-10.69)"],
      "bonus": ["VIT: +291 (275-300)","INT: +371 (344-375)","THORNS: +7% (6-8)","HEALING: +5% (4-6)"],
      "rarity": "Mythic [Lv 90]",
-     "flavor": "A vibrant cloth robe, made of resilient and colorful shrooms."
+     "flavor": "A vibrant cloth robe, made of resilient and colorful shrooms.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +4294 (4070-4310)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.96/s (10.69-10.97)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Harvester",
@@ -4203,7 +4502,9 @@
      "base": ["DMG: +352 - 367 (342-359, 359-376)","CLEAVE: +5% (5)"],
      "bonus": ["ACCURACY: +15% (15-24)","CRITICAL HIT: +11% (8-13)","CLEAVE: +14% (9-15)","POISON DMG: +73 (63-84)"],
      "rarity": "Mythic [Lv 90]",
-     "flavor": "A scythe covered in mushrooms from the harvest of years long past."
+     "flavor": "A scythe covered in mushrooms from the harvest of years long past.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +383 - 402 (376-393, 393-410)","CLEAVE: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -4223,7 +4524,9 @@
       "LIGHTNING DMG: +77 (75-99)"
      ],
      "rarity": "Mythic [Lv 92]",
-     "flavor": "A single, well-placed strike triumphs any foe."
+     "flavor": "A single, well-placed strike triumphs any foe.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +440 - 473 (439-457, 457-476)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     },
     {
      "name": "Conqueror's War-stained Boots",
@@ -4232,7 +4535,12 @@
      "base": ["HP: +3986 (3907-4151)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.57/s (10.55-10.83)"],
      "bonus": ["DEX: +277 (275-300)","VIT: +346 (344-375)","DODGE: +6% (5-6)","MOVEMENT SPEED: +8% (8-10)"],
      "rarity": "Mythic [Lv 92]",
-     "flavor": "With agile steps, these boots are the only piece to be dirtied."
+     "flavor": "With agile steps, these boots are the only piece to be dirtied.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4526 (4396-4641)","ARMOR: +17 - 19 (17-18, 19-20)","ENERGY REGEN: +10.91/s (10.83-11.11)"],
+      "grade": "LEGENDARY"
+     }
     }
    ]
   },
@@ -4247,7 +4555,12 @@
      "base": ["HP: +4060 (3945-4192)","ARMOR: +16 - 18 (16-17, 18-19)","ENERGY REGEN: +10.82/s (10.55-10.83)"],
      "bonus": ["DEX: +370 (344-375)","VIT: +291 (275-300)","DODGE: +5% (5-6)","HEALING: +5% (4-5)"],
      "rarity": "Mythic [Lv 93]",
-     "flavor": "A legendary toque blanche, ripped and well worn."
+     "flavor": "A legendary toque blanche, ripped and well worn.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4455 (4439-4687)","ARMOR: +17 - 19 (17-18, 19-20)","ENERGY REGEN: +10.96/s (10.83-11.11)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Cursed Filet Knife",
@@ -4256,7 +4569,9 @@
      "base": ["DMG: +361 - 378 (352-369, 369-385)","EXECUTE: +5% (5)"],
      "bonus": ["ACCURACY: +22% (15-24)","PIERCING: +16 (12-18)","FIRE DMG: +55 (48-64)","LIFE STEAL: +7% (6-10)"],
      "rarity": "Mythic [Lv 93]",
-     "flavor": "A razor sharp blade, cursed by the undead skeleton chef."
+     "flavor": "A razor sharp blade, cursed by the undead skeleton chef.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +387 - 410 (385-402, 402-418)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4271,7 +4586,12 @@
      "base": ["HP: +4417 (4274-4526)","ARMOR: +17 - 18 (16-17, 18-19)","ENERGY REGEN: +10.94/s (10.69-10.97)"],
      "bonus": ["STR: +289 (275-300)","VIT: +346 (344-375)","BLOCK: +4% (4-5)","COOLDOWN RECOVERY: +9% (7-10)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "Once the key to the throne, owned by one who cannot claim it alone."
+     "flavor": "Once the key to the throne, owned by one who cannot claim it alone.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4844 (4778-5030)","ARMOR: +18 - 20 (17-18, 19-20)","ENERGY REGEN: +11.06/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Siegebreaker",
@@ -4280,7 +4600,9 @@
      "base": ["DMG: +451 - 463 (432-452, 452-471)","CRUSHING: +5% (5)"],
      "bonus": ["EXECUTE: +17% (11-18)","CLEAVE: +8% (8-13)","CRUSHING: +17% (11-18)","PURE DMG: +107 (83-110)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "A heavy war maul capable of obliterating defenders."
+     "flavor": "A heavy war maul capable of obliterating defenders.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +473 - 508 (471-490, 490-510)","CRUSHING: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4295,7 +4617,12 @@
      "base": ["HP: +3966 (3770-4022)","ARMOR: +16 - 18 (15-16, 17-18)","ENERGY REGEN: +10.45/s (10.41-10.69)"],
      "bonus": ["STR: +373 (344-375)","INT: +282 (275-300)","BLOCK: +5% (5-6)","ELEMENTAL RESISTANCE: +23% (15-25)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "The butcher's once white apron cannot be recognized anymore."
+     "flavor": "The butcher's once white apron cannot be recognized anymore.",
+     "grade": "RARE",
+     "red": {
+      "base": ["HP: +4312 (4274-4526)","ARMOR: +16 - 19 (16-17, 18-19)","ENERGY REGEN: +10.85/s (10.69-10.97)"],
+      "grade": "EPIC"
+     }
     },
     {
      "name": "The Butcher's Cleaver",
@@ -4309,7 +4636,9 @@
       "LIFE STEAL: +5% (5-8)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "The butcher's bloody cleaver that can cut human bone in a single chop."
+     "flavor": "The butcher's bloody cleaver that can cut human bone in a single chop.",
+     "grade": "RARE",
+     "red": {"base":["DMG: +428 - 436 (413-432, 432-450)","SHATTER: +5% (5)"],"grade":"EPIC"}
     }
    ]
   },
@@ -4324,7 +4653,12 @@
      "base": ["HP: +4420 (4274-4526)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.8/s (10.69-10.97)"],
      "bonus": ["STR: +359 (344-375)","VIT: +295 (275-300)","REFLECT: +4% (3-4)","BLOCK: +3% (3-4)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "Halas likes to bang his axe against it, so all challengers will hear him."
+     "flavor": "Halas likes to bang his axe against it, so all challengers will hear him.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4937 (4778-5030)","ARMOR: +17 - 20 (17-18, 19-20)","ENERGY REGEN: +11.04/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Flamebind",
@@ -4333,7 +4667,9 @@
      "base": ["DMG: +415 - 444 (413-432, 432-450)","SHATTER: +5% (5)"],
      "bonus": ["vs. PLAYERS: +10% (9-12)","CRITICAL HIT: +9% (8-14)","SHATTER: +8% (8-14)","FIRE DMG: +109 (92-123)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "Radiant energy pulses off the head of the axe. The only safe part is the hilt."
+     "flavor": "Radiant energy pulses off the head of the axe. The only safe part is the hilt.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +452 - 470 (450-469, 469-487)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4348,7 +4684,9 @@
      "base": ["DMG: +409 - 425 (395-412, 412-430)","CLEAVE: +5% (5)"],
      "bonus": ["vs. MONSTERS: +12% (9-12)","EXECUTE: +11% (8-14)","CLEAVE: +9% (8-14)","ICE DMG: +99 (88-118)"],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "The chilling edge cuts through shadow just as well as flesh."
+     "flavor": "The chilling edge cuts through shadow just as well as flesh.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +436 - 459 (430-448, 448-465)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     },
     {
      "name": "Glacial Sliders",
@@ -4363,7 +4701,12 @@
       "MOVEMENT SPEED: +10% (8-10)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "Coated with ice, slipping with these boots results in more good than harm."
+     "flavor": "Coated with ice, slipping with these boots results in more good than harm.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4951 (4778-5030)","ARMOR: +18 - 20 (17-18, 19-20)","ENERGY REGEN: +11.13/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     }
    ]
   },
@@ -4384,7 +4727,12 @@
       "ELEMENTAL RESISTANCE: +39% (30-50)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "In an empty world, the only thing it needed was one who could mold it."
+     "flavor": "In an empty world, the only thing it needed was one who could mold it.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4816 (4778-5030)","ARMOR: +18 - 19 (17-18, 19-20)","ENERGY REGEN: +11.15/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Omniscient Fury",
@@ -4399,7 +4747,9 @@
       "VOID DMG: +95 (77-102)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "This brilliant blade flashes a spectrum of colors from its crystalline edge, with the void at its heart."
+     "flavor": "This brilliant blade flashes a spectrum of colors from its crystalline edge, with the void at its heart.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +422 - 434 (410-426, 426-443)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4420,7 +4770,12 @@
       "ELEMENTAL RESISTANCE: +21% (14-23)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "The energy from the crystals flows directly into your skull."
+     "flavor": "The energy from the crystals flows directly into your skull.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4955 (4778-5030)","ARMOR: +18 - 20 (17-18, 19-20)","ENERGY REGEN: +11.25/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Voidseeker",
@@ -4435,7 +4790,9 @@
       "VOID DMG: +70 (66-88)"
      ],
      "rarity": "Mythic [Lv 95]",
-     "flavor": "A crystalline crossbow. The string hums with energy."
+     "flavor": "A crystalline crossbow. The string hums with energy.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +510 - 524 (491-512, 512-532)","ACCURACY: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4450,7 +4807,12 @@
      "base": ["HP: +4340 (4314-4569)","ARMOR: +17 - 19 (16-17, 18-19)","ENERGY REGEN: +10.88/s (10.69-10.97)"],
      "bonus": ["DEX: +348 (344-375)","INT: +278 (275-300)","REFLECT: +6% (5-6)","DODGE: +4% (4-5)"],
      "rarity": "Mythic [Lv 96]",
-     "flavor": "A pair of incredibly soft pants made to keep Priscilla agile in the northern frost."
+     "flavor": "A pair of incredibly soft pants made to keep Priscilla agile in the northern frost.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +4892 (4823-5077)","ARMOR: +18 - 20 (17-18, 19-20)","ENERGY REGEN: +11.07/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Priscilla's Frozen Longsword",
@@ -4459,7 +4821,9 @@
      "base": ["DMG: +385 - 405 (379-396, 396-413)","EXECUTE: +5% (5)"],
      "bonus": ["ACCURACY: +15% (13-20)","CRITICAL HIT: +10% (8-13)","EXECUTE: +14% (9-15)","ICE DMG: +74 (72-96)"],
      "rarity": "Mythic [Lv 96]",
-     "flavor": "A cold steel blade so sharp it can split snowflakes."
+     "flavor": "A cold steel blade so sharp it can split snowflakes.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +419 - 445 (413-430, 430-447)","EXECUTE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4474,7 +4838,12 @@
      "base": ["HP: +4667 (4477-4741)","ARMOR: +16 - 19 (16-17, 18-19)","ENERGY REGEN: +10.89/s (10.69-10.97)"],
      "bonus": ["STR: +296 (275-300)","INT: +374 (344-375)","DODGE: +5% (5-6)","HEALING: +7% (5-8)"],
      "rarity": "Mythic [Lv 100]",
-     "flavor": "Plates that protect the foundation of Gorgath's empire."
+     "flavor": "Plates that protect the foundation of Gorgath's empire.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +5268 (5005-5269)","ARMOR: +17 - 19 (17-18, 19-20)","ENERGY REGEN: +11.17/s (10.97-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Kilatan's Reaver of Destruction",
@@ -4483,7 +4852,9 @@
      "base": ["DMG: +423 - 434 (413-432, 432-450)","CLEAVE: +5% (5)"],
      "bonus": ["CLEAVE: +11% (8-13)","PIERCING: +10 (10-15)","FIRE DMG: +83 (76-101)","LIFE STEAL: +9% (8-12)"],
      "rarity": "Mythic [Lv 100]",
-     "flavor": "Kilatan's most prized creation, imbued with the essence of the underworld."
+     "flavor": "Kilatan's most prized creation, imbued with the essence of the underworld.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +455 - 471 (450-469, 469-487)","CLEAVE: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   },
@@ -4504,7 +4875,12 @@
       "ELEMENTAL RESISTANCE: +15% (14-20)"
      ],
      "rarity": "Mythic [Lv 105]",
-     "flavor": "The tough leggings of Maltai's defender, infused with the might of Gorgath."
+     "flavor": "The tough leggings of Maltai's defender, infused with the might of Gorgath.",
+     "grade": "EPIC",
+     "red": {
+      "base": ["HP: +5502 (5302-5509)","ARMOR: +18 - 20 (17-18, 19-20)","ENERGY REGEN: +11.06/s (11.04-11.25)"],
+      "grade": "LEGENDARY"
+     }
     },
     {
      "name": "Xul'Grath's Axe of Banishment",
@@ -4513,7 +4889,9 @@
      "base": ["DMG: +468 - 478 (458-473, 478-493)","SHATTER: +5% (5)"],
      "bonus": ["CRITICAL HIT: +15% (11-16)","CRUSHING: +11% (9-13)","SHATTER: +13% (9-13)","PURE DMG: +80 (72-88)"],
      "rarity": "Mythic [Lv 105]",
-     "flavor": "The axe of Gorgath's champion. It banishes foes to the underworld immediately after death."
+     "flavor": "The axe of Gorgath's champion. It banishes foes to the underworld immediately after death.",
+     "grade": "EPIC",
+     "red": {"base":["DMG: +513 - 527 (498-514, 519-534)","SHATTER: +5% (5)"],"grade":"LEGENDARY"}
     }
    ]
   }

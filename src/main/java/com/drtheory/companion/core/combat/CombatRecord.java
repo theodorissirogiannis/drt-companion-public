@@ -11,7 +11,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One row of {@code combat.jsonl}: a play session's PvE total ({@code kind "pve"}), one boss fight ({@code "boss"}) or one PvP fight
+ * One row of {@code combat.jsonl}: a play session's PvE total ({@code kind "pve"}), one boss fight ({@code "boss"}), one fight on a training dummy ({@code "dummy"}) or one PvP fight
  * ({@code "pvp"}). A row is written again (same {@code id}, more in it) while it grows, and the last row of an id wins. Pure.
  *
  * <pre>
@@ -82,6 +82,19 @@ public final class CombatRecord {
     public final Map<String, Ail> heals;
     /** Milliseconds in combat; 0 for a record from before 3.1.2. */
     public final long combatMs;
+    /** Damage taken from the environment by source ({@code FALL} ...); empty in a record from before the combat rework. */
+    public final Map<String, Side> env;
+    /**
+     * The damage of hits by the damage proc they carried ({@code out.crit}, {@code out.execute}, {@code out.shatter}, {@code out.cleave},
+     * {@code out.crush}; {@code out.plain} for your normal hits with none, {@code in.crit} and {@code in.plain} for hits taken); empty in a
+     * record from before the combat rework.
+     */
+    public final Map<String, Side> phits;
+    /**
+     * Your hits by weapon kind and the combination of damage procs and effects they carried ({@code main.crit+crush@scorch}, {@code
+     * crossbow.plain}); empty in a record from before combo tracking.
+     */
+    public final Map<String, Side> pcombo;
 
     CombatRecord(
             String id,
@@ -101,7 +114,10 @@ public final class CombatRecord {
             Map<String, Long> kprocs,
             Map<String, Ail> ail,
             Map<String, Ail> heals,
-            long combatMs) {
+            long combatMs,
+            Map<String, Side> env,
+            Map<String, Side> phits,
+            Map<String, Side> pcombo) {
         this.id = id;
         this.kind = kind;
         this.name = name;
@@ -120,6 +136,9 @@ public final class CombatRecord {
         this.ail = ail;
         this.heals = heals;
         this.combatMs = combatMs;
+        this.env = env;
+        this.phits = phits;
+        this.pcombo = pcombo;
     }
 
     /** The seconds in combat (the length plus one for a record that predates the measure). */
@@ -164,6 +183,21 @@ public final class CombatRecord {
         o.add("ail", pairs(t.ail));
         o.add("heals", pairs(t.heals));
         o.addProperty("combatMs", t.combatMs);
+        if (!t.env.isEmpty()) {
+            JsonObject env = new JsonObject();
+            t.env.forEach((k, v) -> env.add(k, side(v)));
+            o.add("env", env);
+        }
+        if (!t.phits.isEmpty()) {
+            JsonObject phits = new JsonObject();
+            t.phits.forEach((k, v) -> phits.add(k, side(v)));
+            o.add("phits", phits);
+        }
+        if (!t.combos.isEmpty()) {
+            JsonObject combos = new JsonObject();
+            t.combos.forEach((k, v) -> combos.add(k, side(v)));
+            o.add("pcombo", combos);
+        }
         JsonObject opps = new JsonObject();
         t.opps.forEach((n, p) -> {
             JsonObject e = new JsonObject();
@@ -251,7 +285,10 @@ public final class CombatRecord {
                     counts(o, "kprocs"),
                     pairs(o, "ail"),
                     pairs(o, "heals"),
-                    n(o, "combatMs"));
+                    n(o, "combatMs"),
+                    sides(o, "env"),
+                    sides(o, "phits"),
+                    sides(o, "pcombo"));
         } catch (RuntimeException notTheRightTypes) {
             return null;
         }

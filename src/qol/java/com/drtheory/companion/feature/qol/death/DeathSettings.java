@@ -14,9 +14,12 @@ public final class DeathSettings {
     /** Death messages: one line of banter in the middle of your own screen when you die (never sent to chat). */
     public static final Setting<Boolean> DEATH_MESSAGES = Setting.bool("death", "deathMessages", true);
 
+    /** Rampage alerts: a line and a pentakill sound when a player gets 5 kills within 5 minutes. */
+    public static final Setting<Boolean> RAMPAGE_ALERTS = Setting.bool("death", "rampageAlerts", true);
+
     /** The module's settings, for the host to register. */
     public static Setting<?>[] all() {
-        return new Setting<?>[] {DEATH_MESSAGES};
+        return new Setting<?>[] {DEATH_MESSAGES, RAMPAGE_ALERTS};
     }
 
     /** The module's page of the Settings screen. */
@@ -28,7 +31,8 @@ public final class DeathSettings {
                 null,
                 List.of(
                         new SettingsEntry.Header("deathGroup"),
-                        new SettingsEntry.Toggle("deathMessages", DEATH_MESSAGES)));
+                        new SettingsEntry.Toggle("deathMessages", DEATH_MESSAGES),
+                        new SettingsEntry.Toggle("rampageAlerts", RAMPAGE_ALERTS)));
     }
 
     /** Registers the settings and the page with the host. */

@@ -43,6 +43,7 @@ public final class DrDialogs {
         m.put("buff", BUFF);
         m.put("click", CLICK);
         m.put("augment_cost", AUGMENT_COST);
+        m.put("imprint_cost", IMPRINT_COST);
         return m;
     }
 
@@ -92,14 +93,22 @@ public final class DrDialogs {
         return t.length() > BUY_PREFIX.length() && t.startsWith(BUY_PREFIX);
     }
 
+    /** The title of the Headhunter HQ Merchant's dialog: "Buy" alone ("How many? 1 to 100, at 3000 coins each."). */
+    public static final String HEADHUNTER_BUY = "Buy";
+
+    /** The Headhunter HQ Merchant's "Buy" dialog (no item in the title; one text input: how many). */
+    public static boolean isHeadhunterBuy(String title) {
+        return title != null && plain(title).trim().equals(HEADHUNTER_BUY);
+    }
+
     /** The shop price dialog ("Price": the gem price of one item). */
     public static boolean isPrice(String title) {
         return title != null && plain(title).trim().equals(PRICE);
     }
 
-    /** The dialogs shown as one compact card with a text input: Buy, Price, Withdraw Gems and Make a Gem Note. */
+    /** The dialogs shown as one compact card with a text input: Buy, the Headhunter's Buy, Price, Withdraw Gems and Make a Gem Note. */
     public static boolean isCompact(String title) {
-        return isBuy(title) || isPrice(title) || isWithdraw(title);
+        return isBuy(title) || isHeadhunterBuy(title) || isPrice(title) || isWithdraw(title);
     }
 
     /** The N of "How many? 1 to N, at X gems each." in the visible text, or -1 when it does not read so. */
@@ -138,17 +147,19 @@ public final class DrDialogs {
     }
 
     private static final long[] BUY_PRESETS = {1, 16, 32, 64};
+    private static final long[] HEADHUNTER_PRESETS = {1, 2, 3, 4, 5};
     private static final long[] WITHDRAW_PRESETS = {1_000, 5_000, 10_000, 20_000, 50_000, 100_000};
 
     /**
      * The quick-amount buttons of a compact dialog: Buy 1, 16, 32, 64 (one above the dialog's own maximum is disabled; all are
-     * enabled when the maximum cannot be read), Withdraw Gems and Make a Gem Note 1k to 100k, the "×1000" switch for Price, none for any other dialog.
+     * enabled when the maximum cannot be read), the Headhunter's Buy 1 to 5 (the same rule), Withdraw Gems and Make a Gem Note 1k to 100k, the "×1000" switch for Price, none for any other dialog.
      */
     public static java.util.List<Preset> presets(String title, String visible) {
         java.util.List<Preset> out = new java.util.ArrayList<>();
-        if (isBuy(title)) {
+        if (isBuy(title) || isHeadhunterBuy(title)) {
             long max = buyMax(visible);
-            for (long v : BUY_PRESETS) out.add(new Preset(Long.toString(v), v, max < 0 || v <= max));
+            for (long v : isBuy(title) ? BUY_PRESETS : HEADHUNTER_PRESETS)
+                out.add(new Preset(Long.toString(v), v, max < 0 || v <= max));
         } else if (isWithdraw(title)) {
             for (long v : WITHDRAW_PRESETS) out.add(new Preset(v / 1000 + "k", v, true));
         } else if (isPrice(title)) {
@@ -208,6 +219,15 @@ public final class DrDialogs {
     public static long augmentCost(String visible) {
         if (visible == null) return 0;
         Matcher m = AUGMENT_COST.matcher(visible);
+        return m.find() ? Long.parseLong(m.group(1).replace(",", "")) : 0;
+    }
+
+    private static final Pattern IMPRINT_COST = Pattern.compile("(?i)imprint for ([\\d,]+) gems?");
+
+    /** The gems an "Imprint for 750 gems" in the visible text costs (an Augment's price is not it), or 0. */
+    public static long imprintCost(String visible) {
+        if (visible == null) return 0;
+        Matcher m = IMPRINT_COST.matcher(visible);
         return m.find() ? Long.parseLong(m.group(1).replace(",", "")) : 0;
     }
 

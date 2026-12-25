@@ -28,7 +28,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Combat screen as a SCREEN contribution, drawn by the UI host (Beta): the play sessions newest first, each with its PvE
+ * The Combat screen as a SCREEN contribution, drawn by the UI host: the play sessions newest first, each with its PvE
  * total, its boss fights and its PvP fights, and the selected record's details (damage, the effects' estimates, procs, potion
  * healing, per opponent). Data: drt-companion/combat.jsonl, read again each time the screen is opened. "Delete" and "Delete
  * session" ask for a second click within four seconds.
@@ -157,8 +157,7 @@ final class CombatScreen implements UiInput {
                 new UiNode.Button(UiScreenModel.CLOSE, Component.literal(Lang.get("drtcompanion.combatScreen.close"))));
         return new UiScreenModel(
                 Component.translatable("drtcompanion.tab.combat")
-                        .append(Component.literal(" (" + Lang.get("drtcompanion.combatScreen.beta") + ")"
-                                + (d.size().isEmpty() ? "" : "  " + d.size()))),
+                        .append(Component.literal(d.size().isEmpty() ? "" : "  " + d.size())),
                 List.of(),
                 null,
                 "combat",
@@ -207,6 +206,8 @@ final class CombatScreen implements UiInput {
         return rows * LINE_H + 4;
     }
 
+    private static final Component BAR = Component.literal("|");
+
     /** The label of each line at the left; the value columns at the pane's right edge, the last touching it. */
     private static void draw(Painter p, int w, List<DetailColumns.Row> rows) {
         int y = 0;
@@ -216,6 +217,7 @@ final class CombatScreen implements UiInput {
                 Component v = Component.literal(c.text());
                 p.text(v, c.right() - p.width(v), y, CoreTokens.VALUE);
             }
+            for (int x : r.dividers()) p.text(BAR, x - p.width(BAR) / 2, y, CoreTokens.FAINT);
             y += LINE_H;
         }
     }

@@ -14,9 +14,11 @@ import com.drtheory.companion.platform.hudtext.BarDescriber;
 import com.drtheory.companion.platform.input.BossBarState;
 import com.drtheory.companion.platform.input.ContainerSnapshot;
 import com.drtheory.companion.platform.input.Dialog;
+import com.drtheory.companion.platform.input.EntityAnimated;
 import com.drtheory.companion.platform.input.Outbound;
 import com.drtheory.companion.platform.input.ParticleSeen;
 import com.drtheory.companion.platform.input.Payload;
+import com.drtheory.companion.platform.input.ProjectileSeen;
 import com.drtheory.companion.platform.input.Sidebar;
 import com.drtheory.companion.platform.input.SoundHeard;
 import com.drtheory.companion.platform.input.TabHeader;
@@ -72,6 +74,11 @@ public final class DebugDrtModule implements DrtModule {
                 SoundHeard.class,
                 "debug-logger",
                 s -> DebugLogger.sound(s.id(), s.x(), s.y(), s.z(), s.volume(), s.pitch(), s.entityId()));
+        // Projectiles added and removed and entity animations, into entities.jsonl: which entity a bolt landed on, and
+        // the
+        // swings and crit sparks of the players around you (combat rework C0).
+        monitor(ctx, ProjectileSeen.class, "debug-logger", DebugLogger::projectile);
+        monitor(ctx, EntityAnimated.class, "debug-logger", DebugLogger::animated);
         // A dialog the server showed or cleared (the smiths read DialogState in the core), the button actions sent
         // back, and the layout of the screen that shows it.
         monitor(ctx, Dialog.class, "dialog-capture", d -> {

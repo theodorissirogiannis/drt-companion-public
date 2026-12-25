@@ -54,6 +54,9 @@ public final class PanelRules {
     /** "115m": the distance DR prints after a far member's bar and its direction arrow, in blocks. */
     private static final Pattern DISTANCE = Pattern.compile("^(\\d[\\d,]*)m$");
 
+    /** "In Bandit Lives Matter": the line DR prints after a bar instead of the distance for a member inside an instance. */
+    private static final Pattern INSTANCE = Pattern.compile("^In (\\S.*)$");
+
     /** "#arrow_3": DR's direction arrow glyph for a far member (0..7). */
     private static final Pattern ARROW = Pattern.compile("^#arrow_(\\d+)$");
 
@@ -152,6 +155,11 @@ public final class PanelRules {
                     DISTANCE,
                     (ms, s, m) -> ms.afterBar || !ms.mb.name.isEmpty(),
                     (ms, s, m) -> ms.mb.distance = Integer.parseInt(m.group(1).replace(",", ""))),
+            TokenRule.matching(
+                    "member.instance",
+                    INSTANCE,
+                    (ms, s, m) -> ms.afterBar && !ms.mb.name.isEmpty(),
+                    (ms, s, m) -> ms.mb.instance = s),
             TokenRule.matching("member.number", NUM, (ms, s, m) -> {
                 int v = Integer.parseInt(s.replace(",", ""));
                 if (!ms.afterBar) ms.mb.level = v;

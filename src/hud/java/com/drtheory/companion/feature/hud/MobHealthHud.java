@@ -177,7 +177,11 @@ public final class MobHealthHud {
     /** "§c§lName" — DR's own colour for the name (players: their alignment), bold only where DR draws it bold (elites). */
     public static String styledName(DrHudText.Plate pl) {
         String titan = RiftTitan.colour(pl.name);
-        return (titan != null ? titan : pl.nameColour) + (pl.bold ? "§l" : "") + pl.name;
+        String colour = (titan != null ? titan : pl.nameColour) + (pl.bold ? "§l" : "");
+        int sp = pl.name.indexOf(' ');
+        if (pl.markColour != null && sp > 0 && !Character.isLetterOrDigit(pl.name.charAt(0)))
+            return pl.markColour + pl.name.substring(0, sp + 1) + colour + pl.name.substring(sp + 1);
+        return colour + pl.name;
     }
 
     /**

@@ -7,9 +7,11 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
+import com.drtheory.companion.core.domain.DrWorlds;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.session.PlayerState;
@@ -31,7 +33,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
- * Parchments in the inventory as "mini quests" in the bottom-right (above the DRT chat section). Generic for every
+ * Parchments in the inventory as "mini quests": by default under the objectives bars ({@code miniQuestsUnderObjectives}, drawn by
+ * {@code PanelsHud} as bars under the Headhunter bar), otherwise in the bottom-right (above the DRT chat section). Generic for every
  * CLUE_SCROLL (mob, mining, fishing, …): a translated one ("Treasure Scroll", dr:translated 1) shows its objective
  * line from the tooltip ("Objective: Activate 'gem find' while mining 6 times.") and a progress bar from dr:progress /
  * dr:goal; an untranslated "Tattered Parchment" shows who can translate it ("Maybe the miner can translate this?").
@@ -39,7 +42,7 @@ import net.minecraft.world.item.component.ItemLore;
  */
 public final class MiniQuests {
 
-    private static final class Quest {
+    static final class Quest {
         ItemStack icon;
         String title, objective;
         int tier, progress, goal;
@@ -131,13 +134,20 @@ public final class MiniQuests {
     private static final int LIFT = 4 + 64;
 
     /** One card: its quest, the objective lines and its height. */
-    private record Card(Quest q, List<String> obj, int h) {}
+    record Card(Quest q, List<String> obj, int h) {}
 
-    private static UiNode model() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return null;
+    /** The cards' vertical gap. */
+    static final int GAP = 3;
+
+    /** Whether the cards hang under the objectives (the {@code miniQuestsUnderObjectives} setting) instead of the bottom-right corner. */
+    static boolean underObjectives() {
+        return HudSettings.MINI_QUESTS.get() && HudSettings.MINI_QUESTS_UNDER_OBJECTIVES.get();
+    }
+
+    /** The parchments held, or the sample in Move HUD / Preview when none is. */
+    private static List<Quest> quests() {
         List<Quest> list = QUESTS;
-        if (list.isEmpty() && HudView.editing()) {
+        if (list.isEmpty() && (HudView.editing() || HudView.preview("quests"))) {
             Quest q = new Quest();
             q.icon = new ItemStack(Items.FILLED_MAP);
             q.title = "Treasure Scroll";
@@ -148,48 +158,106 @@ public final class MiniQuests {
             q.objective = "Activate 'gem find' while mining 6 times.";
             list = List.of(q);
         }
-        if (list.isEmpty()) return null;
+        return list;
+    }
+
+    /**
+     * The parchments as ONE objective window for the objectives' column, drawn by {@code PanelsHud} like the Headhunter bar: the title is
+     * "Treasure Scrolls" ("Treasure Scroll" for one), each parchment is a row. A translated one is a "frac" row (label = its objective,
+     * dr:progress / dr:goal, fill bar); an untranslated one is a text row with its hint and no fill. At most {@code maxRows} rows; null
+     * when there is no parchment or no room for a row.
+     */
+    static ObjectiveBars.Bar window(int maxRows) {
+        List<Quest> list = quests();
+        int n = Math.min(list.size(), maxRows);
+        if (n <= 0) return null;
+        DrPanels.Objective o = new DrPanels.Objective();
+        o.kind = DrPanels.Kind.PARCHMENT;
+        o.title = list.size() == 1 ? "Treasure Scroll" : "Treasure Scrolls";
+        for (Quest q : list.subList(0, n)) o.rows.add(row(q));
+        return new ObjectiveBars.Bar(DrPanels.Kind.PARCHMENT, o);
+    }
+
+    /** The row heights of every parchment (the window's trimming), in order. */
+    static int[] rowHeights() {
+        return quests().stream()
+                .mapToInt(q -> row(q)[0].equals("frac") ? 12 : 8)
+                .toArray();
+    }
+
+    static Object[] row(Quest q) {
+        String text = q.objective == null || q.objective.isEmpty() ? q.title : q.objective;
+        if (q.translated && q.goal > 0)
+            return new Object[] {"frac", text, (long) Math.max(0, q.progress), (long) q.goal};
+        return new Object[] {"text", text};
+    }
+
+    /** Whether the player is in a dungeon or a conquest, where the cards are hidden. */
+    static boolean hiddenHere(Minecraft mc) {
+        return mc.level != null && hiddenIn(mc.level.dimension().identifier().toString());
+    }
+
+    /** Whether the parchments are hidden in a dimension (a dungeon instance or a conquest). */
+    static boolean hiddenIn(String dimension) {
+        return ObjectiveBars.isDungeonDimension(dimension) || DrWorlds.isConquestDimension(dimension);
+    }
+
+    /** The cards to show, in width {@code w} (the bottom-right style), empty for none. */
+    static List<Card> cards(Minecraft mc, int w) {
+        List<Quest> list = quests();
         List<Card> cards = new ArrayList<>();
-        int total = 0;
         for (Quest q : list) {
-            List<String> obj = ScaledText.wrap(mc.font, "§7" + q.objective, (int) ((W - 26) / 0.6F));
+            List<String> obj = ScaledText.wrap(mc.font, "§7" + q.objective, (int) ((w - 26) / 0.6F));
             if (obj.size() > 2) obj = obj.subList(0, 2);
-            int h = 12 + obj.size() * 6 + (q.translated && q.goal > 0 ? 9 : 2);
-            cards.add(new Card(q, obj, h));
-            total += h + 3;
+            cards.add(new Card(q, obj, 12 + obj.size() * 6 + (q.translated && q.goal > 0 ? 9 : 2)));
         }
+        return cards;
+    }
+
+    private static UiNode model() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || underObjectives() || hiddenHere(mc)) return null;
+        List<Card> cards = cards(mc, W);
+        if (cards.isEmpty()) return null;
+        int total = 0;
+        for (Card c : cards) total += c.h() + GAP;
         int height = total;
         return new UiNode.Canvas("quests", W, height, (g, w, ch, pt) -> draw(g, cards, height));
     }
 
     /** The cards from the canvas's bottom up: the first is the lowest. */
     private static void draw(Painter g, List<Card> cards, int bottom) {
-        int x = 0, y = bottom;
+        int y = bottom;
         for (Card c : cards) {
-            Quest q = c.q();
-            List<String> obj = c.obj();
-            int h = c.h();
-            y -= h + 3;
-            g.fill(x, y, W, h, HudTokens.PANEL);
-            g.fill(x, y, 2, h, q.translated ? CoreTokens.GREEN : CoreTokens.SLATE);
-            ScaledText.icon(g, q.icon, x + 4, y + 2, 0.75F);
-            String title = q.title + (q.tier > 0 ? " §" + Theme.tierCode(Tier.of(q.tier)) + "T" + q.tier : "");
-            EnergyHud.label(g, title, x + 20, y + 3, 0.7F, false);
-            for (int i = 0; i < obj.size(); i++) EnergyHud.label(g, obj.get(i), x + 20, y + 11 + i * 6, 0.6F, false);
-            if (q.translated && q.goal > 0) {
-                int by = y + h - 8, bx = x + 20, bw = W - 26;
-                EnergyHud.bar(
-                        g,
-                        bx,
-                        by,
-                        bw,
-                        6,
-                        Math.min(1F, q.progress / (float) q.goal),
-                        EnergyHud.alpha(HudTokens.QUEST_BAR_DARK),
-                        EnergyHud.alpha(CoreTokens.GREEN),
-                        q.progress + " / " + q.goal,
-                        q.progress >= q.goal ? "§aDone" : "");
-            }
+            y -= c.h() + GAP;
+            card(g, c, y);
+        }
+    }
+
+    private static void card(Painter g, Card c, int y) {
+        int x = 0, w = W;
+        Quest q = c.q();
+        List<String> obj = c.obj();
+        int h = c.h();
+        g.fill(x, y, w, h, HudTokens.PANEL);
+        g.fill(x, y, 2, h, q.translated ? CoreTokens.GREEN : CoreTokens.SLATE);
+        ScaledText.icon(g, q.icon, x + 4, y + 2, 0.75F);
+        String title = q.title + (q.tier > 0 ? " §" + Theme.tierCode(Tier.of(q.tier)) + "T" + q.tier : "");
+        EnergyHud.label(g, title, x + 20, y + 3, 0.7F, false);
+        for (int i = 0; i < obj.size(); i++) EnergyHud.label(g, obj.get(i), x + 20, y + 11 + i * 6, 0.6F, false);
+        if (q.translated && q.goal > 0) {
+            int by = y + h - 8, bx = x + 20, bw = w - 26;
+            EnergyHud.bar(
+                    g,
+                    bx,
+                    by,
+                    bw,
+                    6,
+                    Math.min(1F, q.progress / (float) q.goal),
+                    EnergyHud.alpha(HudTokens.QUEST_BAR_DARK),
+                    EnergyHud.alpha(CoreTokens.GREEN),
+                    q.progress + " / " + q.goal,
+                    q.progress >= q.goal ? "§aDone" : "");
         }
     }
 

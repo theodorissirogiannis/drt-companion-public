@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** What the Combat tab lists and says about a record (Beta). Pure. */
+/** What the Combat tab lists and says about a record Pure. */
 public final class CombatView {
 
     /** A row of the list: a session's header (no record) or one of its records. */
@@ -59,7 +59,8 @@ public final class CombatView {
         return switch (kind) {
             case "pve" -> 0;
             case "boss" -> 1;
-            default -> 2;
+            case "dummy" -> 2;
+            default -> 3;
         };
     }
 
@@ -67,6 +68,7 @@ public final class CombatView {
         return switch (r.kind) {
             case "pve" -> "PvE total";
             case "boss" -> "Boss: " + r.name;
+            case "dummy" -> "Dummy: " + r.name;
             default -> "PvP: " + r.name;
         };
     }
@@ -81,11 +83,11 @@ public final class CombatView {
     /**
      * The detail lines of a record: the label first, then the value columns (right-aligned at the pane's edge by the screen); a line with
      * only a label is a heading or a note, and a heading may carry the titles of its columns. Sections: 1 the fight (started, length,
-     * damage dealt and taken), 2 elemental ailments, 3 procs, then healing, estimates and the opponents.
+     * damage dealt and taken), 2 elemental ailments, 3 procs, then healing and the opponents.
      */
     public static List<String[]> details(CombatRecord r) {
         List<String[]> d = new ArrayList<>();
-        d.add(new String[] {"§l" + title(r) + " §6(Beta)"});
+        d.add(new String[] {"§l" + title(r) + ""});
         d.add(new String[] {"Started", Stamp.full(r.start)});
         d.add(new String[] {"Length", length(Math.max(0, r.end - r.start))});
         double secs = r.combatSeconds();
@@ -94,7 +96,6 @@ public final class CombatView {
         ailments(d, r, secs);
         procs(d, r, secs);
         healing(d, r);
-        estimates(d, r, secs);
         opponents(d, r);
         return d;
     }
@@ -120,33 +121,136 @@ public final class CombatView {
         });
     }
 
-    /** Section 1: damage dealt, in total and by what dealt it (main weapon, crossbow, ability), with DPS while in combat and the hit average and median. */
+    /**
+     * Section 1: damage dealt, in total ("All": main weapon, crossbow and abilities) and by what dealt it, each ability on its own line,
+     * then your Thorns and Reflect (outside "All"), with DPS while in combat and the hit average and median.
+     */
     private static void dealt(List<String[]> d, CombatRecord r, double secs) {
         CombatRecord.Side s = r.dealt;
-        if (s.hits() == 0) return;
+        boolean sources = false;
+        for (String src : Tally.SOURCES)
+            sources |= r.kinds.get(src) != null && r.kinds.get(src).hits() > 0;
+        if (s.hits() == 0 && !sources) return;
         d.add(head("§6Damage dealt", "Total", "Per second", "Avg hit", "Median hit"));
-        sideRow(d, "  All", s, secs);
+        if (s.hits() > 0) sideRow(d, "  All", s, secs);
         for (String kind : Tally.KINDS) {
             CombatRecord.Side k = r.kinds.get(kind);
-            if (k != null && k.hits() > 0) sideRow(d, "  " + CombatLines.kindName(kind), k, secs);
+            if (k == null || k.hits() == 0) continue;
+            sideRow(d, "  " + CombatLines.kindName(kind), k, secs);
+            if (kind.equals(Tally.ABILITY))
+                for (Map.Entry<String, CombatRecord.Side> e : r.kinds.entrySet())
+                    if (e.getKey().startsWith(Tally.ABILITY_PREFIX)
+                            && e.getValue().hits() > 0)
+                        sideRow(d, "    §7" + e.getKey().substring(Tally.ABILITY_PREFIX.length()), e.getValue(), secs);
         }
-        biggest(d, s);
+        for (String src : Tally.SOURCES) {
+            CombatRecord.Side k = r.kinds.get(src);
+            if (k != null && k.hits() > 0) sideRow(d, "  " + CombatLines.kindName(src), k, secs);
+        }
+        procHits(d, r, "out.", secs);
+        if (s.hits() > 0) biggest(d, s);
     }
 
+    /**
+     * The hits by the damage proc they carried, each a full row: for your hits crit (the landed ✦ hits), execute, shatter, cleave and
+     * crush, then the normal hits with none of them; for hits taken the crits and the rest (procs on you are not matched to a hit).
+     * Ailments and other effects are no damage procs: their hits are in section 2.
+     */
+    private static void procHits(List<String[]> d, CombatRecord r, String side, double secs) {
+        if (side.equals("out.") && !r.pcombo.isEmpty()) {
+            combos(d, r, secs);
+            return;
+        }
+        boolean head = false;
+        List<String> keys = new ArrayList<>();
+        for (Proc p : Proc.values())
+            if (p.key().startsWith(side) && (p.addsDamage() || p == Proc.IN_CRIT)) keys.add(p.key());
+        keys.add(side + "plain");
+        for (String key : keys) {
+            CombatRecord.Side k = r.phits.get(key);
+            if (k == null || k.hits() == 0) continue;
+            if (!head) {
+                d.add(new String[] {"§7  By proc"});
+                head = true;
+            }
+            sideRow(d, "  " + procHitLabel(key), k, secs);
+        }
+    }
+
+    /**
+     * Your hits by what they carried, one part per weapon ("By proc, main weapon", "By proc, crossbow", then abilities): a row per
+     * combination of damage procs, and per effect that raised it ("Crit", "Crit (+ Scorch)", "Crit + Crush", "Normal hit"), fewest
+     * procs first.
+     */
+    private static void combos(List<String[]> d, CombatRecord r, double secs) {
+        for (String kind : Tally.KINDS) {
+            List<Map.Entry<String, CombatRecord.Side>> rows = new ArrayList<>();
+            for (Map.Entry<String, CombatRecord.Side> e : r.pcombo.entrySet())
+                if (e.getKey().startsWith(kind + ".") && e.getValue().hits() > 0) rows.add(e);
+            if (rows.isEmpty()) continue;
+            rows.sort(Comparator.comparingInt((Map.Entry<String, CombatRecord.Side> e) -> comboRank(e.getKey()))
+                    .thenComparing(Map.Entry::getKey));
+            d.add(new String[] {"§7  By proc, " + CombatLines.kindName(kind).toLowerCase(Locale.ROOT)});
+            for (Map.Entry<String, CombatRecord.Side> e : rows)
+                sideRow(d, "    " + comboLabel(e.getKey().substring(kind.length() + 1)), e.getValue(), secs);
+        }
+    }
+
+    /** Normal hits first, then by the number of procs, then by the effects (none, Scorch, Strength, both). */
+    private static int comboRank(String key) {
+        String c = key.substring(key.indexOf('.') + 1);
+        int at = c.indexOf('@');
+        String procs = at < 0 ? c : c.substring(0, at);
+        int n = procs.equals("plain") ? 0 : procs.split("\\+").length;
+        return n * 10 + (at < 0 ? 0 : c.substring(at + 1).split("\\+").length);
+    }
+
+    /** {@code crit+crush@scorch} to "Crit + Crush (+ Scorch)", {@code plain} to "Normal hit". */
+    static String comboLabel(String combo) {
+        int at = combo.indexOf('@');
+        String procs = at < 0 ? combo : combo.substring(0, at);
+        List<String> names = new ArrayList<>();
+        if (procs.equals("plain")) names.add("Normal hit");
+        else
+            for (String k : procs.split("\\+")) {
+                String name = k;
+                for (Proc p : Proc.values()) if (p.key().equals("out." + k)) name = p.shortLabel();
+                names.add(name);
+            }
+        String label = String.join(" + ", names);
+        if (at < 0) return label;
+        List<String> effects = new ArrayList<>();
+        for (String e : combo.substring(at + 1).split("\\+")) effects.add(envLabel(e));
+        return label + " (+ " + String.join(" + ", effects) + ")";
+    }
+
+    /** "out.crit" to "Critical hit", "out.plain" and "in.plain" to "Normal hit". */
+    static String procHitLabel(String key) {
+        if (key.endsWith(".plain")) return "Normal hit";
+        for (Proc p : Proc.values()) if (p.key().equals(key)) return p.label();
+        return key;
+    }
+
+    /** Damage taken: All (from mobs and players), then each environment source on its own line (outside All). */
     private static void taken(List<String[]> d, CombatRecord r, double secs) {
         CombatRecord.Side s = r.taken;
-        if (s.hits() == 0) return;
+        if (s.hits() == 0 && r.env.isEmpty()) return;
         d.add(head("§6Damage taken", "Total", "Per second", "Avg hit", "Median hit"));
-        sideRow(d, "  All", s, secs);
-        biggest(d, s);
+        if (s.hits() > 0) sideRow(d, "  All", s, secs);
+        for (Map.Entry<String, CombatRecord.Side> e : r.env.entrySet())
+            if (e.getValue().hits() > 0) sideRow(d, "  " + envLabel(e.getKey()), e.getValue(), secs);
+        procHits(d, r, "in.", secs);
+        if (s.hits() > 0) biggest(d, s);
+    }
+
+    /** "IN FIRE" to "In fire". */
+    static String envLabel(String source) {
+        String l = source.toLowerCase(Locale.ROOT);
+        return l.isEmpty() ? l : Character.toUpperCase(l.charAt(0)) + l.substring(1);
     }
 
     private static void biggest(List<String[]> d, CombatRecord.Side s) {
-        d.add(new String[] {"  Biggest hit", n(s.biggest())});
-        if (s.crits() > 0 && s.plainHits() > 0)
-            d.add(new String[] {
-                "  Critical / plain average hit", n(Math.round(s.critAvg())) + " / " + n(Math.round(s.plainAvg()))
-            });
+        d.add(new String[] {"  Biggest hit", n(s.biggest()), "", "", ""}); // under Total
     }
 
     /** Section 2: per ailment, the damage of your hits on targets while afflicted (by main weapon and crossbow), with the estimated extra beside it. */
@@ -157,13 +261,16 @@ public final class CombatView {
             CombatRecord.Ail all = r.ail.get(key);
             if (all == null || all.hits() == 0) continue;
             if (!head) {
-                d.add(head("§62. Elemental ailments (Beta)", "Damage", "Per hit", "Per second", "Extra (est.)"));
-                d.add(new String[] {"§7  Your hits on a target while it is afflicted"});
+                d.add(head("§62. Elemental ailments", "Damage", "Per hit", "Per second", "Extra (est.)"));
+                d.add(new String[] {
+                    "§7  Your hits on a target while it is afflicted; for Chill and Purify its hits on you"
+                });
                 head = true;
             }
-            Double extra = r.est.get(key);
+            String ek = extraKey(key);
+            Double extra = ek == null ? null : r.est.get(ek);
             d.add(new String[] {
-                "  " + a.label(),
+                "  " + a.label() + (a == Proc.OUT_PURIFY || a == Proc.OUT_CHILL ? ", their hits on you" : ""),
                 n(all.total()),
                 n(Math.round(all.total() / (double) all.hits())),
                 perSecond(all.total(), secs),
@@ -182,57 +289,33 @@ public final class CombatView {
         }
     }
 
+    /**
+     * The estimate shown as an ailment's "Extra (est.)": what your ailment on them changed (Scorch, Shock and Void added; your Chill and
+     * Purify prevented of their damage, your Poison blocked of their regeneration).
+     */
+    static @Nullable String extraKey(String ailment) {
+        return switch (ailment) {
+            case "scorch", "shock", "void" -> ailment;
+            case "chill", "poison", "purify" -> ailment + "Opp";
+            default -> null;
+        };
+    }
+
     private static void healing(List<String[]> d, CombatRecord r) {
         boolean head = false;
         for (String src : HealSources.ALL) {
             CombatRecord.Ail h = r.heals.get(src);
             if (h == null || h.total() == 0) continue;
             if (!head) {
-                d.add(head("§6Healing received (Beta)", "Total", "Heals"));
+                d.add(head("§6Healing received", "Total", "Heals"));
                 head = true;
             }
             d.add(new String[] {"  " + HealSources.label(src), "+" + n(h.total()) + " HP", n(h.hits())});
         }
         if (!head && r.healCount > 0) {
-            d.add(head("§6Healing received (Beta)", "Total", "Heals"));
+            d.add(head("§6Healing received", "Total", "Heals"));
             d.add(new String[] {"  Potions", "+" + n(r.healTotal) + " HP", n(r.healCount)});
         }
-    }
-
-    private static void estimates(List<String[]> d, CombatRecord r, double secs) {
-        boolean head = false;
-        for (Map.Entry<String, Double> e : r.est.entrySet()) {
-            if (e.getValue() < 1) continue;
-            if (r.ail.containsKey(e.getKey())) continue; // shown as the extra of its ailment
-            if (!head) {
-                d.add(head("§6Estimates (Beta)", "Total", "Per second"));
-                head = true;
-            }
-            d.add(new String[] {
-                "  " + label(e.getKey()),
-                sign(e.getKey()) + n(Math.round(e.getValue())),
-                n(Math.round(e.getValue() / secs)) + "/s"
-            });
-        }
-    }
-
-    private static String label(String key) {
-        return switch (key) {
-            case "purify" -> "Purify, damage lost";
-            case "resistance" -> "Resistance, damage prevented";
-            case "scorch" -> "Scorch, extra damage";
-            case "strength" -> "Strength, extra damage";
-            case "shock" -> "Shock, extra damage";
-            case "poison" -> "Poison, healing blocked (about)";
-            case "chill" -> "Chill, damage lost (about)";
-            default -> "Void, extra damage";
-        };
-    }
-
-    private static String sign(String key) {
-        return key.equals("purify") || key.equals("resistance") || key.equals("chill") || key.equals("poison")
-                ? "-"
-                : "+";
     }
 
     /** The headings of the proc groups, in the order {@link Proc} lists them. */
@@ -247,7 +330,7 @@ public final class CombatView {
                 d.add(new String[] {"§7No procs seen: turn on combat messages in /toggles"});
             return;
         }
-        d.add(head("§63. Procs (Beta)", "Count", "Per minute", "Main weapon", "Crossbow"));
+        d.add(head("§63. Procs", "Count", "Landed", "Per minute", "Main weapon", "Crossbow"));
         for (int g = 0; g < PROC_GROUPS.length; g++) {
             boolean head = false;
             for (Proc p : Proc.values()) {
@@ -260,12 +343,24 @@ public final class CombatView {
                 d.add(new String[] {
                     "  " + p.label(),
                     n(c),
+                    landed(r, p),
                     rate(c, secs),
                     p.mine() ? kcount(r, Tally.MAIN, p) : "",
                     p.mine() ? kcount(r, Tally.CROSSBOW, p) : ""
                 });
             }
         }
+    }
+
+    /**
+     * How many of the proc's notices came with a hit that dealt damage: for your crit the hits with the ✦ mark (a rolled crit can be
+     * dodged or blocked), for execute, shatter, cleave and crush the hits they were matched to; blank for the other procs.
+     */
+    static String landed(CombatRecord r, Proc p) {
+        if (p == Proc.OUT_CRIT) return r.dealt.crits() > 0 ? n(r.dealt.crits()) : "";
+        if (!p.mine() || !p.addsDamage()) return "";
+        CombatRecord.Side s = r.phits.get(p.key());
+        return s == null ? "" : n(s.hits());
     }
 
     private static String kcount(CombatRecord r, String kind, Proc p) {
@@ -297,7 +392,7 @@ public final class CombatView {
         boolean pvp = r.kind.equals("pvp");
         for (CombatRecord.Opp o : r.opps) {
             if (!pvp && Names.environment(o.name())) continue;
-            String type = pvp ? o.name() : MobTypes.of(o.name());
+            String type = pvp ? o.name() : MobTypes.of(Names.clean(o.name())); // older rows kept the element mark
             if (type.isEmpty()) type = o.name();
             long procs = o.procs().entrySet().stream()
                     .filter(e -> e.getKey().startsWith("out."))
@@ -335,7 +430,7 @@ public final class CombatView {
     private static void opponents(List<String[]> d, CombatRecord r) {
         List<Group> groups = groups(r);
         if (groups.isEmpty()) return;
-        d.add(head(r.kind.equals("pvp") ? "§6Per player (Beta)" : "§6Per mob type", "Dealt", "Taken", "Your procs"));
+        d.add(head(r.kind.equals("pvp") ? "§6Per player" : "§6Per mob type", "Dealt", "Taken", "Your procs"));
         int shown = 0;
         for (Group g : groups) {
             if (shown++ >= 15) break;

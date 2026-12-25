@@ -27,9 +27,12 @@ public final class OrbStats {
         this.runs = runs;
         for (OrbType t : OrbType.values()) by.put(t, new Totals());
         for (OrbLog.Run r : runs) {
-            Totals t = by.get(r.orb);
-            t.runs++;
-            t.orbsUsed += r.used;
+            // A planner run is not a Reforge or Divinity run: it is left out of the per-orb totals.
+            Totals t = r.planner ? null : by.get(r.orb);
+            if (t != null) {
+                t.runs++;
+                t.orbsUsed += r.used;
+            }
             if (r.success()) successes++;
         }
     }
@@ -82,7 +85,7 @@ public final class OrbStats {
         List<String[]> out = new ArrayList<>();
         out.add(new String[] {(r.success() ? "§a✔ " : "§c✘ ") + runTitle(r), null});
         if (r.name != null && !r.name.isBlank()) out.add(new String[] {"§7Item", "§f" + r.item});
-        out.add(new String[] {"§7Orb", "§f" + r.orb.label + " §8(min " + r.min + "%)"});
+        out.add(new String[] {"§7Orb", "§f" + r.orbLabel() + " §8(min " + r.min + "%)"});
         out.add(new String[] {"§7Result", (r.success() ? "§a" : "§c") + r.result});
         out.add(new String[] {"§7Orbs used", "§f" + String.format("%,d", r.used)});
         out.add(new String[] {"§7Chance per orb at start", "§f" + pct(r.chance)});
@@ -93,6 +96,10 @@ public final class OrbStats {
         if (!r.sets.isEmpty()) {
             out.add(new String[] {"§lRULE SETS", null});
             for (String l : RuleSetLines.of(r.sets)) out.add(new String[] {l, null});
+        }
+        if (!r.rolls.isEmpty()) {
+            out.add(new String[] {"§lROLLS  §r§8newest first", null});
+            for (int i = r.rolls.size() - 1; i >= 0; i--) out.add(new String[] {r.rolls.get(i), null});
         }
         return out;
     }

@@ -28,6 +28,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.jspecify.annotations.Nullable;
 
 /**
  * DR's 2026-11 HUD: the server draws its own HUD (region tab + HP bar, food row + energy / mana ring, enemy frames,
@@ -145,6 +146,9 @@ public final class DrHudText {
         /** Digits drawn with it (potion charges). */
         public String count = "";
 
+        /** The item sprite drawn in a slot frame ({@code atlas sprite id}), "" for DR's own glyphs: tells abilities and artifacts apart. */
+        public String sprite = "";
+
         /** An empty slot of the given name. */
         public Slot(String name) {
             this.name = name;
@@ -171,7 +175,10 @@ public final class DrHudText {
 
         @Override
         public String toString() {
-            return name + (count.isEmpty() ? "" : "#" + count) + (swatches.isEmpty() ? "" : swatches.toString());
+            return name
+                    + (sprite.isEmpty() ? "" : "@" + sprite)
+                    + (count.isEmpty() ? "" : "#" + count)
+                    + (swatches.isEmpty() ? "" : swatches.toString());
         }
     }
 
@@ -352,7 +359,11 @@ public final class DrHudText {
                             boolean inFrame = p.lastGlyph != null && p.lastGlyph.startsWith("hotbar_offhand");
                             p.openSlot = null;
                             // In order: the class ability's sprite (before the dash icon), then the ability artifact's.
-                            if (inFrame) p.slots.add(p.openSlot = new Slot(p.sprites++ == 0 ? "ability" : "artifact"));
+                            if (inFrame) {
+                                p.slots.add(p.openSlot = new Slot(p.sprites++ == 0 ? "ability" : "artifact"));
+                                if (style.getFont() instanceof FontDescription.AtlasSprite a)
+                                    p.openSlot.sprite = a.spriteId().toString();
+                            }
                             continue;
                         }
                         Glyph g = table.get(cp);
@@ -562,6 +573,8 @@ public final class DrHudText {
         public String name = "", cls, guild;
         /** Name colour from DR (§-code of the name's own style; players: their alignment), e.g. white mobs, grey / yellow / red players. */
         public String nameColour = "§f";
+        /** The legacy colour of DR's element mark in front of the name ("☣ "), or null when the name has none or it was not coloured. */
+        public @Nullable String markColour;
         /** RGB of the name (DR may use a non-legacy colour; nameColour is the nearest legacy code). */
         public int nameRgb = 0xFFFFFF;
         /** DR draws the name bold: named elites / elites. */
@@ -665,6 +678,27 @@ public final class DrHudText {
         return drawEffect(g, font, e, x, y, false);
     }
 
+    /**
+     * The class icons of DR's skill tree (the class tabs of "Profile &gt; Skill Tree"): a glyph of the {@code dungeonrealms:menu}
+     * font in the tab's colour (owner's dialogs, 2026-12-24).
+     */
+    private static final Map<String, int[]> CLASS_ICONS = Map.of(
+            "Rogue", new int[] {0xE23B, 0x55FFFF},
+            "Reaver", new int[] {0xE23C, 0x555555},
+            "Warrior", new int[] {0xE23D, 0xFF5555},
+            "Paladin", new int[] {0xE23E, 0x55FF55});
+
+    /** The skill tree's icon of {@code cls} ("Rogue", "Reaver", "Warrior", "Paladin"), or null for another or none. */
+    public static @Nullable Component classIcon(@Nullable String cls) {
+        int[] g = cls == null ? null : CLASS_ICONS.get(cls.trim());
+        if (g == null) return null;
+        return Component.literal(new String(Character.toChars(g[0])))
+                .withStyle(Style.EMPTY
+                        .withFont(
+                                new FontDescription.Resource(Identifier.fromNamespaceAndPath("dungeonrealms", "menu")))
+                        .withColor(TextColor.fromRgb(g[1])));
+    }
+
     /** The glyph's 1 px outline: it is drawn black at these four offsets before the glyph itself (a white glyph is lost on a light bar). */
     private static final int[][] OUTLINE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
@@ -688,30 +722,6 @@ public final class DrHudText {
         g.pose().translate(x, y);
         g.pose().scale(sc, sc);
         g.text(font, s, 0, 0, 0xFFFFFFFF, true);
-        g.pose().popMatrix();
-    }
-
-    /** The scale of {@link #drawArrow}: DR's arrow is 9 px, a little small to read on a bar. */
-    private static final float ARROW_SCALE = 1.25F;
-
-    /** The offsets of the arrow's 2 px black outline (all eight neighbours at 1 px, and the four at 2 px). */
-    private static final int[][] ARROW_OUTLINE = {
-        {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}, {-2, 0}, {2, 0}, {0, -2}, {0, 2}
-    };
-
-    /**
-     * A direction arrow, clearly visible: a little larger than DR draws it, solid white with a 2 px black outline and no background.
-     * It is drawn after the bar it sits on. {@code cy} is the middle of the arrow, {@code x} its left edge.
-     */
-    public static void drawArrow(GuiGraphicsExtractor g, Font font, Effect e, int x, int cy) {
-        Component icon = Component.literal(new String(Character.toChars(e.cp)))
-                .withStyle(Style.EMPTY.withFont(
-                        new FontDescription.Resource(Identifier.fromNamespaceAndPath("dungeonrealms", e.font))));
-        g.pose().pushMatrix();
-        g.pose().translate(x, cy);
-        g.pose().scale(ARROW_SCALE, ARROW_SCALE);
-        for (int[] o : ARROW_OUTLINE) g.text(font, icon, o[0], -2 + o[1], 0xFF000000, false);
-        g.text(font, icon, 0, -2, 0xFFFFFFFF, false);
         g.pose().popMatrix();
     }
 

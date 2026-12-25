@@ -1,5 +1,5 @@
 {
- "_doc": "The death messages, as the owner wrote them in his notes (lines 72 to 92): text, label and condition are verbatim. 'on' is death, kill or enchant (the third successful +4 / +5 / +6 enchant or Chaos orb since the last failure, none with a protection scroll; it needs no atom). 'when' is the implemented condition: every atom must hold (empty = any death). Atoms: everyTenthDeath, at:<region or sub-region>, atPrefix:<prefix of a region or sub-region>, dungeon, rift, outpost, pvp (a player killed you), killer:<player name>, namedWeapon (the killer's weapon has a name of its own or lore), tier1Killer (a white-named mob killed you), epicDrops (epic or better gear not worn and not in slot 1), spear, pickaxe, scythe (slot 1), kills:<n> (your nth player kill in the run), victimEndsWith:<suffix>.",
+ "_doc": "The death messages, as the owner wrote them in his notes (lines 72 to 92; 93 and 94 added 2026-12-25): text, label and condition are verbatim. 'on' is death, kill, drop (gear gathered as a fresh drop), level (a level-up) or enchant (the third successful +4 / +5 / +6 enchant or Chaos orb since the last failure, none with a protection scroll; it needs no atom). 'when' is the implemented condition: every atom must hold (empty = any death). Atoms: everyTenthDeath, at:<region or sub-region>, atPrefix:<prefix of a region or sub-region>, dungeon, rift, outpost, pvp (a player killed you), killer:<player name>, namedWeapon (the killer's weapon has a name of its own or lore), tier1Killer (a white-named mob killed you), epicDrops (epic or better gear not worn and not in slot 1), spear, pickaxe, scythe (slot 1), kills:<n> (your nth player kill in the run), victimEndsWith:<suffix>, mythic (the drop is mythic), level:<n> (the level reached). A death in a dungeon or rift passage is DR's elimination line.",
  "version": 1,
  "messages": [
   {
@@ -211,6 +211,27 @@
    "on": "death",
    "when": [
     "killer:Camilito2009"
+   ]
+  },
+  {
+   "line": 93,
+   "label": "Generic",
+   "text": "Get off the frickin treeeeee",
+   "condition": "Only appears when you get a mythic drop at Blayshan Tree",
+   "on": "drop",
+   "when": [
+    "mythic",
+    "at:Blayshan's Tree"
+   ]
+  },
+  {
+   "line": 94,
+   "label": "Generic",
+   "text": "Giakoumakis would be proud",
+   "condition": "Only appears when reaching level 105",
+   "on": "level",
+   "when": [
+    "level:105"
    ]
   }
  ]

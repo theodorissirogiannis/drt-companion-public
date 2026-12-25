@@ -18,9 +18,6 @@ public final class Notices {
     /** "GUARD +50": guard gained. */
     private static final Pattern GUARD_GAIN = Pattern.compile("^GUARD \\+[\\d,]+$");
 
-    /** The accuracy sound: a hit that went through a dodge or block (see {@link CombatTracker}). */
-    public static final String ACCURACY_SOUND = "entity.splash_potion.break";
-
     private Notices() {}
 
     /** The proc a notice's inner text ("TARGET EXECUTED", "CRIT", "OPPONENT DODGED (X)") stands for, or null for any other notice. */
@@ -97,8 +94,10 @@ public final class Notices {
     /**
      * The proc a sound stands for, or null: crit {@code entity.player.attack.crit}, execute {@code entity.player.hurt} at pitch 0.5, opponent
      * dodged {@code entity.zombie.infect}, opponent blocked {@code entity.zombie.attack_iron_door}, cleave {@code entity.player.attack.sweep},
-     * shatter {@code item.shield.break}, scorch {@code entity.blaze.shoot}, poison {@code entity.puffer_fish.sting}, shock
-     * {@code entity.breeze.deflect}, purify {@code block.enchantment_table.use}. The accuracy sound is {@link #ACCURACY_SOUND}, handled apart.
+     * shatter {@code item.wolf_armor.break}, crush {@code item.mace.smash_ground}, void {@code block.respawn_anchor.deplete}, scorch
+     * {@code entity.blaze.shoot}, poison {@code entity.puffer_fish.sting}, shock {@code entity.breeze.deflect}, purify
+     * {@code block.enchantment_table.use} (measured on the owner's test, combat rework 2.1). Accuracy has no sound: the splash sound is an
+     * elemental hit's.
      */
     public static @Nullable Proc ofSound(String id, float pitch) {
         String s = id.toLowerCase(Locale.ROOT);
@@ -109,18 +108,14 @@ public final class Notices {
             case "entity.zombie.infect" -> Proc.OPP_DODGE;
             case "entity.zombie.attack_iron_door" -> Proc.OPP_BLOCK;
             case "entity.player.attack.sweep" -> Proc.OUT_CLEAVE;
-            case "item.shield.break" -> Proc.OUT_SHATTER;
+            case "item.wolf_armor.break" -> Proc.OUT_SHATTER;
+            case "item.mace.smash_ground" -> Proc.OUT_CRUSH;
+            case "block.respawn_anchor.deplete" -> Proc.OUT_VOID;
             case "entity.blaze.shoot" -> Proc.OUT_SCORCH;
             case "entity.puffer_fish.sting" -> Proc.OUT_POISON;
             case "entity.breeze.deflect" -> Proc.OUT_SHOCK;
             case "block.enchantment_table.use" -> Proc.OUT_PURIFY;
             default -> null;
         };
-    }
-
-    /** Whether a sound id is the accuracy sound. */
-    public static boolean isAccuracySound(String id) {
-        String s = id.toLowerCase(Locale.ROOT);
-        return s.equals(ACCURACY_SOUND) || s.equals("minecraft:" + ACCURACY_SOUND);
     }
 }

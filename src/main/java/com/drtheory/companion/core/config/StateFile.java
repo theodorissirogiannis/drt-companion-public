@@ -119,6 +119,11 @@ public final class StateFile {
         save();
     }
 
+    /** Removes a key and writes the file when it was there. */
+    public synchronized void remove(String key) {
+        if (values.remove(key) != null) save();
+    }
+
     /** Sets a number and writes the file when it changed. */
     public synchronized void setInt(String key, int v) {
         JsonElement old = values.get(key);

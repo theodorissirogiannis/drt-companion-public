@@ -2,11 +2,13 @@ package com.drtheory.companion.feature.hud;
 
 import com.drtheory.companion.core.config.GameState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
+import com.drtheory.companion.platform.session.CastArtifact;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Timers for DR's status-row slots (2026-11; DR no longer prints "Dash [6s]" / "[3/5] Potions: [50s]"), read from the
@@ -18,6 +20,10 @@ import java.util.Set;
  *  - "potion_health": drawn only while a potion charge recharges, overlay full → 0 over ~60 s, the charges left after it.
  * Remaining = the overlay's height / 16 (DR's own value). Seconds left = that × the slot's full length, learned from
  * the overlay's first full frame until it is gone (state/cooldowns.json, ms; defaults until then).
+ * DR draws one framed item sprite for whatever is equipped there: the class ability or an ability artifact. A framed
+ * slot's length and name are therefore kept per sprite ({@code ability@<sprite>}, {@code name@<sprite>}), never shared:
+ * an artifact's 4 s must not become the class ability's length, nor the other way round. A sprite with no learned
+ * length shows DR's percentage until one cycle (or a chat line "X is on cooldown for another 41s") teaches it.
  */
 public final class DrSlots {
 
@@ -30,17 +36,43 @@ public final class DrSlots {
 
         public float overlay;
         public int count = -1;
+        /** The framed item's sprite id ("" for DR's own glyphs: dash, double jump, potion). */
+        public String sprite = "";
         /** When the overlay last changed height (DR steps it in 1/16ths): the countdown is interpolated from there. */
         long levelAt;
+        /** What started this cycle ("Divine Protection", "Smite"), or null when not known. */
+        public @Nullable String cycle;
+        /** Whether this cycle was seen from DR's first, full overlay frame. */
+        boolean fromFull;
+        /** When the countdown expects the slot to be ready: kept smooth and pulled inside DR's 1/16 step whenever it leaves it. */
+        long endAt;
 
         Cd(String name, long defaultMs) {
             this.name = name;
             this.defaultMs = defaultMs;
         }
 
-        /** Learned (or default) length of the shrinking part, ms; 0 when unknown. */
+        /**
+         * Learned (or default) length of the shrinking part, ms; 0 when unknown. A framed sprite has no default; a named cycle
+         * without a learned length of its own uses the slot's.
+         */
         public long length() {
-            return GameState.cooldowns().getInt(name, (int) defaultMs);
+            if (!sprite.isEmpty()) return GameState.cooldowns().getInt(lengthKey(), 0);
+            int shared = GameState.cooldowns().getInt(name, (int) defaultMs);
+            return cycle == null ? shared : GameState.cooldowns().getInt(lengthKey(), shared);
+        }
+
+        /** Where the length is kept: {@code <name>@<sprite>} for a framed item, {@code <name>@<cycle>} for a named cycle, else the name. */
+        String lengthKey() {
+            if (!sprite.isEmpty()) return name + "@" + sprite;
+            return cycle == null ? name : name + "@" + cycle;
+        }
+
+        /** The name chat taught for this slot's sprite ("Divine Protection", "Smite"), or null. */
+        public String learnedName() {
+            if (sprite.isEmpty()) return null;
+            String n = GameState.cooldowns().getString("name@" + sprite, "");
+            return n.isEmpty() ? null : n;
         }
 
         /** Remaining fraction: DR's overlay, drained smoothly between its 1/16 steps once the length is known. */
@@ -50,15 +82,29 @@ public final class DrSlots {
         }
 
         /**
-         * Seconds left of the cooldown: overlay × learned length, counting down from the moment the overlay last stepped
-         * (but never below the next step) — smooth instead of jumping every 1/16. -1 when the length is unknown.
+         * Seconds left of the cooldown, -1 when the length is unknown. DR's overlay of k/16 means between (k-1)/16 and k/16 of the
+         * length is left; the countdown runs on its own clock ({@link #endAt}, set at the cycle's start or by a "for another Ns"
+         * line) and is pulled back inside that step only when it leaves it, so it neither stalls nor jumps at each step.
          */
         public float secondsLeft() {
+            return secondsLeft(System.currentTimeMillis());
+        }
+
+        float secondsLeft(long now) {
             long l = length();
             if (l <= 0) return -1F;
-            float atStep = overlay * l / 1000F, floor = Math.max(0F, (overlay - 1F / 16F) * l / 1000F);
-            if (active) return atStep;
-            return Math.max(floor, atStep - (System.currentTimeMillis() - levelAt) / 1000F);
+            float hi = overlay * l, lo = Math.max(0F, (overlay - 1F / 16F) * l);
+            if (active) return hi / 1000F;
+            if (endAt <= 0) endAt = levelAt + (long) hi;
+            float est = endAt - now;
+            if (est > hi) {
+                endAt = now + (long) hi;
+                est = hi;
+            } else if (est < lo) {
+                endAt = now + (long) lo;
+                est = lo;
+            }
+            return est / 1000F;
         }
     }
 
@@ -139,11 +185,28 @@ public final class DrSlots {
             seen.add(s.name);
             Cd c = get(s.name);
             c.present = true;
+            if (!s.sprite.equals(c.sprite)) {
+                // Another item in the frame (an artifact equipped, a class switched): its own cycle, nothing learned
+                // from the last one.
+                c.sprite = s.sprite;
+                c.cooling = false;
+                c.active = false;
+                c.overlay = 0;
+                c.readyAt = 0;
+                c.cycle = null;
+            }
             float ov = s.overlay();
             boolean cooling = s.cooling() && ov > 0;
             if (cooling && !c.cooling) {
                 c.start = now;
                 c.shrinkStart = ov < 0.999F ? now : 0;
+                c.fromFull = ov >= 0.999F;
+                c.cycle = starter(c.name, now);
+                c.endAt = 0;
+                if (c.fromFull) {
+                    long l = c.length();
+                    if (l > 0) c.endAt = now + l;
+                }
             }
             if (cooling && c.shrinkStart == 0 && ov < 0.999F) {
                 c.shrinkStart = now;
@@ -176,16 +239,95 @@ public final class DrSlots {
     }
 
     private static void finish(Cd c, long now) {
-        // The shrinking part's length: from its start (or the overlay's first frame) until it is gone.
-        long from = c.shrinkStart > 0 ? c.shrinkStart : c.start;
-        long d = now - from;
-        // A shrink seen after a held-full phase is first noticed one height step (1/16) in.
-        if (c.shrinkStart > c.start + 1500L) d = d * 16 / 15;
-        if (from > 0 && d >= 1000L && d <= 600000L && c.overlay < 0.2F)
-            GameState.cooldowns().setInt(c.name, (int) d);
+        // A cycle seen from its first frame that began shrinking on DR's schedule (its first 1/16 step) drained from
+        // the start:
+        // its length is the whole cycle (Death's Grasp, Divine Protection).
+        long whole = now - c.start;
+        long d;
+        if (c.fromFull && c.shrinkStart > 0 && c.shrinkStart - c.start <= whole * 3 / 32 + 300L) d = whole;
+        else {
+            // The shrinking part's length: from its start (or the overlay's first frame) until it is gone.
+            long from = c.shrinkStart > 0 ? c.shrinkStart : c.start;
+            d = now - from;
+            // A shrink seen after a held-full phase is first noticed one height step (1/16) in.
+            if (c.shrinkStart > c.start + 1500L) d = d * 16 / 15;
+        }
+        if (c.start > 0 && d >= 1000L && d <= 600000L && c.overlay < 0.2F)
+            GameState.cooldowns().setInt(c.lengthKey(), (int) d);
         c.cooling = false;
         c.active = false;
         c.readyAt = now;
+        c.endAt = 0;
+    }
+
+    /** The class ability named by the last activation line, kept a moment for the overlay that follows it. */
+    private static @Nullable String pendingAbility;
+
+    private static long pendingAt;
+
+    /** What starts a cycle of {@code slot} now: the class ability activated a moment ago, the artifact a quickcast put in the hand. */
+    private static @Nullable String starter(String slot, long now) {
+        if (slot.equals("ability")) return pendingAbility != null && now - pendingAt <= 3000L ? pendingAbility : null;
+        if (slot.equals("artifact")) return CastArtifact.recent(now, 2000L);
+        return null;
+    }
+
+    /** "&lt;you&gt; has activated X.": names the class ability's cycle that is starting (the line and DR's overlay come together). */
+    public static void activated(String ability) {
+        long now = System.currentTimeMillis();
+        pendingAbility = ability;
+        pendingAt = now;
+        Cd c = CD.get("ability");
+        if (c != null && c.cooling && now - c.start <= 3000L && c.cycle == null) {
+            c.cycle = ability;
+            long l = c.length();
+            if (c.fromFull && l > 0) c.endAt = c.start + l;
+        }
+    }
+
+    /**
+     * A chat line named the framed item: "&lt;me&gt; has activated The Fast." ({@code secs} -1) or "Smite is on cooldown for another
+     * 3s.". The slot it belongs to is the framed one that is cooling (the newest), or for an activation the one present; its sprite
+     * keeps the name, and a cooldown line also gives the length: seconds left / DR's overlay.
+     */
+    public static void named(String name, int secs) {
+        Cd best = null;
+        for (String n : new String[] {"ability", "artifact"}) {
+            Cd c = CD.get(n);
+            if (c == null || !c.present || c.sprite.isEmpty()) continue;
+            if (secs >= 0 && !c.cooling) continue;
+            if (best == null || c.start > best.start) best = c;
+        }
+        if (best == null) return;
+        GameState.cooldowns().setString("name@" + best.sprite, name);
+        if (secs > 0 && !best.active && best.overlay > 0.05F && best.overlay < 0.999F) {
+            long l = Math.round(secs * 1000.0 / best.overlay);
+            if (l >= 1000L && l <= 600000L) GameState.cooldowns().setInt(best.lengthKey(), (int) l);
+        }
+    }
+
+    /**
+     * "X is on cooldown for another 38s.": the cooling slot it is about gets the time left (DR rounds down, so half a second is
+     * added) and, for a cycle seen from its start, the cycle's length. The class ability's cooldown is shared by the classes (a
+     * switch keeps it), so any class ability's line is about the "ability" slot; an artifact's names the artifact slot, and names
+     * its cycle when that was not known.
+     */
+    public static void cooldownLine(String name, boolean classAbility, int secs, long now) {
+        Cd c = CD.get(classAbility ? "ability" : "artifact");
+        if (c == null || !c.cooling || c.active || secs < 0) return;
+        if (!classAbility) {
+            if (c.cycle == null) c.cycle = name;
+            else if (!same(c.cycle, name)) return;
+        }
+        c.endAt = now + secs * 1000L + 500L;
+        long l = c.endAt - c.start;
+        if (c.fromFull && c.sprite.isEmpty() && c.cycle != null && l >= 1000L && l <= 600000L)
+            GameState.cooldowns().setInt(c.lengthKey(), (int) l);
+    }
+
+    /** Two ability names alike apart from apostrophes ("Deaths Grasp" in DR's cooldown line, "Death's Grasp" elsewhere). */
+    static boolean same(String a, String b) {
+        return a.replace("'", "").equalsIgnoreCase(b.replace("'", ""));
     }
 
     public static int potionMax() {

@@ -43,17 +43,45 @@ public final class OrbRunLog {
         return TRAILING_SEPARATOR.matcher(b.toString()).replaceAll("");
     }
 
+    /** Every roll row (average rows included) as "LABEL value (roll%)", for the game log. */
+    public static String valuesLine(List<OrbLine.Row> rows) {
+        StringBuilder b = new StringBuilder();
+        for (OrbLine.Row r : rows) {
+            if (b.length() > 0) b.append(", ");
+            b.append(r.label()).append(' ');
+            if (!Double.isNaN(r.value())) b.append(r.spread().format(r.value())).append(' ');
+            b.append('(').append(OrbRun.pct1(r.now())).append(')');
+        }
+        return b.toString();
+    }
+
     /** The snapshot of a run starting on {@code it} with {@code rules}. */
     public static Snapshot snapshot(
             OrbItem it, OrbRules rules, OrbType type, int minPct, double min, OrbOddsRows odds, String itemName) {
+        return snapshot(it, rules, type, minPct, min, odds, itemName, OrbRules.NONE);
+    }
+
+    /** As {@link #snapshot(OrbItem, OrbRules, OrbType, int, double, OrbOddsRows, String)} over the rows {@code skip} does not accept. */
+    public static Snapshot snapshot(
+            OrbItem it,
+            OrbRules rules,
+            OrbType type,
+            int minPct,
+            double min,
+            OrbOddsRows odds,
+            String itemName,
+            java.util.function.Predicate<String> skip) {
         Map<String, String> labels = new LinkedHashMap<>();
         for (OrbLine.Row r : it.rows()) labels.put(r.rowKey(), r.label());
-        List<Map<String, Double>> sets = rules.fractionSets();
-        List<Set<String>> must = rules.effectiveMust();
+        List<Map<String, Double>> sets = rules.fractionSets(skip);
+        List<Set<String>> must = rules.effectiveMust(skip);
+        double chance = odds.chanceFor(min, sets, must, it.spreads()).met();
+        for (int i = 0; i < OrbRules.SETS; i++)
+            if (rules.hasTargets(i) && sets.get(i).isEmpty()) chance = 1;
         return new Snapshot(
-                OrbLog.describeSets(sets, must, labels),
+                OrbLog.describeSets(rules.fractionSets(), rules.effectiveMust(), labels),
                 minPct,
-                odds.chanceFor(min, sets, must, it.spreads()).met(),
+                chance,
                 itemName,
                 type);
     }

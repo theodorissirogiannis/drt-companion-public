@@ -27,7 +27,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
@@ -39,8 +38,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The key builder: a side panel beside DR's Dungeoneer modifier page. It lists the page's modifiers (loot, damage, stack, rarity and the
- * wiki's difficulty), lets the player stack them into a named key, shows the key's totals and puts the key into the chat box for the party
- * (the player presses Enter: the mod never sends a message). Keys are per dungeon and kept by {@link KeyStore}; the player's earlier runs
+ * wiki's difficulty), lets the player stack them into a named key, shows the key's totals and copies the key's party message to the clipboard
+ * (the player pastes it into chat: the mod never sends a message). Keys are per dungeon and kept by {@link KeyStore}; the player's earlier runs
  * show in the same list, read only ({@link PastRuns}).
  */
 final class KeyPanel {
@@ -63,6 +62,8 @@ final class KeyPanel {
     static final int MAX_CHARS = ROW_W / 6;
 
     private static final int BAR_W = 5;
+    /** The key list's drawn width (the panel may be narrower than {@link #ROW_W}); the scroll bar's hit test reads it. */
+    private static int keysWidth = ROW_W;
     /** The key list shows this many keys at once. */
     static final int KEYS_SHOWN = 5;
     /** The panel ends at least this many pixels above the screen's bottom. */
@@ -388,7 +389,8 @@ final class KeyPanel {
                 DungeonMod m = DungeonMod.byType(page).get(e.getKey());
                 off.add(KeyMath.entry(e.getValue(), m == null ? e.getKey() : m.name()));
             }
-        String send = msgs.size() > 1 ? "Send " + (sendPart + 1) + "/" + msgs.size() : "Send";
+        String send =
+                copiedJustNow() ? "Copied" : msgs.size() > 1 ? "Copy " + (sendPart + 1) + "/" + msgs.size() : "Copy";
         View bare = viewOf(options, own.size(), sh, h, off, send, msgs.size(), List.of(), 0, sorted.size());
         int rows = Math.min(sorted.size(), rowsFit(fixedHeight(bare)));
         scroll = Math.max(0, Math.min(scroll, sorted.size() - rows));
@@ -438,14 +440,14 @@ final class KeyPanel {
                 off);
     }
 
-    /** The grey line under Send: what the button sends. */
+    /** The grey line under Copy: what the button copies. */
     static String sendHint(Map<String, Integer> key, int parts) {
         int ticked = 0;
         for (String t : TICKED) if (key.containsKey(t)) ticked++;
         String what = ticked == 0
-                ? "Sends the whole key to chat (you press Enter)"
-                : "Sends only the " + ticked + " ticked modifier" + (ticked > 1 ? "s" : "");
-        return parts > 1 ? what + " in " + parts + " messages" : what;
+                ? "Copies the whole key; paste it in chat"
+                : "Copies only the " + ticked + " ticked modifier" + (ticked > 1 ? "s" : "");
+        return parts > 1 ? what + " in " + parts + " parts" : what;
     }
 
     /** How many rows fit under the panel's fixed part of {@code fixed} pixels (the panel docks at the container's top). */
@@ -560,7 +562,7 @@ final class KeyPanel {
         c.add(new UiNode.Button(
                 "send",
                 Component.literal(v.canSend() ? v.sendLabel() : "§8" + v.sendLabel()),
-                Component.literal(v.sendHint() + ". Tick modifiers to send only those.")));
+                Component.literal(v.sendHint() + ". Tick modifiers to copy only those.")));
         c.addAll(wrapped("§7", v.sendHint()));
         c.add(UiNode.Line.of("§8click +1, right-click -1, wheel scrolls", ""));
         return new UiNode.Panel(Component.literal("§lDUNGEON KEY §7T" + v.tier()), c);
@@ -595,6 +597,7 @@ final class KeyPanel {
     private static void keyList(View v, List<UiNode> c) {
         int shown = Math.min(v.options().size(), KEYS_SHOWN);
         c.add(new UiNode.Canvas("keys", ROW_W, shown * ROW_H, CanvasDraw.hover((p, w, h, pt, mx, my) -> {
+            keysWidth = w;
             int total = v.options().size();
             boolean bar = total > KEYS_SHOWN;
             int rowW = bar ? w - BAR_W - 1 : w;
@@ -660,10 +663,15 @@ final class KeyPanel {
         return (p, w, h, pt) -> {
             int x = TICK_W + 14;
             p.text(Component.literal("Modifier"), x, 1, CoreTokens.FAINT);
-            col(p, "Difficulty", COL_DIFF);
-            col(p, "Loot", COL_LOOT);
-            col(p, "Dmg", COL_DMG);
+            col(p, "Difficulty", column(COL_DIFF, w));
+            col(p, "Loot", column(COL_LOOT, w));
+            col(p, "Dmg", column(COL_DMG, w));
         };
+    }
+
+    /** The x of a column drawn at {@code base} in a {@link #ROW_W}-wide row, in a row {@code w} wide (never wider than ROW_W). */
+    static int column(int base, int w) {
+        return w >= ROW_W ? base : base * Math.max(0, w) / ROW_W;
     }
 
     private static void col(Painter p, String t, int x) {
@@ -681,10 +689,15 @@ final class KeyPanel {
             int x = TICK_W;
             p.text(Component.literal(r.quantity() > 0 ? r.quantity() + "x" : ""), x, 2, CoreTokens.VALUE);
             // The name takes the rarity's colour; stack limit and rarity are in the tooltip.
-            p.text(Component.literal(trim(p, m.name(), COL_DIFF - x - 16)), x + 14, 2, rarityColour(m.rarity()));
-            p.text(Component.literal(difficultyLabel(m.difficulty())), COL_DIFF, 2, difficultyColour(m.difficulty()));
-            p.text(Component.literal(String.format(Locale.ROOT, "+%.2f", m.loot())), COL_LOOT, 2, CoreTokens.GREEN);
-            p.text(Component.literal(m.damage() + "%"), COL_DMG, 2, CoreTokens.RED_SOFT);
+            int diff = column(COL_DIFF, w);
+            p.text(Component.literal(trim(p, m.name(), diff - x - 16)), x + 14, 2, rarityColour(m.rarity()));
+            p.text(Component.literal(difficultyLabel(m.difficulty())), diff, 2, difficultyColour(m.difficulty()));
+            p.text(
+                    Component.literal(String.format(Locale.ROOT, "+%.2f", m.loot())),
+                    column(COL_LOOT, w),
+                    2,
+                    CoreTokens.GREEN);
+            p.text(Component.literal(m.damage() + "%"), column(COL_DMG, w), 2, CoreTokens.RED_SOFT);
             if (over) {
                 List<Component> tip = new ArrayList<>();
                 tip.add(Component.literal(
@@ -698,8 +711,9 @@ final class KeyPanel {
 
     private static String trim(Painter p, String s, int max) {
         String t = s;
-        while (t.length() > 1 && p.width(Component.literal(t)) > max) t = t.substring(0, t.length() - 1);
-        return t;
+        if (p.width(Component.literal(t)) <= max) return t;
+        while (t.length() > 1 && p.width(Component.literal(t + "…")) > max) t = t.substring(0, t.length() - 1);
+        return t + "…";
     }
 
     static String difficultyLabel(String d) {
@@ -781,8 +795,18 @@ final class KeyPanel {
         if (msgs.isEmpty()) return;
         int i = Math.min(sendPart, msgs.size() - 1);
         sendPart = (i + 1) % msgs.size();
-        // Only fills the chat box: the player presses Enter. The mod never sends chat or commands.
-        Minecraft.getInstance().gui.setScreen(new ChatScreen(msgs.get(i), false));
+        // Only the clipboard: the player pastes it into chat. The mod never sends chat or commands.
+        Minecraft.getInstance().keyboardHandler.setClipboard(msgs.get(i));
+        copiedAt = System.currentTimeMillis();
+    }
+
+    /** How long the button reads "Copied" after a click. */
+    private static final long COPIED_MS = 1500;
+
+    private static long copiedAt;
+
+    private static boolean copiedJustNow() {
+        return System.currentTimeMillis() - copiedAt < COPIED_MS;
     }
 
     /** Test hook: the key {@code index} of {@code t}'s keys is the selected one. */
@@ -804,7 +828,7 @@ final class KeyPanel {
                 if (!DungeonSettings.KEY_BUILDER.get()) return false;
                 if (key.equals("keys")) {
                     int total = keys().size() + pastOfTier().size();
-                    barDrag = total > KEYS_SHOWN && x >= ROW_W - BAR_W - 1;
+                    barDrag = total > KEYS_SHOWN && x >= keysWidth - BAR_W - 1;
                     if (barDrag) keyScroll = barScroll(y, total);
                     else {
                         int i = keyScroll + (int) (y / ROW_H);

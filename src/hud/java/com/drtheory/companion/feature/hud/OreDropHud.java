@@ -24,29 +24,35 @@ import net.minecraft.world.item.component.ItemLore;
  * summed. Drops: every weapon, crossbow and armour piece in the inventory (worn pieces live in the equipment slots,
  * not in the inventory list) except the one in hotbar slot 1, which is the weapon in use. The ore icon is an ore of the tier the
  * player holds most of ({@link TierTally#predominant()}); the drop icon is always the sword of that tier, whatever the drops are.
+ * Potions: every potion (singular and splash), the icon one of the tier held most of. Fish: only the raw ones ({@link SupplyRule}),
+ * plain, of Luck and of Agility alike, with one fish icon.
  */
 final class OreDropHud {
 
     private static final float ICON = 0.75F;
     private static final int SCAN_TICKS = 10;
     private static long scanAt = -1;
-    private static int ores, drops;
-    private static ItemStack oreIcon = ItemStack.EMPTY, dropIcon = ItemStack.EMPTY;
-    private static ItemStack placeholderOre, placeholderDrop;
+    private static int ores, drops, potions, fish;
+    private static ItemStack oreIcon = ItemStack.EMPTY, dropIcon = ItemStack.EMPTY, potionIcon = ItemStack.EMPTY;
+    private static ItemStack placeholderOre, placeholderDrop, placeholderPotion, fishIcon;
 
     /** On disconnect: the sums are forgotten and the next frame rescans. */
     static void reset() {
         scanAt = -1;
         ores = 0;
         drops = 0;
+        potions = 0;
+        fish = 0;
         oreIcon = ItemStack.EMPTY;
         dropIcon = ItemStack.EMPTY;
+        potionIcon = ItemStack.EMPTY;
     }
 
     /** Draws the switched-on counters from {@code x}; returns the x after them. */
     static int render(Painter g, Minecraft mc, Player p, int x, int y) {
         boolean showOres = HudSettings.ORE_HUD.get(), showDrops = HudSettings.DROP_HUD.get();
-        if (!showOres && !showDrops) return x;
+        boolean showPotions = HudSettings.POTION_COUNT_HUD.get(), showFish = HudSettings.FISH_HUD.get();
+        if (!showOres && !showDrops && !showPotions && !showFish) return x;
         scan(p, mc.level != null ? mc.level.getGameTime() : 0);
         if (showOres && (ores > 0 || HudView.editing())) {
             if (placeholderOre == null) placeholderOre = new ItemStack(Items.COAL_ORE);
@@ -55,6 +61,14 @@ final class OreDropHud {
         if (showDrops && (drops > 0 || HudView.editing())) {
             if (placeholderDrop == null) placeholderDrop = new ItemStack(sword(3));
             x = one(g, mc, x, y, dropIcon.isEmpty() ? placeholderDrop : dropIcon, "Drops", drops);
+        }
+        if (showPotions && (potions > 0 || HudView.editing())) {
+            if (placeholderPotion == null) placeholderPotion = new ItemStack(Items.POTION);
+            x = one(g, mc, x, y, potionIcon.isEmpty() ? placeholderPotion : potionIcon, "Potions", potions);
+        }
+        if (showFish && (fish > 0 || HudView.editing())) {
+            if (fishIcon == null) fishIcon = new ItemStack(Items.COD);
+            x = one(g, mc, x, y, fishIcon, "Fish", fish);
         }
         return x;
     }
@@ -72,8 +86,10 @@ final class OreDropHud {
     private static void scan(Player p, long now) {
         if (scanAt >= 0 && now - scanAt < SCAN_TICKS && now >= scanAt) return;
         scanAt = now;
-        TierTally oreTally = new TierTally(), dropTally = new TierTally();
+        TierTally oreTally = new TierTally(), dropTally = new TierTally(), potionTally = new TierTally();
         ItemStack[] oreSample = new ItemStack[TierTally.MAX_TIER + 1];
+        ItemStack[] potionSample = new ItemStack[TierTally.MAX_TIER + 1];
+        int fishCount = 0;
         List<ItemStack> items = new ArrayList<>(Inventory.INVENTORY_SIZE);
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getNonEquipmentItems().size(); i++)
@@ -86,7 +102,13 @@ final class OreDropHud {
             if (st.isEmpty()) continue;
             String type = types.get(i);
             ItemKind kind = ItemKind.of(type);
-            if (kind == ItemKind.ORE) {
+            if (SupplyRule.potion(type)) {
+                int tier = DrItem.num(st, DrTags.TIER, 0);
+                potionTally.add(tier, st.getCount());
+                if (tier >= 1 && tier <= TierTally.MAX_TIER && potionSample[tier] == null) potionSample[tier] = st;
+            } else if (SupplyRule.rawFish(type, st.is(Items.COD))) {
+                fishCount += st.getCount();
+            } else if (kind == ItemKind.ORE) {
                 int tier = OreTier.of(DrItem.str(st, DrTags.ORE_TYPE), lore(st));
                 oreTally.add(tier, st.getCount());
                 if (tier >= 1 && oreSample[tier] == null) oreSample[tier] = st;
@@ -95,6 +117,9 @@ final class OreDropHud {
                 dropTally.add(tier, 1);
             }
         }
+        potions = potionTally.total();
+        potionIcon = sample(potionSample, potionTally.predominant());
+        fish = fishCount;
         ores = oreTally.total();
         drops = dropTally.total();
         oreIcon = sample(oreSample, oreTally.predominant());
