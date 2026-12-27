@@ -1,12 +1,15 @@
 package com.drtheory.companion.feature.shopping;
 
 import com.drtheory.companion.api.v0.DrtModule;
+import com.drtheory.companion.api.v0.InputFailure;
+import com.drtheory.companion.api.v0.InputPhase;
 import com.drtheory.companion.api.v0.MenuEntry;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.api.v0.TickGate;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.wipe.WipeReloads;
+import com.drtheory.companion.platform.input.SessionLeft;
 import com.drtheory.companion.platform.map.MapPlaces;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -59,6 +62,21 @@ public final class ShoppingDrtModule implements DrtModule {
         ctx.chat().onSystemLine("shop-trades", ShopTrades::onChat);
         ShopLog.preload();
         WipeReloads.register("shopping", ShopLog::reload);
-        ctx.ticks().every("shopping", TICK_ORDER, TickGate.NONE, () -> ShoppingModule.tick(Minecraft.getInstance()));
+        ctx.ticks().every("shopping", TICK_ORDER, TickGate.NONE, () -> {
+            ShoppingModule.tick(Minecraft.getInstance());
+            ShopPrices.tick();
+        });
+        // The price book belongs to the world: cleared when it is left, filled again from the history on a later tick.
+        ctx.inputs()
+                .row(
+                        SessionLeft.class,
+                        InputPhase.MONITOR,
+                        "shop-prices",
+                        "session-left:shop-prices",
+                        InputFailure.PASS,
+                        l -> {
+                            ShopPrices.forget();
+                            return false;
+                        });
     }
 }

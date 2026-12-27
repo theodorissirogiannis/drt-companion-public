@@ -9,7 +9,15 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
+import com.drtheory.companion.core.combat.AbilityState;
+import com.drtheory.companion.core.config.Setting;
+import com.drtheory.companion.core.domain.ItemKind;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.core.skills.Ailments;
+import com.drtheory.companion.core.skills.EffectSources;
+import com.drtheory.companion.core.skills.Effects;
+import com.drtheory.companion.core.skills.PassiveGroups;
+import com.drtheory.companion.core.skills.PassiveTags;
 import com.drtheory.companion.core.skills.Passives;
 import com.drtheory.companion.feature.hud.skills.PassiveWatch;
 import com.drtheory.companion.hud.ProfessionXp;
@@ -18,19 +26,19 @@ import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.session.PlayerState;
+import com.drtheory.companion.platform.session.SharedAbilities;
 import com.drtheory.companion.platform.text.Legacy;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.PanelDraw;
 import com.drtheory.companion.ui.ScaledText;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,10 +67,9 @@ public final class EnergyHud {
     /** Mana has no max on the client: the highest level seen (at least 100). */
     private static int maxMana = 100;
 
-    /** On disconnect: the mana maximum, the effect lengths and the profession progress seen so far are forgotten. */
+    /** On disconnect: the mana maximum and the profession progress seen so far are forgotten. */
     public static void reset() {
         maxMana = 100;
-        EFFECT_MAX.clear();
         ProfessionXp.reset();
     }
 
@@ -145,19 +152,40 @@ public final class EnergyHud {
                 PAD - SlotPairs.FRAME_GAP + growth);
     }
 
+    /** Whether the buff-row settings let {@code l} show (tests). */
+    static boolean passiveRowShown(Passives.Line l) {
+        return Stack.passiveShown(l);
+    }
+
     /** The frame's growth below its own room for a frame {@code height} tall. */
     static int growth(int height) {
         return Math.max(0, height - FRAME_H);
     }
 
-    /** What stacks under the HP / XP bars, packed with no gaps (user): hunger, fish buff, beacon, bakery, status effects, profession. */
+    /** A passive row or merged line, with the one or two lines of text a merged line is drawn on. */
+    private record PassiveRow(PassiveGroups.Entry entry, List<String> lines) {}
+
+    /**
+     * What stacks under the HP / XP bars, top down (owner, 2026-12-26): hunger, the profession bar, the icon line (status effects,
+     * ailments, and the buffs that are icons), then the full-width rows (fish, beacon and bakery buffs, passives, ailments, status
+     * effects). Hunger and the profession bar are always full size and never icons.
+     *
+     * @param fbbIcons the fish, beacon and bakery buffs are icons, not rows
+     * @param passives the passives that show, one per node (the icon form)
+     * @param passiveRows the passive rows, merged lines among them (empty when every row is an icon)
+     * @param allIcons every row is an icon ({@link RowColumns#ICONS_FROM} rows or more)
+     */
     private record Stack(
             boolean hunger,
             boolean fish,
             boolean beacon,
             boolean bakery,
+            boolean fbbIcons,
             List<Passives.Line> passives,
-            List<DrHudText.Effect> effs,
+            List<PassiveRow> passiveRows,
+            List<DrHudText.Effect> iconEffs,
+            List<Passives.Line> iconDebuffs,
+            boolean allIcons,
             boolean prof,
             boolean buffsIn,
             boolean profIn) {
@@ -167,21 +195,97 @@ public final class EnergyHud {
 
         static Stack of(Player p) {
             boolean ed = HudView.editing();
+            List<Passives.Line> debuffs = debuffs(p, ed);
+            List<DrHudText.Effect> effs = BossBars.statusHidden() ? shownEffects(DrBarsState.effects()) : List.of();
+            List<Passives.Line> passives = passives(p, ed);
+            boolean fish = BuffBar.active(System.currentTimeMillis()) || ed;
+            boolean beacon = !PlayerState.activeBeacons().isEmpty() || ed;
+            boolean bakery = !PlayerState.activeBakery().isEmpty() || ed;
+            List<PassiveRow> passiveRows = EnergyHud.passiveRows(passives);
+            int lines = 0;
+            for (PassiveRow r : passiveRows) lines += r.lines().size();
+            int buffs = (fish ? 1 : 0) + (beacon ? 1 : 0) + (bakery ? 1 : 0) + lines;
+            boolean all = RowColumns.of(buffs).icons();
+            boolean fbbIcons = all || RowColumns.buffsAsIcons(buffs);
             return new Stack(
                     HudSettings.HIDE_VANILLA_STATUS.get() && HudSettings.FRAME_FOOD.get() && centreFoodHeight(p) == 0,
-                    BuffBar.active(System.currentTimeMillis()) || ed,
-                    !PlayerState.activeBeacons().isEmpty() || ed,
-                    !PlayerState.activeBakery().isEmpty() || ed,
-                    passives(p, ed),
-                    BossBars.statusHidden() ? DrBarsState.effects() : List.of(),
+                    fish,
+                    beacon,
+                    bakery,
+                    fbbIcons,
+                    passives,
+                    all ? List.of() : passiveRows,
+                    withoutAilments(effs, debuffs),
+                    debuffs,
+                    all,
                     professionType(p) != null,
                     HudSettings.BUFFS_IN_FRAME.get() || HudView.stackedWith(BUFFS, PLAYER, BUFFS_PIVOT),
                     HudView.stackedWith(PROFESSION, PLAYER, PROFESSION_PIVOT));
         }
 
-        /** The buff rows' height the frame keeps room for: none once the buffs element is moved or scaled on its own. */
-        int frameBuffHeight() {
-            return buffsIn ? buffsHeight(buffRows()) : 0;
+        /** The status effects left after the ones whose source already has a row: {@link EffectSources} hides only speed, strength,
+         * resistance and saturation while their class ability or beacon runs; every other effect shows. */
+        private static List<DrHudText.Effect> shownEffects(List<DrHudText.Effect> effs) {
+            long now = System.currentTimeMillis();
+            EffectSources.Active active = new EffectSources.Active() {
+                @Override
+                public boolean ability(String name) {
+                    AbilityState st = SharedAbilities.get();
+                    long ended = st.endedAt(name);
+                    return st.isActive(name, now) || (ended >= 0 && now - ended < ABILITY_EFFECT_GRACE_MS);
+                }
+
+                @Override
+                public boolean beacon(String title) {
+                    for (PlayerState.Buff b : PlayerState.activeBeacons())
+                        if (b.text.toLowerCase(Locale.ROOT).startsWith(title)) return true;
+                    return false;
+                }
+            };
+            List<DrHudText.Effect> out = new ArrayList<>();
+            for (DrHudText.Effect e : effs) if (!EffectSources.hidden(e.name, active)) out.add(e);
+            return out;
+        }
+
+        /** The status effects not already shown as an ailment: the ailment's entry carries the mod's timing, so DR's icon is dropped. */
+        private static List<DrHudText.Effect> withoutAilments(
+                List<DrHudText.Effect> effs, List<Passives.Line> debuffs) {
+            List<DrHudText.Effect> out = new ArrayList<>();
+            List<String> shown = debuffs.stream().map(Passives.Line::name).toList();
+            for (DrHudText.Effect e : effs) if (!EffectSources.shownAsAilment(e.name, shown)) out.add(e);
+            return out;
+        }
+
+        /** The icons of the fish, beacon and bakery buffs (when they are icons) and of the passives (when every row is an icon). */
+        int buffIcons() {
+            int n = allIcons ? passives.size() : 0;
+            if (fbbIcons) n += (fish ? 1 : 0) + (beacon ? 1 : 0) + (bakery ? 1 : 0);
+            return n;
+        }
+
+        /** The icons on the frame's icon line: status effects, ailments, and the buffs' icons while they stack in the frame. */
+        int iconCount() {
+            return iconEffs.size() + iconDebuffs.size() + (buffsIn ? buffIcons() : 0);
+        }
+
+        /** The height the icon line takes under the hunger and profession rows. */
+        int iconHeight() {
+            return IconLayout.iconsHeight(iconCount());
+        }
+
+        /** The rows the buffs take: fish, beacon and bakery as rows and the passive rows. */
+        int buffRowCount() {
+            return (fish && !fbbIcons ? 1 : 0)
+                    + (beacon && !fbbIcons ? 1 : 0)
+                    + (bakery && !fbbIcons ? 1 : 0)
+                    + passiveRows.size();
+        }
+
+        /** The height in px of the buff rows: {@link #ROW} each, plus {@link #LINE} for each extra line of a tall row. */
+        int buffRowsHeight() {
+            int h = buffRowCount() * ROW;
+            for (PassiveRow r : passiveRows) h += (r.lines().size() - 1) * LINE;
+            return h;
         }
 
         /** Whether the frame keeps the profession bar's row: only while it is stacked there. */
@@ -192,19 +296,82 @@ public final class EnergyHud {
         /** The skill-tree passives working now (one sample row in the Move HUD editor). */
         private static List<Passives.Line> passives(Player p, boolean editing) {
             if (!HudSettings.PASSIVE_HUD.get()) return List.of();
-            List<Passives.Line> live = PassiveWatch.lines(p, hpShare(p), AbilityTimers.rogue());
+            int[] allies = PartyNames.alliesNear(p, 15);
+            List<Passives.Line> live = PassiveWatch.lines(
+                            p, hpShare(p), AbilityTimers.rogue(), allies[0], allies[1], PartyNames.enemiesNear(p, 25))
+                    .stream()
+                    .filter(Stack::passiveShown)
+                    .toList();
             if (!live.isEmpty() || !editing) return live;
             long now = System.currentTimeMillis();
             return List.of(new Passives.Line("Adrenaline", "+6/s energy regen", now - 3000L, now + 5000L, 0, 0));
         }
 
-        /** The height of everything under the HP / XP bars: full rows plus the buff rows at their scale. */
-        int content() {
-            return ((hunger ? 1 : 0) + effs.size() + (frameProf() ? 1 : 0)) * ROW + frameBuffHeight();
+        /** The ailments on the player (one sample row in the Move HUD editor), each with its time left. */
+        private static List<Passives.Line> debuffs(Player p, boolean editing) {
+            if (!HudSettings.DEBUFF_HUD.get()) return List.of();
+            long now = System.currentTimeMillis();
+            List<Passives.Line> out = new ArrayList<>();
+            for (MobEffectInstance e : p.getActiveEffects()) {
+                Ailments.Ailment a = Ailments.byEffect(e.getEffect().getRegisteredName());
+                if (a == null || !debuffShown(a)) continue;
+                long end = now + e.getDuration() * 50L;
+                out.add(new Passives.Line(a.name(), a.text(), end - a.ticks() * 50L, end, 0, 0));
+            }
+            if (out.isEmpty() && editing)
+                out.add(new Passives.Line("Scorched", "taking 15% more damage", now - 2000L, now + 6000L, 0, 0));
+            return out;
         }
 
-        int buffRows() {
-            return (fish ? 1 : 0) + (beacon ? 1 : 0) + (bakery ? 1 : 0) + passives.size();
+        private static boolean debuffShown(Ailments.Ailment a) {
+            return switch (a.key()) {
+                case "scorch" -> HudSettings.DEBUFF_SCORCH.get();
+                case "shock" -> HudSettings.DEBUFF_SHOCK.get();
+                case "chill" -> HudSettings.DEBUFF_CHILL.get();
+                case "purify" -> HudSettings.DEBUFF_PURIFY.get();
+                case "poison" -> HudSettings.DEBUFF_POISON.get();
+                case "glow" -> HudSettings.DEBUFF_GLOW.get();
+                default -> HudSettings.DEBUFF_SLOW.get();
+            };
+        }
+
+        /** Whether the buff-row settings let this row show: its group, and the player's class. */
+        private static boolean passiveShown(Passives.Line l) {
+            boolean group = switch (Passives.group(l.name())) {
+                case KILL -> HudSettings.PASSIVE_KILL.get();
+                case FIGHT_START -> HudSettings.PASSIVE_FIGHT.get();
+                case LOW_HP -> HudSettings.PASSIVE_LOW_HP.get();
+                case STACKING -> HudSettings.PASSIVE_STACKING.get();
+                case NEARBY -> HudSettings.PASSIVE_NEARBY.get();
+                case MODIFIER -> HudSettings.PASSIVE_MODIFIER.get();
+                case OTHER -> HudSettings.PASSIVE_OTHER.get();
+            };
+            DrBarsState.Player pl = DrBarsState.player();
+            String cls = pl == null || pl.cls == null ? "" : pl.cls;
+            boolean mine = switch (cls) {
+                case "Rogue" -> HudSettings.PASSIVE_ROGUE.get();
+                case "Reaver" -> HudSettings.PASSIVE_REAVER.get();
+                case "Warrior" -> HudSettings.PASSIVE_WARRIOR.get();
+                case "Paladin" -> HudSettings.PASSIVE_PALADIN.get();
+                default -> true;
+            };
+            Setting<Boolean> node = HudSettings.passiveNode(l.name());
+            return group && mine && (node == null || node.get());
+        }
+
+        /** How far under the frame's top the profession bar starts: right under the hunger row. */
+        int profTop() {
+            return HUNGER_Y + (hunger ? ROW : 0);
+        }
+
+        /** How far under the frame's top the first row of the buffs starts: under hunger, the profession bar and the icon line. */
+        int rowsTop() {
+            return profTop() + (frameProf() ? ROW : 0) + iconHeight();
+        }
+
+        /** The height of everything under the HP / XP bars. */
+        int content() {
+            return rowsTop() - HUNGER_Y + (buffsIn ? buffRowsHeight() : 0);
         }
 
         /**
@@ -217,7 +384,10 @@ public final class EnergyHud {
     }
 
     /** How far under the frame's top the buff rows and the profession bar start (the scale pivot of their elements). */
-    private static final int BUFFS_PIVOT = 44, PROFESSION_PIVOT = 64;
+    private static final int BUFFS_PIVOT = 54, PROFESSION_PIVOT = 44;
+
+    /** How long after a class ability ends its status effects still count as its (they outlast its "worn off" line a moment). */
+    private static final long ABILITY_EFFECT_GRACE_MS = 1500L;
 
     /** The frame's height with {@code rows} full rows under its HP / XP bars. */
     static int frameHeight(int rows) {
@@ -227,27 +397,6 @@ public final class EnergyHud {
     /** The frame's height with {@code content} px of rows under its HP / XP bars. */
     static int frameHeightPx(int content) {
         return Math.max(FRAME_H, HUNGER_Y + content);
-    }
-
-    /** The buffs canvas's content height: from the first buff row down to the frame's bottom edge. */
-    static int buffsRoom(int content, int hungerRows) {
-        return frameHeightPx(content) - HUNGER_Y - hungerRows * ROW;
-    }
-
-    /** Buff rows past this many draw smaller, so a long list stays on screen. */
-    static final int FULL_BUFF_ROWS = 3;
-
-    /**
-     * The step from one buff row to the next with {@code rows} rows: a full row up to {@link #FULL_BUFF_ROWS}, then one
-     * pixel (10 %) less per extra row, down to half a row.
-     */
-    static int buffStride(int rows) {
-        return Math.max(ROW / 2, ROW - Math.max(0, rows - FULL_BUFF_ROWS));
-    }
-
-    /** The height of {@code rows} buff rows at their scale. */
-    static int buffsHeight(int rows) {
-        return rows * buffStride(rows);
     }
 
     /**
@@ -272,29 +421,30 @@ public final class EnergyHud {
                 "player", FRAME_W + 2 * PAD, s.height() + 2 * PAD, (g, w, h, pt) -> drawPlayer(g, p, s));
     }
 
-    /** The frame, the hunger row, the room of the buff rows (their own element), the status effects and the profession's room. */
+    /**
+     * The frame, the hunger row, the icon line under its bars (status effects, ailments, and the buffs that are icons) and the
+     * full-width rows below it: the buff rows (when they stack here) and the status effects. The profession bar, its own element,
+     * keeps the row under the hunger row.
+     */
     private static void drawPlayer(Painter g, Player p, Stack s) {
-        long now = System.currentTimeMillis();
-        DrBarsState.Player pl =
-                DrBarsState.player() != null ? DrBarsState.player() : HudView.editing() ? sample() : null;
-        if (pl != null && frameShown()) playerFrame(g, pl, PAD, PAD);
-        int y = PAD + HUNGER_Y;
+        DrBarsState.Player pl = framePlayer();
+        int frameTop = PAD;
+        if (pl != null) playerFrame(g, pl, PAD, frameTop);
+        int y = frameTop + HUNGER_Y;
         if (s.hunger()) {
             hungerBar(g, p, PAD, y, FRAME_W);
             y += ROW;
         }
-        if (HudSettings.BUFFS_IN_FRAME.get()) drawBuffs(g, s, y); // the frame draws them: no element of their own
-        y += s.frameBuffHeight();
-        for (DrHudText.Effect e : s.effs()) {
-            effectBar(g, e, PAD, y, now);
-            y += ROW;
-        }
-        forgetEffects(s.effs());
+        if (s.frameProf()) y += ROW;
+        drawIcons(g, iconCells(s), PAD, y);
+        y += s.iconHeight();
+        if (HudSettings.BUFFS_IN_FRAME.get()) drawBuffRows(g, s, y); // the frame draws them: no element of their own
+        if (s.buffsIn()) y += s.buffRowsHeight();
     }
 
     /**
-     * The profession bar, its own Move HUD element: by default on the frame's last row. The canvas runs from that row down to the frame's
-     * bottom edge, so the frame's bottom anchor puts it where it stacked; the frame keeps the row's room.
+     * The profession bar, its own Move HUD element: by default on the row under the hunger row. The canvas runs from that row down
+     * to the frame's bottom edge, so the frame's bottom anchor puts it where it stacked; the frame keeps the row's room.
      */
     private static UiNode professionModel() {
         Minecraft mc = Minecraft.getInstance();
@@ -311,60 +461,62 @@ public final class EnergyHud {
         if (!s.profIn()) // moved on its own: just its row
         return new UiNode.Canvas(
                     "profession", FRAME_W + 2 * PAD, ROW + 2 * PAD, (g, w, h, pt) -> professionBar(g, p, PAD, PAD));
-        int top = HUNGER_Y + s.content() - ROW;
         return new UiNode.Canvas(
                 "profession",
                 FRAME_W + 2 * PAD,
-                s.height() - top + 2 * PAD,
+                s.height() - s.profTop() + 2 * PAD,
                 (g, w, h, pt) -> professionBar(g, p, PAD, PAD));
     }
 
     /**
-     * The timed buffs, their own Move HUD element: where they stack under the frame by default. The canvas runs from the first
-     * buff row down to the frame's bottom edge (the status effects and the profession below the buffs take that room), so
-     * the same bottom anchor as the frame's puts the rows where they stacked.
+     * The timed buffs, their own Move HUD element: where they stack under the icon line by default. The canvas runs from the first
+     * buff row down to the frame's bottom edge (the status effects below the buffs take that room), so the same bottom
+     * anchor as the frame's puts the rows where they stacked. Moved on its own, it holds its own icon line (the buffs that are
+     * icons) above its rows.
      */
     private static UiNode buffsModel() {
         Minecraft mc = Minecraft.getInstance();
         if (!shown(mc)) return null;
         Stack s = Stack.of(mc.player);
-        int n = s.buffRows();
-        buffsGrowth = s.buffsIn() ? growth(s.height()) : Math.max(0, buffsHeight(n) - buffStride(n));
-        if (s.buffRows() == 0 || HudSettings.BUFFS_IN_FRAME.get()) return null;
-        // stacked: from the first buff row down to the frame's bottom; moved on its own: just its rows
-        int h = s.buffsIn() ? buffsRoom(s.content(), s.hunger() ? 1 : 0) : buffsHeight(n);
-        return new UiNode.Canvas("buffs", FRAME_W + 2 * PAD, h + 2 * PAD, (g, w, ch, pt) -> drawBuffs(g, s, PAD));
+        int n = s.buffRowCount();
+        int ownIcons = s.buffsIn() ? 0 : s.buffIcons();
+        int ownH = IconLayout.iconsHeight(ownIcons) + s.buffRowsHeight();
+        buffsGrowth = s.buffsIn() ? growth(s.height()) : Math.max(0, ownH - ROW);
+        if ((n == 0 && ownIcons == 0) || HudSettings.BUFFS_IN_FRAME.get()) return null;
+        int h = s.buffsIn() ? s.height() - s.rowsTop() : ownH;
+        return new UiNode.Canvas("buffs", FRAME_W + 2 * PAD, h + 2 * PAD, (g, w, ch, pt) -> {
+            int y = PAD;
+            if (ownIcons > 0) {
+                drawIcons(g, buffCells(s), PAD, y);
+                y += IconLayout.iconsHeight(ownIcons);
+            }
+            drawBuffRows(g, s, y);
+        });
     }
 
-    /** The buff and passive rows from {@code y} down, smaller once there are more than {@link #FULL_BUFF_ROWS}. */
-    private static void drawBuffs(Painter g, Stack s, int top) {
-        int stride = buffStride(s.buffRows());
-        float scale = stride / (float) ROW;
-        int y = top;
-        if (s.fish()) {
-            g.pushScale(PAD, y, scale);
-            buffBar(g, PAD, y);
-            g.popScale();
-            y += stride;
-        }
-        if (s.beacon()) {
-            g.pushScale(PAD, y, scale);
-            beaconBar(g, PAD, y);
-            g.popScale();
-            y += stride;
-        }
-        if (s.bakery()) {
-            g.pushScale(PAD, y, scale);
-            bakeryBar(g, PAD, y);
-            g.popScale();
-            y += stride;
-        }
-        for (Passives.Line l : s.passives()) {
-            g.pushScale(PAD, y, scale);
-            passiveRow(g, PAD, y, l);
-            g.popScale();
-            y += stride;
-        }
+    /** The buff and passive rows (full size, one column) from {@code y} down; the buffs that are icons are not rows. */
+    private static void drawBuffRows(Painter g, Stack s, int y) {
+        int[] at = {y};
+        // double-height rows (wrapped merged passives) head the stack, the single rows follow in their usual order
+        for (PassiveRow r : s.passiveRows())
+            if (r.lines().size() > 1) buffRow(g, at, r.lines().size(), (pg, x, py) -> passiveRow(pg, x, py, r));
+        if (s.fish() && !s.fbbIcons()) buffRow(g, at, 1, EnergyHud::buffBar);
+        if (s.beacon() && !s.fbbIcons()) buffRow(g, at, 1, EnergyHud::beaconBar);
+        if (s.bakery() && !s.fbbIcons()) buffRow(g, at, 1, EnergyHud::bakeryBar);
+        for (PassiveRow r : s.passiveRows())
+            if (r.lines().size() == 1) buffRow(g, at, 1, (pg, x, py) -> passiveRow(pg, x, py, r));
+    }
+
+    /** One entry of {@code lines} text lines at {@code at[0]}, then the next entry's top. */
+    private static void buffRow(Painter g, int[] at, int lines, RowDraw draw) {
+        draw.draw(g, PAD, at[0]);
+        at[0] += ROW + (lines - 1) * LINE;
+    }
+
+    /** Draws one row with its left edge at {@code x} and top at {@code y}. */
+    @FunctionalInterface
+    private interface RowDraw {
+        void draw(Painter g, int x, int y);
     }
 
     private static ItemStack PASSIVE_ICON;
@@ -379,26 +531,86 @@ public final class EnergyHud {
         return (int) Math.ceil(g.width(icon) * scale);
     }
 
-    /**
-     * One skill-tree passive: the class's skill-tree icon (a book before the class is known), "Name · text" and its time left (amber, draining), its stacks (green, filling) or the
-     * HP condition it holds under (red, full).
-     */
-    private static void passiveRow(Painter g, int x, int y, Passives.Line l) {
-        DrBarsState.Player pl = DrBarsState.player();
-        if (classIcon(g, pl == null ? null : pl.cls, x + 2, y - 1, 0.75F) == 0) {
-            if (PASSIVE_ICON == null) PASSIVE_ICON = new ItemStack(Items.ENCHANTED_BOOK);
-            ScaledText.icon(g, PASSIVE_ICON, x + 2, y - 2, 0.5F);
-        }
+    /** What a passive row's bar shows: how full, its colour and the text on its right (time left, stacks or the held marker). */
+    private record PassiveBar(float frac, ColourToken colour, String value) {}
+
+    private static PassiveBar passiveBar(Passives.Line l) {
         long now = System.currentTimeMillis();
-        String desc = l.name() + " \u00b7 " + l.text();
         if (l.end() > 0) {
             float frac = Math.max(0, Math.min(1, (l.end() - now) / (float) Math.max(1L, l.end() - l.start())));
-            row(g, x, y, frac, CoreTokens.AMBER, desc, String.format("%.1fs", Math.max(0, l.end() - now) / 1000F));
-        } else if (l.max() > 0) {
-            row(g, x, y, l.stacks() / (float) l.max(), CoreTokens.ON, desc, l.stacks() + "/" + l.max());
-        } else {
-            row(g, x, y, 1F, CoreTokens.RED, desc, "low HP");
+            String left = HudSettings.PASSIVE_TIME.get()
+                    ? String.format(Locale.ROOT, "%.1fs", Math.max(0, l.end() - now) / 1000F)
+                    : "";
+            return new PassiveBar(frac, CoreTokens.AMBER, left);
         }
+        if (l.max() > 0)
+            return new PassiveBar(
+                    l.stacks() / (float) l.max(),
+                    CoreTokens.ON,
+                    HudSettings.PASSIVE_TIME.get() ? l.stacks() + "/" + l.max() : "");
+        boolean low = Passives.LOW_HP.equals(l.held());
+        return new PassiveBar(1F, low ? CoreTokens.RED : CoreTokens.ON, HudSettings.PASSIVE_HELD.get() ? l.held() : "");
+    }
+
+    /**
+     * One skill-tree passive: the class's skill-tree icon (a book before the class is known), "Name · text" and its time left (amber, draining), its stacks (green, filling) or the
+     * HP condition it holds under (red, full). A merged line shows its label and its members' texts on the one or two lines
+     * {@code r} holds, the timer, stacks or held marker of its {@link PassiveGroups.Entry#timer()} on the first.
+     */
+    private static void passiveRow(Painter g, int x, int y, PassiveRow r) {
+        DrBarsState.Player pl = DrBarsState.player();
+        int iy = y + (r.lines().size() - 1) * LINE / 2; // the icon sits at the middle of a tall row
+        if (classIcon(g, pl == null ? null : pl.cls, x + 2, iy - 1, 0.75F) == 0) {
+            if (PASSIVE_ICON == null) PASSIVE_ICON = new ItemStack(Items.ENCHANTED_BOOK);
+            ScaledText.icon(g, PASSIVE_ICON, x + 2, iy - 2, 0.5F);
+        }
+        Passives.Line l = r.entry().timer();
+        PassiveBar bar = passiveBar(l);
+        if (!r.entry().grouped()) {
+            String desc = HudSettings.PASSIVE_DESC.get() ? l.name() + " · " + l.text() : l.name();
+            row(g, x, y, bar.frac(), bar.colour(), desc, bar.value());
+            return;
+        }
+        tallRow(g, x, y, bar.frac(), bar.colour(), r.lines(), bar.value());
+    }
+
+    /** The text width in px at normal size; render thread only. */
+    private static int textWidth(String s) {
+        return Minecraft.getInstance().font.width(s);
+    }
+
+    /** What a row's text is drawn at, relative to the font's size. */
+    private static final float ROW_TEXT = 0.5F;
+
+    /**
+     * The passive rows as drawn: merged lines (setting "Group passives") with their wrapped text, the rest single. A merged
+     * line's text fills the row beside its value without shrinking, so it wraps onto a second line (two at most).
+     */
+    private static List<PassiveRow> passiveRows(List<Passives.Line> passives) {
+        List<PassiveGroups.Entry> entries = new ArrayList<>();
+        if (HudSettings.PASSIVE_GROUP.get()) entries = PassiveGroups.merge(passives);
+        else for (Passives.Line l : passives) entries.add(new PassiveGroups.Entry(null, List.of(l)));
+        List<PassiveRow> out = new ArrayList<>();
+        for (PassiveGroups.Entry e : entries) {
+            if (!e.grouped()) {
+                out.add(new PassiveRow(e, List.of("")));
+                continue;
+            }
+            int value = (int) Math.ceil(textWidth(valueReserve(e.timer())) * ROW_TEXT);
+            int maxW = (int) ((FRAME_W - 14 - value - 8) / ROW_TEXT);
+            List<String> tokens = e.tokens();
+            if (!HudSettings.PASSIVE_DESC.get())
+                tokens = e.members().stream().map(Passives.Line::name).toList();
+            out.add(new PassiveRow(e, PassiveGroups.wrap(e.label(), tokens, maxW, EnergyHud::textWidth)));
+        }
+        return out;
+    }
+
+    /** The widest value a merged line's right side can show, so its wrap does not change as the seconds run down. */
+    private static String valueReserve(Passives.Line l) {
+        if (l.end() > 0) return HudSettings.PASSIVE_TIME.get() ? "00.0s" : "";
+        if (l.max() > 0) return HudSettings.PASSIVE_TIME.get() ? "00/00" : "";
+        return HudSettings.PASSIVE_HELD.get() ? l.held() : "";
     }
 
     /** The player's HP share: DR's Lv / HP bar (x / X HP), vanilla health as a fallback. */
@@ -463,10 +675,13 @@ public final class EnergyHud {
     /** One row under the HP / XP bars (hunger, buffs, effects, profession): 5 px bar + 5 px gap (icons clear the row above). */
     static final int ROW = 10;
 
+    /** One more line of a tall row: half-size text is 4.5 px high, so its lines sit right under each other. */
+    static final int LINE = 5;
+
     /** Frame rows: class 7 + HP 11 + 2 + XP 9 + 3 + hunger 5 + 3 + fish buff 5 + 3 + profession bar 7. */
     static final int HUNGER_Y = 34, HUNGER_H = 5, PROF_H = 7, FRAME_H = 73;
 
-    private static ItemStack FOOD_ICON;
+    private static ItemStack GLOW_ICON, FOOD_ICON;
 
     private static DrBarsState.Player sample() {
         DrBarsState.Player s = new DrBarsState.Player();
@@ -484,42 +699,6 @@ public final class EnergyHud {
 
     // ------------------------------------------------------------------ status effects
 
-    /** Debuffs (red row); omens amber; everything else a buff (green). */
-    private static final Set<String> DEBUFFS = Set.of(
-            "slowness",
-            "weakness",
-            "poison",
-            "wither",
-            "blindness",
-            "nausea",
-            "darkness",
-            "mining_fatigue",
-            "unluck",
-            "levitation",
-            "glowing");
-    /** Effect → the largest seconds-left seen since it appeared (the bar's full length). */
-    private static final Map<String, Integer> EFFECT_MAX = new HashMap<>();
-
-    /**
-     * A status effect from DR's status row as a row like the buff rows: DR's icon, its name, a draining bar and the
-     * seconds left (DR shows the seconds only under 100 s; above that the bar is full and reads "1m+").
-     */
-    private static void effectBar(Painter g, DrHudText.Effect e, int x, int y, long now) {
-        int secs = DIGITS.matcher(e.value()).matches() ? Integer.parseInt(e.value()) : -1;
-        int max = Math.max(secs, EFFECT_MAX.getOrDefault(e.name, secs));
-        if (secs >= 0) EFFECT_MAX.put(e.name, max);
-        float frac = secs < 0 ? 1F : max > 0 ? secs / (float) max : 0F;
-        ColourToken colour = DEBUFFS.contains(e.name)
-                ? CoreTokens.RED
-                : e.name.endsWith("omen") ? CoreTokens.AMBER : CoreTokens.GREEN;
-        g.pushPose();
-        g.translate(x + 2, y - 2);
-        g.scale(0.55F, 0.55F);
-        drawEffect(g, e, 0, -2);
-        g.popPose();
-        row(g, x, y, frac, colour, e.pretty(), secs < 0 ? "1m+" : secs + "s");
-    }
-
     /** An effect icon and value; returns its width. */
     static int drawEffect(Painter g, DrHudText.Effect e, int x, int y) {
         Component icon = e.glyph();
@@ -535,23 +714,25 @@ public final class EnergyHud {
         return w + (int) Math.ceil(g.width(Component.literal(v)) * 0.55F) + 1;
     }
 
-    /** Effects gone from DR's row: forget their full length. */
-    private static void forgetEffects(List<DrHudText.Effect> fx) {
-        if (EFFECT_MAX.isEmpty()) return;
-        Set<String> now = new HashSet<>();
-        for (DrHudText.Effect e : fx) now.add(e.name);
-        EFFECT_MAX.keySet().retainAll(now);
-    }
-
     /** A slim row bar right of a 14 px icon column: text left (shrunk to fit), value right. */
     private static void row(Painter g, int x, int y, float frac, ColourToken colour, String text, String value) {
-        int bx = x + 14, w = FRAME_W - 14;
-        g.fill(bx - 1, y - 1, w + 2, HUNGER_H + 2, CoreTokens.SCRIM_50);
-        g.fill(bx, y, w, HUNGER_H, HudTokens.BAR_BACK);
-        g.fill(bx, y, Math.round(w * Math.max(0, Math.min(1, frac))), HUNGER_H, alpha(colour));
+        tallRow(g, x, y, frac, colour, List.of(text), value);
+    }
+
+    /**
+     * A row bar of {@code lines.size()} text lines: one bar as tall as those rows (a wrapped merged passive is one double-height
+     * bar, not two), each line {@link #LINE} below the last, the value right of the first.
+     */
+    private static void tallRow(
+            Painter g, int x, int y, float frac, ColourToken colour, List<String> lines, String value) {
+        int bx = x + 14, w = FRAME_W - 14, h = HUNGER_H + (Math.max(1, lines.size()) - 1) * LINE;
+        g.fill(bx - 1, y - 1, w + 2, h + 2, CoreTokens.SCRIM_50);
+        g.fill(bx, y, w, h, HudTokens.BAR_BACK);
+        g.fill(bx, y, Math.round(w * Math.max(0, Math.min(1, frac))), h, alpha(colour));
         int vw = (int) Math.ceil(g.width(Component.literal(value)) * 0.5F);
         label(g, "\u00a7f" + value, bx + w - 2 - vw, y, 0.5F, false);
-        PanelDraw.fitLabel(g, "\u00a7f" + text, bx + 2, y, w - vw - 8, 0.5F);
+        for (int i = 0; i < lines.size(); i++)
+            PanelDraw.fitLabel(g, "\u00a7f" + lines.get(i), bx + 2, y + i * LINE, w - vw - 8, 0.5F);
     }
 
     // ------------------------------------------------------------------ profession bar
@@ -563,9 +744,11 @@ public final class EnergyHud {
     /** "mining" / "fishing" when a pickaxe / rod / spear is in hand, else null. */
     private static String professionType(Player p) {
         String type = DrItem.str(p.getMainHandItem(), DrTags.TYPE);
-        return "PICKAXE".equals(type)
-                ? "mining"
-                : "FISHING_ROD".equals(type) || "FISHING_SPEAR".equals(type) ? "fishing" : null;
+        return switch (ItemKind.of(type)) {
+            case PICKAXE -> "mining";
+            case FISHING_TOOL -> "fishing";
+            default -> null;
+        };
     }
 
     private static void professionBar(Painter g, Player p, int x, int y) {
@@ -601,7 +784,11 @@ public final class EnergyHud {
                 alpha(HudTokens.PROF_BAR_DARK),
                 alpha(HudTokens.PROF_BAR_LIGHT),
                 maxed ? "MAX" : Math.round(frac * 100) + "%",
-                maxed ? "" : max > 0 ? String.format("%,d / %,d", cur, max) : String.format("%,d XP", cur));
+                maxed
+                        ? ""
+                        : max > 0
+                                ? String.format(Locale.ROOT, "%,d / %,d", cur, max)
+                                : String.format(Locale.ROOT, "%,d XP", cur));
     }
 
     /** The Move HUD editor's profession bar when no tool is in hand. */
@@ -713,6 +900,29 @@ public final class EnergyHud {
         timedBuffBar(g, x, y, PlayerState.activeBeacons(), BEACON_ICON, HudTokens.BEACON_BAR, "+16% vs. MONSTERS");
     }
 
+    private static final String BAKERY_SAMPLE = "30% DEX MULTIPLIER, +3% EXECUTE";
+
+    /** DR's bakery text as a short row: "30% DEX MULTIPLIER, +3% EXECUTE" as "+30% Dex, +3% Execute". */
+    static String bakeryText(String text) {
+        StringBuilder out = new StringBuilder();
+        for (String part : text.replaceAll("(?i)\\s*MULTIPLIER", "").split(",")) {
+            String t = part.trim();
+            if (t.isEmpty()) continue;
+            if (out.length() > 0) out.append(", ");
+            if (Character.isDigit(t.charAt(0))) out.append('+');
+            StringBuilder word = new StringBuilder();
+            for (String w : t.split(" ")) {
+                if (word.length() > 0) word.append(' ');
+                word.append(
+                        w.isEmpty() || !Character.isLetter(w.charAt(0))
+                                ? w
+                                : w.charAt(0) + w.substring(1).toLowerCase(Locale.ROOT));
+            }
+            out.append(word);
+        }
+        return out.toString();
+    }
+
     /** Bakery buffs (baked goods): warm row under the beacon buff. */
     private static void bakeryBar(Painter g, int x, int y) {
         if (BAKERY_ICON == null) BAKERY_ICON = new ItemStack(Items.BREAD);
@@ -738,9 +948,7 @@ public final class EnergyHud {
         long left = b != null ? (b.end - now) / 1000L : 95;
         String t = (left >= 60 ? left / 60 + "m " : "") + left % 60 + "s"
                 + (active.size() > 1 ? " +" + (active.size() - 1) : "");
-        String desc = b != null
-                ? (!food && b.source != null ? b.source + (b.text.isEmpty() ? "" : " \u00b7 ") : "") + b.text
-                : food ? "30% DEX MULTIPLIER, +3% EXECUTE" : previewText;
+        String desc = b != null ? (food ? bakeryText(b.text) : b.text) : food ? bakeryText(BAKERY_SAMPLE) : previewText;
         row(g, x, y, frac, colour, desc, t);
     }
 
@@ -763,7 +971,7 @@ public final class EnergyHud {
                 b == null ? List.of() : List.of(b),
                 BuffBar.icon(k),
                 active ? DataPalettes.buff(k, BuffBar.colour()) : CoreTokens.GREEN,
-                "Agility fish \u00b7 +12% MOVEMENT SPEED");
+                "+12% MOVEMENT SPEED");
     }
 
     /**
@@ -785,6 +993,150 @@ public final class EnergyHud {
         label(g, "\u00a7f" + t, bx + w - 2 - (int) Math.ceil(g.width(Component.literal(t)) * 0.5F), y, 0.5F, false);
     }
 
+    /** "Rogue · Neutral": class and PvP alignment (from chat). The region, sub-region and coordinates are the minimap's caption now. */
+    private static String headerText(DrBarsState.Player pl) {
+        StringBuilder head = new StringBuilder();
+        if (pl.cls != null && !pl.cls.isEmpty()) head.append("§6").append(pl.cls);
+        String align = PlayerState.alignment();
+        if (align != null)
+            head.append(head.length() > 0 ? " §8· " : "")
+                    .append(PlayerState.alignmentColour(align))
+                    .append(align);
+        return head.toString();
+    }
+
+    /** The player the frame draws for (DR's, or a sample in the Move HUD editor); null while the frame is not drawn. */
+    private static DrBarsState.@Nullable Player framePlayer() {
+        DrBarsState.Player pl =
+                DrBarsState.player() != null ? DrBarsState.player() : HudView.editing() ? sample() : null;
+        return pl != null && frameShown() ? pl : null;
+    }
+
+    /**
+     * The icon line under the hunger and profession rows, {@link IconLayout#PER_ROW} to a row, the first row at {@code top} and the
+     * next rows stacked downward ({@link IconLayout#rowY}).
+     */
+    private static void drawIcons(Painter g, List<FrameIcons.Cell> cells, int x, int top) {
+        for (int i = 0; i < cells.size(); i++) {
+            IconLayout.Slot sl = IconLayout.slot(i);
+            FrameIcons.draw(
+                    g,
+                    cells.get(i),
+                    x + sl.col() * IconLayout.CELL_W,
+                    IconLayout.rowY(top, sl.row()),
+                    IconLayout.CELL_W);
+        }
+    }
+
+    // ------------------------------------------------------------------ icon form
+
+    /** The status effects, then the ailments, as icons. */
+    private static List<FrameIcons.Cell> iconCells(Stack s) {
+        List<FrameIcons.Cell> out = new ArrayList<>();
+        for (DrHudText.Effect e : s.iconEffs()) out.add(effectCell(e));
+        for (Passives.Line l : s.iconDebuffs()) out.add(debuffCell(l));
+        if (s.buffsIn()) out.addAll(buffCells(s));
+        return out;
+    }
+
+    /** The fish, beacon and bakery buffs (when they are icons), then every passive (when every row is an icon), as icons. */
+    private static List<FrameIcons.Cell> buffCells(Stack s) {
+        List<FrameIcons.Cell> out = new ArrayList<>();
+        if (s.fbbIcons()) {
+            if (s.fish()) out.add(fishCell());
+            if (s.beacon()) out.add(beaconCell());
+            if (s.bakery()) out.add(bakeryCell());
+        }
+        if (s.allIcons()) for (Passives.Line l : s.passives()) out.add(passiveCell(l));
+        return out;
+    }
+
+    /** The seconds left to {@code end} (epoch ms), rounded up. */
+    private static long secsLeft(long end) {
+        return Math.max(0, (end - System.currentTimeMillis() + 999) / 1000);
+    }
+
+    /** DR's icon for the effect, its seconds beside it (the value as DR shows it when not a plain number), green or red by kind. */
+    private static FrameIcons.Cell effectCell(DrHudText.Effect e) {
+        String v = e.value();
+        String text = DIGITS.matcher(v).matches() ? IconLayout.seconds(Long.parseLong(v)) : v;
+        ColourToken colour = Effects.kind(e.name) == Effects.Kind.DEBUFF ? CoreTokens.RED : CoreTokens.GREEN;
+        return FrameIcons.Cell.of((g, x, y) -> g.text(e.glyph(), x, y, CoreTokens.WHITE, false), text, colour);
+    }
+
+    /**
+     * An ailment: the DR glyph of the status effect it rides on (the one the status-effect rows draw), its seconds left beside it;
+     * Glowing, which DR has no glyph for, shows a glowstone.
+     */
+    private static FrameIcons.Cell debuffCell(Passives.Line l) {
+        Ailments.Ailment a = Ailments.byName(l.name());
+        DrHudText.Effect glyph = a == null ? null : DrHudText.glyph("effect_" + a.effect());
+        return FrameIcons.Cell.of(
+                (g, x, y) -> {
+                    if (glyph != null) g.text(glyph.glyph(), x, y, CoreTokens.WHITE, false);
+                    else {
+                        if (GLOW_ICON == null) GLOW_ICON = new ItemStack(Items.GLOWSTONE);
+                        ScaledText.icon(g, GLOW_ICON, x, y, 0.55F);
+                    }
+                },
+                IconLayout.seconds(secsLeft(l.end())),
+                CoreTokens.RED);
+    }
+
+    /** A skill-tree passive: its class's icon with the node's tag over the corner; its seconds, or its stacks. */
+    private static FrameIcons.Cell passiveCell(Passives.Line l) {
+        DrBarsState.Player pl = DrBarsState.player();
+        String cls = pl == null ? null : pl.cls;
+        String text;
+        ColourToken colour = CoreTokens.AMBER;
+        if (l.end() > 0) text = IconLayout.seconds(secsLeft(l.end()));
+        else if (l.max() > 0) {
+            text = l.stacks() + "/" + l.max();
+            colour = CoreTokens.ON;
+        } else text = "";
+        return new FrameIcons.Cell(
+                (g, x, y) -> {
+                    if (classIcon(g, cls, x, y, 0.95F) == 0) {
+                        if (PASSIVE_ICON == null) PASSIVE_ICON = new ItemStack(Items.ENCHANTED_BOOK);
+                        ScaledText.icon(g, PASSIVE_ICON, x, y, 0.55F);
+                    }
+                },
+                text,
+                colour,
+                PassiveTags.of(l.name()));
+    }
+
+    /** The fish buff: its fish with the time left. */
+    private static FrameIcons.Cell fishCell() {
+        long now = System.currentTimeMillis();
+        boolean active = BuffBar.active(now);
+        ItemStack icon = BuffBar.icon(active ? BuffBar.kind() : "Agility");
+        return FrameIcons.Cell.of(
+                (g, x, y) -> ScaledText.icon(g, icon, x, y, 0.55F),
+                active ? IconLayout.seconds(secsLeft(BuffBar.endsAt())) : "95",
+                CoreTokens.AMBER);
+    }
+
+    private static FrameIcons.Cell beaconCell() {
+        if (BEACON_ICON == null) BEACON_ICON = new ItemStack(Items.BEACON);
+        return timedCell(PlayerState.activeBeacons(), BEACON_ICON, false);
+    }
+
+    private static FrameIcons.Cell bakeryCell() {
+        if (BAKERY_ICON == null) BAKERY_ICON = new ItemStack(Items.BREAD);
+        return timedCell(PlayerState.activeBakery(), BAKERY_ICON, true);
+    }
+
+    /** The newest-ending buff of a list (the bakery's as its food) with its time left. */
+    private static FrameIcons.Cell timedCell(List<PlayerState.Buff> active, ItemStack icon, boolean food) {
+        PlayerState.Buff b = active.isEmpty() ? null : active.get(0);
+        ItemStack shown = food ? FoodIcons.of(b != null ? b.text : "30% DEX MULTIPLIER") : icon;
+        return FrameIcons.Cell.of(
+                (g, x, y) -> ScaledText.icon(g, shown, x, y, 0.55F),
+                b != null ? IconLayout.seconds(secsLeft(b.end)) : "95",
+                CoreTokens.AMBER);
+    }
+
     /**
      * WoW-style unit frame, left edge at x, top at `top` (the frame row's top):
      *   Rogue
@@ -794,32 +1146,22 @@ public final class EnergyHud {
     private static void playerFrame(Painter g, DrBarsState.Player pl, int x, int top) {
         int hpH = 11, xpH = 9, badge = 12;
         int hpY = top + 7, xpY = hpY + hpH + 2;
-        // "Rogue · Neutral": class and PvP alignment (from chat). The region, sub-region and coordinates are the
-        // minimap's caption now.
-        StringBuilder head = new StringBuilder();
-        if (pl.cls != null && !pl.cls.isEmpty()) head.append("§6").append(pl.cls);
-        String align = PlayerState.alignment();
-        if (align != null)
-            head.append(head.length() > 0 ? " §8· " : "")
-                    .append(PlayerState.alignmentColour(align))
-                    .append(align);
+        String head = headerText(pl);
         Minecraft mc = Minecraft.getInstance();
-        // The class's skill-tree icon in front of "Rogue · Lawful".
+        // The header is always at the frame's top, with the class's skill-tree icon in front of "Rogue · Lawful".
         int icon = classIcon(g, pl.cls, x + 1, top - 1, 0.75F);
         int lx = x + 1 + (icon > 0 ? icon + 2 : 0);
         PanelDraw.fitLabel(
-                g,
-                head.toString(),
-                lx,
-                top,
-                FRAME_W - 2 - (lx - x - 1),
-                0.65F); // shrinks with the frame instead of sticking out
+                g, head, lx, top, FRAME_W - 2 - (lx - x - 1), 0.65F); // shrinks with the frame instead of sticking out
         float hpFrac = pl.hpMax > 0 ? pl.hp / (float) pl.hpMax : DrBarsState.liveProgress(pl.barId, pl.progress);
         String hpPct = Math.round(hpFrac * 100) + "%";
-        String hpText = String.format("%,d / %,d HP", pl.hp, pl.hpMax);
+        String hpText = String.format(Locale.ROOT, "%,d / %,d HP", pl.hp, pl.hpMax);
         if (pl.over > 0) hpText += String.format(" \u00a76+%,d", pl.over);
+        if (pl.guard > 0) hpText += String.format(" \u00a77+%,d", pl.guard);
         bar(g, x, hpY, FRAME_W, hpH, hpFrac, alpha(HudTokens.BAR_GREEN_DARK), alpha(HudTokens.HP_GREEN), hpPct, hpText);
-        overhealth(g, x, hpY, FRAME_W, hpH, hpFrac, pl.hpMax > 0 ? pl.over / (float) pl.hpMax : 0F);
+        float overFrac = pl.hpMax > 0 ? pl.over / (float) pl.hpMax : 0F;
+        overhealth(g, x, hpY, FRAME_W, hpH, hpFrac, overFrac);
+        guard(g, x, hpY, FRAME_W, hpH, hpFrac + overFrac, pl.hpMax > 0 ? pl.guard / (float) pl.hpMax : 0F);
         // DR's element charge on you (fills as you get hit; the debuff lands when full): a strip along the HP bar's
         // foot,
         // read from your own nameplate.
@@ -847,7 +1189,7 @@ public final class EnergyHud {
                 alpha(HudTokens.XP_BAR_DARK),
                 alpha(HudTokens.XP_BAR_LIGHT),
                 known ? pl.xpPct + "%" : "XP ?",
-                fresh ? String.format("%,d / %,d", cur, max) : "");
+                fresh ? String.format(Locale.ROOT, "%,d / %,d", cur, max) : "");
     }
 
     /** Frame fills are translucent so the world stays visible behind them (user). */
@@ -864,6 +1206,21 @@ public final class EnergyHud {
         int ox = Math.min(x + w - ow, hx), e = h >= 9 ? 2 : 1;
         g.fill(ox, y, ow, e, alpha(HudTokens.HIGHLIGHT_GOLD));
         g.fill(ox, y + h - e, ow, e, alpha(HudTokens.HIGHLIGHT_GOLD));
+    }
+
+    /**
+     * Divine Protection's guard on the player's HP bar: a grey block in the overhealth's shape (DR greys the bar's left end
+     * with a shield icon), right of the health and overhealth (over the bar's right end when they fill it), `guard` as a
+     * share of the bar.
+     */
+    static void guard(Painter g, int x, int y, int w, int h, float startFrac, float guard) {
+        if (guard <= 0) return;
+        int gw = Math.max(1, Math.round(w * Math.min(1F, guard))),
+                sx = x + Math.round(w * Math.max(0F, Math.min(1F, startFrac)));
+        int gx = Math.min(x + w - gw, sx), e = h >= 9 ? 2 : 1;
+        g.fill(gx, y, gw, h, HudTokens.GREY_TEXT.withAlphaByte(0x60));
+        g.fill(gx, y, gw, e, alpha(HudTokens.GREY_TEXT));
+        g.fill(gx, y + h - e, gw, e, alpha(HudTokens.GREY_TEXT));
     }
 
     /** " +2,566" in gold: overhealth as HP (share × max), empty when none or the max is unknown. */

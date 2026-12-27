@@ -24,6 +24,7 @@ import com.drtheory.companion.platform.input.KeyBindings;
 import com.drtheory.companion.platform.input.ParticleSeen;
 import com.drtheory.companion.platform.input.PlayerAction;
 import com.drtheory.companion.platform.input.TitleLine;
+import com.drtheory.companion.platform.session.KillWatch;
 import com.drtheory.companion.platform.session.RunRecorder;
 import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.platform.sound.ProcFeedback;
@@ -58,7 +59,7 @@ public final class CaptureDrtModule implements DrtModule {
     public static final Id ID = Id.of("capture");
 
     /** The official tick positions; {@code FeaturesTest} pins the sequence. */
-    static final int INVENTORY = 80, KILLS = 90, CHESTS = 100, WORLD_EVENTS = 310;
+    static final int INVENTORY = 80, CHESTS = 100, WORLD_EVENTS = 310;
 
     private static boolean wired;
 
@@ -94,6 +95,7 @@ public final class CaptureDrtModule implements DrtModule {
         ChestTracker.chestIndex(new MapChestIndex());
         RecentHits.source(KillTracker.HITS);
         KillTracker.hotZone(new MapHotZoneQuery());
+        KillWatch.sink(KillTracker.SINK);
     }
 
     @Override
@@ -114,13 +116,14 @@ public final class CaptureDrtModule implements DrtModule {
                         "runs",
                         10);
         ctx.lifecycle().onReset("pickup-tracker", PickupTracker::reset);
+        ctx.lifecycle().onReset("upgrade-tracker", UpgradeTracker::reset);
+        ctx.chat().onSystemLine("upgrades", UpgradeTracker::onChat);
         ctx.lifecycle().onReset("world-events-altar", WorldEvents::resetAltar);
         ctx.lifecycle().onReset("proc-feedback", ProcFeedback::reset);
         WipeReloads.register("run-store", RunStore::clearCache);
 
         ModuleContext.Ticks t = ctx.ticks();
         t.every("inventory", INVENTORY, TickGate.NONE, () -> InventoryWatcher.tick(mc()));
-        t.every("kills", KILLS, TickGate.NONE, () -> KillTracker.tick(mc()));
         // Not paused: it finds the chests near you that tag a run's chest loot (map records are gated inside).
         t.every("chest-tracker", CHESTS, TickGate.NONE, CHEST_SCAN.id(), () -> ChestTracker.tick(mc()));
         t.every("world-events", WORLD_EVENTS, TickGate.EVERY_200, WorldEvents::tick);
@@ -187,11 +190,8 @@ public final class CaptureDrtModule implements DrtModule {
                     ChestTracker.onBlockUpdate(b.pos(), b.oldState(), b.newState());
                     return false;
                 });
-        // The player's own attacks and uses: the kill tracker, then the chest click, then the altar (use only).
-        in.row(PlayerAction.class, InputPhase.MONITOR, "kill-tracker", "kill-tracker", InputFailure.PASS, a -> {
-            if (a.kind() == PlayerAction.Kind.ATTACK_ENTITY) KillTracker.onAttack(a.player(), a.entity());
-            return false;
-        });
+        // The player's own attacks and uses: the chest click, then the altar (use only); the kill watch's attack row is
+        // the core's.
         in.row(PlayerAction.class, InputPhase.MONITOR, "chest-click", "chest-click", InputFailure.PASS, a -> {
             if (a.kind() != PlayerAction.Kind.ATTACK_ENTITY) ChestTracker.click(a.pos());
             return false;
@@ -254,6 +254,8 @@ public final class CaptureDrtModule implements DrtModule {
         @Override
         public void liveHud(String clean) {
             ChatEvents.liveHud(clean);
+            // The dungeon chat names the dungeon with the run module off too: the T5 helper and the kill tiers read it.
+            if (!Session.capturing()) DungeonTracker.onLine(clean, null);
         }
     }
 

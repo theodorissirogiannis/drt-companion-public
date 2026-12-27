@@ -5,13 +5,18 @@ import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.feature.wiki.model.WikiLine;
+import com.drtheory.companion.feature.wiki.model.WikiTip;
 import com.drtheory.companion.platform.item.ItemIcons;
+import com.drtheory.companion.platform.item.TipStacks;
 import com.drtheory.companion.platform.wiki.WikiEnv;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.FitText;
 import com.drtheory.companion.ui.ScaledText;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,7 +28,14 @@ final class WikiLinesCanvas {
     /** The Mark button's width and height, and the top margin of the lines. */
     static final int BUTTON_W = 52, BUTTON_H = 14, TOP = 3;
 
+    private static final Map<WikiTip, ItemStack> TIPS = new HashMap<>();
+
     private WikiLinesCanvas() {}
+
+    /** The game tooltip of {@code tip}: the piece's icon item named and lored with its stats, in DR's Mythic or Red Mythic frame. */
+    static ItemStack stackOf(WikiTip tip) {
+        return TIPS.computeIfAbsent(tip, t -> TipStacks.of(t.icon(), t.name(), t.lines(), t.style()));
+    }
 
     /** The canvas height of {@code lines}. */
     static int height(List<WikiLine> lines) {
@@ -45,6 +57,7 @@ final class WikiLinesCanvas {
         int y = TOP;
         for (WikiLine l : lines) {
             int h = l.height();
+            if (l.tip() != null && mx >= 0 && mx < w && my >= y && my < y + h) p.stackTooltip(stackOf(l.tip()), mx, my);
             switch (l.kind()) {
                 case WikiLine.HEAD -> ScaledText.text(p, "§l" + l.text(), 6, y + 2, CoreTokens.FAINT, false);
                 case WikiLine.TEXT -> {

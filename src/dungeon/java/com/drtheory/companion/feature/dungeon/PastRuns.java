@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.domain.dungeon.ModifierLine;
 import com.drtheory.companion.feature.capture.RunStore;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -13,7 +15,7 @@ import java.util.Map;
 
 /**
  * The keys of dungeons the player has run, read from the capture's {@code dungeons.jsonl} rows (the "Dungeon Modifiers:" lines) and shown
- * next to the player's own keys, read only. A line is turned into a modifier and a quantity by {@link EffectMatcher}; a line it cannot
+ * next to the player's own keys, read only. A line is turned into a modifier and a quantity by {@link ModifierLine}; a line it cannot
  * place is kept as text ({@link Past#unknown}).
  */
 public final class PastRuns {
@@ -47,13 +49,13 @@ public final class PastRuns {
     /** The key a dungeon's modifier lines make; null when it had none. */
     public static Past of(String label, String dungeon, List<String> lines) {
         int tier = tierOf(dungeon);
-        List<DungeonMod> wiki = DungeonMod.wikiFor(tier == 0 ? 5 : tier);
+        List<DungeonModifier> wiki = WikiModifiers.forTier(tier == 0 ? 5 : tier);
         Map<String, Integer> mods = new LinkedHashMap<>();
         List<String> unknown = new ArrayList<>();
         for (String line : lines) {
-            if (EffectMatcher.clean(line).isEmpty() || EffectMatcher.isTotal(line)) continue;
-            EffectMatcher.Match m = EffectMatcher.match(line, wiki);
-            if (m == null) unknown.add(EffectMatcher.clean(line));
+            if (ModifierLine.clean(line).isEmpty() || ModifierLine.isTotal(line)) continue;
+            ModifierLine.Match m = ModifierLine.match(line, wiki);
+            if (m == null) unknown.add(ModifierLine.clean(line));
             else mods.merge(m.mod().type(), m.quantity(), Integer::sum);
         }
         if (mods.isEmpty() && unknown.isEmpty()) return null;

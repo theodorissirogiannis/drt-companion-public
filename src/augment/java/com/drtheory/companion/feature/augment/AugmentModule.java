@@ -13,14 +13,12 @@ import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.item.ItemRefusals;
-import com.drtheory.companion.ui.IntField;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -77,6 +75,25 @@ public final class AugmentModule {
 
     public static void init(ModuleContext ctx) {
         AugmentSidePanel.contributions().forEach(c -> ctx.ui().contribute(c));
+        ctx.lifecycle().onReset("augment-manual-roll", MANUAL::reset);
+        ctx.screens().afterInit("augment-manual-roll", (screen, in) -> {
+            if (isSmith(screen)) in.onRemove(() -> smithClosing = true);
+        });
+        ctx.ticks().every("augment-manual-roll", AugmentModule::tickManual);
+    }
+
+    /** A smith screen closed: set by its remove hook, settled on the next tick. */
+    private static boolean smithClosing;
+
+    /**
+     * A closed smith forgets a pending manual roll, unless another smith screen took its place (DR refreshes the dialog after a
+     * click, which closes the old screen and opens the new one in the same step).
+     */
+    private static void tickManual() {
+        if (!smithClosing) return;
+        smithClosing = false;
+        Screen now = Minecraft.getInstance().gui.screen();
+        if (now == null || !isSmith(now)) MANUAL.reset();
     }
 
     /** A smith on its Augment page: DR's dialog with an "Augment" button, or the old chest. */
@@ -360,9 +377,21 @@ public final class AugmentModule {
         AugmentCosts.override(lastDupe, Math.max(0, Math.min(MAX_ROLL_COST, v)));
     }
 
-    /** The panel's reroll cost box, for the Augments tab (same value, same limits). */
-    public static IntField newCostField(Font font) {
-        return new IntField(font, MAX_ROLL_COST, AugmentModule::setRollCost);
+    /** The two-click confirmation of the Reset button. */
+    static final com.drtheory.companion.ui.ListScreenParts.TwoClick RESET =
+            new com.drtheory.companion.ui.ListScreenParts.TwoClick(System::currentTimeMillis);
+
+    static boolean resetArmed() {
+        return RESET.armedFor("augment");
+    }
+
+    /** Reset: the item's rule sets, the gem limit and "No cap" go back to the defaults. */
+    private static void resetPage() {
+        AugmentHelperState.reset(RULES);
+        CompanionConfig.setInt("augment", "gemLimit", 5000);
+        CompanionConfig.setInt("augment", "noCap", 0);
+        RUN.clearLogIfIdle();
+        RESET.clear();
     }
 
     /** A panel button ({@code key}) was clicked on smith screen {@code s}; {@code shift} is held. True when it was one of ours. */
@@ -375,17 +404,24 @@ public final class AugmentModule {
                     CompanionConfig.getInt("augment", "gemLimit", 5000), k.equals("lim+"), shift);
             CompanionConfig.setInt("augment", "gemLimit", (int) v);
         } else if (k.equals("nocap")) CompanionConfig.setInt("augment", "noCap", noCap() ? 0 : 1);
-        else if (k.startsWith("set:"))
+        else if (k.startsWith("set:")) {
             RULES.select(Integer.parseInt(k.substring(4))); // viewing other sets is fine mid-run
-        else if (k.startsWith("m:") && !running) RULES.toggleMust(k.substring(2));
-        else if (k.equals("run")) RUN.toggle(probe(s));
+            AugmentHelperState.save(RULES);
+        } else if (k.equals("reset")) {
+            if (!running && RESET.confirm("augment")) resetPage();
+        } else if (k.startsWith("m:") && !running) {
+            RULES.toggleMust(k.substring(2));
+            AugmentHelperState.save(RULES);
+        } else if (k.equals("run")) RUN.toggle(probe(s));
         else if (k.equals("once")) {
             if (RUN.once(probe(s))) {
                 clickAnvil(mc, s, item(s));
                 RUN.onceMode(true);
             }
-        } else if (k.startsWith("t:") && !running) RULES.clickTarget(k); // targets are locked while a run is going
-        else return false;
+        } else if (k.startsWith("t:") && !running) {
+            RULES.clickTarget(k); // targets are locked while a run is going
+            AugmentHelperState.save(RULES);
+        } else return false;
         return true;
     }
 

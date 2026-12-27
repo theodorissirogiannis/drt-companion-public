@@ -8,9 +8,8 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiScreenModel;
+import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.core.io.DataDirs;
-import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.core.wipe.ArchiveView;
@@ -27,7 +26,6 @@ import com.drtheory.companion.ui.ListScreenParts;
 import com.drtheory.companion.ui.ListScreenParts.TwoClick;
 import com.drtheory.companion.ui.ListScreenParts.WipeWatch;
 import com.drtheory.companion.ui.MeasurePainter;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -58,7 +56,7 @@ final class ShopsScreen implements UiInput {
     static final Id ID = Id.of("shopping", "screen");
 
     static final int ROW_H = 24, LIST_W = 300, MEASURE_W = 220;
-    private static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
+    private static final List<String> RARITIES = Rarity.names(Rarity.LISTED);
 
     /** Gem amounts are always green. */
     private static final String GEM = "§a";
@@ -568,7 +566,7 @@ final class ShopsScreen implements UiInput {
             Item it = wr.item();
             ShopRow r = it.entry().last;
             boolean off = it.history().isIgnored(it.entry().key) || ShopHistory.placeholder(r.price());
-            String price = String.format("%,d", r.price()) + "g";
+            String price = String.format(Locale.ROOT, "%,d", r.price()) + "g";
             String marks = badges(r);
             String name = (off ? "§8" : "§f") + (r.count() > 1 ? r.count() + "× " : "") + r.name();
             String sub = (off ? "§8" : "§7") + r.owner()
@@ -595,7 +593,7 @@ final class ShopsScreen implements UiInput {
                             lazyStack(t.snbt()),
                             name,
                             "",
-                            GEM + String.format("%,d", t.price()) + "g",
+                            GEM + String.format(Locale.ROOT, "%,d", t.price()) + "g",
                             sub,
                             t.sale() ? "§6▲" : "§a▼")));
         }
@@ -802,7 +800,11 @@ final class ShopsScreen implements UiInput {
         Collections.reverse(prices);
         for (ShopRow h : prices)
             out.add(new DLine(
-                    K.HIST, Stamp.dateTime(h.t()), String.format("%,d", h.price()) + "g", "×" + h.count(), h.owner()));
+                    K.HIST,
+                    Stamp.dateTime(h.t()),
+                    String.format(Locale.ROOT, "%,d", h.price()) + "g",
+                    "×" + h.count(),
+                    h.owner()));
         return out;
     }
 
@@ -828,13 +830,14 @@ final class ShopsScreen implements UiInput {
         out.add(DLine.of(K.SECTION, Lang.get("drtcompanion.shopsScreen.tradesShown")));
         out.add(DLine.row(
                 Lang.get("drtcompanion.shopsScreen.bought2"),
-                "§f" + nb + "  " + GEM + String.format("%,d", bought) + "g"));
+                "§f" + nb + "  " + GEM + String.format(Locale.ROOT, "%,d", bought) + "g"));
         out.add(DLine.row(
-                Lang.get("drtcompanion.shopsScreen.sold2"), "§f" + ns + "  " + GEM + String.format("%,d", sold) + "g"));
+                Lang.get("drtcompanion.shopsScreen.sold2"),
+                "§f" + ns + "  " + GEM + String.format(Locale.ROOT, "%,d", sold) + "g"));
         long net = sold - bought;
         out.add(DLine.row(
                 Lang.get("drtcompanion.shopsScreen.net"),
-                (net < 0 ? "§c-" : GEM) + String.format("%,d", Math.abs(net)) + "g"));
+                (net < 0 ? "§c-" : GEM) + String.format(Locale.ROOT, "%,d", Math.abs(net)) + "g"));
         if (trades.isEmpty()) return out;
         out.add(DLine.of(K.GAP, ""));
         ShopTrade t = trades.get(Math.max(0, Math.min(tradeSel, trades.size() - 1)));
@@ -842,11 +845,12 @@ final class ShopsScreen implements UiInput {
         out.add(DLine.row(
                 t.sale() ? Lang.get("drtcompanion.shopsScreen.sold2") : Lang.get("drtcompanion.shopsScreen.bought2"),
                 "§f" + t.count() + "×"));
-        out.add(DLine.row(Lang.get("drtcompanion.shopsScreen.price"), GEM + String.format("%,d", t.price()) + "g"));
+        out.add(DLine.row(
+                Lang.get("drtcompanion.shopsScreen.price"), GEM + String.format(Locale.ROOT, "%,d", t.price()) + "g"));
         if (t.count() > 1)
             out.add(DLine.row(
                     Lang.get("drtcompanion.shopsScreen.each"),
-                    GEM + String.format("%,d", t.price() / t.count()) + "g"));
+                    GEM + String.format(Locale.ROOT, "%,d", t.price() / t.count()) + "g"));
         out.add(DLine.row(
                 t.sale() ? Lang.get("drtcompanion.shopsScreen.buyer") : Lang.get("drtcompanion.shopsScreen.shopOwner"),
                 "§f" + (t.peer() == null ? "?" : t.peer())));
@@ -1075,8 +1079,7 @@ final class ShopsScreen implements UiInput {
 
         @Override
         public ShopHistory archived(String wipeId, ShopHistory live) {
-            File dir = DataDirs.of(DataLayout.SHOPPING);
-            ShopHistory h = ShopLog.loadArchived(dir, wipeId);
+            ShopHistory h = ShopLog.loadArchived(Session.baseDir(), wipeId);
             h.setIgnored(live.ignored());
             return h;
         }
@@ -1088,7 +1091,7 @@ final class ShopsScreen implements UiInput {
 
         @Override
         public List<ArchiveView.Group> groups() {
-            return ArchiveView.groups(DataDirs.of(DataLayout.SHOPPING), Kind.SHOPS);
+            return ArchiveView.groups(Session.baseDir(), Kind.SHOPS);
         }
 
         @Override

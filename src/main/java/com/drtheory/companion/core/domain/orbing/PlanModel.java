@@ -128,7 +128,8 @@ public final class PlanModel {
             targetType[i] = ty;
             targetFamily[i] = family[ty];
             boolean exact = goal.exact().contains(w);
-            if (!exact && family[ty] >= 0) {
+            // only a family an affix can convert is a family goal: Execute is no Crushing, Chain no Impale
+            if (!exact && rules.affixFamily(w) != null) {
                 mode[i] = FAMILY;
                 famTarget[family[ty]] = i;
             } else if (!exact && attr[ty]) {
@@ -205,9 +206,16 @@ public final class PlanModel {
         return -1;
     }
 
-    /** The family name of a type index, null when it has none. */
-    String familyOf(int ty) {
-        return ty < 0 || family[ty] < 0 ? null : familyName[family[ty]];
+    /** The roll weight of a type index (the kind's table, or the weights the model was built with). */
+    public double weight(int ty) {
+        return ty < 0 || ty >= weight.length ? 0 : weight[ty];
+    }
+
+    /** The sum of all roll weights of the kind. */
+    public double totalWeight() {
+        double sum = 0;
+        for (double w : weight) sum += w;
+        return sum;
     }
 
     boolean attribute(int ty) {

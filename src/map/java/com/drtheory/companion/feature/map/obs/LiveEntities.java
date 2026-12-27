@@ -1,8 +1,10 @@
 package com.drtheory.companion.feature.map.obs;
 
 import com.drtheory.companion.core.config.CompanionConfig;
+import com.drtheory.companion.core.config.NamedElites;
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.domain.worldevent.HotZone;
+import com.drtheory.companion.core.text.Nameplate;
 import com.drtheory.companion.feature.map.MapModule;
 import com.drtheory.companion.feature.map.MapPerfKeys;
 import com.drtheory.companion.feature.map.atlas.AtlasData;
@@ -15,10 +17,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -54,7 +55,6 @@ import net.minecraft.world.entity.player.Player;
 public final class LiveEntities {
 
     public static final long POLL_MS = 200L;
-    private static final Pattern LEVEL = Pattern.compile("\\s*\\[Lv\\.? ?(\\d+)(?: \\w+)?\\]");
 
     /** One scan: {@code level} is the client level it belongs to (identity), {@code at} the time of the scan in ms. */
     public record Snapshot(
@@ -198,10 +198,10 @@ public final class LiveEntities {
         String text = c.getString();
         if (!MobRule.isMob(typeId(e), e instanceof AbstractHorse, false, text, styled[0])) return null;
         int level = plateLevel(e); // an unhurt mob's plate is one line without a bar: the level is read from it
-        Matcher m = LEVEL.matcher(text);
-        if (m.find()) {
-            level = Integer.parseInt(m.group(1));
-            text = m.replaceAll("");
+        OptionalInt tagged = Nameplate.levelTag(text);
+        if (tagged.isPresent()) {
+            level = tagged.getAsInt();
+            text = Nameplate.withoutLevelTag(text);
         }
         if (text.indexOf('▌') >= 0)
             return null; // a health bar replaced the name (in combat): the plate path handles those

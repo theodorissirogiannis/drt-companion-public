@@ -14,11 +14,16 @@ import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.Dialog;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.input.Inputs;
+import com.drtheory.companion.platform.input.PlayerAction;
 import com.drtheory.companion.platform.input.SessionLeft;
 import com.drtheory.companion.platform.input.TabHeader;
+import com.drtheory.companion.platform.session.KillWatch;
 import com.drtheory.companion.platform.session.PlayerState;
+import com.drtheory.companion.platform.session.SharedAbilities;
 import com.drtheory.companion.platform.sound.ProcFeedback;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Which handlers see each input record, in which order: the one place that lists them (like {@code Features.INIT} for
@@ -58,11 +63,19 @@ public final class InputTable {
                 // The player's guild tag, from the tab header's guild block (the run tracker and the party names read
                 // it).
                 .observe(TabHeader.class, Phase.MONITOR, APP, "guild", InputTable::guild)
+                // The player's own attacks: the kill watch remembers the mob you hit (the run module's chest and altar
+                // rows follow).
+                .observe(PlayerAction.class, Phase.MONITOR, APP, "kill-watch", a -> {
+                    if (a.kind() == PlayerAction.Kind.ATTACK_ENTITY) KillWatch.onAttack(a.player(), a.entity());
+                })
                 // The client tick's entity list, kept for the readers that follow it in the tick.
                 .observe(EntitySnapshot.class, Phase.MONITOR, APP, "keep", EntitySnapshot::keep)
                 // Leaving the world: the core's own (the map module's saves are its rows), then everything forgets.
                 .observe(SessionLeft.class, Phase.MONITOR, APP, "diag", l -> DiagWiring.onDisconnect())
-                .observe(SessionLeft.class, Phase.MONITOR, APP, "reset", l -> Features.resetAll())
+                .observe(SessionLeft.class, Phase.MONITOR, APP, "reset", l -> {
+                    Features.resetAll();
+                    SharedAbilities.get().clear();
+                })
                 .build();
     }
 
@@ -83,12 +96,19 @@ public final class InputTable {
                         s); // the modules' chat listeners (the channel typed messages go to; the shop trades)
                 ProcFeedback.onChat(s); // proc sounds, the Item Find title, DR's proc line in the DRT section
             }
+            // The one writer of the running class abilities (before the lines are published to the readers).
+            SharedAbilities.get().chatLine(s, playerName(), System.currentTimeMillis());
             // The core publishes the combat lines (the combat module reads them, whichever modules run).
             if (LineKinds.isCombatLine(s)) Inputs.dispatcher().publish(new CombatLine(s));
             ChatIntake.liveHud(
                     s); // ability, alignment, buff and cast lines: the run module reads them, also with capture off
         }
         return false;
+    }
+
+    private static @Nullable String playerName() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc == null || mc.player == null ? null : mc.player.getName().getString();
     }
 
     /** Remembers the guild tag the tab header shows (null while the guild block is not there). */

@@ -2,10 +2,12 @@ package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.core.domain.OrbType;
 import com.drtheory.companion.core.domain.StatNames;
+import com.drtheory.companion.core.domain.item.RangeSpread;
+import com.drtheory.companion.core.domain.item.RollBytes;
+import com.drtheory.companion.core.domain.item.StatLine;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
-import com.drtheory.companion.platform.item.ItemRecord;
 import com.drtheory.companion.platform.text.Legacy;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -13,8 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.CompoundTag;
@@ -30,8 +30,6 @@ import net.minecraft.world.item.component.ItemLore;
  * the lore; lines come in lore order. {@link #parse} is pure (a tag and lore strings), {@link #of} adapts an ItemStack.
  */
 public record OrbItem(OrbType type, List<OrbLine> lines) {
-
-    private static final Pattern RANGE = Pattern.compile("\\((\\d[^()]*)\\)");
 
     /** The orb type of a stack from its {@code dr:type}, or null when it is not a Reforging / Divinity orb. */
     public static OrbType orbType(ItemStack stack) {
@@ -74,8 +72,8 @@ public record OrbItem(OrbType type, List<OrbLine> lines) {
         Set<Integer> used = new HashSet<>();
         List<Object[]> found = new ArrayList<>(); // {loreIndex, OrbLine}
         for (String k : sec.keySet()) {
-            if (!(sec.get(k) instanceof ByteArrayTag b) || !ItemRecord.isRolled(b.getAsByteArray())) continue;
-            double[] q = ItemRecord.decodeDoubles(b.getAsByteArray());
+            if (!(sec.get(k) instanceof ByteArrayTag b) || !RollBytes.isRolled(b.getAsByteArray())) continue;
+            double[] q = RollBytes.decodeDoubles(b.getAsByteArray());
             String key = k.indexOf(':') >= 0 ? k.substring(k.indexOf(':') + 1) : k;
             String label = StatNames.label("dr:" + key);
             int at = findLine(plain, segment, want, label, used);
@@ -89,21 +87,9 @@ public record OrbItem(OrbType type, List<OrbLine> lines) {
                     line = line.substring(4);
                 }
                 String body = line.substring(label.length() + 2);
-                // the range is the last parenthesis that starts with a digit; "(+5)" style suffixes belong to the value
-                Matcher rm = RANGE.matcher(body);
-                int from = -1, to = -1;
-                String rangeFound = "";
-                while (rm.find()) {
-                    from = rm.start();
-                    to = rm.end();
-                    rangeFound = rm.group(1);
-                }
-                if (from >= 0) {
-                    range = rangeFound;
-                    value = (body.substring(0, from) + body.substring(to)).trim();
-                } else {
-                    value = body.trim();
-                }
+                StatLine.Split split = StatLine.splitRange(body); // "(+5)" style suffixes belong to the value
+                range = split.range();
+                value = split.value();
             }
             found.add(new Object[] {at < 0 ? Integer.MAX_VALUE : at, new OrbLine(key, label, q, value, range, locked)});
         }
@@ -141,8 +127,8 @@ public record OrbItem(OrbType type, List<OrbLine> lines) {
     }
 
     /** rowKey to the possible values of every roll: what {@code OrbOdds.chance} needs. */
-    public Map<String, OrbSpread> spreads() {
-        Map<String, OrbSpread> out = new LinkedHashMap<>();
+    public Map<String, RangeSpread> spreads() {
+        Map<String, RangeSpread> out = new LinkedHashMap<>();
         for (OrbLine.Row r : rows()) out.put(r.rowKey(), r.spread());
         return out;
     }

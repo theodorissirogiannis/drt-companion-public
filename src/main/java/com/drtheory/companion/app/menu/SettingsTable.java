@@ -15,6 +15,7 @@ import com.drtheory.companion.core.config.Setting;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.skills.SkillCatalog;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -334,7 +335,10 @@ final class SettingsTable {
                 : Lang.get(
                         "drtcompanion.menu.needs",
                         Lang.get("drtcompanion.settings." + tab + "." + gate.key() + ".name"));
-        return new Row(1, key, n(key), d(key), null, setting, null, needs);
+        String desc = d(key);
+        SkillCatalog.Entry node = SkillCatalog.ofPassiveKey(key);
+        if (node != null && !node.description().isEmpty()) desc = node.description();
+        return new Row(1, key, n(key), desc, null, setting, null, needs);
     }
 
     /** A row whose texts come from an enum (the debug streams, the map layers and the advanced map settings), not from the lang file. */
@@ -367,6 +371,7 @@ final class SettingsTable {
         List<Row> mods = new ArrayList<>();
         mods.add(new Row(7, "modulesNote", n("modulesNote"), null, null));
         mods.add(entryRow(CUSTOM, new SettingsEntry.Custom("uiHost", UiHostRow.running())));
+        mods.add(opt("inventoryMenuButton", Settings.INVENTORY_MENU_BUTTON));
         for (ModuleTree.Node nd : ModuleTree.nodes()) mods.add(moduleRow(nd));
         mods.add(head("share"));
         mods.add(entryRow(CUSTOM, SettingsShare.exportRow()));

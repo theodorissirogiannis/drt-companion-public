@@ -1,11 +1,14 @@
 package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.api.v0.ui.UiNode;
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.core.domain.orbing.BonusRules;
 import com.drtheory.companion.core.domain.orbing.PlanAction;
 import com.drtheory.companion.core.domain.orbing.PlanEndStep;
 import com.drtheory.companion.core.domain.orbing.PlanSim;
+import com.drtheory.companion.core.domain.orbing.PlanSteps;
+import com.drtheory.companion.core.text.Gems;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +36,7 @@ final class PlannerPanel {
             List<Pick> picks,
             String message,
             boolean imprintOn,
+            boolean affixesOn,
             String priceText,
             boolean priceMissing,
             PlannerSetup.Mode mode,
@@ -43,7 +47,16 @@ final class PlannerPanel {
             String next,
             List<String> log,
             List<String> modeLines,
-            java.util.Map<String, Integer> heldAffixes) {}
+            java.util.Map<String, Integer> heldAffixes,
+            String priceSources,
+            int textWidth,
+            java.util.function.ToIntFunction<String> measure) {
+
+        /** The rows of {@code row} wrapped to the panel's text width (the row itself when no width is known). */
+        List<String> wrapped(String row) {
+            return textWidth <= 0 || measure == null ? List.of(row) : RowWrap.wrap(row, textWidth, measure);
+        }
+    }
 
     /** The panel for {@code v} (header, goal, imprint, mode, estimate, end step, buttons, log). */
     static UiNode panel(View v) {
@@ -58,6 +71,7 @@ final class PlannerPanel {
                 List.of(
                         new UiNode.Button("mark", Component.literal(v.markMode() ? "§eCancel" : "Mark item")),
                         new UiNode.Button("unmark", Component.literal(v.marked() ? "Unmark" : "§8Unmark")))));
+        OrbSidePanel.queueRows(c, v.running());
         c.add(OrbSidePanel.tabs(null));
         if (!v.gear()) {
             c.add(UiNode.Line.of("§8Mark a weapon or armour piece", ""));
@@ -77,6 +91,7 @@ final class PlannerPanel {
                         new UiNode.Button("imp", Component.literal("Imprint: " + (v.imprintOn() ? "§aon" : "§7off"))),
                         new UiNode.Field("price", priceState()).withHint(Component.literal("price per click")))));
         if (v.imprintOn() && v.priceMissing()) c.add(UiNode.Line.of("§eEnter the imprint price", ""));
+        c.add(new UiNode.Button("afx", Component.literal("Affix step: " + (v.affixesOn() ? "§aon" : "§7skip"))));
         c.add(UiNode.Title.of("§lMODE"));
         List<UiNode> modes = new ArrayList<>();
         for (PlannerSetup.Mode m : PlannerSetup.Mode.values())
@@ -89,6 +104,13 @@ final class PlannerPanel {
         for (String[] r : estimate(v)) c.add(UiNode.Line.of(r[0], r[1] == null ? "" : r[1]));
         if (!v.next().isEmpty()) c.add(UiNode.Line.of("§e" + v.next(), ""));
         RunShape.fill(c, "estimate", estAt, live);
+        List<String[]> stepRows = steps(v);
+        int stepAt = c.size();
+        if (!stepRows.isEmpty()) {
+            c.add(UiNode.Title.of("§lSTEPS"));
+            for (String[] r : stepRows) for (String l : v.wrapped(r[0])) c.add(UiNode.Line.of(l, ""));
+        }
+        RunShape.fill(c, "steps", stepAt, live);
         List<String[]> end = endStep(v);
         int endAt = c.size();
         if (!end.isEmpty()) {
@@ -97,6 +119,7 @@ final class PlannerPanel {
         }
         RunShape.fill(c, "end", endAt, live);
         if (!v.held().isEmpty()) c.add(UiNode.Line.of("§7" + v.held(), ""));
+        c.add(OrbSidePanel.resetButton(v.running() || v.armed()));
         c.add(new UiNode.Button(
                 "run",
                 Component.literal(v.running() || v.armed() ? "§cStop" : "§aStart"))); // armed: Stop ends the pause
@@ -141,10 +164,16 @@ final class PlannerPanel {
             "§7Best chance",
             chance == null
                     ? "§7computing…"
-                    : gems(chance.estimate().meanGems()) + " §7· "
-                            + pct(chance.estimate().success()) + " held"
+                    : chance.estimate().success() <= 0
+                            ? "§cnot reachable"
+                            : gems(chance.estimate().meanGems()) + " §7· "
+                                    + pct(chance.estimate().success()) + " held"
         });
         PlanSim.Estimate e = v.mode() == PlannerSetup.Mode.CHANCE && chance != null ? chance.estimate() : cheap;
+        if (chance != null && e == chance.estimate() && e.success() <= 0) {
+            out.add(new String[] {"§cNot reachable with the held orbs", ""});
+            return out;
+        }
         out.add(new String[] {"§7Alterations", num(e.count(PlanAction.ALTERATION))});
         out.add(new String[] {"§7Augmentations", num(e.count(PlanAction.AUGMENTATION))});
         out.add(new String[] {"§7Nullifications", num(e.count(PlanAction.NULLIFICATION))});
@@ -157,8 +186,12 @@ final class PlannerPanel {
         for (PlanEndStep.Affix a : PlanEndStep.Affix.values()) uses += e.affixUses(a);
         out.add(new String[] {
             "§7End-step affixes",
-            num(uses) + " §7≈ " + (Double.isNaN(v.affixPrice()) ? "price unknown" : gems(uses * v.affixPrice()))
+            !v.affixesOn()
+                    ? "§7skipped"
+                    : num(uses) + " §7≈ "
+                            + (Double.isNaN(v.affixPrice()) ? "price unknown" : gems(uses * v.affixPrice()))
         });
+        if (!v.priceSources().isEmpty()) out.add(new String[] {"§7Prices from", v.priceSources()});
         out.add(new String[] {"§750% / 90% chance", gems(e.gemsFor(0.5)) + " §7/ " + gems(e.gemsFor(0.9))});
         out.add(new String[] {
             "§7Chance with held orbs",
@@ -167,6 +200,24 @@ final class PlannerPanel {
                             ? chance.estimate().success()
                             : heldChance(p))
         });
+        return out;
+    }
+
+    /**
+     * The steps rows: the plan's outline numbered, why its first action wins, and the end-step line when affixes are on.
+     * Empty with no plan or an item already at the goal. In Best chance mode the outline follows that search's policy.
+     */
+    static List<String[]> steps(View v) {
+        List<String[]> out = new ArrayList<>();
+        PlannerSession.Plan p = v.plan();
+        if (p == null || p.problem() != null) return out;
+        boolean chance = v.mode() == PlannerSetup.Mode.CHANCE && p.chance() != null;
+        PlanSteps.Steps st = chance ? p.chanceSteps() : p.steps();
+        if (st == null || st.isEmpty()) return out;
+        int n = 1;
+        for (String l : st.lines()) out.add(new String[] {"§f" + n++ + ". §7" + l});
+        if (st.endLine() != null && v.affixesOn()) out.add(new String[] {"§f" + n + ". §7" + st.endLine()});
+        if (!st.why().isEmpty()) out.add(new String[] {"§8" + st.why()});
         return out;
     }
 
@@ -179,6 +230,10 @@ final class PlannerPanel {
         List<String[]> out = new ArrayList<>();
         PlannerSession.Plan p = v.plan();
         if (p == null || p.end() == null) return out;
+        if (!v.affixesOn()) {
+            out.add(new String[] {"§7Skipped: the run stops once every wanted line's family is on the item", ""});
+            return out;
+        }
         if (p.key().imprinted() != null) out.add(new String[] {"§e" + PlanDecision.endStep(true), ""});
         PlannerSession.End e = p.end();
         boolean any = false;
@@ -212,10 +267,9 @@ final class PlannerPanel {
 
     /** The affixes of the item's tier in the inventory that count for {@code a} (the class affixes for Proficient). */
     private static int held(View v, PlanEndStep.Affix a) {
-        if (a != PlanEndStep.Affix.PROFICIENT) return v.heldAffixes().getOrDefault(a.name() + "_ALTERATION", 0);
+        if (a != PlanEndStep.Affix.PROFICIENT) return v.heldAffixes().getOrDefault(ItemTypes.familyAffix(a.family), 0);
         int n = 0;
-        for (String t : List.of("WARRIOR_ALTERATION", "ROGUE_ALTERATION", "REAVER_ALTERATION", "PALADIN_ALTERATION"))
-            n += v.heldAffixes().getOrDefault(t, 0);
+        for (String t : ItemTypes.CLASS_AFFIXES) n += v.heldAffixes().getOrDefault(t, 0);
         return n;
     }
 
@@ -224,7 +278,7 @@ final class PlannerPanel {
     }
 
     static String gems(double g) {
-        return Double.isNaN(g) || Double.isInfinite(g) ? "n/a" : String.format(Locale.ROOT, "%,d g", Math.round(g));
+        return Double.isNaN(g) || Double.isInfinite(g) ? "n/a" : Gems.grouped(Math.round(g)) + " g";
     }
 
     static String num(double n) {
@@ -248,6 +302,7 @@ final class PlannerPanel {
     static boolean press(String k, InventoryMenu m) {
         if (k.startsWith("g:")) PlannerSession.toggleWanted(PlannerSession.gear(m), k.substring(2));
         else if (k.equals("imp")) PlannerSession.toggleImprint();
+        else if (k.equals("afx")) PlannerSession.toggleAffixes();
         else if (k.startsWith("mode:")) PlannerSession.setMode(Integer.parseInt(k.substring(5)));
         else return false;
         return true;

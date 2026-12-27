@@ -10,6 +10,7 @@ import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ScaledText;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -119,7 +120,7 @@ public final class PotionHud {
             if (next < 0) v += " §8· §7" + Math.round(dr.remaining() * 100) + "%";
             else {
                 long left = Math.max(0, next - now) / 1000L;
-                v += " §8· §f" + (left / 60) + ":" + String.format("%02d", left % 60);
+                v += " §8· §f" + (left / 60) + ":" + String.format(Locale.ROOT, "%02d", left % 60);
             }
         }
         GearHud.text(g, v, x + 20, y + 12, CoreTokens.WHITE);

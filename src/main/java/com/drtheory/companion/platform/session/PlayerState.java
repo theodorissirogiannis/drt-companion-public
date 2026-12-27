@@ -2,6 +2,7 @@ package com.drtheory.companion.platform.session;
 
 import com.drtheory.companion.core.config.GameState;
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.text.ItemName;
 import com.drtheory.companion.core.text.Strip;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -30,8 +31,6 @@ import net.minecraft.world.item.component.ItemLore;
 public final class PlayerState {
 
     private static final Pattern STAT_LINE = Pattern.compile("^[A-Z][A-Z .']+: ?[+-]?[\\d.]+%?.*$");
-
-    private static final Pattern RARITY_ONLY = Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Unique)$");
 
     private static final Pattern RING_WORD = Pattern.compile(".*\\bring\\b.*");
 
@@ -235,7 +234,7 @@ public final class PlayerState {
         if (buff == null) {
             for (String l : loreClean) {
                 String s = l.trim();
-                if (s.isEmpty() || RARITY_ONLY.matcher(s).matches()) break;
+                if (s.isEmpty() || ItemName.isRarityWord(s)) break;
                 buff = s;
                 break;
             }

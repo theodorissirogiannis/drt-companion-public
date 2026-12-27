@@ -3,6 +3,7 @@ package com.drtheory.companion.feature.dungeon;
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ui.CanvasDraw;
+import com.drtheory.companion.api.v0.ui.DataPalettes;
 import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.api.v0.ui.UiAnchor;
 import com.drtheory.companion.api.v0.ui.UiContribution;
@@ -10,6 +11,8 @@ import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.domain.dungeon.KeyTotals;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.platform.Screens;
 import com.drtheory.companion.platform.item.DrItem;
@@ -76,8 +79,8 @@ final class KeyPanel {
     private static @Nullable Screen scanned;
     private static long scannedAt;
     private static int tier;
-    private static List<DungeonMod> page = List.of();
-    private static List<DungeonMod> wiki = List.of();
+    private static List<DungeonModifier> page = List.of();
+    private static List<DungeonModifier> wiki = List.of();
     /** The page's modifier items (by identity) and the type each stands for: what the slot highlight looks up. */
     private static Map<ItemStack, String> pageTypes = new IdentityHashMap<>();
 
@@ -89,7 +92,7 @@ final class KeyPanel {
     /** Index in own keys, then in the past runs; -1 none. */
     private static int selected = -1;
 
-    private static DungeonMod.Sort sort = DungeonMod.Sort.DIFFICULTY;
+    private static DungeonModifier.Sort sort = DungeonModifier.Sort.DIFFICULTY;
     private static boolean reversed;
     private static int scroll;
     private static int keyScroll;
@@ -248,12 +251,12 @@ final class KeyPanel {
             selected = -1;
             sendPart = 0;
         }
-        wiki = DungeonMod.wikiFor(tier);
-        List<DungeonMod> mods = new ArrayList<>();
+        wiki = WikiModifiers.forTier(tier);
+        List<DungeonModifier> mods = new ArrayList<>();
         Map<ItemStack, String> types = new IdentityHashMap<>();
         for (ItemStack st : items) {
             if (!DUNGEON_MODIFIER.equals(tag(st, DrTags.TYPE))) continue;
-            DungeonMod m = ModPage.fromItem(
+            DungeonModifier m = ModPage.fromItem(
                     st.getHoverName().getString(),
                     tag(st, DrTags.MODIFIER_TYPE),
                     tag(st, DrTags.RARITY),
@@ -338,7 +341,7 @@ final class KeyPanel {
     }
 
     /** One table row. */
-    record RowView(DungeonMod mod, int quantity, boolean ticked, String have) {}
+    record RowView(DungeonModifier mod, int quantity, boolean ticked, String have) {}
 
     /** What the panel shows: plain values, so the node tree is built without the game. */
     record View(
@@ -355,7 +358,7 @@ final class KeyPanel {
             List<RowView> rows,
             int from,
             int total,
-            KeyMath.Totals totals,
+            KeyTotals.Totals totals,
             List<String> unknown,
             String sendLabel,
             String sendHint,
@@ -378,7 +381,7 @@ final class KeyPanel {
         keyScroll = Math.max(0, Math.min(keyScroll, options.size() - KEYS_SHOWN));
         Shown sh = shown();
         Map<String, Integer> q = sh == null ? Map.of() : sh.mods();
-        List<DungeonMod> sorted = DungeonMod.sorted(page, sort, reversed);
+        List<DungeonModifier> sorted = DungeonModifier.sorted(page, sort, reversed);
         List<String> msgs = sh == null ? List.of() : messages(sh);
         sendPart = msgs.isEmpty() ? 0 : Math.min(sendPart, msgs.size() - 1);
         have = sh == null ? null : HaveNeed.compute(q, bag.modifiers(), StorageStore.counts(tier), bag.keys());
@@ -386,8 +389,8 @@ final class KeyPanel {
         List<String> off = new ArrayList<>();
         if (h != null)
             for (Map.Entry<String, Integer> e : h.offPlan().entrySet()) {
-                DungeonMod m = DungeonMod.byType(page).get(e.getKey());
-                off.add(KeyMath.entry(e.getValue(), m == null ? e.getKey() : m.name()));
+                DungeonModifier m = DungeonModifier.byType(page).get(e.getKey());
+                off.add(KeyTotals.entry(e.getValue(), m == null ? e.getKey() : m.name()));
             }
         String send =
                 copiedJustNow() ? "Copied" : msgs.size() > 1 ? "Copy " + (sendPart + 1) + "/" + msgs.size() : "Copy";
@@ -396,7 +399,7 @@ final class KeyPanel {
         scroll = Math.max(0, Math.min(scroll, sorted.size() - rows));
         List<RowView> shownRows = new ArrayList<>();
         for (int i = scroll; i < scroll + rows; i++) {
-            DungeonMod m = sorted.get(i);
+            DungeonModifier m = sorted.get(i);
             int quantity = q.getOrDefault(m.type(), 0);
             HaveNeed.Row hr = h == null || quantity <= 0 ? null : h.row(m.type());
             shownRows.add(new RowView(m, quantity, TICKED.contains(m.type()), hr == null ? "" : hr.cell()));
@@ -430,7 +433,7 @@ final class KeyPanel {
                 rows,
                 from,
                 total,
-                KeyMath.totals(q, DungeonMod.byType(page)),
+                KeyTotals.totals(q, DungeonModifier.byType(page)),
                 sh == null ? List.of() : sh.unknown(),
                 send,
                 sendHint(q, parts),
@@ -508,16 +511,16 @@ final class KeyPanel {
     /** The party message(s) for what is shown: only the ticked modifiers when any is ticked. */
     private static List<String> messages(Shown sh) {
         List<String> entries = new ArrayList<>();
-        Map<String, DungeonMod> byType = DungeonMod.byType(page);
+        Map<String, DungeonModifier> byType = DungeonModifier.byType(page);
         boolean onlyTicked = !TICKED.isEmpty();
         for (Map.Entry<String, Integer> e : sh.mods().entrySet()) {
             if (onlyTicked && !TICKED.contains(e.getKey())) continue;
-            DungeonMod m = byType.get(e.getKey());
-            entries.add(KeyMath.entry(e.getValue(), m == null ? e.getKey() : m.name()));
+            DungeonModifier m = byType.get(e.getKey());
+            entries.add(KeyTotals.entry(e.getValue(), m == null ? e.getKey() : m.name()));
         }
         if (entries.isEmpty()) return List.of();
-        return KeyMath.messages(
-                KeyMath.prefix(DungeonSettings.KEY_PREFIX.get()), tier, sh.name(), entries, KeyMath.LIMIT);
+        return KeyTotals.messages(
+                KeyTotals.prefix(DungeonSettings.KEY_PREFIX.get()), tier, sh.name(), entries, KeyTotals.LIMIT);
     }
 
     // ------------------------------------------------------------------ nodes
@@ -550,7 +553,7 @@ final class KeyPanel {
                             new UiNode.Button("down", Component.literal("▼")))));
         }
         c.add(UiNode.Line.of(
-                "§7Loot multiplier", "§a" + KeyMath.lootText(v.totals().lootMultiplier())));
+                "§7Loot multiplier", "§a" + KeyTotals.lootText(v.totals().lootMultiplier())));
         c.add(UiNode.Line.of("§7Monster damage", "§c+" + v.totals().damagePct() + "%"));
         c.add(UiNode.Line.of("§7Key fragments", "§f" + v.totals().fragments()));
         if (!v.haveSummary().isEmpty()) {
@@ -679,7 +682,7 @@ final class KeyPanel {
     }
 
     private static UiNode row(RowView r) {
-        DungeonMod m = r.mod();
+        DungeonModifier m = r.mod();
         return new UiNode.Canvas("row:" + m.type(), ROW_W, ROW_H, CanvasDraw.hover((p, w, h, pt, mx, my) -> {
             boolean over = mx >= 0 && mx < w && my >= 0 && my < h;
             if (r.quantity() > 0) p.fill(0, 0, w, h, CoreTokens.SEL);
@@ -717,7 +720,7 @@ final class KeyPanel {
     }
 
     static String difficultyLabel(String d) {
-        return switch (DungeonMod.difficultyRank(d)) {
+        return switch (DungeonModifier.difficultyRank(d)) {
             case 1 -> "Low";
             case 2 -> "Medium";
             case 3 -> "High";
@@ -727,7 +730,7 @@ final class KeyPanel {
     }
 
     private static ColourToken difficultyColour(String d) {
-        return switch (DungeonMod.difficultyRank(d)) {
+        return switch (DungeonModifier.difficultyRank(d)) {
             case 1 -> CoreTokens.GREEN;
             case 2 -> CoreTokens.AMBER;
             case 3, 4 -> CoreTokens.RED_SOFT;
@@ -735,14 +738,9 @@ final class KeyPanel {
         };
     }
 
+    /** The rarity's data colour, the same as everywhere else in the mod ({@code Theme.rarity}). */
     private static ColourToken rarityColour(String r) {
-        return switch (DungeonMod.rarityRank(r)) {
-            case 1 -> CoreTokens.GREEN;
-            case 2 -> CoreTokens.ACCENT;
-            case 3 -> CoreTokens.YELLOW;
-            case 4 -> CoreTokens.COMBAT_GOLD;
-            default -> CoreTokens.MUTED;
-        };
+        return DataPalettes.rarity(r);
     }
 
     // ------------------------------------------------------------------ actions
@@ -767,7 +765,7 @@ final class KeyPanel {
             selected = KeyStore.add(new KeyStore.Key(tier, KeyStore.freshName(tier), Map.of()));
             own = keys();
         }
-        DungeonMod m = DungeonMod.byType(page).get(type);
+        DungeonModifier m = DungeonModifier.byType(page).get(type);
         int max = m == null ? 1 : m.stack();
         KeyStore.Key k = own.get(selected);
         int q = Math.max(0, Math.min(max, k.quantity(type) + delta));
@@ -780,9 +778,9 @@ final class KeyPanel {
         Shown sh = shown();
         if (sh == null || sh.own()) return;
         Map<String, Integer> copy = new LinkedHashMap<>();
-        Map<String, DungeonMod> byType = DungeonMod.byType(page);
+        Map<String, DungeonModifier> byType = DungeonModifier.byType(page);
         sh.mods().forEach((t, q) -> {
-            DungeonMod m = byType.get(t);
+            DungeonModifier m = byType.get(t);
             copy.put(t, m == null ? q : Math.min(q, m.stack()));
         });
         selected = KeyStore.add(new KeyStore.Key(tier, KeyStore.freshName(tier), copy));

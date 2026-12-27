@@ -21,9 +21,9 @@ import com.drtheory.companion.feature.map.obs.RegionDevStore;
 import com.drtheory.companion.feature.map.obs.RegionPaintStore;
 import com.drtheory.companion.feature.map.obs.RouteStore;
 import com.drtheory.companion.feature.map.obs.VillageBuildings;
-import com.drtheory.companion.platform.session.DungeonHint;
 import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.platform.session.SessionLocation;
+import com.drtheory.companion.platform.session.SharedDungeon;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -434,7 +434,7 @@ public final class MapModule {
                 dim,
                 area,
                 tab == null ? null : tab.region(),
-                DungeonHint.chatDungeon(dimSinceMs),
+                SharedDungeon.chatDungeon(dimSinceMs),
                 conquestName(now),
                 world,
                 x,
@@ -512,7 +512,7 @@ public final class MapModule {
     private static String dungeonName(SessionLocation.Tab tab) {
         if (tab != null && "dungeon".equalsIgnoreCase(String.valueOf(tab.area()).trim()) && tab.region() != null)
             return tab.region();
-        return DungeonTiers.canonical(DungeonHint.chatDungeon(dimSinceMs));
+        return DungeonTiers.canonical(SharedDungeon.chatDungeon(dimSinceMs));
     }
 
     public static void onDisconnect() {

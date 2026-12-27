@@ -1,5 +1,43 @@
 # Changelog
 
+## 3.2.3
+
+### Added
+- Orbing tab: Odds, Statistics and Runs pages for plus scrolls (+4 to +8) and the Orb of Chaos. Runs lists every attempt, with the icon and tooltip of items that were lost. Upgrades moved here from the Augments tab.
+- Odds page: the standard success of each plus scroll and the Orb of Chaos results for normal, mythic and red mythic items; chances for several scrolls in a row, with and without the Lost City of Avalon stronghold buff; the chance an Orb of Chaos adds one specific line; bonus weight tables for weapons and armour.
+- Planner: bonus weights measured from 9,477 Alteration rolls. It now knows that Crushing and Execute, and Chain and Impale, never roll together.
+- Planner and Divinity: a Steps list that says what the run will do and why, so you can also do it by hand.
+- Divinity: an Imprint switch. The run stops when the hardest line reaches its target, and the Enchanter's auto-imprint has that line already picked. After the imprint, Start continues on the other lines.
+- Orbing: a queue of up to 20 marked items. The helpers keep their state, and each page has its own Reset.
+- Planner: prices from your shop history, and an option to skip the affix end step.
+- HUD status rows: Paladin ally passives and ability modifiers; Champion, Overwhelming Odds, Berserk / The Fast and Death's Grasp; a row per ailment on you that says what it does; a setting for each row, listed under its class.
+- HUD: group passives. Passives that share a timer merge into one line (Start, <50%, Stacks, Nearby) and wrap onto a taller row instead of shrinking.
+- HUD: effects and ailments as icons under the frame.
+- Name plates: class icons for Frenzy, Cull The Weak and Potency.
+- Combat: your own class-skill and beacon heals as their own sources; each player's defence under their meter line; Death Rites procs; a Holy Blessing doubled-heals estimate.
+- Drops: "Dry: N" on the elite card and a tier dry count on the drops counter.
+- Inventory: a MENU button at the bottom of the side column.
+- Wiki FAQ: a refresh with new sections (classes, gear and rarities, enchanting, orbs, dungeons, rifts, professions, strongholds and mounts) and the latest Orb of Chaos and Transcendence facts.
+
+### Changed
+- Rows under the HP frame: one column; fish, beacon and bakery turn into icons from 5 rows, and every row from 9; hunger and profession sit under the bars; the rows scale together; rows use DR's own effect names and shorter texts.
+- Buff rows end with DR's own combat timer, and passives show only in real fights.
+- Orbing estimates use measured rolls: the Enchanter minimum, rounding and the buff check.
+- Red mythic naming: the orb is the Orb of Transcendence, and the chaos result is "Transcend".
+- Wiki: the dungeon mounts use DR's new names, and the Plains of Cyrene stronghold gives +10% Key Find.
+- Under the hood: a large clean-up of the mod's internals for steadier, faster play.
+
+### Fixed
+- Start-of-combat rows show again, use the character you are playing (not the last skill tree you opened), and restart with The Fast.
+- Divine Protection is shown on the HP frame.
+- Class ability phases are read from chat, so the countdown is steadier.
+- On-kill rows, Death Rites and the T5 helper credit the right kills. Death's Grasp rows last until the explosion, and abilities survive a world change.
+- Maces in shops, gem values in every locale, key colours and the grade bar on shown items.
+- Proc labels are readable in a full-window combat screen.
+- Wiki item hovers show the real tooltip, including Mythic and Red Mythic.
+- Orb of Chaos results are read correctly: +3 enchants, +5 levels from the item level, and Augment every line on red mythics.
+- The queue fits its panel, queued items are numbered, and Divinity continues after the queue moves on.
+
 ## 3.2.2
 
 ### Added
@@ -16,7 +54,7 @@
 - Settings export, import and restore.
 - Skill-tree passives as status rows, with class icons; Warrior passive heals in the Combat tab.
 - The killer's weapon with its tooltip in death records; dungeon and rift death messages; Blayshan's Tree mythic and level 105 messages.
-- Wiki: red mythic variants with rarity grades, and an Orb of Transmutation panel in the Shift preview.
+- Wiki: red mythic variants with rarity grades, and an Orb of Transcendence panel in the Shift preview.
 - Dungeoneer key builder copies the key to the clipboard to paste in chat.
 
 ### Changed

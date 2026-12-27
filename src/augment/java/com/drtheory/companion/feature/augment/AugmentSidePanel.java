@@ -51,8 +51,6 @@ final class AugmentSidePanel {
     /** A button's height (the stat name's canvas is as tall, so the row's cells line up). */
     private static final int BTN_H = 14;
 
-    private static String targetItem = "";
-
     private AugmentSidePanel() {}
 
     /** The panel: one box; compact, the odds sit in its right half, else they are the last section of the scrolled column. */
@@ -83,12 +81,10 @@ final class AugmentSidePanel {
         };
     }
 
-    /** The item changed: the rule sets and the log of an idle run are for the old one. */
+    /** Another item came into the smith: its own rule sets come in (the old item's are kept) and an idle run's log goes. */
     private static void sync(ItemStack st) {
-        if (AugmentModule.dupe(st).equals(targetItem)) return;
-        AugmentModule.RULES.clear();
-        targetItem = AugmentModule.dupe(st);
-        AugmentModule.RUN.clearLogIfIdle();
+        if (AugmentHelperState.onItem(AugmentModule.RULES, st.isEmpty() ? "" : AugmentModule.dupe(st)))
+            AugmentModule.RUN.clearLogIfIdle();
     }
 
     /** What the panel shows of the item in the smith ({@code name} null: none). */
@@ -145,11 +141,6 @@ final class AugmentSidePanel {
         return label.length() <= NAME_MAX ? label : label.substring(0, NAME_MAX - 1) + ".";
     }
 
-    private static int statCount(Screen s) {
-        ItemStack st = AugmentModule.item(s);
-        return st.isEmpty() ? 0 : AugmentModule.bonusStats(st).size();
-    }
-
     /** The height of the free area under the dialog's buttons (0 when there is none). */
     private static int roomOf(Screen s) {
         int[] a = DialogState.actionsBelow(s);
@@ -190,7 +181,9 @@ final class AugmentSidePanel {
         boolean nc = AugmentModule.noCap();
         c.add(UiNode.Line.of(
                 "§7Gem limit",
-                nc ? "§8" + "no cap" : String.format("%,d", CompanionConfig.getInt("augment", "gemLimit", 5000))));
+                nc
+                        ? "§8" + "no cap"
+                        : String.format(Locale.ROOT, "%,d", CompanionConfig.getInt("augment", "gemLimit", 5000))));
         c.add(new UiNode.Grid(
                 3,
                 List.of(
@@ -199,7 +192,7 @@ final class AugmentSidePanel {
                         new UiNode.Button("nocap", Component.literal(nc ? "§aNo cap" : "No cap")))));
         c.add(UiNode.Line.of("§7Reroll cost (gems)", ""));
         c.add(new UiNode.Field("cost", item.cost()));
-        c.add(UiNode.Line.of("§7Spent", "§a" + String.format("%,d", run.spent()) + "g"));
+        c.add(UiNode.Line.of("§7Spent", "§a" + String.format(Locale.ROOT, "%,d", run.spent()) + "g"));
         int metNow = item.name() == null ? -1 : rules.metSet(aug);
         List<UiNode> tabs = new ArrayList<>();
         for (int i = 0; i < AugmentRules.SETS; i++) {
@@ -228,6 +221,7 @@ final class AugmentSidePanel {
             c.add(new UiNode.Grid(radios.size(), radios));
         }
         c.add(UiNode.Line.of("§8radio = least rarity; ■ = mandatory", ""));
+        c.add(resetButton(running));
         c.add(new UiNode.Grid(
                 2,
                 List.of(
@@ -236,6 +230,13 @@ final class AugmentSidePanel {
         List<String> log = new ArrayList<>(run.log());
         for (String l : log.subList(Math.max(0, log.size() - LOG_LINES), log.size())) c.add(UiNode.Line.of(l, ""));
         return new UiNode.Panel(Component.literal("§lAUGMENT"), c);
+    }
+
+    /** Reset: the first click arms it, the second within four seconds resets the page. */
+    private static UiNode.Button resetButton(boolean running) {
+        return button(
+                "reset",
+                running ? "§8Reset" : AugmentModule.resetArmed() ? "§cClick again to reset" : "Reset this page");
     }
 
     private static UiNode.Button button(String key, String label) {
@@ -264,11 +265,16 @@ final class AugmentSidePanel {
         List<UiNode> limit = new ArrayList<>();
         limit.add(UiNode.Line.of(
                 "§7Limit",
-                nc ? "§8no cap" : String.format("%,d", CompanionConfig.getInt("augment", "gemLimit", 5000))));
+                nc
+                        ? "§8no cap"
+                        : String.format(Locale.ROOT, "%,d", CompanionConfig.getInt("augment", "gemLimit", 5000))));
         limit.add(button("lim-", "-"));
         limit.add(button("lim+", "+"));
         limit.add(button("nocap", nc ? "§aNo cap" : "No cap"));
         limit.add(new UiNode.Field("cost", item.cost()).withHint(Component.literal("Reroll")));
+        limit.add(button("reset", running ? "§8Reset" : AugmentModule.resetArmed() ? "§cSure?" : "Reset")
+                .withTooltip(Component.literal(
+                        "Reset this page: the item's targets, the gem limit and No cap. Click twice to confirm.")));
         left.add(UiNode.Grid.packed(limit.size(), limit));
         int metNow = item.name() == null ? -1 : rules.metSet(aug);
         List<UiNode> sets = new ArrayList<>();
@@ -294,7 +300,7 @@ final class AugmentSidePanel {
                 item.name() == null
                         ? UiNode.Line.of("§7Put an item in the smith", "")
                         : UiNode.Line.of(item.tier(), ""));
-        right.add(UiNode.Line.of("§7Spent", "§a" + String.format("%,d", run.spent()) + "g"));
+        right.add(UiNode.Line.of("§7Spent", "§a" + String.format(Locale.ROOT, "%,d", run.spent()) + "g"));
         for (String[] row : oddsRows) right.add(UiNode.Line.of(row[0], row[1] == null ? "" : row[1]));
         return new UiNode.Panel(
                 Component.literal("§lAUGMENT"),

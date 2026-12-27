@@ -2,13 +2,13 @@ package com.drtheory.companion.feature.map.view;
 
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ui.Painter;
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.map.MapIconKeys;
 import com.drtheory.companion.feature.map.MapTokens;
 import com.drtheory.companion.feature.map.markers.MarkerGroup;
 import com.drtheory.companion.feature.map.obs.Chest;
-import com.drtheory.companion.feature.map.obs.OreTypes;
 import com.drtheory.companion.feature.map.obs.Pending;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.Theme;
@@ -226,12 +226,12 @@ public final class MapIcons {
 
     /** As {@link #ore(GuiGraphicsExtractor, String, int, int, int)}; {@code glow} false draws the item alone (a filter chip frames it itself). */
     public static void ore(Painter g, String type, int cx, int cy, int size, boolean glow) {
-        if (OreTypes.of(type) == null) {
+        if (Ores.of(type) == null) {
             MapDraw.dot(g, cx, cy, Math.max(1, size / 4), argb(Theme.GLOW_NEUTRAL, 0xFF));
             return;
         }
-        if (glow) tierGlow(g, OreTypes.tier(type), cx, cy, size);
-        item(g, OreTypes.blockId(type), cx, cy, size);
+        if (glow) tierGlow(g, Ores.tier(type), cx, cy, size);
+        item(g, Ores.blockId(type), cx, cy, size);
     }
 
     // ------------------------------------------------------------------ chests

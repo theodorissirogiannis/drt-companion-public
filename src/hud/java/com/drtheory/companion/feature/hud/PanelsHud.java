@@ -14,6 +14,7 @@ import com.drtheory.companion.core.config.MiniMapLayout;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.DrWorlds;
 import com.drtheory.companion.core.domain.DungeonInfo;
+import com.drtheory.companion.core.domain.party.PartyDirection;
 import com.drtheory.companion.core.domain.worldevent.Conquest;
 import com.drtheory.companion.core.domain.worldevent.HotZone;
 import com.drtheory.companion.core.id.Id;
@@ -26,6 +27,7 @@ import com.drtheory.companion.platform.hudtext.RunHud;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 import com.drtheory.companion.platform.map.PlaceNames;
 import com.drtheory.companion.platform.session.PlayerState;
+import com.drtheory.companion.platform.session.SharedDry;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.PanelDraw;
 import com.drtheory.companion.ui.ScaledText;
@@ -354,7 +356,7 @@ public final class PanelsHud {
 
     /** The text at the right of a member's bar: the HP, and DR's distance ("115m") when it printed one (it replaces the HP number; nothing when DR shows neither). */
     static String memberRight(DrPanels.Member m) {
-        String hp = m.hp >= 0 ? String.format("%,d HP", m.hp) : "";
+        String hp = m.hp >= 0 ? String.format(Locale.ROOT, "%,d HP", m.hp) : "";
         if (m.distance < 0) return hp;
         return hp.isEmpty() ? m.distanceLabel() : hp + " · " + m.distanceLabel();
     }
@@ -405,8 +407,8 @@ public final class PanelsHud {
             if (!"step".equals(r[0])) continue;
             boolean current = (Integer) r[2] == 1, isNew = (Boolean) r[3];
             long cur = (Long) r[4], max = (Long) r[5];
-            String right =
-                    (isNew ? "NEW" : "") + (max > 0 ? (isNew ? " " : "") + String.format("%,d / %,d", cur, max) : "");
+            String right = (isNew ? "NEW" : "")
+                    + (max > 0 ? (isNew ? " " : "") + String.format(Locale.ROOT, "%,d / %,d", cur, max) : "");
             int rightW = right.isEmpty() ? 0 : (int) Math.ceil(width.applyAsInt(right) + 6 / QUEST_SCALE);
             int maxW = (int) Math.floor((W - 12) / QUEST_SCALE) - rightW;
             String mark = current ? "§f" : "§8\u2713 §7";
@@ -494,6 +496,16 @@ public final class PanelsHud {
         }
     }
 
+    /** A named elite's dry count in the card's top-right corner (nothing else on the card moves); nothing while it is unknown or off. */
+    private static void eliteDry(Painter g, Font font, ObjectiveBars.Bar b, int x, int y) {
+        if (b.kind() != DrPanels.Kind.NAMED_ELITE || !HudSettings.ELITE_CARD_DRY.get()) return;
+        long dry = HudView.editing() ? 37 : SharedDry.eliteDry(b.goal().title);
+        if (dry < 0) return;
+        String v = "Dry: " + String.format(Locale.ROOT, "%,d", dry);
+        int vw = (int) Math.ceil(font.width(v) * 0.5F);
+        EnergyHud.label(g, "\u00a77" + v, x + W - 3 - vw, y + 3, 0.5F, false);
+    }
+
     private static void bar(
             Painter g, Font font, ObjectiveBars.Bar b, int x, int y, int h, long now, List<String> notes) {
         DrPanels.Objective o = b.goal();
@@ -516,13 +528,15 @@ public final class PanelsHud {
                 y + 2,
                 x + W - 3 - hx,
                 0.6F);
+        eliteDry(g, font, b, x, y);
         int ry = y + HEAD_H;
         if (b.kind() == DrPanels.Kind.QUEST) {
             for (QuestLine l : questLines(o, font::width)) {
                 EnergyHud.label(g, l.text(), x + 6, ry, QUEST_SCALE, false);
                 if (l.first()) {
                     String right = (l.max() > 0
-                            ? (l.cur() >= l.max() ? "§a" : "§f") + String.format("%,d §8/ §7%,d", l.cur(), l.max())
+                            ? (l.cur() >= l.max() ? "§a" : "§f")
+                                    + String.format(Locale.ROOT, "%,d §8/ §7%,d", l.cur(), l.max())
                             : "");
                     String tag = l.isNew() ? "§e§lNEW" : "";
                     String both = tag + (!tag.isEmpty() && !right.isEmpty() ? " " : "") + right;
@@ -559,7 +573,7 @@ public final class PanelsHud {
             float bf = o.barFraction();
             long left = Math.max(0, (ge[0] - now) / 1000L);
             if (ge[1] == 0 && bf >= 0) left = Math.round(bf * 15 * 60);
-            String v = (ge[1] == 1 ? "" : "~") + left / 60 + ":" + String.format("%02d", left % 60);
+            String v = (ge[1] == 1 ? "" : "~") + left / 60 + ":" + String.format(Locale.ROOT, "%02d", left % 60);
             EnergyHud.label(g, "§7Time left", x + 6, ry, 0.55F, false);
             EnergyHud.label(
                     g,
@@ -582,7 +596,8 @@ public final class PanelsHud {
                     // A named elite's spawn is a percentage ("1/100" read as 1 %).
                     String v = b.kind() == DrPanels.Kind.NAMED_ELITE
                             ? (done ? "§a" : "§f") + Math.round(f * 100) + "%"
-                            : (done ? "§a" : "§f") + String.format("%,d", cur) + " §8/ §7" + String.format("%,d", max);
+                            : (done ? "§a" : "§f") + String.format(Locale.ROOT, "%,d", cur) + " §8/ §7"
+                                    + String.format(Locale.ROOT, "%,d", max);
                     int vw = (int) Math.ceil(font.width(Strip.strip(v)) * 0.55F);
                     PanelDraw.fitLabel(g, "§7" + r[1], x + 6, ry, W - 14 - vw, 0.55F);
                     EnergyHud.label(g, v, x + W - 4 - vw, ry, 0.55F, false);
@@ -600,9 +615,10 @@ public final class PanelsHud {
                     // A dungeon's timer counts up from DR's last reading ("Elapsed"); the others count down.
                     boolean up = o.countsUp();
                     long t = DrPanels.shownSeconds(r, up, now);
-                    String v =
-                            (t >= 3600 ? t / 3600 + ":" + String.format("%02d", t / 60 % 60) : String.valueOf(t / 60))
-                                    + ":" + String.format("%02d", t % 60);
+                    String v = (t >= 3600
+                                    ? t / 3600 + ":" + String.format(Locale.ROOT, "%02d", t / 60 % 60)
+                                    : String.valueOf(t / 60))
+                            + ":" + String.format(Locale.ROOT, "%02d", t % 60);
                     int vw = (int) Math.ceil(font.width(v) * 0.55F);
                     String label = r.length > 4
                             ? (String) r[4]
@@ -617,8 +633,8 @@ public final class PanelsHud {
                     ry += 8;
                     break;
                 case "coins": {
-                    String v = "§e" + String.format("%,d", (Long) r[1]) + " §7yours §8\u00b7 §b"
-                            + String.format("%,d", (Long) r[2]) + " §7guild";
+                    String v = "§e" + String.format(Locale.ROOT, "%,d", (Long) r[1]) + " §7yours §8\u00b7 §b"
+                            + String.format(Locale.ROOT, "%,d", (Long) r[2]) + " §7guild";
                     int vw = (int) Math.ceil(font.width(Strip.strip(v)) * 0.55F);
                     EnergyHud.label(g, "§7Coins", x + 6, ry, 0.55F, false);
                     EnergyHud.label(g, v, x + W - 4 - vw, ry, 0.55F, false);

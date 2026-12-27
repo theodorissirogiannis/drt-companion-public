@@ -9,8 +9,8 @@ import java.util.Map;
  */
 public final class PlanWeights {
 
-    /** How many rolls the baseline is worth. */
-    public static final double PRIOR = 200;
+    /** How many rolls the baseline is worth: it is measured (thousands of sampled Alteration rolls), so it counts heavily. */
+    public static final double PRIOR = 1000;
 
     /**
      * The weights after {@code rolls} observed rolls in which each type appeared {@code seen} times: a type's baseline weight

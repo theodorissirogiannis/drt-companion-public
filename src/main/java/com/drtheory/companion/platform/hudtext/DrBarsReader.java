@@ -195,6 +195,7 @@ public final class DrBarsReader {
         else if (learn && (fullHp <= 0 || fullHp < b.hp || Math.abs(b.hp / (float) fullHp - f) > 0.03F))
             fullHp = Math.round(b.hp / Math.max(0.01F, f));
         p.hpMax = Math.max(b.hp, fullHp);
+        if (b.p.track > 0 && b.p.guard > 0) p.guard = Math.round(p.hpMax * b.p.guard / (float) b.p.track);
         p.progress = f < 0 ? 1F : f;
         p.cls = tabCls != null ? tabCls : "";
         p.level = DrBarsState.tabLevel();

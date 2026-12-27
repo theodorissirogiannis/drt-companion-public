@@ -3,6 +3,7 @@ package com.drtheory.companion.feature.capture;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.fact.NamedFact;
 import com.drtheory.companion.api.v0.fact.PlayerDied;
+import com.drtheory.companion.core.chat.parse.ItemRules;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.domain.DrWorlds;
 import com.drtheory.companion.core.domain.ItemKind;
@@ -63,7 +64,6 @@ import com.drtheory.companion.core.io.Json;
 import com.drtheory.companion.core.io.JsonlWriter;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.feature.capture.model.RunBadges;
-import com.drtheory.companion.feature.capture.parse.ItemRules;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.item.DrHints;
 import com.drtheory.companion.platform.item.DrTags;
@@ -824,7 +824,7 @@ public final class RunTracker {
 
     public static String formatDuration(long ms) {
         long s = ms / 1000;
-        return String.format("%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
+        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
     }
 
     private RunTracker() {}

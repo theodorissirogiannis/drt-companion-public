@@ -2,6 +2,8 @@ package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.core.config.ModInfo;
 import com.drtheory.companion.core.config.OrbSettings;
+import com.drtheory.companion.core.config.StateSlot;
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.core.domain.orbing.BonusRules;
 import com.drtheory.companion.core.domain.orbing.PlanAction;
@@ -11,9 +13,12 @@ import com.drtheory.companion.core.domain.orbing.PlanModel;
 import com.drtheory.companion.core.domain.orbing.PlanPrices;
 import com.drtheory.companion.core.domain.orbing.PlanSim;
 import com.drtheory.companion.core.domain.orbing.PlanSolver;
+import com.drtheory.companion.core.domain.orbing.PlanSteps;
 import com.drtheory.companion.core.io.Workers;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.item.ItemRefusals;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -43,26 +48,96 @@ final class PlannerSession {
     private static List<String> wanted = List.of();
     private static String goalKind = "", message = "", priceText = "", priceFor = "";
     private static boolean imprintOn = true;
+    /** Off: the run ends once the wanted lines are hit at family level, without removing the imprint or applying affixes. */
+    private static boolean affixesOn = true;
+
     private static PlannerSetup.Mode mode = PlannerSetup.Mode.CHEAPEST;
 
+    /** The run's end when the affix step is off and the item still needs it. */
+    static final String SKIPPED = "Goal reached (affix step skipped)";
+
+    /** What the panel says while the plan is still being computed, and while the cursor holds something. */
+    static final String WAITING = "Planning, one moment", CURSOR_FULL = "Empty the cursor first";
+
+    private static final StateSlot SLOT = HelperStore.slot("helper.planner");
+
+    /** Takes the remembered setup from the state file when it holds something this session has not read or written. */
+    private static void load() {
+        JsonElement e = SLOT.changed();
+        if (e == null || engaged) return;
+        on = false;
+        imprintOn = true;
+        affixesOn = true;
+        mode = PlannerSetup.Mode.CHEAPEST;
+        goalKind = "";
+        wanted = List.of();
+        if (!e.isJsonObject()) return;
+        JsonObject o = e.getAsJsonObject();
+        try {
+            if (o.has("on")) on = o.get("on").getAsBoolean();
+            if (o.has("imprint")) imprintOn = o.get("imprint").getAsBoolean();
+            if (o.has("affixes")) affixesOn = o.get("affixes").getAsBoolean();
+            if (o.has("mode")) mode = PlannerSetup.Mode.valueOf(o.get("mode").getAsString());
+            if (o.has("kind")) goalKind = o.get("kind").getAsString();
+            wanted = List.copyOf(HelperStore.strings(o.get("wanted")));
+        } catch (RuntimeException bad) {
+            // members are read in order: the first unreadable one and those after it keep their defaults
+        }
+    }
+
+    private static void save() {
+        JsonObject o = new JsonObject();
+        o.addProperty("on", on);
+        o.addProperty("imprint", imprintOn);
+        o.addProperty("affixes", affixesOn);
+        o.addProperty("mode", mode.name());
+        o.addProperty("kind", goalKind);
+        o.add("wanted", HelperStore.array(wanted));
+        SLOT.write(o);
+    }
+
+    /** Reset: no wanted lines, the default mode, the imprint and the affix step on; the page stays open. */
+    static void resetSetup() {
+        if (engaged) return;
+        load();
+        wanted = List.of();
+        goalKind = "";
+        imprintOn = true;
+        affixesOn = true;
+        mode = PlannerSetup.Mode.CHEAPEST;
+        message = "";
+        save();
+    }
+
     static boolean active() {
+        load();
         return on;
     }
 
     static void setActive(boolean v) {
+        load();
         on = v;
         message = "";
+        save();
     }
 
     static List<String> wanted() {
+        load();
         return wanted;
     }
 
     static boolean imprintOn() {
+        load();
         return imprintOn;
     }
 
+    static boolean affixesOn() {
+        load();
+        return affixesOn;
+    }
+
     static PlannerSetup.Mode mode() {
+        load();
         return mode;
     }
 
@@ -108,10 +183,12 @@ final class PlannerSession {
     /** Keeps the goal and the price field in step with the marked item (a new kind clears the wanted lines). */
     static void sync(PlanItemReader.Gear g) {
         if (g == null) return;
+        load();
         if (!g.kind().equals(goalKind)) {
             goalKind = g.kind();
             wanted = List.of();
             message = "";
+            save();
         }
         double p = PlannerState.imprintPrice(g.tier(), g.rarity());
         String f = g.tier() + "|" + g.rarity() + "|" + p;
@@ -124,16 +201,33 @@ final class PlannerSession {
     static void toggleWanted(PlanItemReader.Gear g, String type) {
         if (g == null || engaged()) return;
         PlannerSetup.Toggle t = PlannerSetup.toggle(BonusRules.get(), g.kind(), g.rarity(), wanted, type);
+        load();
         wanted = t.wanted();
         message = t.message();
+        save();
     }
 
     static void toggleImprint() {
-        if (!engaged()) imprintOn = !imprintOn;
+        load();
+        if (!engaged()) {
+            imprintOn = !imprintOn;
+            save();
+        }
+    }
+
+    /** Also while a run is engaged: a run paused for the end step then ends at its next check. */
+    static void toggleAffixes() {
+        load();
+        affixesOn = !affixesOn;
+        save();
     }
 
     static void setMode(int i) {
-        if (!engaged()) mode = PlannerSetup.Mode.values()[i];
+        load();
+        if (!engaged()) {
+            mode = PlannerSetup.Mode.values()[i];
+            save();
+        }
     }
 
     /** The price of an imprint click for the item; NaN until given. */
@@ -166,6 +260,8 @@ final class PlannerSession {
             PlanSim.Estimate cheapHeld,
             PlanSim.Choice chance,
             End end,
+            PlanSteps.Steps steps,
+            PlanSteps.Steps chanceSteps,
             boolean complete) {}
 
     private static final ExecutorService POOL =
@@ -228,6 +324,8 @@ final class PlannerSession {
                                 null,
                                 null,
                                 null,
+                                PlanSteps.Steps.NONE,
+                                PlanSteps.Steps.NONE,
                                 true));
             }
         });
@@ -247,7 +345,22 @@ final class PlannerSession {
         PlanGoal goal = new PlanGoal(s.kind(), s.rarity(), s.tier(), s.wanted(), java.util.Set.of(), s.imprint());
         String problem = PlanModel.problem(rules, goal);
         if (problem != null) {
-            publish(gen, key, new Plan(key, problem, null, null, null, null, null, null, null, true));
+            publish(
+                    gen,
+                    key,
+                    new Plan(
+                            key,
+                            problem,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            PlanSteps.Steps.NONE,
+                            PlanSteps.Steps.NONE,
+                            true));
             return;
         }
         PlanPrices prices = new PlanPrices(
@@ -267,19 +380,54 @@ final class PlannerSession {
         } else {
             model = PlanModel.build(rules, goal, weights, PlanModel.DEFAULT_SAMPLES, PlanModel.SEED);
             cheap = PlanSolver.solve(model, gems);
-            lastCore = new Plan(key, null, model, gems, cheap, null, null, null, null, true);
+            lastCore = new Plan(
+                    key,
+                    null,
+                    model,
+                    gems,
+                    cheap,
+                    null,
+                    null,
+                    null,
+                    null,
+                    PlanSteps.Steps.NONE,
+                    PlanSteps.Steps.NONE,
+                    true);
         }
         PlanModel.Item start = model.item(key.lines(), key.imprinted());
         int[] held = key.held().stream().mapToInt(Integer::intValue).toArray();
         if (model.done(start)) {
-            publish(gen, key, new Plan(key, null, model, gems, cheap, null, null, null, endOf(model, start), true));
+            publish(
+                    gen,
+                    key,
+                    new Plan(
+                            key,
+                            null,
+                            model,
+                            gems,
+                            cheap,
+                            null,
+                            null,
+                            null,
+                            endOf(model, start),
+                            PlanSteps.Steps.NONE,
+                            PlanSteps.Steps.NONE,
+                            true));
             return;
         }
+        PlanSteps.Steps steps = PlanSteps.of(cheap, start);
         PlanSim.Estimate est = PlanSim.run(cheap, gems, start, null, false, ESTIMATE_RUNS, PlanSim.SEED);
         PlanSim.Estimate withHeld = PlanSim.run(cheap, gems, start, held, false, HELD_RUNS, PlanSim.SEED);
-        publish(gen, key, new Plan(key, null, model, gems, cheap, est, withHeld, null, null, false));
+        publish(
+                gen,
+                key,
+                new Plan(key, null, model, gems, cheap, est, withHeld, null, null, steps, PlanSteps.Steps.NONE, false));
         PlanSim.Choice chance = PlanSim.bestChance(model, gems, start, held, SEARCH_RUNS, CHANCE_RUNS, PlanSim.SEED);
-        publish(gen, key, new Plan(key, null, model, gems, cheap, est, withHeld, chance, null, true));
+        PlanSteps.Steps chanceSteps = chance == null ? PlanSteps.Steps.NONE : PlanSteps.of(chance.policy(), start);
+        publish(
+                gen,
+                key,
+                new Plan(key, null, model, gems, cheap, est, withHeld, chance, null, steps, chanceSteps, true));
     }
 
     private static End endOf(PlanModel model, PlanModel.Item start) {
@@ -300,6 +448,10 @@ final class PlannerSession {
     }
 
     private static boolean engaged, pausing;
+    /** An Alteration sample run (the maintainer tool, see {@link OrbSample}): no plan, no goal, no history row. */
+    private static boolean sampling;
+
+    private static List<OrbToolsHook.Entry> sampleBefore = List.of();
     private static Wait waiting = Wait.NONE;
     private static Plan runPlan;
     private static boolean chanceRun;
@@ -367,10 +519,6 @@ final class PlannerSession {
         return used;
     }
 
-    static boolean waitingText() {
-        return waiting != Wait.NONE;
-    }
-
     /** The cursor relative to the planner's orbs (see {@link OrbRun.Cursor}). */
     static OrbRun.Cursor cursor(InventoryMenu m) {
         ItemStack c = m.getCarried();
@@ -436,20 +584,20 @@ final class PlannerSession {
             return;
         }
         if (p == null || p.problem() != null || p.model() == null || planning()) {
-            OrbingModule.setStopReason(p != null && p.problem() != null ? p.problem() : "Planning, one moment");
+            OrbingModule.setStopReason(p != null && p.problem() != null ? p.problem() : WAITING);
             return;
         }
         if (!p.key().equals(keyOf(g, PlanItemReader.held(m, g.tier())))) {
-            OrbingModule.setStopReason("Planning, one moment");
+            OrbingModule.setStopReason(WAITING);
             return;
         }
         boolean atFamily = p.model().done(p.model().item(g.lines(), g.imprinted()));
         if (!atFamily && chanceMode() && p.chance() == null) {
-            OrbingModule.setStopReason("Planning, one moment");
+            OrbingModule.setStopReason(WAITING);
             return;
         }
         if (!m.getCarried().isEmpty()) {
-            OrbingModule.setStopReason("Empty the cursor first");
+            OrbingModule.setStopReason(CURSOR_FULL);
             return;
         }
         if (ItemRefusals.refuses(m.getSlot(slot).getItem())) {
@@ -478,6 +626,51 @@ final class PlannerSession {
         OrbingModule.beginRun(runLimit);
     }
 
+    /** True while an Alteration sample run owns the session. */
+    static boolean sampling() {
+        return sampling;
+    }
+
+    /**
+     * Starts the Alteration sample ({@link OrbSample}): {@code count} Alterations on the marked item, nothing else. It rides on the
+     * planner's click, wait and return machinery with no plan: {@link #tick} acts with an Alteration whatever the item shows.
+     */
+    static void startSample(InventoryMenu m, int slot, int count) {
+        ItemStack st = m.getSlot(slot).getItem();
+        PlanItemReader.Gear g = PlanItemReader.read(st);
+        if (g == null) {
+            OrbingModule.setStopReason("§cThat item is not planner gear");
+            return;
+        }
+        if (g.imprinted() != null) {
+            OrbingModule.setStopReason("§cThe item has an imprint");
+            return;
+        }
+        if (!m.getCarried().isEmpty()) {
+            OrbingModule.setStopReason(CURSOR_FULL);
+            return;
+        }
+        if (ItemRefusals.refuses(st)) {
+            OrbingModule.setStopReason(ItemRefusals.reason());
+            return;
+        }
+        engaged = true;
+        sampling = true;
+        waiting = Wait.NONE;
+        runPlan = null;
+        tier = g.tier();
+        kind = g.kind();
+        used = 0;
+        pickups = 0;
+        lastAction = null;
+        lastAffix = null;
+        runLimit = count;
+        sampleBefore = List.of();
+        OrbingModule.log().clear();
+        OrbingModule.clearRunLines();
+        OrbingModule.beginRun(count);
+    }
+
     private static boolean chanceMode() {
         return mode == PlannerSetup.Mode.CHANCE;
     }
@@ -490,6 +683,7 @@ final class PlannerSession {
 
     private static void disengage() {
         engaged = false;
+        sampling = false;
         waiting = Wait.NONE;
         pausing = false;
         runPlan = null;
@@ -543,19 +737,34 @@ final class PlannerSession {
         if (runPlan.key().setup().imprint()) w.append(" (imprint)");
         r.sets = w.toString();
         r.used = used;
-        PlanSim.Estimate e = runPlan.cheapEst();
-        if (e != null) {
-            r.chance = e.success();
-            r.expected = e.count(PlanAction.ALTERATION)
-                    + e.count(PlanAction.AUGMENTATION)
-                    + e.count(PlanAction.NULLIFICATION);
-        } else r.expected = -1;
+        applyEstimate(r, runPlan, chanceRun);
         boolean ok = why.startsWith("§aGoal");
         r.result = ok ? "Targets reached (planner)" : why;
         r.metSet = ok ? 1 : 0;
         r.rolls = OrbingModule.runLines();
+        r.snbt = OrbingModule.markedSnbt();
         if (used > 0 || ok) OrbLog.run(r);
         LOGGER.info("[orbing] planner run over: {} ({} orbs, {} gems)", Strip.strip(why), used, Math.round(spent));
+    }
+
+    /**
+     * Fills the plan mode, {@code chance} and {@code expected} of a history row from the plan that ran: CHEAPEST logs the
+     * cheap policy's estimate and its success share with the orbs held; CHANCE logs the chance search's estimate (falling
+     * back to the cheap one while the search is not done) and its share with the orbs held. {@code expected} is the mean
+     * Alteration + Augmentation + Nullification orbs of a run; -1 without an estimate.
+     */
+    static void applyEstimate(OrbLog.Run r, Plan p, boolean chanceRun) {
+        boolean chance = chanceRun && p.chance() != null;
+        r.plan = chance ? PlannerSetup.Mode.CHANCE.name() : PlannerSetup.Mode.CHEAPEST.name();
+        PlanSim.Estimate e = chance ? p.chance().estimate() : p.cheapEst();
+        PlanSim.Estimate held = chance ? p.chance().estimate() : p.cheapHeld() != null ? p.cheapHeld() : e;
+        if (e == null) {
+            r.expected = -1;
+            return;
+        }
+        r.chance = held.success();
+        r.expected =
+                e.count(PlanAction.ALTERATION) + e.count(PlanAction.AUGMENTATION) + e.count(PlanAction.NULLIFICATION);
     }
 
     /** Every client tick while the screen is open and the run is paused: resumes it once the wait is over. */
@@ -572,7 +781,8 @@ final class PlannerSession {
         if (model.done(item)) {
             PlanDecision.EndStep e = endDecision(m, g);
             next = e.text();
-            if (e.kind() != PlanDecision.EndKind.APPLY && e.kind() != PlanDecision.EndKind.DONE) return;
+            // With the affix step off the run resumes only to end itself (see endTick).
+            if (affixesOn && e.kind() != PlanDecision.EndKind.APPLY && e.kind() != PlanDecision.EndKind.DONE) return;
         } else if (waiting == Wait.IMPRINT) {
             boolean imprinted = g.imprinted() != null && !Objects.equals(g.imprinted(), imprintBefore);
             if (!imprinted) {
@@ -609,7 +819,8 @@ final class PlannerSession {
             boolean back = cursor(m) != OrbRun.Cursor.OTHER;
             // An affix always changes a line: an unchanged item means DR refused it, so it is never counted as used.
             boolean done = lastAffix != null ? changed && back : PlanDecision.settled(changed, back, now - clickAt);
-            if (g != null && done) settle(g, now);
+            if (g != null && done && sampling) sampleSettle(m.getSlot(slot).getItem(), g, now);
+            else if (g != null && done) settle(g, now);
             else if (now - clickAt > 5000L) {
                 OrbingModule.endFlight(now);
                 OrbingModule.finishRun(
@@ -630,6 +841,10 @@ final class PlannerSession {
         }
         if (ItemRefusals.refuses(st)) {
             OrbingModule.stopRun(ItemRefusals.reason());
+            return;
+        }
+        if (sampling) {
+            act(mc, m, slot, g, PlanAction.ALTERATION, now);
             return;
         }
         PlanModel model = runPlan.model();
@@ -677,6 +892,7 @@ final class PlannerSession {
         }
         pickups = 0; // the wanted orb is on the cursor: only consecutive failed pickups count
         beforeSig = sig(g);
+        if (sampling) sampleBefore = OrbSample.bonusEntries(m.getSlot(slot).getItem(), g);
         lastAction = a;
         lastAffix = null;
         lastHadImprint = g.imprinted() != null;
@@ -686,6 +902,18 @@ final class PlannerSession {
         }
         OrbingModule.flight();
         clickAt = now;
+    }
+
+    /** An Alteration of a sample run landed: hands the result to the tools and goes on until the count is reached. */
+    private static void sampleSettle(ItemStack st, PlanItemReader.Gear after, long now) {
+        used++;
+        OrbSample.record(OrbSample.Orb.ALTERATION.name(), st, used, sampleBefore, OrbSample.bonusEntries(st, after));
+        String deferred = OrbingModule.endFlight(now);
+        if (deferred != null) OrbingModule.finishRun(deferred);
+        else if (OrbRun.limitReached(runLimit, used)) {
+            OrbingModule.stopRun(OrbSample.DONE);
+            OrbSample.itemDone();
+        }
     }
 
     private static void settle(PlanItemReader.Gear after, long now) {
@@ -727,7 +955,7 @@ final class PlannerSession {
     }
 
     private static String affixName(String affixType) {
-        return PlanDecision.AFFIX_LABELS.getOrDefault(affixType, affixType).replace(" Alteration", "");
+        return ItemTypes.affixName(affixType).replace(" Alteration", "");
     }
 
     private static double affixPrice() {
@@ -736,13 +964,22 @@ final class PlannerSession {
     }
 
     private static void finishDone() {
-        next = "Goal reached";
-        OrbingModule.finishRun("§aGoal reached");
+        finish("Goal reached");
+    }
+
+    private static void finish(String text) {
+        next = text;
+        OrbingModule.finishRun("§a" + text);
+        OrbingModule.itemDone();
     }
 
     /** One step of the end step: remove the imprint, then apply the affixes that turn the family members into the wanted lines. */
     private static void endTick(Minecraft mc, InventoryMenu m, int slot, PlanItemReader.Gear g, long now) {
         PlanDecision.EndStep e = endDecision(m, g);
+        if (!affixesOn && e.kind() != PlanDecision.EndKind.DONE) {
+            finish(SKIPPED);
+            return;
+        }
         next = e.text();
         switch (e.kind()) {
             case DONE -> finishDone();

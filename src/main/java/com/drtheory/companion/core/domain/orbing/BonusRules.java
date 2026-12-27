@@ -1,11 +1,14 @@
 package com.drtheory.companion.core.domain.orbing;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.io.BundledJson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -15,8 +18,8 @@ import java.util.TreeSet;
 
 /**
  * DR's bonus modifier rules (the lines in {@code dr:temp_modifiers}) as the orbing planner needs them, from the bundled
- * {@code orbing/planner.json}: the exclusive families (one element, one vs., one defence, one find per item; attributes
- * stack), the line cap per rarity (Orbs of Alteration and Augmentation never go past it; only an Orb of Chaos adds one more),
+ * {@code orbing/planner.json}: the exclusive families (one element, one vs., one defence, one find per item, and at most one
+ * of crushing/execute and of chain/impale; attributes stack), the line cap per rarity (Orbs of Alteration and Augmentation never go past it; only an Orb of Chaos adds one more),
  * the baseline weight and share of every type per item kind, and default orb and ore prices per tier. Pure; a missing or
  * broken file gives empty tables.
  */
@@ -24,7 +27,7 @@ public final class BonusRules {
 
     private static final String RESOURCE = "/assets/drtcompanion/orbing/planner.json";
 
-    /** A modifier type of a kind: its relative draw weight (1.0 = an average type) and its share of items at baseline. */
+    /** A modifier type of a kind: its relative integer draw weight (only ratios matter) and the chance it is on a legendary Alteration roll. */
     public record TypeWeight(String id, double weight, double share) {}
 
     private static volatile BonusRules loaded;
@@ -118,6 +121,15 @@ public final class BonusRules {
         return familyOf.get(type);
     }
 
+    /**
+     * The family of a type whose members a family affix can convert (element, vs., defence, find), or null: attributes, types
+     * outside every family and the families without an affix (crushing/execute, chain/impale).
+     */
+    public String affixFamily(String type) {
+        String fam = familyOf.get(type);
+        return ItemTypes.familyAffix(fam) == null ? null : fam;
+    }
+
     /** The exclusive families in file order. */
     public List<String> familyNames() {
         return List.copyOf(families.keySet());
@@ -143,9 +155,35 @@ public final class BonusRules {
         return rarity == null ? 0 : caps.getOrDefault(rarity.toUpperCase(Locale.ROOT), 0);
     }
 
+    /** The item kinds with baseline weights (SWORD, ...), in file order. */
+    public List<String> kindNames() {
+        return List.copyOf(kinds.keySet());
+    }
+
     /** The baseline types of an item kind (SWORD, CHESTPLATE, ...) in weight order; empty for an unknown kind. */
     public Map<String, TypeWeight> types(String kind) {
         return kind == null ? Map.of() : kinds.getOrDefault(kind, Map.of());
+    }
+
+    /**
+     * The chance (0 to 1) that the next line drawn on an item of {@code kind} that has the types {@code have} is {@code wanted}:
+     * its weight over the weights of every type of the kind the item can still take (not one it has, and none of a family it
+     * already has a member of); 0 when {@code wanted} cannot be drawn.
+     */
+    public double drawChance(String kind, Collection<String> have, String wanted) {
+        Set<String> taken = new HashSet<>();
+        for (String h : have) {
+            taken.add(h);
+            String f = familyOf.get(h);
+            if (f != null) taken.addAll(families.get(f));
+        }
+        double total = 0, w = 0;
+        for (TypeWeight t : types(kind).values()) {
+            if (taken.contains(t.id())) continue;
+            total += t.weight();
+            if (t.id().equals(wanted)) w = t.weight();
+        }
+        return total == 0 ? 0 : w / total;
     }
 
     /** A default price per tier ("alteration", "augmentation", "nullification", "ore"); NaN when there is none. */

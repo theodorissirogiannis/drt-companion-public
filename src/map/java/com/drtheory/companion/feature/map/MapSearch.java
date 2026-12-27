@@ -1,8 +1,8 @@
 package com.drtheory.companion.feature.map;
 
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.feature.map.markers.Marker;
 import com.drtheory.companion.feature.map.markers.MarkerFilter;
-import com.drtheory.companion.feature.map.obs.OreTypes;
 import com.drtheory.companion.feature.map.obs.OreVein;
 import com.drtheory.companion.feature.map.obs.Pond;
 import java.util.ArrayList;
@@ -66,7 +66,7 @@ public final class MapSearch {
             int[] b = v.box();
             detail += ", Y " + (b[2] == b[3] ? b[2] : b[2] + " to " + b[3]);
             out.add(new Candidate(
-                    "ore", OreTypes.label(v.type) + " ore vein", detail, v.centerX(), v.centerZ(), !v.nearSurface()));
+                    "ore", Ores.label(v.type) + " ore vein", detail, v.centerX(), v.centerZ(), !v.nearSurface()));
         }
         return out;
     }

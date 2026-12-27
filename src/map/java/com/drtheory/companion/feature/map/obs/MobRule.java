@@ -1,8 +1,8 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.core.text.Nameplate;
 import com.drtheory.companion.core.text.Strip;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * Which living entities count as DR mobs, pure (no Minecraft types). DR's mobs use vanilla types of every kind: a bandit is
@@ -13,8 +13,6 @@ import java.util.regex.Pattern;
  * {@link PlayerKind}).
  */
 public final class MobRule {
-
-    private static final Pattern LEVEL_TAG_ANYWHERE = Pattern.compile("(?s).*\\[Lv\\.? ?\\d+.*");
 
     /** Types that are never mobs, whatever their name. */
     private static final Set<String> EXCLUDED = Set.of(
@@ -66,9 +64,7 @@ public final class MobRule {
                 break;
             }
         if (!letter) return false;
-        return styled
-                || name.indexOf('§') >= 0
-                || LEVEL_TAG_ANYWHERE.matcher(name).matches();
+        return styled || name.indexOf('§') >= 0 || Nameplate.levelTag(name).isPresent();
     }
 
     private MobRule() {}

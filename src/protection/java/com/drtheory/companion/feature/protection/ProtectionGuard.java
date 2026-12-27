@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.protection;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.text.DrDialogs;
 import net.minecraft.world.inventory.ContainerInput;
 
@@ -76,12 +77,7 @@ public final class ProtectionGuard {
 
     /** Whether a dr:type is something applied by dropping it on an item: orbs, affixes, enchant scrolls and protection scrolls. */
     public static boolean isModifier(String type) {
-        if (type == null) return false;
-        return type.endsWith("_ORB")
-                || type.equals("AFFIX")
-                || type.equals("SCROLL_WEAPON")
-                || type.equals("SCROLL_ARMOR")
-                || type.equals("PROTECTION_SCROLL");
+        return ItemTypes.isModifier(type);
     }
 
     public static Verdict decide(Click c) {

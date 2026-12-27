@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.text.Glyphs;
 import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import java.util.ArrayList;
@@ -94,9 +95,6 @@ final class T5Scan {
 
     /** The code points of {@code text} in the private-use area (the server's icon glyphs). */
     static Set<Integer> glyphs(String text) {
-        Set<Integer> out = new HashSet<>();
-        if (text != null)
-            text.codePoints().filter(cp -> cp >= 0xE000 && cp <= 0xF8FF).forEach(out::add);
-        return out;
+        return Glyphs.codePoints(text);
     }
 }

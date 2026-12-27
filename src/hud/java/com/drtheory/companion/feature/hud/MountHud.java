@@ -8,6 +8,7 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
@@ -78,7 +79,7 @@ public final class MountHud {
                 HudTokens.MOUNT_BAR_DARK,
                 HudTokens.MOUNT_BAR_LIGHT,
                 Math.round(frac * 100) + "%",
-                String.format("%.0f / %.0f HP", Math.ceil(hp), Math.ceil(maxHp)));
+                String.format(Locale.ROOT, "%.0f / %.0f HP", Math.ceil(hp), Math.ceil(maxHp)));
     }
 
     private MountHud() {}

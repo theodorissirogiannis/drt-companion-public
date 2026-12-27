@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.domain.RunCounters;
 import com.drtheory.companion.core.io.Json;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,6 +13,7 @@ public final class Counters {
 
     public void add(String category, String key, long n) {
         if (key == null) key = "unknown";
+        if (RunCounters.AnnouncedGearBySlot.CAT.equals(category)) key = RunCounters.AnnouncedGearBySlot.normalise(key);
         Map<String, Long> m = data.get(category);
         if (m == null) data.put(category, m = new TreeMap<String, Long>());
         Long v = m.get(key);

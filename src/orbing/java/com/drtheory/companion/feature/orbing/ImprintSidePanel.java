@@ -11,6 +11,7 @@ import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.ui.IntField;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -84,8 +85,12 @@ final class ImprintSidePanel {
         c.add(UiNode.Line.of("§7Gem cap (empty = none)", ""));
         c.add(new UiNode.Field("cap", cap).withHint(Component.literal("No cap")));
         c.add(UiNode.Line.of("§7Clicks", "§f" + run.clicks()));
-        c.add(UiNode.Line.of("§7Spent", "§a" + String.format("%,d", run.spent()) + "g"));
+        c.add(UiNode.Line.of("§7Spent", "§a" + String.format(Locale.ROOT, "%,d", run.spent()) + "g"));
         c.add(new UiNode.Button("run", Component.literal(on ? "§cStop" : "§aStart")));
+        c.add(new UiNode.Button(
+                "reset",
+                Component.literal(
+                        on ? "§8Reset" : OrbingModule.RESET.armedFor("imprint") ? "§cClick again to reset" : "Reset")));
         return new UiNode.Panel(Component.literal("§lAUTO-IMPRINT"), c);
     }
 }

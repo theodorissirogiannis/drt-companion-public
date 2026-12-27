@@ -2,10 +2,10 @@ package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.diag.ChannelRow;
 import com.drtheory.companion.core.diag.Channels;
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.feature.map.obs.OreCluster;
 import com.drtheory.companion.feature.map.obs.OreExposure;
 import com.drtheory.companion.feature.map.obs.OreTracker;
-import com.drtheory.companion.feature.map.obs.OreTypes;
 import com.drtheory.companion.platform.session.Session;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,7 +43,7 @@ final class OreScanner {
         String t = TYPES.get(st);
         if (t == null) {
             String id = BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
-            String ty = OreTypes.typeOf(id);
+            String ty = Ores.typeOf(id);
             if (ty == null && id.endsWith("_ore") && UNKNOWN_SEEN.add(id) && Channels.EVENTS.on())
                 Channels.EVENTS.write(new ChannelRow.Hud(
                         Session.baseRow("unknown_ore_block").put("block", id))); // an ore the map does not know

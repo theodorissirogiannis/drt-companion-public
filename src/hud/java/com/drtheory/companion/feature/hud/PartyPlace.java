@@ -1,6 +1,9 @@
 package com.drtheory.companion.feature.hud;
 
 import com.drtheory.companion.api.v0.ServiceRef;
+import com.drtheory.companion.core.domain.party.PartyDirection;
+import com.drtheory.companion.core.domain.party.PartyTriangulation;
+import com.drtheory.companion.core.domain.world.NamedPlace;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 import com.drtheory.companion.platform.map.PlaceNames;
 import java.util.HashMap;
@@ -54,7 +57,7 @@ final class PartyPlace {
     }
 
     /** The line for the names: "Region · Place", the region alone when there is no place (or it is the region's own name), else null. */
-    static @Nullable String pick(PlaceNames.@Nullable Names n) {
+    static @Nullable String pick(@Nullable NamedPlace n) {
         if (n == null) return null;
         String r = n.region(), p = n.place();
         if (r == null || r.isBlank()) return p == null || p.isBlank() ? null : p;

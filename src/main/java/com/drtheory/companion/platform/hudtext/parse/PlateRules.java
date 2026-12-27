@@ -1,12 +1,11 @@
 package com.drtheory.companion.platform.hudtext.parse;
 
+import com.drtheory.companion.core.text.Nameplate;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.hudtext.DrHudText.Plate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntConsumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Reads DR's nameplate (a text display riding a mob or player) one code point at a time: an ordered table of
@@ -27,11 +26,6 @@ public final class PlateRules {
             CHARGE_EMPTY = 0xF026,
             CHARGE_PAD_A = 0xF024,
             CHARGE_PAD_B = 0xF025;
-
-    /** "Friendly Bandit [Lv 15]" (mob) / "Player19 [Lv 105 ROG]" (player: class tag). */
-    private static final Pattern PLATE_NAME = Pattern.compile("^(.*?)\\s*\\[Lv\\.? ?(\\d+)(?: (\\w+))?\\]$");
-    /** "[DOG] Player1" → guild "DOG", name "Player1". */
-    private static final Pattern GUILD = Pattern.compile("^\\[(\\w{1,6})\\]\\s+(.+)$");
 
     /** The plate as far as it has been read. */
     public static final class Scan {
@@ -182,22 +176,13 @@ public final class PlateRules {
             vis.append(raw.charAt(i));
         }
         String full = vis.toString();
-        int lead = 0;
-        while (lead < full.length() && Character.isWhitespace(full.charAt(lead))) lead++;
-        Matcher m = PLATE_NAME.matcher(full.trim());
-        if (!m.matches() || pl.cells == 0) return null;
-        String name = m.group(1);
-        int nameAt = lead + m.start(1);
-        Matcher gm = GUILD.matcher(name);
-        if (gm.matches()) {
-            pl.guild = gm.group(1);
-            nameAt += gm.start(2);
-            name = gm.group(2);
-        }
-        pl.name = name;
-        pl.level = Integer.parseInt(m.group(2));
-        pl.cls = m.group(3);
-        nameStyle(s, full, at, nameAt);
+        Nameplate np = Nameplate.parseClean(full);
+        if (np == null || pl.cells == 0) return null;
+        pl.guild = np.guild();
+        pl.name = np.name();
+        pl.level = np.level();
+        pl.cls = np.classTag();
+        nameStyle(s, full, at, np.nameAt());
         return pl;
     }
 

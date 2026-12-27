@@ -15,8 +15,7 @@ import java.util.List;
 
 /**
  * The Dungeon module: the T5 helper window ({@link T5Hud}, fed by {@link T5Helper} from the boss chat lines and the
- * entities {@link T5Scan} reads) and the key builder ({@link KeyPanel}, beside DR's Dungeoneer modifier page). An optional module: it is not in the default jar, a test jar builds it in with
- * {@code -Pdrt.modules=all,dungeon}.
+ * entities {@link T5Scan} reads) and the key builder ({@link KeyPanel}, beside DR's Dungeoneer modifier page). Part of the default jar; it can be switched off in Settings → Modules.
  */
 public final class DungeonDrtModule implements DrtModule {
 
@@ -31,7 +30,7 @@ public final class DungeonDrtModule implements DrtModule {
         return new ModuleDescriptor(
                         ID,
                         "module.dungeon",
-                        ModuleDescriptor.Stage.EXPERIMENTAL,
+                        ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
                         List.of(WikiDrtModule.ID, CaptureDrtModule.ID),

@@ -1,6 +1,7 @@
 package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.core.domain.OrbType;
+import com.drtheory.companion.core.domain.upgrade.UpgradeAttempt;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Jsonl;
@@ -23,8 +24,11 @@ import java.util.Set;
  * Orbing history in drt-companion/orbing.jsonl (kept across runs and sessions), read by the Orbing tab:
  *   {"event":"run","t":…,"item":…,"orb":"REFORGE","sets":"Set 1: !HP ≥85% + ARMOR Low ≥70%","used":42,"min":30,
  *    "chance":0.021,"expected":47.6,"result":"Targets reached (Set 1)","metSet":1,"rolls":["§7#1 …", …]}
+ * {@code snbt} (optional, row v2) is the item's stored tag at the run's end, for the Runs row's item tooltip.
  * {@code rolls} (optional, the run's last {@link #MAX_ROLLS} roll lines, oldest first) is absent from rows of older builds.
  * A Planner run also has {@code "mode":"planner"} (its {@code orb} is REFORGE so older builds still read it).
+ * A Planner run also has {@code "plan":"CHEAPEST"|"CHANCE"} (optional): the mode whose policy ran, whose estimate {@code expected}
+ * and {@code chance} (the plan's success share with the orbs held) describe.
  * Older builds also wrote one {"event":"roll"} line per orb; they are no longer written (D6) and are skipped on read.
  * The record parsing and formatting here are pure; only {@link #run}, {@link #load}, {@link #deleteRun}
  * and {@link #renameRun} touch the file.
@@ -34,9 +38,16 @@ public final class OrbLog {
     public static final class Run {
         public long t;
         public String item = "", sets = "", result = "", name;
+        /** The marked item's stored tag (as the shop rows keep it) when the run ended, or "": the Runs row shows its tooltip. */
+        public String snbt = "";
+        /** The lost item this row stands for (a chaos destroy or an unprotected failed scroll); null on a real run. Never written to orbing.jsonl. */
+        public UpgradeAttempt loss;
+
         public OrbType orb = OrbType.REFORGE;
         /** A Planner run (row key {@code mode: "planner"}); its {@code orb} is the placeholder REFORGE, kept so older builds read the row. */
         public boolean planner;
+        /** A planner run's plan mode ({@code CHEAPEST} / {@code CHANCE}, row key {@code plan}); "" on other rows and rows of older builds. */
+        public String plan = "";
 
         public int used, min, metSet;
         /**
@@ -52,6 +63,11 @@ public final class OrbLog {
             return planner ? "Planner" : orb.label;
         }
 
+        /** A row built from an upgrade attempt that lost its item, not an orbing run. */
+        public boolean isLoss() {
+            return loss != null;
+        }
+
         public boolean success() {
             return result != null && result.startsWith("Targets");
         }
@@ -59,8 +75,8 @@ public final class OrbLog {
 
     // ------------------------------------------------------------------ pure parts
 
-    /** The version of a row (key {@code v}, written first; a row without it is version 0). Version 0 and 1 have the same rows. */
-    public static final RowUpcasters ROWS = new RowUpcasters("v", 1, 0, 0, List.of(o -> o));
+    /** The version of a row (key {@code v}, written first; a row without it is version 0). Versions 0 to 2 have the same rows; 2 added {@code snbt}. */
+    public static final RowUpcasters ROWS = new RowUpcasters("v", 2, 0, 0, List.of(o -> o, o -> o));
 
     /** The most roll lines a run record keeps (the last ones), so the file stays small. */
     public static final int MAX_ROLLS = 500;
@@ -79,6 +95,7 @@ public final class OrbLog {
         o.addProperty("item", r.item);
         o.addProperty("orb", r.orb.name());
         if (r.planner) o.addProperty("mode", "planner");
+        if (r.planner && !r.plan.isEmpty()) o.addProperty("plan", r.plan);
         o.addProperty("sets", r.sets);
         o.addProperty("used", r.used);
         o.addProperty("min", r.min);
@@ -87,6 +104,7 @@ public final class OrbLog {
         o.addProperty("result", Strip.strip(r.result));
         o.addProperty("metSet", r.metSet);
         if (r.name != null && !r.name.isBlank()) o.addProperty("name", r.name);
+        if (!r.snbt.isEmpty()) o.addProperty("snbt", r.snbt);
         if (!r.rolls.isEmpty()) {
             JsonArray a = new JsonArray();
             for (String l : capRolls(r.rolls)) a.add(l);
@@ -119,6 +137,7 @@ public final class OrbLog {
         r.item = str(o, "item");
         r.orb = orb;
         r.planner = "planner".equals(str(o, "mode"));
+        r.plan = str(o, "plan");
         r.sets = str(o, "sets");
         r.used = num(o, "used");
         r.min = num(o, "min");
@@ -127,6 +146,7 @@ public final class OrbLog {
         r.result = str(o, "result");
         r.metSet = num(o, "metSet");
         r.name = o.has("name") ? o.get("name").getAsString() : null;
+        r.snbt = str(o, "snbt");
         if (o.has("rolls") && o.get("rolls").isJsonArray())
             for (JsonElement e : o.getAsJsonArray("rolls")) if (e.isJsonPrimitive()) r.rolls.add(e.getAsString());
         r.rolls = capRolls(r.rolls);

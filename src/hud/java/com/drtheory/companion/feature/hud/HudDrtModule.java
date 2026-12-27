@@ -114,10 +114,10 @@ public final class HudDrtModule implements DrtModule {
         l.onReset("energy-hud", EnergyHud::reset);
         l.onReset("crossbow-hud", CrossbowHud::reset);
         l.onReset("passives", PassiveWatch::reset);
-        ctx.facts().subscribe(MobKilled.class, "passives-kill", f -> PassiveWatch.kill());
-        ctx.facts().subscribe(CombatLine.class, "passives-combat", f -> PassiveWatch.combatLine());
-        ctx.facts()
-                .subscribe(AbilityUsed.class, "passives-ability", a -> PassiveWatch.abilityLine(a.clean(), a.player()));
+        ctx.facts().subscribe(MobKilled.class, "passives-kill", f -> {
+            if (f.mine()) PassiveWatch.kill();
+        });
+        ctx.facts().subscribe(CombatLine.class, "passives-combat", f -> PassiveWatch.combatLine(f.clean()));
 
         ModuleContext.Ticks t = ctx.ticks();
         t.every("hud-live", HUD_LIVE_ORDER, TickGate.NONE, () -> HudLive.tick(Minecraft.getInstance()));

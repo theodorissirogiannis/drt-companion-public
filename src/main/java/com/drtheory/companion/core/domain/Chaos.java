@@ -11,13 +11,13 @@ import java.util.List;
 public final class Chaos {
 
     /** The {@code dr:item_flags} bit of a chaosed item. */
-    public static final int FLAG = 16;
+    public static final int FLAG = ItemFlags.CHAOS;
 
     private Chaos() {}
 
     /** Whether {@code flags} has the chaos bit. */
     public static boolean flagged(int flags) {
-        return (flags & FLAG) != 0;
+        return ItemFlags.has(flags, FLAG);
     }
 
     /** Whether one of the tooltip or lore lines is exactly "Chaotic" (colour codes and spaces aside). */

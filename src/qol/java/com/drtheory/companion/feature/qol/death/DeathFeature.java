@@ -8,6 +8,7 @@ import com.drtheory.companion.api.v0.fact.PlayerDied;
 import com.drtheory.companion.api.v0.fact.PlayerKilledPlayer;
 import com.drtheory.companion.api.v0.fact.PlayerSlain;
 import com.drtheory.companion.api.v0.fact.PvpKill;
+import com.drtheory.companion.platform.map.PlaceNames;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -27,6 +28,7 @@ public final class DeathFeature {
     /** Registers the settings, the tick, the subscribers and the announcement with the host. */
     public static void register(ModuleContext ctx) {
         DeathSettings.register(ctx);
+        DeathWatch.bind(ctx.services().ref(PlaceNames.class));
         ctx.lifecycle().onReset("death-watch", DeathWatch::reset);
         ctx.ticks().every("death-messages", TICK_ORDER, TickGate.NONE, () -> DeathWatch.tick(Minecraft.getInstance()));
         // Delivered after the table's own subscribers of the fact: the map's "death-waypoint" runs before

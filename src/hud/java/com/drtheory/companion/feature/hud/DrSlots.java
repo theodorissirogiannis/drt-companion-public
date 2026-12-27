@@ -1,8 +1,13 @@
 package com.drtheory.companion.feature.hud;
 
+import com.drtheory.companion.core.combat.AbilityState;
+import com.drtheory.companion.core.combat.CooldownJumps;
 import com.drtheory.companion.core.config.GameState;
+import com.drtheory.companion.core.skills.ClassAbilities;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.session.CastArtifact;
+import com.drtheory.companion.platform.session.SharedAbilities;
+import com.drtheory.companion.platform.session.SharedCooldownJumps;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -46,6 +51,12 @@ public final class DrSlots {
         boolean fromFull;
         /** When the countdown expects the slot to be ready: kept smooth and pulled inside DR's 1/16 step whenever it leaves it. */
         long endAt;
+        /** Whether something (Chill's dip, an overlay step up, a Death Rites step) made this cycle's overlay unreliable: nothing is learned from it. */
+        boolean disturbed;
+        /** When the slot's overlay went missing during this cycle, 0 while it is drawn. */
+        long missingAt;
+        /** When the last overlay step of the class ability implied the slot to be ready (0 = none yet). */
+        long lastEnd;
 
         Cd(String name, long defaultMs) {
             this.name = name;
@@ -58,6 +69,8 @@ public final class DrSlots {
          */
         public long length() {
             if (!sprite.isEmpty()) return GameState.cooldowns().getInt(lengthKey(), 0);
+            ClassAbilities.Ability named = name.equals("ability") && cycle != null ? ClassAbilities.of(cycle) : null;
+            if (named != null) return GameState.cooldowns().getInt(lengthKey(), (int) named.cooldownMs());
             int shared = GameState.cooldowns().getInt(name, (int) defaultMs);
             return cycle == null ? shared : GameState.cooldowns().getInt(lengthKey(), shared);
         }
@@ -97,6 +110,7 @@ public final class DrSlots {
             if (active) return hi / 1000F;
             if (endAt <= 0) endAt = levelAt + (long) hi;
             float est = endAt - now;
+            if (DrSlots.chilled(now)) return Math.max(0F, est) / 1000F;
             if (est > hi) {
                 endAt = now + (long) hi;
                 est = hi;
@@ -146,24 +160,30 @@ public final class DrSlots {
     /** On disconnect: the slots read so far are forgotten (the learned lengths stay in the config). */
     public static void reset() {
         CD.clear();
+        chillUntil = 0;
         active = false;
     }
 
     public static Cd get(String name) {
-        // Defaults until a full cycle is seen (captured 2026-11-28): potion 60 s, dash 7 s, The Fast 37 s, artifact 4
-        // s.
+        // Defaults until a full cycle is seen: the game timers of ClassAbilities.
         return CD.computeIfAbsent(
                 name,
                 n -> new Cd(
                         n,
                         n.equals("potion_health")
-                                ? 60000L
+                                ? ClassAbilities.POTION_COOLDOWN_MS
                                 : n.equals("dash")
-                                        ? 7000L
-                                        : n.equals("ability") ? 37000L : n.equals("artifact") ? 4000L : 0L));
+                                        ? ClassAbilities.DASH_COOLDOWN_MS
+                                        : n.equals("ability")
+                                                ? ClassAbilities.ABILITY_COOLDOWN_MS
+                                                : n.equals("artifact") ? ClassAbilities.ARTIFACT_COOLDOWN_MS : 0L));
     }
 
     public static void update(List<DrHudText.Slot> slots, List<String> keys, boolean drHud) {
+        update(slots, keys, drHud, System.currentTimeMillis());
+    }
+
+    static void update(List<DrHudText.Slot> slots, List<String> keys, boolean drHud, long now) {
         active = drHud && !slots.isEmpty();
         if (!drHud) return;
         if (!keysLoaded) {
@@ -179,12 +199,12 @@ public final class DrSlots {
             GameState.cooldowns().setString("abilityKey", abilityKey);
             GameState.cooldowns().setString("jumpKey", jumpKey);
         }
-        long now = System.currentTimeMillis();
         Set<String> seen = new HashSet<>();
         for (DrHudText.Slot s : slots) {
             seen.add(s.name);
             Cd c = get(s.name);
             c.present = true;
+            c.missingAt = 0;
             if (!s.sprite.equals(c.sprite)) {
                 // Another item in the frame (an artifact equipped, a class switched): its own cycle, nothing learned
                 // from the last one.
@@ -199,6 +219,8 @@ public final class DrSlots {
             boolean cooling = s.cooling() && ov > 0;
             if (cooling && !c.cooling) {
                 c.start = now;
+                c.disturbed = false;
+                c.lastEnd = 0;
                 c.shrinkStart = ov < 0.999F ? now : 0;
                 c.fromFull = ov >= 0.999F;
                 c.cycle = starter(c.name, now);
@@ -212,25 +234,59 @@ public final class DrSlots {
                 c.shrinkStart = now;
                 // A full overlay held for more than ~1.5 s before shrinking was the active phase (the ability running).
             }
-            c.active = cooling && s.name.equals("ability") && ov >= 0.999F && now - c.start > 1500L;
+            c.active = cooling && s.name.equals("ability") && abilityRuns(c, ov, now);
             if (!cooling && c.cooling) finish(c, now);
             if (s.name.equals("potion_health")) c.count = s.count.matches("\\d+") ? Integer.parseInt(s.count) : c.count;
             if (s.name.equals("potion_health") && c.count >= 0 && c.count >= potionMax())
                 GameState.cooldowns().setInt("potionMax", c.count + 1);
             float nv = cooling ? ov : 0F;
+            if (s.name.equals("ability") && cooling && c.cooling && c.overlay > 0F) {
+                // Chill makes DR draw the overlay lower while it lasts and it jumps back up after; a cycle's overlay
+                // otherwise only goes down: both are held at the last good step.
+                if (chilled(now)) {
+                    c.disturbed = true;
+                    nv = c.overlay;
+                } else if (nv > c.overlay) {
+                    c.disturbed = true;
+                    nv = c.overlay;
+                }
+            }
+            if (s.name.equals("ability") && nv != c.overlay) publishStep(c, nv, now);
             if (nv != c.overlay) c.levelAt = now;
             c.overlay = nv;
             c.cooling = cooling;
         }
         for (Cd c : CD.values()) {
             if (seen.contains(c.name)) continue;
-            if (c.cooling) finish(c, now);
+            if (c.cooling) {
+                // The slot vanishes for a moment on a realm entry or a screen: the cycle goes on, it is not ready.
+                if (c.missingAt == 0) c.missingAt = now;
+                if (now - c.missingAt < MISSING_MS) continue;
+                finish(c, now);
+            }
             c.present = false;
             c.cooling = false;
             c.active = false;
             c.overlay = 0;
             if (c.name.equals("potion_health")) c.count = -1;
         }
+    }
+
+    /**
+     * Death's Grasp's overlay steps go to the shared {@link SharedCooldownJumps}, where the combat module finds the Death Rites
+     * procs (a step that comes 2 s early after a kill); the other class abilities' are not published.
+     */
+    private static void publishStep(Cd c, float overlay, long now) {
+        long l = c.length();
+        if (l > 0 && overlay > 0F) {
+            long end = now + Math.round(overlay * l);
+            // A step that brings the end 0.7 s or more earlier than the last one did is a Death Rites proc.
+            if (c.lastEnd > 0 && c.lastEnd - end >= CooldownJumps.MIN_EARLY_MS) c.disturbed = true;
+            c.lastEnd = end;
+        }
+        String grasp = ClassAbilities.DEATHS_GRASP.name();
+        if (grasp.equals(c.cycle) || grasp.equals(c.learnedName()))
+            SharedCooldownJumps.get().step(now, Math.round(overlay * 16F), c.length());
     }
 
     /** A stored key label, "" when none was ever stored (reading writes nothing back). */
@@ -252,12 +308,57 @@ public final class DrSlots {
             // A shrink seen after a held-full phase is first noticed one height step (1/16) in.
             if (c.shrinkStart > c.start + 1500L) d = d * 16 / 15;
         }
-        if (c.start > 0 && d >= 1000L && d <= 600000L && c.overlay < 0.2F)
+        if (c.start > 0 && !c.disturbed && d >= 1000L && d <= 600000L && c.overlay < 0.2F)
             GameState.cooldowns().setInt(c.lengthKey(), (int) d);
         c.cooling = false;
         c.active = false;
         c.readyAt = now;
         c.endAt = 0;
+        c.missingAt = 0;
+    }
+
+    /** How long a vanished slot keeps its cycle. */
+    private static final long MISSING_MS = 3000L;
+    /** The Chill dip is held for this long after the effect was last seen: DR draws the overlay back up as it ends. */
+    private static final long CHILL_GRACE_MS = 1500L;
+
+    private static long chillUntil;
+
+    /** Whether the player has the Chill effect (wind_charged): fed each frame by the HUD. */
+    public static void chill(boolean on, long now) {
+        if (on) chillUntil = now + CHILL_GRACE_MS;
+    }
+
+    static boolean chilled(long now) {
+        return now < chillUntil;
+    }
+
+    /**
+     * Whether the chat says the class ability is running at {@code now}: from "has activated" to "has worn off" (Death's Grasp:
+     * to its explosion), as the shared {@link AbilityState} holds it.
+     */
+    public static boolean chatActive(long now) {
+        return SharedAbilities.get().anyActive(now);
+    }
+
+    /**
+     * Whether a chat line named the ability of this cycle (the last activation, within one cooldown): its active phase is then
+     * the chat's, not the overlay's.
+     */
+    private static boolean chatKnows(long now) {
+        AbilityState st = SharedAbilities.get();
+        String last = st.lastActivated();
+        if (last == null) return false;
+        ClassAbilities.Ability a = ClassAbilities.of(last);
+        long cooldown = a == null ? ClassAbilities.ABILITY_COOLDOWN_MS : a.cooldownMs();
+        if (now - st.startedAt(last) >= cooldown) return false;
+        return st.endedAt(last) < 0 || a == null || !a.wornOffLine();
+    }
+
+    /** The active phase: from the chat lines when one was seen, else a full overlay held for more than 1.5 s (The Fast). */
+    private static boolean abilityRuns(Cd c, float ov, long now) {
+        if (chatKnows(now)) return chatActive(now);
+        return ov >= 0.999F && now - c.start > 1500L;
     }
 
     /** The class ability named by the last activation line, kept a moment for the overlay that follows it. */
@@ -274,7 +375,10 @@ public final class DrSlots {
 
     /** "&lt;you&gt; has activated X.": names the class ability's cycle that is starting (the line and DR's overlay come together). */
     public static void activated(String ability) {
-        long now = System.currentTimeMillis();
+        activated(ability, System.currentTimeMillis());
+    }
+
+    static void activated(String ability, long now) {
         pendingAbility = ability;
         pendingAt = now;
         Cd c = CD.get("ability");
@@ -300,7 +404,7 @@ public final class DrSlots {
         }
         if (best == null) return;
         GameState.cooldowns().setString("name@" + best.sprite, name);
-        if (secs > 0 && !best.active && best.overlay > 0.05F && best.overlay < 0.999F) {
+        if (secs > 0 && !best.active && !best.disturbed && best.overlay > 0.05F && best.overlay < 0.999F) {
             long l = Math.round(secs * 1000.0 / best.overlay);
             if (l >= 1000L && l <= 600000L) GameState.cooldowns().setInt(best.lengthKey(), (int) l);
         }
@@ -321,7 +425,7 @@ public final class DrSlots {
         }
         c.endAt = now + secs * 1000L + 500L;
         long l = c.endAt - c.start;
-        if (c.fromFull && c.sprite.isEmpty() && c.cycle != null && l >= 1000L && l <= 600000L)
+        if (c.fromFull && !c.disturbed && c.sprite.isEmpty() && c.cycle != null && l >= 1000L && l <= 600000L)
             GameState.cooldowns().setInt(c.lengthKey(), (int) l);
     }
 

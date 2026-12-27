@@ -2,12 +2,14 @@ package com.drtheory.companion.feature.qol.death;
 
 import com.drtheory.companion.api.v0.fact.EnchantStats;
 import com.drtheory.companion.core.domain.Chaos;
-import java.util.regex.Pattern;
+import com.drtheory.companion.core.domain.event.EnchantFailed;
+import com.drtheory.companion.core.domain.upgrade.UpgradeAttempt;
+import com.drtheory.companion.core.domain.upgrade.UpgradeClassifier;
 
 /**
  * The count behind death message line 80 ("Fuck you Akis and your RNG": 3 successful Chaos or +4, +5, +6 without a protection scroll).
  * DR prints no line for a success, so it is read from the item: the same item with its enchant level up (the +4, +5 and +6 steps count, the
- * first three do not) or with the Chaos flag newly set. A failure line ({@link #isFailure}) or an enchant that spent a protection scroll
+ * first three do not) or with the Chaos flag newly set. A failure line ({@link EnchantFailed}) or an enchant that spent a protection scroll
  * starts the count again; the third success in a row ends it with a message, and the count starts over. Pure.
  */
 public final class EnchantStreak {
@@ -15,19 +17,11 @@ public final class EnchantStreak {
     /** Successes in a row that make the message. */
     public static final int NEEDED = 3;
     /** The first enchant level whose step counts: +4. */
-    public static final int FIRST_COUNTED_LEVEL = 4;
+    public static final int FIRST_COUNTED_LEVEL = UpgradeAttempt.FIRST_COUNTED;
     /** {@code dr:item_flags} bit of an item an Orb of Chaos was used on. */
     public static final int CHAOS_FLAG = Chaos.FLAG;
 
-    private static final Pattern FAILURE =
-            Pattern.compile("^(?:Your enchantment scroll FAILED but .*|Item destroyed\\.)$");
-
     private int run;
-
-    /** Whether a chat line (any spacing) says an enchant scroll failed: it saved a protected item, or the item was destroyed. */
-    public static boolean isFailure(String line) {
-        return line != null && FAILURE.matcher(line.strip()).matches();
-    }
 
     /** The successes counted so far. */
     public int run() {
@@ -50,16 +44,14 @@ public final class EnchantStreak {
      */
     public boolean observe(EnchantStats before, EnchantStats after) {
         int steps = 0;
-        if (after.level() > before.level()) {
+        if (UpgradeClassifier.chaosGained(before.flags(), after.flags())) {
+            steps = 1; // a chaos result that raises the level ("+3 enchants") is one chaos step, never plus successes
+        } else if (after.level() > before.level()) {
             if (before.protectedItem()) {
                 run = 0;
                 return false;
             }
-            for (int lv = before.level() + 1; lv <= after.level(); lv++) if (lv >= FIRST_COUNTED_LEVEL) steps++;
-        } else if (after.level() == before.level()
-                && (after.flags() & CHAOS_FLAG) != 0
-                && (before.flags() & CHAOS_FLAG) == 0) {
-            steps = 1;
+            steps = UpgradeClassifier.countedSteps(before.level(), after.level());
         }
         if (steps == 0) return false;
         run += steps;

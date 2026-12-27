@@ -1,7 +1,8 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.item.RangeSpread;
+import com.drtheory.companion.core.rules.TargetSets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,19 +16,11 @@ import java.util.function.Predicate;
  */
 public final class OrbRules {
 
-    public static final int SETS = 5;
+    public static final int SETS = TargetSets.SETS;
     /** Target steps: a click moves 5 points, shift 1. */
     public static final int STEP = 5, FINE_STEP = 1;
 
-    private final List<Map<String, Integer>> targets = new ArrayList<>();
-    private final List<Set<String>> must = new ArrayList<>();
-
-    public OrbRules() {
-        for (int i = 0; i < SETS; i++) {
-            targets.add(new LinkedHashMap<>());
-            must.add(new HashSet<>());
-        }
-    }
+    private final TargetSets<Integer> sets = new TargetSets<>();
 
     /**
      * The target after a click: {@code cur} is 0 for none. A first step up starts at the buff minimum plus the step (a
@@ -46,7 +39,7 @@ public final class OrbRules {
      * value (several targets in one band of values give the same odds, so they are skipped); a target that needs no more
      * than the minimum already guarantees is the same as none and clears. When no other band is left it stays.
      */
-    public static int step(int cur, int delta, int minPct, OrbSpread s) {
+    public static int step(int cur, int delta, int minPct, RangeSpread s) {
         double m = Math.max(0, Math.min(99, minPct)) / 100.0;
         // One possible value left (a 2-value ARMOR range under a 30 % minimum): every target is already guaranteed, so
         // there are no bands to snap to. Step plainly so the target can still be set (it reads as always met).
@@ -66,6 +59,24 @@ public final class OrbRules {
         return band == curBand ? cur : next;
     }
 
+    /** The targets and red boxes of every set as JSON (the helper's remembered setup). */
+    public com.google.gson.JsonObject toJson() {
+        return sets.toJson(com.google.gson.JsonPrimitive::new);
+    }
+
+    /** Replaces every set with what {@link #toJson()} wrote; a target outside 1..100 is dropped. */
+    public void fromJson(com.google.gson.JsonObject in) {
+        sets.fromJson(in, e -> {
+            int v = e.getAsInt();
+            return v >= 1 && v <= 100 ? v : null;
+        });
+    }
+
+    /** Empties every set. */
+    public void clear() {
+        sets.clear();
+    }
+
     /** Whether a shown value's roll fraction (0..1) meets a target in percent. */
     public static boolean meets(double roll, int targetPct) {
         return targetPct > 0 && roll >= targetPct / 100.0 - 1e-9;
@@ -77,44 +88,36 @@ public final class OrbRules {
     }
 
     /** As {@link #click(int, String, int, int)} with the row's spread, so targets snap to the values they need. */
-    public void click(int set, String rowKey, int delta, int minPct, OrbSpread spread) {
-        int next = step(targets.get(set).getOrDefault(rowKey, 0), delta, minPct, spread);
-        if (next == 0) {
-            targets.get(set).remove(rowKey);
-            must.get(set).remove(rowKey);
-        } else {
-            targets.get(set).put(rowKey, next);
-        }
+    public void click(int set, String rowKey, int delta, int minPct, RangeSpread spread) {
+        int next = step(sets.targets(set).getOrDefault(rowKey, 0), delta, minPct, spread);
+        if (next == 0) sets.remove(set, rowKey);
+        else sets.targets(set).put(rowKey, next);
     }
 
     public void toggleMust(int set, String rowKey) {
-        if (!must.get(set).remove(rowKey)) must.get(set).add(rowKey);
+        sets.toggleMust(set, rowKey);
     }
 
     /** Target percent of a row, 0 = none. */
     public int target(int set, String rowKey) {
-        return targets.get(set).getOrDefault(rowKey, 0);
+        return sets.targets(set).getOrDefault(rowKey, 0);
     }
 
     public boolean isMust(int set, String rowKey) {
-        return must.get(set).contains(rowKey);
+        return sets.must(set).contains(rowKey);
     }
 
     public boolean hasTargets(int set) {
-        return !targets.get(set).isEmpty();
+        return sets.hasTargets(set);
     }
 
     public boolean anyTargets() {
-        for (int i = 0; i < SETS; i++) if (hasTargets(i)) return true;
-        return false;
+        return sets.anyTargets();
     }
 
     /** Rows that no longer exist on the item (a new roll layout) are dropped from every set. */
     public void retain(Set<String> rowKeys) {
-        for (int i = 0; i < SETS; i++) {
-            targets.get(i).keySet().retainAll(rowKeys);
-            must.get(i).retainAll(rowKeys);
-        }
+        sets.retain(rowKeys);
     }
 
     /** Targets as roll fractions (percent / 100), set by set: the shape {@code OrbOdds} takes. */
@@ -125,7 +128,8 @@ public final class OrbRules {
     /** As {@link #fractionSets()} without the rows {@code skip} accepts (a set can end up empty: see {@link #metSet(Map, Predicate)}). */
     public List<Map<String, Double>> fractionSets(Predicate<String> skip) {
         List<Map<String, Double>> out = new ArrayList<>(SETS);
-        for (Map<String, Integer> t : targets) {
+        for (int i = 0; i < SETS; i++) {
+            Map<String, Integer> t = sets.targets(i);
             Map<String, Double> m = new LinkedHashMap<>();
             for (Map.Entry<String, Integer> e : t.entrySet())
                 if (!skip.test(e.getKey())) m.put(e.getKey(), e.getValue() / 100.0);
@@ -143,8 +147,7 @@ public final class OrbRules {
     public List<Set<String>> effectiveMust(Predicate<String> skip) {
         List<Set<String>> out = new ArrayList<>(SETS);
         for (int i = 0; i < SETS; i++) {
-            Set<String> s = new HashSet<>(must.get(i));
-            s.retainAll(targets.get(i).keySet());
+            Set<String> s = sets.effectiveMust(i);
             s.removeIf(skip);
             out.add(s);
         }
@@ -154,7 +157,7 @@ public final class OrbRules {
     /** The rows of {@code set} that {@code skip} accepts, with their target percent (the lines an affix finishes). */
     public Map<String, Integer> skippedTargets(int set, Predicate<String> skip) {
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Integer> e : targets.get(set).entrySet())
+        for (Map.Entry<String, Integer> e : sets.targets(set).entrySet())
             if (skip.test(e.getKey())) out.put(e.getKey(), e.getValue());
         return out;
     }
@@ -164,10 +167,7 @@ public final class OrbRules {
 
     /** Every row's target over all sets, lowest percent when a row has several (the log's "targets"). */
     public Map<String, Integer> merged() {
-        Map<String, Integer> out = new LinkedHashMap<>();
-        for (Map<String, Integer> t : targets)
-            for (Map.Entry<String, Integer> e : t.entrySet()) out.merge(e.getKey(), e.getValue(), Math::min);
-        return out;
+        return sets.merged(Math::min);
     }
 
     /** The first set the rolls (rowKey to the shown value's roll fraction) meet, or -1 (the run's stop condition). */
@@ -180,13 +180,11 @@ public final class OrbRules {
      * left to meet and counts as met.
      */
     public int metSet(Map<String, Double> rolls, Predicate<String> skip) {
-        List<Map<String, Double>> sets = fractionSets(skip);
-        List<Set<String>> m = effectiveMust(skip);
-        for (int i = 0; i < SETS; i++) {
-            if (!hasTargets(i)) continue;
-            if (sets.get(i).isEmpty()) return i;
-            if (OrbOdds.met(List.of(sets.get(i)), List.of(m.get(i)), rolls)) return i;
-        }
-        return -1;
+        return sets.metSet(
+                (key, pct) -> {
+                    Double q = rolls.get(key);
+                    return q != null && q >= Math.min(1, pct / 100.0) - 1e-9;
+                },
+                skip);
     }
 }

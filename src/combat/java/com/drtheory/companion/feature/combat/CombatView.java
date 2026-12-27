@@ -96,6 +96,9 @@ public final class CombatView {
         ailments(d, r, secs);
         procs(d, r, secs);
         healing(d, r);
+        shake(d, r);
+        rites(d, r);
+        holy(d, r);
         opponents(d, r);
         return d;
     }
@@ -301,6 +304,54 @@ public final class CombatView {
         };
     }
 
+    /** Shake It Off: how many ailments it cleared early, by ailment, and the seconds of them it removed. */
+    private static void shake(List<String[]> d, CombatRecord r) {
+        long count = 0, ms = 0;
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<String, CombatRecord.Ail> e : r.shake.entrySet()) {
+            count += e.getValue().hits();
+            ms += e.getValue().total();
+            String k = e.getKey();
+            parts.add(k.substring(0, 1).toUpperCase(Locale.ROOT) + k.substring(1) + " "
+                    + e.getValue().hits());
+        }
+        if (count == 0) return;
+        d.add(head("§6Shake It Off"));
+        d.add(new String[] {
+            "  " + count + (count == 1 ? " ailment" : " ailments") + " cleared (" + String.join(", ", parts) + ") · "
+                    + CombatLines.seconds(ms) + " of ailments removed"
+        });
+    }
+
+    /** Death Rites: the procs (an estimate from the cooldown overlay) and the seconds they took off Death's Grasp. */
+    private static void rites(List<String[]> d, CombatRecord r) {
+        CombatRecord.Ail a = r.rites.get(Tally.RITES);
+        if (a == null || a.hits() == 0) return;
+        d.add(head("§6Death Rites"));
+        d.add(new String[] {
+            "  " + a.hits() + (a.hits() == 1 ? " proc" : " procs") + " · -" + CombatLines.seconds(a.total())
+                    + " cooldown"
+        });
+    }
+
+    /** Holy Blessing: the heals that looked doubled (an estimate: DR prints no marker) and the HP the doubling gave, by source. */
+    private static void holy(List<String[]> d, CombatRecord r) {
+        long count = 0, hp = 0;
+        for (CombatRecord.Ail a : r.holy.values()) {
+            count += a.hits();
+            hp += a.total();
+        }
+        if (count == 0) return;
+        d.add(head("§6Holy Blessing (est.)"));
+        d.add(new String[] {"  " + count + " doubled " + (count == 1 ? "heal" : "heals") + " · +" + n(hp) + " HP"});
+        if (r.holy.size() > 1)
+            for (String src : HealSources.ALL) {
+                CombatRecord.Ail a = r.holy.get(src);
+                if (a != null && a.hits() > 0)
+                    d.add(new String[] {"  " + HealSources.label(src), "+" + n(a.total()) + " HP", n(a.hits())});
+            }
+    }
+
     private static void healing(List<String[]> d, CombatRecord r) {
         boolean head = false;
         for (String src : HealSources.ALL) {
@@ -441,11 +492,11 @@ public final class CombatView {
     static String length(long ms) {
         long s = ms / 1000;
         return s >= 3600
-                ? String.format("%dh %02dm", s / 3600, s / 60 % 60)
-                : String.format("%dm %02ds", s / 60, s % 60);
+                ? String.format(Locale.ROOT, "%dh %02dm", s / 3600, s / 60 % 60)
+                : String.format(Locale.ROOT, "%dm %02ds", s / 60, s % 60);
     }
 
     static String n(long v) {
-        return String.format("%,d", v);
+        return String.format(Locale.ROOT, "%,d", v);
     }
 }

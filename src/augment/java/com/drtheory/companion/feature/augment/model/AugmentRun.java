@@ -1,14 +1,14 @@
 package com.drtheory.companion.feature.augment.model;
 
 import com.drtheory.companion.core.domain.StatNames;
+import com.drtheory.companion.core.domain.event.GemEvent;
+import com.drtheory.companion.core.text.GemLines;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The Augment run (pure): the click / answer / settle cycle of a run of augments, what it spent, the stop reasons and the
@@ -18,7 +18,6 @@ public final class AugmentRun {
 
     public static final String PROTECTED = "§cProtected — unprotect it first";
 
-    private static final Pattern SPENT = Pattern.compile("^-([\\d,]+) ?G$");
     private static final int LOG_MAX = 6;
 
     /** Where the cycle is: nothing sent, a click sent and DR's answer pending, or the answer in and the item settling. */
@@ -310,9 +309,9 @@ public final class AugmentRun {
     /** A chat line (clean): "-150G", "Transaction successful.", or a refusal. */
     public void onChat(String clean, long now) {
         String s = clean.trim();
-        Matcher m = SPENT.matcher(s);
-        if (m.matches() && now - clickAt < 4000L) {
-            long n = Long.parseLong(m.group(1).replace(",", ""));
+        GemEvent.GemsSpent charge = GemLines.spent(s);
+        if (charge != null && now - clickAt < 4000L) {
+            long n = charge.amount();
             spent += n;
             lastCost = n;
             rollCost += n;

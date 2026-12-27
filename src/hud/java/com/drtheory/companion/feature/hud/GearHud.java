@@ -15,6 +15,7 @@ import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.MeasurePainter;
 import com.drtheory.companion.ui.ScaledText;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -144,11 +145,12 @@ public final class GearHud {
                 if (POUCH_ICON == null) POUCH_ICON = new ItemStack(Items.INK_SAC);
                 ScaledText.icon(g, POUCH_ICON, x, y, ICON);
                 text(g, "\u00a77Pouch", x + 15, y, HudTokens.GREY_TEXT);
-                String v = "\u00a7f" + String.format("%,d", pouchGems) + "\u00a77/" + String.format("%,d", pouchCap);
+                String v = "\u00a7f" + String.format(Locale.ROOT, "%,d", pouchGems) + "\u00a77/"
+                        + String.format(Locale.ROOT, "%,d", pouchCap);
                 text(g, v, x + 15, y + 6, pouchGems >= pouchCap ? HudTokens.TEXT_RED : CoreTokens.WHITE);
                 x += 15
-                        + Math.max(24, (int)
-                                Math.ceil(mc.font.width(String.format("%,d/%,d", pouchGems, pouchCap)) * TXT))
+                        + Math.max(24, (int) Math.ceil(
+                                mc.font.width(String.format(Locale.ROOT, "%,d/%,d", pouchGems, pouchCap)) * TXT))
                         + 8;
             }
         }

@@ -80,6 +80,12 @@ public final class CombatRecord {
     public final Map<String, Ail> ail;
     /** Health received by {@link HealSources source}: total and count in {@link Ail}'s shape. */
     public final Map<String, Ail> heals;
+    /** Ailments Shake It Off cleared by ailment key: milliseconds removed ({@code total}) and the count; empty before 3.2.3. */
+    public final Map<String, Ail> shake;
+    /** Death Rites procs under {@link Tally#RITES}: milliseconds taken off Death's Grasp ({@code total}) and the count; empty before 3.2.3. */
+    public final Map<String, Ail> rites;
+    /** Holy Blessing's estimated doubled heals by source: the extra HP ({@code total}) and the count; empty before 3.2.3. */
+    public final Map<String, Ail> holy;
     /** Milliseconds in combat; 0 for a record from before 3.1.2. */
     public final long combatMs;
     /** Damage taken from the environment by source ({@code FALL} ...); empty in a record from before the combat rework. */
@@ -117,7 +123,10 @@ public final class CombatRecord {
             long combatMs,
             Map<String, Side> env,
             Map<String, Side> phits,
-            Map<String, Side> pcombo) {
+            Map<String, Side> pcombo,
+            Map<String, Ail> shake,
+            Map<String, Ail> rites,
+            Map<String, Ail> holy) {
         this.id = id;
         this.kind = kind;
         this.name = name;
@@ -135,6 +144,9 @@ public final class CombatRecord {
         this.kprocs = kprocs;
         this.ail = ail;
         this.heals = heals;
+        this.shake = shake;
+        this.rites = rites;
+        this.holy = holy;
         this.combatMs = combatMs;
         this.env = env;
         this.phits = phits;
@@ -182,6 +194,9 @@ public final class CombatRecord {
         if (!t.kprocs.isEmpty()) o.add("kprocs", counts(t.kprocs));
         o.add("ail", pairs(t.ail));
         o.add("heals", pairs(t.heals));
+        if (!t.shake.isEmpty()) o.add("shake", pairs(t.shake));
+        if (!t.rites.isEmpty()) o.add("rites", pairs(t.rites));
+        if (!t.holy.isEmpty()) o.add("holy", pairs(t.holy));
         o.addProperty("combatMs", t.combatMs);
         if (!t.env.isEmpty()) {
             JsonObject env = new JsonObject();
@@ -288,7 +303,10 @@ public final class CombatRecord {
                     n(o, "combatMs"),
                     sides(o, "env"),
                     sides(o, "phits"),
-                    sides(o, "pcombo"));
+                    sides(o, "pcombo"),
+                    pairs(o, "shake"),
+                    pairs(o, "rites"),
+                    pairs(o, "holy"));
         } catch (RuntimeException notTheRightTypes) {
             return null;
         }

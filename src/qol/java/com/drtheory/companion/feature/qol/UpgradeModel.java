@@ -1,8 +1,12 @@
 package com.drtheory.companion.feature.qol;
 
+import com.drtheory.companion.core.chat.HoverRules;
+import com.drtheory.companion.core.domain.Tier;
+import com.drtheory.companion.core.domain.upgrade.EnchantRules;
 import com.drtheory.companion.core.domain.world.MythicGrade;
 import com.drtheory.companion.core.domain.world.WikiLevels;
 import com.drtheory.companion.core.domain.world.WikiRanges;
+import com.drtheory.companion.core.text.Nameplate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -36,15 +40,6 @@ public final class UpgradeModel {
     /** The share of a stat's +0 value that each enchant level adds. */
     static final double ENCHANT_STEP = 0.05;
 
-    /** The highest enchant an enchant scroll reaches. */
-    public static final int MAX_ENCHANT = 8;
-
-    /** The highest enchant an Orb of Chaos reaches (+3, at most this). */
-    public static final int MAX_CHAOS_ENCHANT = 9;
-
-    /** The enchant levels an Orb of Chaos adds. */
-    static final int CHAOS_STEP = 3;
-
     public record Gear(String kind, int level, String rarity, int enchant, boolean chaosed) {
         public Gear(String kind, int level, String rarity, int enchant) {
             this(kind, level, rarity, enchant, false);
@@ -61,8 +56,8 @@ public final class UpgradeModel {
     public record Result(String header, List<List<Edit>> edits, boolean approx) {}
 
     private static final Pattern STAT = Pattern.compile("^(DMG|HP|ENERGY REGEN):\\s*(.*?)\\s*\\(([^()]*)\\)\\s*$");
-    /** The base stats an Orb of Transmutation raises: the level ones and ARMOR. */
-    private static final Pattern TRANSMUTED_STAT =
+    /** The base stats an Orb of Transcendence raises: the level ones and ARMOR. */
+    private static final Pattern TRANSCENDED_STAT =
             Pattern.compile("^(DMG|HP|ENERGY REGEN|ARMOR):\\s*(.*?)\\s*\\(([^()]*)\\)\\s*$");
     /** An attribute line: "ACCURACY: +11 (10-16)", "* ITEM FIND: +4% +1% (3-5)" (groups: name, roll, min, max). */
     private static final Pattern ATTRIBUTE = Pattern.compile(
@@ -70,7 +65,6 @@ public final class UpgradeModel {
 
     private static final Pattern NUM = Pattern.compile("\\d+(?:\\.\\d+)?");
     private static final Pattern PART = Pattern.compile("(\\d+(?:\\.\\d+)?)(?:\\s*-\\s*(\\d+(?:\\.\\d+)?))?");
-    private static final Pattern LEVEL = Pattern.compile("\\[Lv (\\d+)]");
     private static final Pattern NAME_ENCHANT = Pattern.compile("^\\[\\+(\\d+)] ");
 
     /** The median level of each tier: DR's level rule is 1 % of the median per level around it. */
@@ -79,6 +73,22 @@ public final class UpgradeModel {
     /** The gear kind of a vanilla item id ("minecraft:diamond_hoe" is SCYTHE), or null when it is not gear. */
     public static String kindOf(String itemId) {
         return WikiRanges.kindOf(itemId);
+    }
+
+    /**
+     * The gear facts of an item that carries no {@code dr:*} data (one shown in chat, whose hover has only a name and lore):
+     * the level and rarity come from the lore ("Mythic [Lv 100]", see {@link HoverRules#lore}), the enchant from the name
+     * ("[+3] Name"). Null when the lore has no level.
+     */
+    public static Gear fromLore(String kind, List<String> text, boolean chaosed) {
+        HoverRules.Lore lore = HoverRules.lore(text);
+        if (kind == null || lore.level() < 1) return null;
+        int enchant = 0;
+        if (!text.isEmpty()) {
+            Matcher n = NAME_ENCHANT.matcher(text.get(0).trim());
+            if (n.find()) enchant = Integer.parseInt(n.group(1));
+        }
+        return new Gear(kind, lore.level(), lore.rarity(), enchant, chaosed);
     }
 
     /** True when the lines carry a base stat the preview can change (DMG, HP or ENERGY REGEN with a bracket). */
@@ -99,12 +109,12 @@ public final class UpgradeModel {
 
     /** True below +8: an enchant scroll does not go past +8. */
     public static boolean hasNextEnchant(Gear g) {
-        return g.enchant() < MAX_ENCHANT;
+        return g.enchant() < EnchantRules.MAX_ENCHANT;
     }
 
     /** True for an item no Orb of Chaos was used on, below +9. */
     public static boolean canChaos(Gear g) {
-        return !g.chaosed() && g.enchant() < MAX_CHAOS_ENCHANT;
+        return !g.chaosed() && g.enchant() < EnchantRules.MAX_CHAOS_ENCHANT;
     }
 
     /**
@@ -116,25 +126,25 @@ public final class UpgradeModel {
         return MythicGrade.gradeOf(g.kind(), g.level(), lines, 1 + ENCHANT_STEP * g.enchant());
     }
 
-    /** True for a normal mythic (not yet red) of a kind the item ranges know: an Orb of Transmutation can make it red. */
-    public static boolean canTransmute(Gear g) {
+    /** True for a normal mythic (not yet red) of a kind the item ranges know: an Orb of Transcendence can make it red. */
+    public static boolean canTranscend(Gear g) {
         return "MYTHIC".equals(g.rarity()) && g.kind() != null && WikiRanges.kind(g.kind()) != null;
     }
 
     /**
-     * The item after an Orb of Transmutation (a red mythic): every base stat one rarity up from where its spread sits
-     * ({@link MythicGrade#transmuted}), the roll at the same place in its bracket; the bonus lines stay. Only when
-     * {@link #canTransmute}.
+     * The item after an Orb of Transcendence (a red mythic): every base stat one rarity up from where its spread sits
+     * ({@link MythicGrade#transcended}), the roll at the same place in its bracket; the bonus lines stay. Only when
+     * {@link #canTranscend}.
      */
-    public static Result transmute(Gear g, List<String> lines) {
+    public static Result transcend(Gear g, List<String> lines) {
         double f = 1 + ENCHANT_STEP * g.enchant();
         List<List<Edit>> out = new ArrayList<>();
         for (String line : lines) {
             List<Edit> e = new ArrayList<>();
-            statLine(line, e, TRANSMUTED_STAT, (parts, name) -> {
+            statLine(line, e, TRANSCENDED_STAT, (parts, name) -> {
                 double[][] plain = new double[parts.length][];
                 for (int p = 0; p < parts.length; p++) plain[p] = new double[] {parts[p][0] / f, parts[p][1] / f};
-                double[][] t = MythicGrade.transmuted(g.kind(), g.level(), name, plain);
+                double[][] t = MythicGrade.transcended(g.kind(), g.level(), name, plain);
                 if (t == null) return null;
                 for (double[] b : t) {
                     b[0] *= f;
@@ -144,12 +154,13 @@ public final class UpgradeModel {
             });
             out.add(e);
         }
-        return new Result("Orb of Transmutation (red mythic)", out, false);
+        return new Result("Orb of Transcendence (red mythic)", out, false);
     }
 
     /** The item after an Orb of Chaos: +3, at most +9 (+6, +7 and +8 all become +9); only when {@link #canChaos}. */
     public static Result chaos(Gear g, List<String> lines) {
-        return enchantTo(g, Math.min(g.enchant() + CHAOS_STEP, MAX_CHAOS_ENCHANT), true, lines);
+        return enchantTo(
+                g, Math.min(g.enchant() + EnchantRules.CHAOS_STEP, EnchantRules.MAX_CHAOS_ENCHANT), true, lines);
     }
 
     /** The item one level higher; only for an item that has one ({@link #hasNextLevel}). */
@@ -160,7 +171,7 @@ public final class UpgradeModel {
         for (int i = 0; i < lines.size(); i++) {
             List<Edit> e = new ArrayList<>();
             String line = lines.get(i);
-            Matcher lv = LEVEL.matcher(line);
+            Matcher lv = Nameplate.TAG.matcher(line);
             if (lv.find()) e.add(new Edit(lv.start(1), lv.end(1), Integer.toString(to)));
             statLine(line, e, (parts, name) -> levelBrackets(g, to, name, parts, approx));
             if (to > WikiLevels.ATTRIBUTE_KNEE) attributeLine(g, line, to, e);
@@ -172,7 +183,7 @@ public final class UpgradeModel {
 
     /** The item {@code plus} enchant levels higher ("+4 → +5 (Enchantment Scroll)" for 1, "+4 → +7 (Orb of Chaos)" for 3). */
     public static Result enchant(Gear g, int plus, List<String> lines) {
-        return enchantTo(g, g.enchant() + plus, plus == CHAOS_STEP, lines);
+        return enchantTo(g, g.enchant() + plus, plus == EnchantRules.CHAOS_STEP, lines);
     }
 
     private static Result enchantTo(Gear g, int to, boolean chaos, List<String> lines) {
@@ -193,7 +204,8 @@ public final class UpgradeModel {
             });
             out.add(e);
         }
-        String header = "+" + g.enchant() + " → +" + to + (chaos ? " (Orb of Chaos)" : " (Enchantment Scroll)");
+        String header =
+                "+" + g.enchant() + " → +" + to + (chaos ? " (Orb of Chaos, if +3 enchants)" : " (Enchantment Scroll)");
         return new Result(header, out, false);
     }
 
@@ -317,10 +329,9 @@ public final class UpgradeModel {
         return null;
     }
 
-    /** The tier (1-5) of a level, 0 outside 1-105. */
+    /** The tier (1-5) of a level, 0 below level 1 ({@link Tier#fromLevel}). */
     static int tier(int level) {
-        if (level < 1 || level > MAX_LEVEL) return 0;
-        return level <= 20 ? 1 : level <= 40 ? 2 : level <= 60 ? 3 : level <= 80 ? 4 : 5;
+        return Tier.fromLevel(level).number();
     }
 
     /** A number with {@code decimals} places, rounded half up. */

@@ -28,6 +28,13 @@ public final class TierLockLive {
         all = null;
     }
 
+    /** The highest tier the character has unlocked, 0 when none is known yet. */
+    static int topTier() {
+        int top = 0;
+        for (int t : state.unlockedTiers()) top = Math.max(top, t);
+        return top;
+    }
+
     /** Client tick: when the player's character changes, switches to its stored state. */
     public static void tick(UUID id) {
         String key = Identity.accountHash(id);

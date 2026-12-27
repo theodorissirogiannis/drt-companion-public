@@ -1,8 +1,11 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.event.GemEvent;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Jsonl;
+import com.drtheory.companion.core.text.GemLines;
+import com.drtheory.companion.core.text.ShopText;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.item.ItemSnbt;
@@ -25,11 +28,6 @@ public final class ShopTrades {
     static final long BUY_WAIT_MS = 60_000, SHOP_GRACE_MS = 120_000;
 
     private static final Pattern SOLD = Pattern.compile("^SOLD (\\d+)x '(.+)' for ([\\d,]+)g to (\\S+)$");
-    private static final Pattern BOUGHT = Pattern.compile("^You bought (\\d+)x(.+)\\.$");
-    private static final Pattern BUY = Pattern.compile("Buy\\s+(\\d+)x\\s*([^\\n]*?)\\s+for\\s+([\\d,]+)\\s+gems?\\?");
-    private static final Pattern MANY =
-            Pattern.compile("How many\\?\\s*(\\d+)\\s+to\\s+(\\d+),\\s*at\\s+([\\d,]+)\\s+gems?\\s+each");
-    private static final Pattern CHARGE = Pattern.compile("^-([\\d,]+)G$");
     private static final String DONE = "Transaction successful.";
     private static final Pattern ENCHANT = Pattern.compile("^\\[\\+\\d+]\\s*");
 
@@ -61,17 +59,17 @@ public final class ShopTrades {
         String item;
         int count = 0, max = 0;
         long price = 0, each = 0;
-        Matcher m = BUY.matcher(text);
-        if (m.find()) {
-            item = m.group(2).strip();
-            count = Integer.parseInt(m.group(1));
-            price = gems(m.group(3));
+        ShopText.Confirm confirm = ShopText.confirm(text);
+        if (confirm != null) {
+            item = confirm.item();
+            count = confirm.count();
+            price = confirm.price();
         } else {
-            Matcher many = MANY.matcher(text);
+            ShopText.Many many = ShopText.many(text);
             item = PriceHelp.buyItemOf(title);
-            if (item == null || !many.find()) return null;
-            max = Integer.parseInt(many.group(2));
-            each = gems(many.group(3));
+            if (item == null || many == null) return null;
+            max = many.max();
+            each = many.each();
         }
         ShopScreen.Stock st = stocked(shop, item);
         if (st == null) return null; // not an item of the shop you were just in: an NPC's dialog
@@ -103,9 +101,9 @@ public final class ShopTrades {
     /** The purchase a "You bought" line completes, or null when there is none waiting or the line is another item. */
     static ShopTrade bought(Pending p, String line, long now) {
         if (p == null || now - p.t() > BUY_WAIT_MS) return null;
-        Matcher m = BOUGHT.matcher(line == null ? "" : line.strip());
-        if (!m.matches() || !bare(m.group(2)).equals(bare(p.item()))) return null;
-        int n = Integer.parseInt(m.group(1));
+        GemEvent.Purchase got = GemLines.bought(line);
+        if (got == null || !bare(got.item()).equals(bare(p.item()))) return null;
+        int n = (int) got.amount();
         if (p.count() > 0 ? n != p.count() : n < 1 || n > p.max()) return null;
         long total = p.count() > 0 ? p.price() : p.each() * n;
         return new ShopTrade(now, false, p.item(), n, total, p.owner(), p.shop(), p.snbt());
@@ -113,8 +111,8 @@ public final class ShopTrades {
 
     /** The gems a {@code -250G} line took, or 0 when the line is none. */
     static long charged(String line) {
-        Matcher m = CHARGE.matcher(line == null ? "" : line.strip());
-        return m.matches() ? gems(m.group(1)) : 0;
+        GemEvent.GemsSpent spent = GemLines.spent(line);
+        return spent == null ? 0 : spent.amount();
     }
 
     /**

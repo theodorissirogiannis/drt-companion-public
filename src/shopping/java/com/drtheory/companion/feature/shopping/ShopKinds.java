@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.GearKind;
+import com.drtheory.companion.core.domain.ItemFlags;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,41 +14,18 @@ import java.util.regex.Pattern;
 public final class ShopKinds {
 
     /** The gear kinds, in the order the filters list them. */
-    public static final List<ShopCatalog.Option> GEAR = List.of(
-            new ShopCatalog.Option("SWORD", "Sword"),
-            new ShopCatalog.Option("AXE", "Axe"),
-            new ShopCatalog.Option("SCYTHE", "Scythe"),
-            new ShopCatalog.Option("POLEARM", "Polearm"),
-            new ShopCatalog.Option("CROSSBOW", "Crossbow"),
-            new ShopCatalog.Option("HELMET", "Helmet"),
-            new ShopCatalog.Option("CHESTPLATE", "Chestplate"),
-            new ShopCatalog.Option("LEGGINGS", "Leggings"),
-            new ShopCatalog.Option("BOOTS", "Boots"),
-            new ShopCatalog.Option("SHIELD", "Shield"));
+    public static final List<ShopCatalog.Option> GEAR = GearKind.ordered().stream()
+            .map(k -> new ShopCatalog.Option(k.name(), k.label()))
+            .toList();
 
     private static final Pattern ID = Pattern.compile("id:\"(?:minecraft:)?([a-z0-9_]+)\"\\s*}?\\s*$");
     private static final Pattern LEVEL = Pattern.compile("\"dr:level\":(\\d+)");
     private static final Pattern FLAGS = Pattern.compile("\"dr:item_flags\":(\\d+)");
 
-    /** {@code dr:item_flags} bits: 8 duplicated, 16 chaotic. */
-    public static final int FLAG_DUPLICATED = 8;
-
     /** The gear kind of an item id ("diamond_hoe" -> SCYTHE), or null when it is none of them. */
     public static String gearKind(String itemId) {
-        if (itemId == null) return null;
-        String id = itemId.contains(":") ? itemId.substring(itemId.indexOf(':') + 1) : itemId;
-        if (id.equals("crossbow") || id.equals("bow"))
-            return "CROSSBOW"; // DR has no bows any more: an old row's bow is a crossbow
-        if (id.equals("shield")) return "SHIELD";
-        if (id.endsWith("_sword")) return "SWORD";
-        if (id.endsWith("_axe")) return "AXE";
-        if (id.endsWith("_hoe")) return "SCYTHE";
-        if (id.endsWith("_shovel")) return "POLEARM";
-        if (id.endsWith("_helmet")) return "HELMET";
-        if (id.endsWith("_chestplate")) return "CHESTPLATE";
-        if (id.endsWith("_leggings")) return "LEGGINGS";
-        if (id.endsWith("_boots")) return "BOOTS";
-        return null;
+        GearKind k = GearKind.of(itemId);
+        return k == null ? null : k.name();
     }
 
     /** A stored kind, subtype or tablet type from before bows went: BOW -> CROSSBOW, BOW_EPIC -> CROSSBOW_EPIC; anything else unchanged. */
@@ -83,7 +62,7 @@ public final class ShopKinds {
     public static boolean duplicatedIn(String snbt) {
         if (snbt == null) return false;
         Matcher m = FLAGS.matcher(snbt);
-        return m.find() && (Long.parseLong(m.group(1)) & FLAG_DUPLICATED) != 0;
+        return m.find() && ItemFlags.has(Long.parseLong(m.group(1)), ItemFlags.DUPLICATED);
     }
 
     /** Whether the category's items have a level and a gear kind (gear and elite drops) or a level (artifacts). */

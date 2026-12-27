@@ -30,7 +30,7 @@ final class RunViewsProvider implements RunViews {
                     dungeons,
                     RunStore.killsFor(run.id),
                     RunStore.eventsFor(run.id, "chat_event"),
-                    DungeonMod::wikiFor));
+                    WikiModifiers::forTier));
         }
         cache.put(run.id, new Cached(dungeons, out));
         return out;

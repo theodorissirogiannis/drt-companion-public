@@ -1,5 +1,8 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.Fish;
+import com.drtheory.companion.core.domain.ItemTypes;
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.core.io.BundledJson;
 import com.google.gson.JsonArray;
@@ -36,7 +39,7 @@ public final class ShopCatalog {
             String subtypeLabel,
             boolean variants) {}
 
-    /** {@code data/shop_catalog.json}, read once: rarities, orb and tablet-reward options, ore and fish tiers. */
+    /** {@code data/shop_catalog.json}, read once: rarities, orb and tablet-reward options. */
     private static final JsonObject DATA = data();
 
     private static JsonObject data() {
@@ -54,22 +57,26 @@ public final class ShopCatalog {
         return List.copyOf(out);
     }
 
-    private static Map<String, Integer> tiers(String key) {
+    public static final List<Option> RARITY_OPTIONS = options("rarities");
+
+    private static Map<String, Integer> oreTiers() {
         Map<String, Integer> out = new LinkedHashMap<>();
-        if (DATA.has(key))
-            for (Map.Entry<String, JsonElement> e : DATA.getAsJsonObject(key).entrySet())
-                out.put(e.getKey(), e.getValue().getAsInt());
+        for (Ores.Ore o : Ores.ORES) out.put(Ores.shopKey(o), o.tier());
         return out;
     }
 
-    public static final List<Option> RARITY_OPTIONS = options("rarities");
+    private static Map<String, Integer> fishTiers() {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (String n : Fish.NAMES) out.put(n.toUpperCase(Locale.ROOT), Fish.tier(n));
+        return out;
+    }
 
     private static final List<Integer> T15 = List.of(1, 2, 3, 4, 5);
 
-    /** id → tier, in plan order. */
-    private static final Map<String, Integer> ORES = tiers("oreTiers");
+    /** Shop id → tier, in plan order: the core's ore and fish tables. */
+    private static final Map<String, Integer> ORES = oreTiers();
 
-    private static final Map<String, Integer> FISH = tiers("fishTiers");
+    private static final Map<String, Integer> FISH = fishTiers();
 
     private static final List<Option> ORBS = options("orbs");
     private static final List<Option> TABLETS = options("tablets");
@@ -78,11 +85,11 @@ public final class ShopCatalog {
 
     /** Tier of an ore type when the lore has none; 0 when unknown. */
     public static int oreTier(String oreType) {
-        return ORES.getOrDefault(oreType, 0);
+        return Ores.tierOfShopKey(oreType);
     }
 
     public static int fishTier(String fishType) {
-        return FISH.getOrDefault(fishType, 0);
+        return Fish.tierOfShopKey(fishType);
     }
 
     /** Every category in panel order with its filters. */
@@ -192,7 +199,7 @@ public final class ShopCatalog {
         List<Option> affixes = new ArrayList<>();
         for (JsonObject o : WorldCatalog.section("affixes")) {
             String n = name(o);
-            affixes.add(new Option(id(n.replace("'s", "").replace("Proficient ", "")), n));
+            affixes.add(new Option(ItemTypes.affixIdOf(n), n));
         }
         t.put(ShopCategory.AFFIXES, new Group(ShopCategory.AFFIXES, T15, none, affixes, "Affix", false));
         tree = t;
@@ -247,7 +254,7 @@ public final class ShopCatalog {
 
     /** "Fan Of Knives" → "FAN_OF_KNIVES". */
     private static String id(String name) {
-        return name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_").replaceAll("^_|_$", "");
+        return ItemTypes.idOf(name);
     }
 
     private ShopCatalog() {}

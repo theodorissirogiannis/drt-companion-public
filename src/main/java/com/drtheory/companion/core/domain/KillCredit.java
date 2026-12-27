@@ -8,6 +8,9 @@ package com.drtheory.companion.core.domain;
  */
 public final class KillCredit {
 
+    /** Players within this many blocks of the dead mob make an unattributed death theirs, not yours. */
+    public static final double OTHERS_RADIUS = 32;
+
     /** The dead mob must be within this many blocks of the player for a solo inference. */
     public static final double SOLO_RANGE = 24;
 

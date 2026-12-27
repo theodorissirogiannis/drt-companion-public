@@ -2,9 +2,12 @@ package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.core.config.OrbSettings;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.config.StateSlot;
 import com.drtheory.companion.core.text.DrDialogs;
 import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.item.ItemRefusals;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
@@ -27,18 +30,57 @@ final class AutoImprint {
 
     private static int cap;
 
+    private static final StateSlot SLOT = HelperStore.slot("helper.imprint");
+
     private AutoImprint() {}
 
+    /** Takes the remembered line and cap from the state file when it holds something this session has not read or written. */
+    private static void load() {
+        JsonElement e = SLOT.changed();
+        if (e == null || RUN.running()) return;
+        target = "";
+        cap = 0;
+        if (!e.isJsonObject()) return;
+        JsonObject o = e.getAsJsonObject();
+        try {
+            if (o.has("target")) target = o.get("target").getAsString();
+            if (o.has("cap")) cap = Math.max(0, Math.min(MAX_CAP, o.get("cap").getAsInt()));
+        } catch (RuntimeException bad) {
+            // an unreadable member keeps its default
+        }
+    }
+
+    private static void save() {
+        JsonObject o = new JsonObject();
+        o.addProperty("target", target);
+        o.addProperty("cap", cap);
+        SLOT.write(o);
+    }
+
+    /** Reset: no line chosen, no cap. */
+    static void reset() {
+        if (RUN.running()) return;
+        target = "";
+        cap = 0;
+        save();
+    }
+
     static String target() {
+        load();
         return target;
     }
 
     static int cap() {
+        load();
         return cap;
     }
 
     static void setCap(int gems) {
-        if (!RUN.running()) cap = Math.max(0, gems);
+        load();
+        if (!RUN.running()) {
+            cap = Math.max(0, gems);
+            save();
+        }
     }
 
     /** The Enchanter's imprint dialog on {@code s}, with a picked item that has bonus lines; else null. */
@@ -85,8 +127,21 @@ final class AutoImprint {
         return true;
     }
 
+    /** Preselects {@code line} (a type id) for the Enchanter's panel, as the Divinity tab's Imprint plan asks; a running imprint keeps its line. */
+    static void preselect(String line) {
+        load();
+        if (!RUN.running() && !line.equals(target)) {
+            target = line;
+            save();
+        }
+    }
+
     static void select(String line) {
-        if (!RUN.running()) target = line.equals(target) ? "" : line;
+        load();
+        if (!RUN.running()) {
+            target = line.equals(target) ? "" : line;
+            save();
+        }
     }
 
     /** Client tick: drives a running imprint loop. */
@@ -176,7 +231,10 @@ final class AutoImprint {
     /** A panel button was pressed. */
     static boolean press(String key, Screen s) {
         if (key.startsWith("t:")) select(key.substring(2));
-        else if ("run".equals(key)) {
+        else if ("reset".equals(key)) {
+            if (RUN.running()) return true;
+            if (OrbingModule.RESET.confirm("imprint")) reset();
+        } else if ("run".equals(key)) {
             if (RUN.running()) RUN.stop("Stopped");
             else if (!start(s)) RUN.stop(target.isEmpty() ? "Pick a line first" : "Cannot start here");
         } else return false;

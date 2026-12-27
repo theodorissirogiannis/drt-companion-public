@@ -547,6 +547,22 @@ public final class StandardUiHost implements UiHost {
         return null;
     }
 
+    /** Whether {@code a} asks for the bottom of the inventory's tabs area: its bottom-left corner on the area's. */
+    static boolean isBottomTab(UiAnchor a) {
+        return a.edge() == UiAnchor.Edge.BOTTOM_LEFT
+                && a.relative() != null
+                && a.relative().target().equals(VanillaPart.INVENTORY_TABS)
+                && a.relative().targetEdge() == UiAnchor.Edge.BOTTOM_LEFT;
+    }
+
+    /**
+     * The y of a tab {@code th} high that sticks to the bottom of the tabs area ({@code areaY}, {@code areaH}): the bottom edge on
+     * the area's, or right under the tabs above ({@code nextY}) when they reach below that.
+     */
+    static int bottomTabY(int areaY, int areaH, int th, int nextY) {
+        return Math.max(nextY, areaY + areaH - th);
+    }
+
     /**
      * The side-panel tabs of the restyled inventory, in contribution order: one per collapsed panel, and one marked "«" for the
      * open panel (its click is the panel's own "collapse"). All have one scale (the widest label's) and one size. Empty when the
@@ -559,6 +575,7 @@ public final class StandardUiHost implements UiHost {
         List<UiContribution> cs = new ArrayList<>();
         List<UiItem> items = new ArrayList<>();
         List<Boolean> collapsed = new ArrayList<>();
+        List<Boolean> bottom = new ArrayList<>();
         for (UiContribution c : r.sidePanels(frame.screen())) {
             if (!r.isVisible(c) || anchorOf(c).isFill()) continue;
             UiNode node = node(c);
@@ -575,6 +592,7 @@ public final class StandardUiHost implements UiHost {
             cs.add(c);
             items.add(it);
             collapsed.add(tab);
+            bottom.add(isBottomTab(anchorOf(c)));
         }
         if (items.isEmpty()) return none;
         int w = 0;
@@ -590,13 +608,24 @@ public final class StandardUiHost implements UiHost {
         Set<UiContribution> placed = new HashSet<>();
         int y = area[1];
         for (int i = 0; i < items.size(); i++) {
+            if (bottom.get(i)) y = bottomTabY(area[1], area[3], th, y);
             items.get(i).arrange(area[0], y, w, h);
+            fillBox(items.get(i));
             Placement pl = new Placement(cs.get(i), items.get(i), area[0], y, 0, sc);
             out.add(pl);
             if (collapsed.get(i)) placed.add(cs.get(i));
             y += th + GAP;
         }
         return new InsideTabs(out, placed);
+    }
+
+    /** The one button of a tab's box grown to the box's whole inner width and height. */
+    static void fillBox(UiItem box) {
+        if (box.kids.size() != 1 || !(box.node instanceof UiNode.Panel)) return;
+        UiItem k = box.kids.get(0);
+        int pad = ((UiNode.Panel) box.node).bare() ? 0 : UiItem.PAD;
+        k.w = Math.max(k.w, box.w - 2 * pad);
+        k.h = Math.max(k.h, box.h - 2 * pad);
     }
 
     /** The side panels of {@code frame.screen()}: docked left or right of the container, collapsed to a tab when they do not fit. */

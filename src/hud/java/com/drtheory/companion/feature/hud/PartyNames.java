@@ -1,6 +1,9 @@
 package com.drtheory.companion.feature.hud;
 
+import com.drtheory.companion.core.text.Nameplate;
+import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
+import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 import com.drtheory.companion.platform.hudtext.parse.PlateRules;
 import com.drtheory.companion.platform.session.PlayerState;
@@ -8,12 +11,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Party and guild members' names (3.1.2 H2, H3). A player whose name is in DR's party frame is a party member (purple); a player whose
@@ -38,9 +42,6 @@ public final class PartyNames {
 
     /** What a plate's first line says: the guild tag (null = none), the name, its colour (-1 = none) and the name's char range in the line. */
     public record Identity(String tag, String name, int nameRgb, int start, int end) {}
-
-    private static final Pattern LINE =
-            Pattern.compile("^(\\s*)(?:\\[(\\w{1,6})\\]\\s+)?(\\S.*?)\\s*\\[Lv\\.? ?\\d+ \\w+\\]\\s*$");
 
     /**
      * The identity a plate's first line gives (no health line needed), or null when it is no player plate. A mob's plate has no class tag
@@ -72,11 +73,11 @@ public final class PartyNames {
 
     /** {@link #identity(Component)} from the first line's text and the colour of each char (-1 = none). */
     static Identity identity(String line, List<Integer> rgb) {
-        Matcher m = LINE.matcher(line);
-        if (!m.matches()) return null;
-        int start = m.start(3), end = m.end(3);
+        Nameplate np = Nameplate.parseClean(line);
+        if (np == null || !np.isPlayer() || np.name().isBlank()) return null;
+        int start = np.nameAt(), end = np.nameEnd();
         int c = start < rgb.size() ? rgb.get(start) : -1;
-        return new Identity(m.group(2), m.group(3), c, start, end);
+        return new Identity(np.guild(), np.name(), c, start, end);
     }
 
     /** Whether {@code name} is one of the party's. DR cuts names in a big party's compact frame ("Frostspi."), a cut name matches by its prefix. */
@@ -164,6 +165,46 @@ public final class PartyNames {
     }
 
     /** Who a plate's player is to the viewer, from the live party and guild. */
+    /**
+     * Allies within {@code radius} blocks of {@code me}: other players whose DR plate (a text display riding on them) names a
+     * party or guild member; {@code [0]} how many, {@code [1]} how many of them are below 50 % HP by their plate's health cells.
+     */
+    public static int[] alliesNear(Player me, double radius) {
+        int near = 0, low = 0;
+        double r2 = radius * radius;
+        for (Player o : me.level().players()) {
+            if (o == me || o.distanceToSqr(me) > r2) continue;
+            if (kindOf(o) == Kind.NONE) continue;
+            near++;
+            DrHudText.Plate pl = MobHealthHud.plate(o);
+            if (pl != null && pl.cells > 0 && pl.filled / (float) pl.cells < 0.5F) low++;
+        }
+        return new int[] {near, low};
+    }
+
+    /** Hostile mobs within {@code radius} blocks of {@code me}: living non-player entities that carry a DR plate with a health line. */
+    public static int enemiesNear(Player me, double radius) {
+        int n = 0;
+        double r2 = radius * radius;
+        for (Entity e : me.level().getEntities(me, me.getBoundingBox().inflate(radius))) {
+            if (!(e instanceof net.minecraft.world.entity.LivingEntity le) || e instanceof Player || !le.isAlive())
+                continue;
+            if (e.distanceToSqr(me) > r2 || MobHealthHud.plate(e) == null) continue;
+            n++;
+        }
+        return n;
+    }
+
+    /** Who a player entity is, from DR's plate riding on it; NONE without a player plate. */
+    static Kind kindOf(Entity e) {
+        for (Entity p : e.getPassengers()) {
+            if (!(p instanceof Display.TextDisplay td)) continue;
+            Identity id = identity(Displays.text(td));
+            if (id != null) return kindOf(id);
+        }
+        return Kind.NONE;
+    }
+
     public static Kind kindOf(Identity id) {
         return id == null ? Kind.NONE : kind(id.name(), id.tag(), party(), guild());
     }

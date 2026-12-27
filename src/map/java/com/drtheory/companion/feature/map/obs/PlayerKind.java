@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.core.text.Glyphs;
+import com.drtheory.companion.core.text.Nameplate;
 import com.drtheory.companion.core.text.Strip;
 import java.util.regex.Pattern;
 
@@ -20,7 +22,6 @@ public enum PlayerKind {
     public static final int NPC_UUID_VERSION = 2;
 
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9_]{3,16}$");
-    private static final Pattern LEVEL_TAG = Pattern.compile("\\[Lv \\d+ [A-Z]{3}]");
     private static final Pattern ROLE = Pattern.compile(
             "\\b(NPC|Vendor|Merchant|Guard|Trainer|Banker|Quest|Smith|Master|Registrar)\\b", Pattern.CASE_INSENSITIVE);
 
@@ -41,7 +42,7 @@ public enum PlayerKind {
     public static PlayerKind classify(boolean listedInTab, int uuidVersion, String profileName, String plate) {
         if (uuidVersion == NPC_UUID_VERSION) return NPC;
         if (listedInTab) return PLAYER;
-        if (plate != null && LEVEL_TAG.matcher(Strip.strip(plate)).find()) return PLAYER;
+        if (plate != null && Nameplate.hasClassTag(Strip.strip(plate))) return PLAYER;
         if (plate != null) {
             String[] lines = Strip.strip(plate).split("\\R");
             if (lines.length > 1 && ROLE.matcher(lines[1]).find()) return NPC;
@@ -69,8 +70,7 @@ public enum PlayerKind {
         if (plate == null) return "";
         int seen = 0;
         for (String line : plate.split("\\R")) {
-            String t = Strip.strip(line)
-                    .replaceAll("[\\uE000-\\uF8FF]", "")
+            String t = Glyphs.strip(Strip.strip(line))
                     .replaceFirst("^[^\\p{L}\\p{N}]+", "")
                     .trim();
             if (!t.isEmpty() && ++seen == 2) return t;
@@ -81,8 +81,7 @@ public enum PlayerKind {
     private static String firstLine(String raw) {
         if (raw == null) return "";
         for (String line : raw.split("\\R")) {
-            String t = Strip.strip(line)
-                    .replaceAll("[\\uE000-\\uF8FF]", "")
+            String t = Glyphs.strip(Strip.strip(line))
                     .replaceFirst("^[^\\p{L}\\p{N}]+", "")
                     .trim();
             if (!t.isEmpty()) return t;

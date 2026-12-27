@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.chat.parse.ItemRules;
+import com.drtheory.companion.core.chat.parse.ProfessionRules;
 import com.drtheory.companion.core.domain.ItemKind;
 import com.drtheory.companion.core.domain.RunCounters.Experience;
 import com.drtheory.companion.core.domain.RunCounters.ExperienceBonus;
@@ -22,9 +24,7 @@ import com.drtheory.companion.core.domain.event.ProfessionEvent.OreAttempt;
 import com.drtheory.companion.core.domain.event.ProfessionEvent.ProfessionLevel;
 import com.drtheory.companion.core.domain.event.ProfessionEvent.Resurgence;
 import com.drtheory.companion.core.domain.event.ProfessionEvent.ToolProc;
-import com.drtheory.companion.feature.capture.parse.ItemRules;
-import com.drtheory.companion.feature.capture.parse.ProfessionRules;
-import com.drtheory.companion.feature.capture.parse.Text;
+import com.drtheory.companion.core.text.Text;
 import com.drtheory.companion.hud.ProfessionXp;
 import com.drtheory.companion.platform.item.ItemRecord;
 import com.drtheory.companion.platform.session.PlayerState;

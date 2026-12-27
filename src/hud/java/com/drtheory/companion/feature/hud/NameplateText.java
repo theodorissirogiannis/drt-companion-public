@@ -31,7 +31,19 @@ public final class NameplateText {
         Names names = other && MobHealthHud.enabled()
                 ? new Names(PartyNames::kindOf, PartyNames.coloursOn(), PartyNames.lightInPvp())
                 : Names.OFF;
-        return laidOut(text, NameplateBars.covers(vehicle), DrHudText::plate, names);
+        Component out = laidOut(text, NameplateBars.covers(vehicle), DrHudText::plate, names);
+        return withIcons(text, out, vehicle);
+    }
+
+    /** {@code out} (the laid-out {@code text}) with the class icons of {@link PlateIcons}; an emptied plate gets none (its card does). */
+    private static Component withIcons(Component text, Component out, Entity vehicle) {
+        try {
+            if (out.getString().isEmpty()) return out;
+            String flat = text.getString();
+            return PlateIcons.splice(out, PlateIcons.icons(vehicle, DrHudText.plate(text), flat), PlateIcons.first());
+        } catch (RuntimeException e) { // runs inside world rendering: never a crash
+            return out;
+        }
     }
 
     static Component laidOut(Component text, boolean covered, Function<Component, DrHudText.Plate> plate) {

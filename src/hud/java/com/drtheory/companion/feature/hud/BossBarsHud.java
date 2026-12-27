@@ -127,7 +127,7 @@ public final class BossBarsHud {
                     bo.name() + " \u00a77Lv " + bo.level(),
                     bo.fraction(),
                     BossEvent.BossBarColor.RED,
-                    String.format("%,d HP", bo.hp()),
+                    String.format(Locale.ROOT, "%,d HP", bo.hp()),
                     List.of(),
                     bo.name(),
                     0F,

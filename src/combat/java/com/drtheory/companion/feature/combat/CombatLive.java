@@ -3,19 +3,26 @@ package com.drtheory.companion.feature.combat;
 import com.drtheory.companion.core.combat.CombatStore;
 import com.drtheory.companion.core.combat.CombatTracker;
 import com.drtheory.companion.core.combat.FightClock;
+import com.drtheory.companion.core.combat.HealDoubles;
 import com.drtheory.companion.core.combat.HealSources;
 import com.drtheory.companion.core.combat.Proc;
+import com.drtheory.companion.core.combat.ShakeWatch;
 import com.drtheory.companion.core.combat.Tally;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
-import com.drtheory.companion.core.text.LineKinds;
+import com.drtheory.companion.core.skills.Ailments;
+import com.drtheory.companion.core.skills.ClassAbilities;
+import com.drtheory.companion.core.skills.SkillTree;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.input.ProjectileSeen;
 import com.drtheory.companion.platform.session.CastArtifact;
 import com.drtheory.companion.platform.session.SessionLocation;
+import com.drtheory.companion.platform.session.SharedAbilities;
+import com.drtheory.companion.platform.session.SharedAilments;
+import com.drtheory.companion.platform.session.SharedCooldownJumps;
 import com.drtheory.companion.platform.session.SkillStore;
 import java.io.File;
 import java.time.Instant;
@@ -24,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.regex.Matcher;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,28 +63,12 @@ public final class CombatLive {
         }
     };
 
-    /** Death's Grasp marks 5 s of your damage; its explosion's ✾ lines come 5.1 to 5.3 s after the activation line. */
-    static final String DEATHS_GRASP = "Death's Grasp";
+    /** Death's Grasp marks your damage in its explosion window (5.1 to 5.3 s after the activation line, see {@code ClassAbilities}). */
+    private static final String DEATHS_GRASP = ClassAbilities.DEATHS_GRASP.name();
 
-    private static final long GRASP_FROM = 4500, GRASP_TO = 7000, FAST_MS = 8000;
-    private static long graspAt, fastUntil;
-
-    /**
-     * Your class ability from chat ({@code AbilityUsed}): "&lt;you&gt; has activated Death's Grasp." names the ✾ explosion that follows;
-     * "has activated The Fast." starts Combo Strike's window (8 s, cut short by "&lt;you&gt;'s The Fast has worn off.").
-     */
-    static void onAbility(String clean, String me) {
-        long now = now();
-        Matcher m = LineKinds.ABILITY_ACTIVATED.matcher(clean);
-        if (m.matches() && m.group(1).equals(me)) {
-            String a = m.group(2).trim();
-            if (a.equals(DEATHS_GRASP)) graspAt = now;
-            if (a.equals("The Fast")) fastUntil = now + FAST_MS;
-            return;
-        }
-        m = LineKinds.ABILITY_WORN_OFF.matcher(clean);
-        if (m.matches() && m.group(1).equals(me) && m.group(2).trim().equals("The Fast")) fastUntil = now;
-    }
+    private static final ShakeWatch SHAKE = new ShakeWatch();
+    private static final HealDoubles DOUBLES = new HealDoubles();
+    private static net.minecraft.client.player.@Nullable LocalPlayer shakePlayer;
 
     private static final CombatTracker TRACKER = new CombatTracker(
             DpsMeter::isPlayer,
@@ -110,20 +100,21 @@ public final class CombatLive {
                     String cast = CastArtifact.recent(now, ABILITY_HELD_MS);
                     if (cast != null) return cast;
                     // Death's Grasp: DR's ✾ explosion lands about 5 s after your activation (owner's test, 2026-12-24)
-                    long since = now - graspAt;
-                    return graspAt > 0 && since >= GRASP_FROM && since <= GRASP_TO ? DEATHS_GRASP : null;
+                    return SharedAbilities.get().inBlastWindow(DEATHS_GRASP, now) ? DEATHS_GRASP : null;
                 }
 
                 @Override
                 public boolean comboStrike() {
-                    return now() < fastUntil && SkillStore.chosen("Combo Strike");
+                    return SharedAbilities.get().isActive(ClassAbilities.THE_FAST.name(), now())
+                            && SkillStore.chosen("Combo Strike");
                 }
             },
             row -> {
                 File base = DataDirs.of(DataLayout.COMBAT);
                 if (base != null) CombatStore.append(base, row);
             },
-            () -> Settings.COMBAT_SOUNDS.get());
+            () -> Settings.COMBAT_SOUNDS.get(),
+            SharedAilments.get());
 
     /** True from the start and after each reset: the next tick with a player prunes the old records. */
     private static boolean pruneDue = true;
@@ -198,7 +189,11 @@ public final class CombatLive {
 
     /** A heal line {@code +N HP (<source>) [..]}: the health came from regeneration, life steal, an ally or a potion. */
     static void heal(String source, long amount) {
-        TRACKER.heal(now(), HealSources.of(source), amount);
+        long t = now();
+        String src = HealSources.of(source);
+        TRACKER.heal(t, src, amount);
+        SkillTree.Node n = HealDoubles.eligible(src) ? SkillStore.node("Holy Blessing") : null;
+        if (n != null && n.isTaken() && DOUBLES.observe(src, amount)) TRACKER.holyDoubled(t, src, amount / 2);
     }
 
     /** A combat notice's inner text. */
@@ -225,10 +220,38 @@ public final class CombatLive {
         DpsMeter.zone(tab == null ? null : tab.zone(), t);
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) CastArtifact.watch(mc);
+        shake(mc, t);
+        rites(t);
         if (pruneDue && mc != null && mc.player != null) {
             pruneDue = false;
             prune();
         }
+    }
+
+    /** Shake It Off (Warrior): an ailment on you that vanishes with time left, while the node is chosen, is a clear. */
+    private static void shake(@Nullable Minecraft mc, long t) {
+        net.minecraft.client.player.LocalPlayer p = mc == null ? null : mc.player;
+        if (p == null || !p.isAlive() || p != shakePlayer) {
+            SHAKE.reset();
+            shakePlayer = p;
+            if (p == null || !p.isAlive()) return;
+        }
+        Map<String, Long> left = new java.util.HashMap<>();
+        for (net.minecraft.world.effect.MobEffectInstance e : p.getActiveEffects()) {
+            Ailments.Ailment a = Ailments.byEffect(e.getEffect().getRegisteredName());
+            if (a != null && !a.key().equals("poison") && !e.isInfiniteDuration())
+                left.put(a.key(), e.getDuration() * 50L);
+        }
+        SkillTree.Node n = SkillStore.node("Shake It Off");
+        for (ShakeWatch.Cleared c : SHAKE.step(left, n != null && n.isTaken()))
+            TRACKER.shakeCleared(t, c.ailment(), c.leftMs());
+    }
+
+    /** Death Rites (Reaver): the procs {@link SharedCooldownJumps} found; without the node chosen they are dropped. */
+    private static void rites(long t) {
+        int procs = SharedCooldownJumps.get().poll(t);
+        SkillTree.Node n = procs > 0 ? SkillStore.node("Death Rites") : null;
+        if (n != null && n.isTaken()) TRACKER.ritesProcs(t, procs);
     }
 
     /** On disconnect and when the game closes: every open fight is saved and forgotten, the meter starts empty. */
@@ -236,8 +259,10 @@ public final class CombatLive {
         TRACKER.end(now());
         BOLTS.clear();
         CombatTargets.reset();
-        graspAt = 0;
-        fastUntil = 0;
+        SHAKE.reset();
+        DOUBLES.reset();
+        shakePlayer = null;
+        SharedCooldownJumps.get().reset();
         pruneDue = true;
     }
 

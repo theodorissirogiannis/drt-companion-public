@@ -1,22 +1,23 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.chat.parse.DungeonRules;
+import com.drtheory.companion.core.chat.parse.ItemRules;
+import com.drtheory.companion.core.chat.parse.Rule;
+import com.drtheory.companion.core.domain.CurrentDungeon;
 import com.drtheory.companion.core.domain.DrWorlds;
 import com.drtheory.companion.core.domain.DungeonInfo;
-import com.drtheory.companion.core.domain.DungeonTiers;
 import com.drtheory.companion.core.domain.ItemKind;
 import com.drtheory.companion.core.domain.RunCounters.DungeonClearSeconds;
 import com.drtheory.companion.core.domain.RunCounters.DungeonMountsCounts;
 import com.drtheory.companion.core.domain.RunCounters.DungeonRewards;
 import com.drtheory.companion.core.domain.RunCounters.Dungeons;
+import com.drtheory.companion.core.domain.dungeon.DungeonMounts;
 import com.drtheory.companion.core.domain.event.DungeonEvent;
 import com.drtheory.companion.core.io.Json;
-import com.drtheory.companion.feature.capture.parse.DungeonRules;
-import com.drtheory.companion.feature.capture.parse.ItemRules;
-import com.drtheory.companion.feature.capture.parse.Rule;
 import com.drtheory.companion.platform.item.HoverDrop;
 import com.drtheory.companion.platform.item.ItemRecord;
-import com.drtheory.companion.platform.session.DungeonHint;
 import com.drtheory.companion.platform.session.Session;
+import com.drtheory.companion.platform.session.SharedDungeon;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -142,14 +143,89 @@ public final class DungeonTracker {
      * here. True when the line was a dungeon line (consumed); collection-bin lines are observed, not consumed.
      */
     public static boolean onLine(String clean, ItemRecord hoverItem) {
+        boolean rows = Session.capturing();
         DungeonRules.Line line = new DungeonRules.Line(clean.trim(), System.currentTimeMillis(), STATE);
-        for (Rule<DungeonRules.Line> rule : DungeonRules.ALL) {
-            Matcher m = rule.match(line);
-            if (m == null) continue;
-            rule.translate(m, line).ifPresent(e -> apply((DungeonEvent) e, line.now(), hoverItem));
-            if (rule.disposition() != Rule.Disposition.CONTINUE) return rule.disposition() == Rule.Disposition.CONSUME;
+        try {
+            for (Rule<DungeonRules.Line> rule : DungeonRules.ALL) {
+                Matcher m = rule.match(line);
+                if (m == null) continue;
+                rule.translate(m, line).ifPresent(e -> {
+                    if (rows) apply((DungeonEvent) e, line.now(), hoverItem);
+                    else applyLight((DungeonEvent) e, line.now());
+                });
+                if (rule.disposition() != Rule.Disposition.CONTINUE)
+                    return rows && rule.disposition() == Rule.Disposition.CONSUME;
+            }
+            return false;
+        } finally {
+            publish();
         }
-        return false;
+    }
+
+    /**
+     * What a dungeon line changes with nothing recorded (the run module off, or capture paused): the current dungeon only, so the T5 helper and
+     * the kill tiers know it. No run, row or counter is touched.
+     */
+    private static void applyLight(DungeonEvent event, long now) {
+        switch (event) {
+            case DungeonEvent.DungeonEntered e -> {
+                if (cur != null && cur.completedAt == 0 && e.name().equalsIgnoreCase(cur.name)) {
+                    cur.modifiers.clear();
+                    inModifiers = false;
+                    return;
+                }
+                cur = new Dungeon();
+                cur.name = e.name();
+                cur.enteredAt = now;
+            }
+            case DungeonEvent.ModifiersStarted e -> inModifiers = true;
+            case DungeonEvent.ModifiersEnded e -> inModifiers = false;
+            case DungeonEvent.Modifier e -> {
+                if (cur != null) cur.modifiers.add(e.text());
+            }
+            case DungeonEvent.DungeonCompleted e -> {
+                if (cur != null && cur.completedAt == 0) cur.completedAt = now;
+            }
+            case DungeonEvent.ScoresStarted e -> inScores = true;
+            case DungeonEvent.ScoresEnded e -> inScores = false;
+            case DungeonEvent.RewardsStarted e -> inRewards = true;
+            case DungeonEvent.TeleportOut e -> finalizeAt = now + 35000L;
+            case DungeonEvent.DungeonLeft e -> {
+                if (isMe(e.player())) dropLight();
+            }
+            default -> {}
+        }
+    }
+
+    /** Forgets the dungeon without a record (nothing was being recorded). */
+    private static void dropLight() {
+        cur = null;
+        inRewards = inModifiers = inScores = false;
+        finalizeAt = 0;
+    }
+
+    /** Hands the current dungeon to {@link SharedDungeon} when it changed. */
+    private static void publish() {
+        Dungeon d = cur;
+        CurrentDungeon now =
+                d == null ? null : new CurrentDungeon(d.name, d.enteredAt, d.modifiers, d.completedAt != 0);
+        if (!java.util.Objects.equals(now, SharedDungeon.get())) SharedDungeon.set(now);
+    }
+
+    /** Every tick with nothing recorded: the teleport-out timer, and a dungeon the client has left (a dimension not a dungeon's). */
+    static void lightTick() {
+        if (cur == null || Session.capturing()) return;
+        long now = System.currentTimeMillis();
+        Minecraft mc = Minecraft.getInstance();
+        boolean timedOut = finalizeAt > 0 && now > finalizeAt;
+        boolean away = mc.level != null
+                && now - cur.enteredAt > 10_000L
+                && !DrWorlds.isDungeonDimension(
+                        mc.level.dimension().identifier().toString());
+        if (timedOut || away) {
+            dropLight();
+            publish();
+        }
     }
 
     private static void apply(DungeonEvent event, long now, ItemRecord hoverItem) {
@@ -216,7 +292,6 @@ public final class DungeonTracker {
         cur = new Dungeon();
         RECENT.clear();
         cur.name = name;
-        DungeonHint.setChatDungeon(cur.name); // names the dungeon's map
         cur.enteredAt = now;
         RunTracker.dungeonEntered(cur.name); // may start the run this record belongs to
         cur.runId = RunTracker.id();
@@ -299,6 +374,7 @@ public final class DungeonTracker {
     /** Called every client tick: finalize after the teleport-out timer if no "left" line arrived. */
     public static void tick() {
         if (cur != null && finalizeAt > 0 && System.currentTimeMillis() > finalizeAt) finish("teleported_out");
+        publish();
     }
 
     private static Reward reward(String name) {
@@ -344,19 +420,11 @@ public final class DungeonTracker {
         Session.chat("§d⚑ " + DungeonMounts.describe(drop.mount(), drop.duplicate(), drop.shards()));
     }
 
-    /** The tier of the dungeon the player is in now (its dimension is loaded and chat named it), 0 when not in one. */
-    public static int activeTier() {
-        Dungeon d = cur;
-        Minecraft mc = Minecraft.getInstance();
-        if (d == null || mc == null || mc.level == null) return 0;
-        if (!DrWorlds.isDungeonDimension(mc.level.dimension().identifier().toString())) return 0;
-        return DungeonTiers.of(d.name);
-    }
-
     /** The player is no longer in a dungeon dimension (seen by RunTracker): the dungeon is over. */
     public static void leftDimension() {
         if (cur != null) finish("left_dimension");
         else RunTracker.dungeonEnded();
+        publish();
     }
 
     private static void finish(String why) {
@@ -375,7 +443,7 @@ public final class DungeonTracker {
         cur = null;
         inRewards = inModifiers = inScores = false;
         finalizeAt = 0;
-        if (d == null) return;
+        if (d == null || d.runId == null) return; // none, or seen with nothing recorded
         if (d.completedAt == 0) {
             event("dungeon_abandoned").put("dungeon", d.name).put("reason", why).write();
             return;

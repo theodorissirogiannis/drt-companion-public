@@ -44,6 +44,22 @@ public final class CombatSettings {
             METER_PROCS = Setting.bool("combat", "meterProcs", true).gatedBy(DPS_HUD),
             METER_DEFENCE = Setting.bool("combat", "meterDefence", true).gatedBy(DPS_HUD);
 
+    /** Under each player's damage line in a PvP fight: that player's dodges, blocks, reflects and guards against you. */
+    public static final Setting<Boolean> METER_PLAYER_DEFENCE =
+            Setting.bool("combat", "meterPlayerDefence", true).gatedBy(METER_DEFENCE);
+
+    /** The Shake It Off row under the meter: the ailments the node cleared early and the seconds it removed. */
+    public static final Setting<Boolean> METER_SHAKE_IT_OFF =
+            Setting.bool("combat", "meterShakeItOff", true).gatedBy(METER_PROCS);
+
+    /** The Death Rites row under the meter: the procs that took 2 s off Death's Grasp and the seconds they saved. */
+    public static final Setting<Boolean> METER_DEATH_RITES =
+            Setting.bool("combat", "meterDeathRites", true).gatedBy(METER_PROCS);
+
+    /** The Holy Blessing row under the meter: the heals estimated as doubled and the HP the doubling gave. */
+    public static final Setting<Boolean> METER_HOLY_BLESSING =
+            Setting.bool("combat", "meterHolyBlessing", true).gatedBy(METER_SOURCES);
+
     /** The procs the meter can show, each with its own switch (yours and the same one on you share it). */
     static final List<String> PROC_KEYS = List.of(
             "crit", "execute", "shatter", "cleave", "crush", "scorch", "purify", "shock", "void", "poison", "chill",
@@ -149,7 +165,11 @@ public final class CombatSettings {
                 METER_ABILITY,
                 METER_SOURCES,
                 METER_PROCS,
-                METER_DEFENCE));
+                METER_DEFENCE,
+                METER_PLAYER_DEFENCE,
+                METER_SHAKE_IT_OFF,
+                METER_DEATH_RITES,
+                METER_HOLY_BLESSING));
         all.addAll(SHOW.values());
         return all.toArray(new Setting<?>[0]);
     }
@@ -174,6 +194,10 @@ public final class CombatSettings {
                 new SettingsEntry.Toggle("meterSources", METER_SOURCES),
                 new SettingsEntry.Toggle("meterProcs", METER_PROCS),
                 new SettingsEntry.Toggle("meterDefence", METER_DEFENCE),
+                new SettingsEntry.Toggle("meterPlayerDefence", METER_PLAYER_DEFENCE),
+                new SettingsEntry.Toggle("meterShakeItOff", METER_SHAKE_IT_OFF),
+                new SettingsEntry.Toggle("meterDeathRites", METER_DEATH_RITES),
+                new SettingsEntry.Toggle("meterHolyBlessing", METER_HOLY_BLESSING),
                 new SettingsEntry.Header("meterProcList")));
         for (String k : PROC_KEYS) rows.add(new SettingsEntry.Toggle("meterProc" + cap(k), SHOW.get(k)));
         rows.add(new SettingsEntry.Header("meterDefenceList"));

@@ -9,6 +9,7 @@ import com.drtheory.companion.platform.item.DrHints;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.item.ItemRecord;
 import com.drtheory.companion.platform.session.Identity;
+import com.drtheory.companion.platform.session.SharedDry;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -150,9 +151,13 @@ public final class DryLive {
 
     /** Every client tick: takes in a finished history read, finds the character, saves now and then. */
     public static void tick() {
-        if (!RunSettings.DRY_TRACKER.get()) return;
+        if (!RunSettings.DRY_TRACKER.get()) {
+            SharedDry.clear();
+            return;
+        }
         synchronized (LOCK) {
             if (!resolve()) return;
+            publishElites();
             DryModel done = seedResult;
             if (done != null && seeding) {
                 seedResult = null;
@@ -168,6 +173,24 @@ public final class DryLive {
             }
             if (dirty && System.currentTimeMillis() - savedAt >= SAVE_EVERY_MS) flushLocked();
         }
+    }
+
+    /** Hands the named elites' and the tiers' dry counts to {@link SharedDry} (the objectives card shows them); none while the history is read. */
+    private static void publishElites() {
+        if (seeding || tally == null) {
+            SharedDry.clear();
+            return;
+        }
+        DryModel m = tally.model();
+        Map<String, Long> out = new java.util.HashMap<>();
+        for (String counter : m.counters().keySet()) {
+            if (!counter.startsWith(DryModel.eliteKey(""))) continue;
+            out.put(counter.substring(DryModel.eliteKey("").length()), m.dry(counter));
+        }
+        SharedDry.setElites(out);
+        Map<Integer, Long> tiers = new java.util.HashMap<>();
+        for (int t = 1; t <= 5; t++) tiers.put(t, m.dry(DryModel.tierKey(t)));
+        SharedDry.setTiers(tiers);
     }
 
     // ------------------------------------------------------------------ saving and forgetting
@@ -196,6 +219,7 @@ public final class DryLive {
             QUEUE.clear();
             seeding = false;
             seedResult = null;
+            SharedDry.clear();
         }
     }
 

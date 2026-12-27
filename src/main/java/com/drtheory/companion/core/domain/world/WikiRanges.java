@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.domain.world;
 
+import com.drtheory.companion.core.domain.GearKind;
 import com.drtheory.companion.core.io.BundledJson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -76,23 +77,13 @@ public final class WikiRanges {
 
     /** The range kind of a vanilla item id ("minecraft:diamond_sword" → SWORD; SHIELD for a shield), null for other items. */
     public static String kindOf(String itemId) {
-        if (itemId == null) return null;
-        String id = itemId.contains(":") ? itemId.substring(itemId.indexOf(':') + 1) : itemId;
-        if (id.equals("crossbow") || id.equals("bow")) return "CROSSBOW";
-        if (id.equals("shield")) return "SHIELD";
-        if (id.endsWith("_sword")) return "SWORD";
-        if (id.endsWith("_axe")) return "AXE";
-        if (id.endsWith("_hoe")) return "SCYTHE";
-        if (id.endsWith("_shovel") || id.equals("mace")) return "POLEARM";
-        if (id.endsWith("_helmet")) return "HELMET";
-        if (id.endsWith("_chestplate")) return "CHESTPLATE";
-        if (id.endsWith("_leggings")) return "LEGGINGS";
-        if (id.endsWith("_boots")) return "BOOTS";
-        return null;
+        GearKind k = GearKind.of(itemId);
+        return k == null ? null : k.name();
     }
 
     /** The rarities in DR's order. */
-    public static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY");
+    public static final List<String> RARITIES =
+            com.drtheory.companion.core.domain.Rarity.names(com.drtheory.companion.core.domain.Rarity.GEAR);
 
     private static Data data;
 

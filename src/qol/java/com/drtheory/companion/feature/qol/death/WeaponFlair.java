@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.qol.death;
 
+import com.drtheory.companion.core.text.ItemName;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -10,14 +11,11 @@ import java.util.regex.Pattern;
  */
 public final class WeaponFlair {
 
-    private static final Pattern RARITY_LINE =
-            Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Red Mythic)\\s*\\[Lv \\d+]\\s*$");
-
     /** {@code loreClean}: the item's lore lines without colour codes. */
     public static boolean namedOrLored(List<String> loreClean) {
         for (int i = 0; i < loreClean.size(); i++) {
             String line = loreClean.get(i).trim();
-            if (!RARITY_LINE.matcher(line).matches()) continue;
+            if (ItemName.exact(line) == null) continue;
             if (line.startsWith("Mythic") || line.startsWith("Red Mythic")) return true;
             for (int j = i + 1; j < loreClean.size(); j++) if (!loreClean.get(j).isBlank()) return true;
             return false;

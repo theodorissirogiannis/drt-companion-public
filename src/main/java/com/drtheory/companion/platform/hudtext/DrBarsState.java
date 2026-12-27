@@ -29,6 +29,8 @@ public final class DrBarsState {
         public UUID barId;
         /** Overhealth in HP (DR's "+N" after the HP; else its bar segments or vanilla absorption hearts), 0 when none. */
         public int over;
+        /** Divine Protection's guard in HP (DR's grey shield cells as a share of the bar × max HP), 0 when none. */
+        public int guard;
     }
 
     /** What DR's enemy bar says about one enemy: the share of its bar, the HP number it prints, and the maximum those two make. */

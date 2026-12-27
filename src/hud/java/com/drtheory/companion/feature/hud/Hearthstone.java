@@ -9,6 +9,7 @@ import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ScaledText;
 import java.util.ArrayDeque;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -198,7 +199,7 @@ public final class Hearthstone {
         Long spent = SPENT.peekFirst();
         if (spent == null) return " \u00a78\u00b7 \u00a77?";
         long left = Math.max(0, spent + RECHARGE_MS - System.currentTimeMillis()) / 1000L;
-        return " \u00a78\u00b7 \u00a7f" + (left / 60) + ":" + String.format("%02d", left % 60);
+        return " \u00a78\u00b7 \u00a7f" + (left / 60) + ":" + String.format(Locale.ROOT, "%02d", left % 60);
     }
 
     private Hearthstone() {}

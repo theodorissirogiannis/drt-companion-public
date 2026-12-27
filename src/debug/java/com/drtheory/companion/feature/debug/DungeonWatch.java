@@ -1,6 +1,7 @@
 package com.drtheory.companion.feature.debug;
 
 import com.drtheory.companion.core.io.Json;
+import com.drtheory.companion.core.text.Glyphs;
 import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.item.DrTags;
@@ -62,7 +63,7 @@ final class DungeonWatch {
     static List<String> glyphs(String text) {
         List<String> out = new ArrayList<>();
         if (text == null) return out;
-        text.codePoints().filter(cp -> cp >= 0xE000).forEach(cp -> out.add(String.format("%X", cp)));
+        text.codePoints().filter(Glyphs::isPrivateUse).forEach(cp -> out.add(String.format("%X", cp)));
         return out;
     }
 

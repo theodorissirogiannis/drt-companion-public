@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.orbing.PlanAction;
 import com.drtheory.companion.core.domain.world.WikiRanges;
 import com.drtheory.companion.platform.item.DrItem;
@@ -21,9 +22,11 @@ import net.minecraft.world.item.ItemStack;
 public final class PlanItemReader {
 
     /** The orb stacks' {@code dr:type} per planner action; Greater Nullification is an affix. */
-    static final String ALTERATION = "ALTERATION_ORB", AUGMENTATION = "AUGMENT_ORB", NULLIFICATION = "NULLIFY_ORB";
+    static final String ALTERATION = ItemTypes.ALTERATION_ORB,
+            AUGMENTATION = ItemTypes.AUGMENT_ORB,
+            NULLIFICATION = ItemTypes.NULLIFY_ORB;
 
-    static final String AFFIX = "AFFIX", GREATER_NULL = "GREATER_NULLIFICATION";
+    static final String AFFIX = ItemTypes.AFFIX, GREATER_NULL = ItemTypes.GREATER_NULLIFICATION;
 
     /** A gear item as the planner sees it; {@code imprinted} is null without an imprint. */
     public record Gear(String kind, String rarity, int tier, List<String> lines, String imprinted, String dupe) {}
@@ -93,7 +96,7 @@ public final class PlanItemReader {
         if (st == null || st.isEmpty() || !AFFIX.equals(DrItem.str(st, DrTags.TYPE))) return null;
         if (DrItem.num(st, DrTags.TIER, 0) != tier) return null;
         String t = DrItem.str(st, DrTags.AFFIX_TYPE);
-        return t != null && PlanDecision.AFFIX_LABELS.containsKey(t) ? t : null;
+        return t != null && ItemTypes.END_STEP_AFFIXES.contains(t) ? t : null;
     }
 
     /** The inventory slot holding the end-step affix {@code affixType} of {@code tier}, -1 when there is none. */

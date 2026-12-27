@@ -1,11 +1,19 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.Chaos;
 import com.drtheory.companion.core.domain.OrbType;
+import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
+import com.drtheory.companion.platform.text.Legacy;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 
 /**
  * What the Orbing module reads from the player's inventory menu (Minecraft glue): the slots of the main inventory and
@@ -55,6 +63,15 @@ final class OrbInventory {
             if (markedDupe.equals(dupe(m.getSlot(i).getItem()))) return i;
         }
         return -1;
+    }
+
+    /** Whether the item was chaosed: DR refuses every orb on it ({@link Chaos}: the item flag or the "Chaotic" lore line). */
+    static boolean chaosed(ItemStack st) {
+        if (st.isEmpty()) return false;
+        List<String> lore = new ArrayList<>();
+        ItemLore l = st.get(DataComponents.LORE);
+        if (l != null) for (Component line : l.lines()) lore.add(Strip.strip(Legacy.of(line)));
+        return Chaos.chaosed(DrItem.num(st, DrTags.ITEM_FLAGS, 0), lore);
     }
 
     static boolean isOrb(ItemStack st, OrbType t) {

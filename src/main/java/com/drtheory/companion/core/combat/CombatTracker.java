@@ -5,7 +5,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -184,7 +183,7 @@ public final class CombatTracker {
     private Tally live = new Tally();
     private long liveLast;
 
-    private final Map<String, Long> until = new HashMap<>();
+    private final TargetAilments until;
     private final List<Object[]> pendingAilments = new ArrayList<>(); // {Proc, time}
     private long purifyUntil;
 
@@ -201,7 +200,7 @@ public final class CombatTracker {
 
     /** A tracker that counts procs from sounds when their notices are off (tests; the game passes its setting). */
     public CombatTracker(Predicate<String> isPlayer, Predicate<String> isBoss, Env env, Consumer<JsonObject> sink) {
-        this(isPlayer, isBoss, env, sink, () -> true);
+        this(isPlayer, isBoss, env, sink, () -> true, new TargetAilments());
     }
 
     /** {@code soundFallback}: whether a sound counts as its proc when no notice does. */
@@ -211,6 +210,18 @@ public final class CombatTracker {
             Env env,
             Consumer<JsonObject> sink,
             BooleanSupplier soundFallback) {
+        this(isPlayer, isBoss, env, sink, soundFallback, new TargetAilments());
+    }
+
+    /** {@code ailments}: where your ailments on targets are kept, shared with the features that read them. */
+    public CombatTracker(
+            Predicate<String> isPlayer,
+            Predicate<String> isBoss,
+            Env env,
+            Consumer<JsonObject> sink,
+            BooleanSupplier soundFallback,
+            TargetAilments ailments) {
+        this.until = ailments;
         this.isPlayer = isPlayer;
         this.isBoss = isBoss;
         this.env = env;
@@ -656,14 +667,13 @@ public final class CombatTracker {
     }
 
     private boolean on(String name, Proc p, long now) {
-        Long u = until.get(name + "|" + p.key());
-        return u != null && now < u;
+        return until.has(name, p, now);
     }
 
     private void applyPending(String key, long now) {
         for (Iterator<Object[]> it = pendingAilments.iterator(); it.hasNext(); ) {
             Object[] a = it.next();
-            if (now - (Long) a[1] <= 1000) until.put(key + "|" + ((Proc) a[0]).key(), now + WINDOW);
+            if (now - (Long) a[1] <= 1000) until.mark(key, (Proc) a[0], now);
             it.remove();
         }
     }
@@ -852,11 +862,44 @@ public final class CombatTracker {
 
     private void attach(Proc p, long now) {
         String t = lastOutTarget;
-        if (t != null && now - lastOutAt <= 2000) until.put(t + "|" + p.key(), now + WINDOW);
+        if (t != null && now - lastOutAt <= 2000) until.mark(t, p, now);
         else pendingAilments.add(new Object[] {p, now});
     }
 
     // ------------------------------------------------------------------ potions
+
+    /**
+     * Shake It Off cleared the ailment {@code ailment} ({@code Ailments.Ailment#key}) with {@code leftMs} of its time left; it
+     * counts on the fight running now and is dropped outside one.
+     */
+    public void shakeCleared(long now, String ailment, long leftMs) {
+        if (!(pveClock.fighting(now) || pvpClock.fighting(now))) return;
+        Ctx c = ctxFor(null, now);
+        c.tally.shakeClear(ailment, leftMs);
+        c.dirty = true;
+        resetLive(now);
+        live.shakeClear(ailment, leftMs);
+    }
+
+    /** Death Rites took 2 s off Death's Grasp {@code procs} times; counts on the fight running now, dropped outside one. */
+    public void ritesProcs(long now, int procs) {
+        if (procs <= 0 || !(pveClock.fighting(now) || pvpClock.fighting(now))) return;
+        Ctx c = ctxFor(null, now);
+        c.tally.ritesProc(procs);
+        c.dirty = true;
+        resetLive(now);
+        live.ritesProc(procs);
+    }
+
+    /** The heal just booked from {@code source} was doubled by Holy Blessing, {@code extra} HP of it; counts on the fight running now. */
+    public void holyDoubled(long now, String source, long extra) {
+        if (extra <= 0 || !(pveClock.fighting(now) || pvpClock.fighting(now))) return;
+        Ctx c = ctxFor(null, now);
+        c.tally.holyDouble(source, extra);
+        c.dirty = true;
+        resetLive(now);
+        live.holyDouble(source, extra);
+    }
 
     /** Health a potion gave back. */
     public void heal(long now, long amount) {

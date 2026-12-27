@@ -1,6 +1,7 @@
 package com.drtheory.companion.ui;
 
 import com.drtheory.companion.core.io.Lang;
+import com.drtheory.companion.core.text.Gems;
 import java.util.List;
 
 /**
@@ -67,14 +68,12 @@ public final class OddsBox {
     }
 
     private static String count(long n, String unit, long unitCost) {
-        return "§f" + String.format("%,d", n) + " " + unit + (unitCost > 0 ? " §a" + gems(n * unitCost) : "");
+        return "§f" + Gems.grouped(n) + " " + unit + (unitCost > 0 ? " §a" + gems(n * unitCost) : "");
     }
 
-    /** "1,950G", "21.3k G", "3.20M G". */
+    /** "1,950G", "123k G", "3.20M G". */
     public static String gems(long g) {
-        if (g >= 1_000_000) return String.format("%.2fM G", g / 1e6);
-        if (g >= 100_000) return String.format("%.0fk G", g / 1e3);
-        return String.format("%,dG", g);
+        return Gems.longForm(g);
     }
 
     private OddsBox() {}

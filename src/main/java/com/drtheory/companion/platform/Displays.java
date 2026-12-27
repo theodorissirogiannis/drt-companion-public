@@ -16,6 +16,11 @@ public final class Displays {
         return ((TextDisplayInvoker) td).drt$getText();
     }
 
+    /** Forgets the lines laid out for {@code td}: the next frame runs the nameplate hook on its text again. */
+    public static void relayout(Display.TextDisplay td) {
+        ((TextDisplayInvoker) td).drt$setCache(null);
+    }
+
     /** The stack an item display shows. */
     public static ItemStack item(Display.ItemDisplay id) {
         return ((ItemDisplayInvoker) id).drt$getItemStack();

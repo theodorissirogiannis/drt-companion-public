@@ -146,24 +146,5 @@
       "id": "WEAPON_TRANSMUTED_EPIC",
       "name": "Transmuted Weapon (Epic)"
     }
-  ],
-  "oreTiers": {
-    "COPPER": 1,
-    "COAL": 1,
-    "TIN": 2,
-    "EMERALD": 2,
-    "IRON": 3,
-    "AMETHYST": 3,
-    "MITHRIL": 4,
-    "LAPIS_LAZULI": 4,
-    "ORICHALCUM": 5,
-    "HELLSTAR": 5
-  },
-  "fishTiers": {
-    "SARDINE": 1,
-    "HERRING": 2,
-    "COD": 3,
-    "TUNA": 4,
-    "SWORDFISH": 5
-  }
+  ]
 }

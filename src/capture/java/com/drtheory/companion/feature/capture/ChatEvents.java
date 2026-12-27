@@ -4,6 +4,10 @@ import com.drtheory.companion.api.v0.fact.AbilityUsed;
 import com.drtheory.companion.api.v0.fact.BuffStarted;
 import com.drtheory.companion.api.v0.fact.DurabilityLow;
 import com.drtheory.companion.api.v0.fact.HearthCast;
+import com.drtheory.companion.core.chat.DrLine;
+import com.drtheory.companion.core.chat.parse.ChatRules;
+import com.drtheory.companion.core.chat.parse.ProfessionRules;
+import com.drtheory.companion.core.chat.parse.RulePatterns;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.event.ChatEvent;
 import com.drtheory.companion.core.domain.event.DropEvent;
@@ -11,15 +15,14 @@ import com.drtheory.companion.core.domain.event.GemEvent;
 import com.drtheory.companion.core.domain.event.ProfessionEvent;
 import com.drtheory.companion.core.domain.event.SessionEvent;
 import com.drtheory.companion.core.domain.event.VaultEvent;
+import com.drtheory.companion.core.skills.ClassAbilities;
 import com.drtheory.companion.core.text.BuffTime;
 import com.drtheory.companion.core.text.LineKinds;
-import com.drtheory.companion.feature.capture.parse.ChatRules;
-import com.drtheory.companion.feature.capture.parse.ProfessionRules;
-import com.drtheory.companion.feature.capture.parse.RulePatterns;
 import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.platform.session.Session;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,7 +30,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Turns DR's chat messages into structured events (events.jsonl) and run counters: the rule tables in
- * {@code capture.parse} read the wording into domain events, the {@code *Effects} classes apply them.
+ * {@code core.chat.parse} read the wording into domain events, the {@code *Effects} classes apply them.
  * Patterns are taken verbatim from the first capture (formatting codes stripped before matching):
  *
  *   "                6G"                                   gems received (net, after tax)   [centered]
@@ -97,7 +100,13 @@ public final class ChatEvents {
         Minecraft mcc = Minecraft.getInstance();
         if (mcc != null && mcc.player != null) {
             String me = mcc.player.getName().getString();
-            if (LineKinds.isAbilityLine(s, me)) facts.publish(new AbilityUsed(s, me));
+            ClassAbilities.Line a = ClassAbilities.parse(s, me);
+            if (a != null)
+                facts.publish(new AbilityUsed(
+                        s,
+                        me,
+                        a.ability() == null ? null : a.ability().name(),
+                        AbilityUsed.Kind.valueOf(a.kind().name())));
         }
         Matcher m;
         if ((m = ALIGN_NOW.matcher(s)).matches() || (m = ALIGN_IS.matcher(s)).matches())
@@ -131,10 +140,16 @@ public final class ChatEvents {
      * it into an event, which is applied here. Always consumes the line.
      */
     public static boolean rules(ChatLine line) {
-        ChatRules.Reading reading = ChatRules.read(line);
+        ChatRules.Reading reading = ChatRules.read(drLine(line));
         if (reading != null)
             reading.event().ifPresent(e -> ChatRow.during(RulePatterns.chatKey(reading.rule()), () -> apply(e, line)));
         return true;
+    }
+
+    /** The core's view of a chat line: its text, the lore of its hover item and the safe-region keywords setting. */
+    public static DrLine drLine(ChatLine line) {
+        List<String> lore = line.hoverItem() == null ? List.of() : line.hoverItem().lore;
+        return new DrLine(line.type(), line.clean(), line.raw(), lore, RunSettings.SAFE_REGION_KEYWORDS.get());
     }
 
     /** Hands an event to the effects of its domain. */

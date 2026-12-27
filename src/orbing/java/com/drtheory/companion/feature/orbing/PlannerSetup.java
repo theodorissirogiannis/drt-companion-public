@@ -5,7 +5,6 @@ import com.drtheory.companion.core.domain.orbing.PlanGoal;
 import com.drtheory.companion.core.domain.orbing.PlanModel;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** The planner panel's own choices, free of Minecraft types: the goal picker's rules, the two modes and the imprint price. */
 final class PlannerSetup {
@@ -50,13 +49,6 @@ final class PlannerSetup {
         String t = text.replace(",", "").replace(" ", "");
         if (t.isEmpty() || t.length() > 9 || !t.chars().allMatch(Character::isDigit)) return 0;
         return Integer.parseInt(t);
-    }
-
-    /** "Prismatic Alteration" style rarity text: "LEGENDARY" -> "Legendary". */
-    static String rarityText(String rarity) {
-        return rarity == null || rarity.isEmpty()
-                ? "?"
-                : rarity.charAt(0) + rarity.substring(1).toLowerCase(Locale.ROOT);
     }
 
     private PlannerSetup() {}

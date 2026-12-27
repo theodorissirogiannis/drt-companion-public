@@ -8,9 +8,11 @@ import com.drtheory.companion.api.v0.ui.UiAnchor;
 import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
+import com.drtheory.companion.core.domain.ItemKind;
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.core.text.ItemName;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.text.Legacy;
@@ -21,7 +23,6 @@ import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -38,20 +39,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
  */
 public final class WeaponHud {
 
-    private static final Pattern RARITY_LEVEL_LINE =
-            Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Unique).*\\[Lv \\d+\\].*$");
-
-    private static final Set<String> TYPES = Set.of(
-            "WEAPON",
-            "CROSSBOW",
-            "STAFF",
-            "POLEARM",
-            "SWORD",
-            "AXE",
-            "OFFHAND",
-            "PICKAXE",
-            "FISHING_ROD",
-            "FISHING_SPEAR");
+    private static final Set<String> TYPES =
+            Set.of("WEAPON", "CROSSBOW", "STAFF", "POLEARM", "SWORD", "AXE", "OFFHAND");
     /** Widest the card gets; narrower when its text is shorter (no empty space). */
     private static final int MAX_W = 170;
 
@@ -75,7 +64,7 @@ public final class WeaponHud {
         if (p == null || p.isSpectator()) return null;
         ItemStack st = p.getMainHandItem();
         String type = DrItem.str(st, DrTags.TYPE);
-        if (st.isEmpty() || type == null || !TYPES.contains(type) || "OFFHAND".equals(type))
+        if (st.isEmpty() || type == null || !(TYPES.contains(type) || ItemKind.isTool(type)) || "OFFHAND".equals(type))
             return HudView.editing() ? new UiNode.Canvas("weapon", 120, 40, (pa, w, h, pt) -> {}) : null;
         List<String> lines = new ArrayList<>();
         int tier = DrItem.num(st, DrTags.TIER, 0),
@@ -106,7 +95,7 @@ public final class WeaponHud {
             for (Component c : lore.lines()) {
                 String clean = c.getString().trim();
                 if (clean.isEmpty() || clean.startsWith("Level:") || clean.startsWith("XP:")) continue;
-                if (RARITY_LEVEL_LINE.matcher(clean).matches()) continue;
+                if (ItemName.head(clean) != null) continue;
                 lines.add(Legacy.of(c));
             }
         }

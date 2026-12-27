@@ -20,10 +20,16 @@ public final class RunSettings {
     /** Log count increases of items with no dupe id (gems, orbs, scrolls, food...). */
     public static final Setting<Boolean> LOG_STACKABLES = Setting.bool("capture", "logStackables", true);
 
+    /** Write a row to upgrades.jsonl for each enchant scroll and Orb of Chaos result seen on an item (the +4 to +8 and chaos odds). */
+    public static final Setting<Boolean> TRACK_UPGRADES = Setting.bool("capture", "trackUpgrades", true);
+
     /** Log a light "removed" row when a dupe-tracked item leaves the inventory. */
     public static final Setting<Boolean> LOG_REMOVALS = Setting.bool("capture", "logRemovals", true);
 
-    /** Track entities you hit, and log their death to kills.jsonl (drop-rate denominator). */
+    /**
+     * What the run module records of the kills the core's kill watch sees: the death rows in kills.jsonl (the drop-rate denominator) and the run's kill
+     * counters. The watch itself, the on-kill buff rows and Death Rites do not depend on it.
+     */
     public static final Setting<Boolean> TRACK_KILLS = Setting.bool("capture", "trackKills", true);
 
     /** Seconds after your last hit during which an entity's death still counts as your kill. */
@@ -82,6 +88,7 @@ public final class RunSettings {
             PICKUP_MATCH_TICKS,
             LOG_STACKABLES,
             LOG_REMOVALS,
+            TRACK_UPGRADES,
             TRACK_KILLS,
             KILL_TRACK_SECONDS,
             CHAT_CONTEXT_SECONDS,

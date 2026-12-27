@@ -3,143 +3,7 @@
  "subtitle": "Quick answers to common questions about Dungeon Realms Theory",
  "sections": [
   {
-   "name": "Spawning & Bosses",
-   "questions": [
-    {
-     "q": "How do I spawn Named Elites?",
-     "a": [
-      "Players have a personal spawn counter that syncs to their player data and persists between shards.",
-      "Every player is guaranteed a personal spawn every 100 kills."
-     ]
-    },
-    {
-     "q": "How are mob respawn timers affected by players in the territory?",
-     "a": [
-      "Respawn timers are dynamic and speed up as more players enter the same territory.",
-      "Base speed (1.0x) applies when only 1 player is present.",
-      "Each additional player increases the respawn speed by 0.5x (e.g., 3 players = 2.0x speed, 5 players = 3.0x speed).",
-      "The multiplier scales up to a maximum of 4.5x speed when 8 or more players are in the territory."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Upgrading & Loot",
-   "questions": [
-    {
-     "q": "What are the Enchantment success rates and limits?",
-     "a": [
-      "Success rates: +1 to +3 (100%), +4 (75%), +5 (60%), +6 (50%), +7 (45%), +8 (40%).",
-      "Standard enchanting caps at +8. Reaching +9 is only possible via the use of a Chaos Orb."
-     ]
-    },
-    {
-     "q": "How do Altars work and what are the success rates?",
-     "a": [
-      "Altars upgrade items up to Epic.",
-      "You must place the item you wish to upgrade in the center node to start.",
-      "You can place up to 3 additional items in the outer nodes to increase your chances, up to a 100% success rate.",
-      "Upon a successful upgrade, the center item is upgraded while retaining all its modifiers, enchants, and augments.",
-      "A successful ritual also sets the item's level to the average of the inputs, repairs the item, and applies an Orb of Reforging.",
-      "Shields and armor can be used together in altars."
-     ]
-    },
-    {
-     "q": "How does the gear drop system work?",
-     "a": [
-      "Every drop is fully randomized based on a specific weight.",
-      "Gear drops are 30% melee weapons, 10% crossbows and 60% armor (15% for each armor piece).",
-      "Stat modifier limits are capped based on rarity: Common=3, Uncommon=3, Rare=4, Epic=4, and Legendary=5. Using a Chaos Orb can add +1 to the limit (e.g. Common can reach 4, Rare 5, Legendary 6)."
-     ]
-    },
-    {
-     "q": "How many augments can I get based on Armorsmith or Weaponsmith level?",
-     "a": [
-      "Level 1: Max uncommon with up to 2 augments.",
-      "Level 2: Max rare with up to 2 augments.",
-      "Level 3: Max epic with up to 2 augments.",
-      "Level 4: Max legendary with up to 2 augments.",
-      "Level 5: Max legendary with up to 4 augments."
-     ]
-    },
-    {
-     "q": "What are Loot Slimes and what do they drop?",
-     "a": [
-      "Loot slimes can spawn from killing monsters.",
-      "They drop enchanted rare, epic, legendary or mythic gear at +4.",
-      "They drop special tier-matched orbs, including the Orb of Augmentation, Nullification, Chaos, and Duplication.",
-      "Dungeon mythics cannot drop from loot slimes."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Augmenting",
-   "questions": [
-    {
-     "q": "What does one augment roll do?",
-     "a": [
-      "Each roll at the Weaponsmith or Armorsmith re-rolls the item's augments: 1 to 4 of its bonus stats get an augment, never the base DMG, HP or ARMOR.",
-      "A roll lands at most 4 augments. Items with 5 or 6 bonus stats can still be augmented, but only 4 of their stats at a time.",
-      "The augments go to different bonus stats, each one equally likely.",
-      "A Mythic item rolls only Mythic augments.",
-      "Full Legendary augments on all 5 stats are not possible at the smith; they only come from the Fated Tablet Unrivaled Power (Maximum Legendary Augmented Modifiers)."
-     ]
-    },
-    {
-     "q": "How likely is each augment rarity?",
-     "a": [
-      "Each augment's rarity is rolled on its own, from our runs (52,000+ rolls):",
-      "Common 50%, Uncommon 20%, Rare 15%, Epic 10%, Legendary 5%.",
-      "The split is the same whether a roll lands 1, 2 or 3 augments."
-     ]
-    },
-    {
-     "q": "How many augments does a roll land?",
-     "a": [
-      "1 augment 75%, 2 augments 20%, 3 augments 4%, 4 augments 1%.",
-      "This is the same for any item; a roll never lands more than 4 augments, and an item with fewer bonus stats cannot land more augments than it has stats.",
-      "On a Mythic item these are also the chances of Mythic ×1, ×2, ×3 and ×4."
-     ]
-    },
-    {
-     "q": "How do I work out the chance of a specific roll?",
-     "a": [
-      "Multiply three parts: how many augments land, whether they land on the stats you want, and their rarities.",
-      "Landing: with n bonus stats and m wanted stats, a roll of k augments covers all m with C(n−m, k−m) / C(n, k). Add that up over k, weighted 75/20/4/1%.",
-      "Rarity: each wanted stat needs its rarity or better. Legendary is 5%, Epic or better 15%, Rare or better 30%, Uncommon or better 50%. Multiply them together.",
-      "Example: 3 wanted stats out of 4, two Legendary and one Rare or better. Landing is 4% × 1/4 + 1% × 1 = 2%. Rarities are 5% × 5% × 30% = 0.075%. Total ≈ 0.0015% per roll, about 1 in 66,700.",
-      "Rolls to a hit follow a geometric distribution: about 1/P rolls on average, and ln(0.1) / ln(1 − P) rolls for a 90% chance.",
-      "The DRT Companion augment odds box beside the smith does this for your sets, including the chance of meeting any one of several sets."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "PvP & Alignment",
-   "questions": [
-    {
-     "q": "What are the differences between Alignments (Lawful, Neutral, Chaotic)?",
-     "a": [
-      "Alignments are semi-permanent settings managed via the /pvp command inside safe-zones.",
-      "Lawful: Cannot engage in open-world PvP and cannot access Chaotic or War zones.",
-      "Neutral: Flagged for PvP outside of safe zones and receives a passive 10% bonus to item find, gem yield, and village resources.",
-      "Chaotic: Flagged for PvP, but drops a piece of equipment upon dying to another Chaotic player. Chaotic players receive a 20% passive bonus to item find, gems, and resources, which increases to 30% inside Warzones."
-     ]
-    },
-    {
-     "q": "What is the Disarray mechanic in open-world PvP?",
-     "a": [
-      "While PvP-tagged in the open world, groups larger than 5 receive a new debuff called Disarray.",
-      "Being within 100 blocks of more than 4 allies applies 1 stack of Disarray for each extra ally. Allies are players in your guild or party.",
-      "Each stack reduces outgoing damage and incoming healing effectiveness.",
-      "Disarray scales as follows: 1–5 allies = 0 stacks / 100% power; 10 allies = 5 stacks / 50% power; 15 allies = 10 stacks / 33% power; 20 allies = 15 stacks / 25% power."
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Stats & Progression",
+   "name": "Character & Stats",
    "questions": [
     {
      "q": "How much Energy does each weapon swing cost per Tier?",
@@ -147,7 +11,7 @@
       "Sword: T1 (12.0), T2 (14.4), T3 (16.8), T4 (19.2), T5 (21.6)",
       "Scythe: T1 (12.6), T2 (15.12), T3 (17.64), T4 (20.16), T5 (22.68)",
       "Axe: T1 (13.2), T2 (15.84), T3 (18.48), T4 (21.12), T5 (23.76)",
-      "Mace: T1 (13.8), T2 (16.56), T3 (19.32), T4 (22.08), T5 (24.84)",
+      "Mace (glaive or polearm): T1 (13.8), T2 (16.56), T3 (19.32), T4 (22.08), T5 (24.84)",
       "Crossbow: T1 (14.4), T2 (17.28), T3 (20.16), T4 (23.04), T5 (25.92)",
       "Sprinting costs no energy, but it slows down how fast your energy recovers."
      ]
@@ -157,24 +21,28 @@
      "a": [
       "Strength: +20% Axe Damage, +5% Critical Hit Chance, +5% Block.",
       "Dexterity: +20% Sword Damage, +35% Critical Hit Multiplier, +5% Dodge.",
-      "Intellect: +20% Scythe Damage, +16% Mana Recovery, +5% Life Steal.",
+      "Intellect: +20% Scythe Damage, +24% Mana Recovery, +5% Life Steal.",
       "Vitality: +20% Mace Damage, +6% Energy Recovery, +6% Health.",
       "These values are the current per-1000-points scaling and represent the primary weapon and defensive bonuses for each attribute."
      ]
     },
     {
-     "q": "What are the current armor stat caps?",
+     "q": "What do the defensive stats do and what are their caps?",
      "a": [
-      "Each type of blodge is capped at 25%. Each type rolls independently, so effective total chance can still exceed 25%.",
-      "Thorns is capped at 50%. Healing is capped at 25%. Damage reduction has no cap.",
-      "Elemental Resistance is capped at 50% for its actual defensive effect and also lowers pure damage, but skills that scale from Elemental Resistance still use the total raw amount above that cap.",
-      "Caps limit direct combat effectiveness, while some passive or skill-based bonuses can continue to scale from the full reported stat value."
+      "Armor: Reduces incoming attack damage, by a factor of 100 / (100 + ARMOR).",
+      "Block, Dodge and Reflect (blodge): each type is capped at 25%. Each type rolls independently, so the effective total chance can still exceed 25%.",
+      "Thorns: Reflects a percentage of melee damage received back to the attacker. Capped at 50%.",
+      "Healing: Recovers a percentage of damage received over 3 seconds. Capped at 25%.",
+      "Elemental Resistance: Reduces elemental damage received from attacks, except while Shocked. Capped at 50%, but skills that scale from it still use the total raw amount above the cap.",
+      "Energy Drain: Recover energy from the attacks you take. Energy Recovery: Increases the energy received from all sources.",
+      "Cooldown Recovery: Speeds up cooldowns (100% halves them, 200% leaves a third): abilities, Dash and ultimates, a crossbow's reload, and health potions' and Hearthstone charges.",
+      "Damage reduction has no cap."
      ]
     },
     {
      "q": "How does mob level difference affect damage?",
      "a": [
-      "Players lower level than mobs take increased damage and deal reduced damage.",
+      "A monster above your level deals more damage to you and takes less from you. The rows are from the monster's side, by how many levels it is above you:",
       "0-3: 0% increased damage dealt, 0% reduced damage taken.",
       "4: 12% increased damage dealt, 12% reduced damage taken.",
       "5: 24% increased damage dealt, 24% reduced damage taken.",
@@ -193,6 +61,22 @@
       "Yes, players gain double XP while below a specific level threshold.",
       "This threshold scales dynamically, starting at level 1 at the beginning of the wipe and rising to level 90 once Tier 5 has been unlocked for a week.",
       "This catch-up bonus stacks multiplicatively with other XP sources."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Classes & Abilities",
+   "questions": [
+    {
+     "q": "What are the classes?",
+     "a": [
+      "There are four classes, each with a signature weapon and a class ability:",
+      "Rogue (sword): The Fast, 45 s cooldown. Sheds Slowness and Chill and gives Speed and Haste for 8 seconds.",
+      "Warrior (axe): Berserk, 55 s cooldown. Strength and Resistance for 10 seconds.",
+      "Reaver (scythe): Death's Grasp, 50 s cooldown. Marks your damage for 5 seconds, then explodes for 40% of it, split between enemies within 8 blocks.",
+      "Paladin (mace): Divine Protection, 60 s cooldown. A guard worth 15% of your max health for 10 seconds.",
+      "Each class has a skill tree with its ability, four ability modifiers and 20 or 21 passives."
      ]
     }
    ]
@@ -232,17 +116,20 @@
      ]
     },
     {
-     "q": "What do the weapon stats do (Accuracy, Crushing, Execute, Bleeding, Cleave, Chain, Impale and Reach)?",
+     "q": "What do the weapon stats do?",
      "a": [
-      "Accuracy: Chance to ignore all forms of blodge.",
-      "Crushing: Deals 1.5% increased damage for every 1% of the enemy's current health relative to their max HP, additive with other modifiers such as Critical Hit.",
-      "Execute: Deals 1.5% increased damage for every 1% of health the enemy is currently missing relative to their maximum HP, additive with other modifiers such as Critical Hit.",
-      "Bleeding: Causes enemies to receive 50% less healing from all sources except potions for 3 seconds.",
+      "Accuracy: Chance to ignore enemy block, dodge and reflect.",
+      "Critical Hit: Chance to land a critical hit. Critical Power: Increases the extra damage of critical hits by a percentage (Dexterity gives it too).",
+      "Execute: Chance to deal 1.5% increased damage to enemies per 1% missing health, additive with other modifiers such as Critical Hit. It never rolls on maces.",
+      "Crushing: Chance to deal 1.5% increased damage to enemies per 1% remaining health, additive with other modifiers such as Critical Hit. It never rolls on swords, and never together with Execute.",
+      "Shatter: Chance for attacks to ignore all armor. Piercing: Attacks ignore a flat amount of armor.",
+      "vs. Monsters, vs. Players and vs. Elites: More damage against that kind of target.",
       "Cleave: Has a 1.5x damage multiplier and applies no knockback. Each enemy hit has a 30% chance, rolled individually, to receive Slow 1 for 3 seconds.",
       "CHAIN (crossbows and wands): 7–24% chance for a bolt that hits an enemy to bounce to the nearest target within 6 blocks, rolled again at each bounce. A bolt that hits a block stops. A wand's bolt can bounce to allies.",
       "IMPALE (crossbows and wands): 10–36% chance for a bolt to pass through each target to the next one. A wand's bolt passes through allies too.",
       "REACH (wands): Adds 1–6 blocks of range.",
       "Random gear rolls CHAIN or IMPALE, never both.",
+      "Elemental damage (fire, ice, poison, pure, lightning, void) builds up an ailment on the target; see the elements question.",
       "SILENCING is not on any gear: only the dungeon modifier that lets minions Silence you uses it. Voidseeker rolls SLOW instead."
      ]
     },
@@ -254,7 +141,7 @@
       "Fire: Scorch. Ice: Chill. Poison: Poison. Pure: Purify. Lightning: Shock. Void: Void.",
       "A new ailment takes effect from your next hit. Spells don't fill the meter, and it empties out of combat and on death.",
       "The meter shows as a colored line under the target's health bar.",
-      "Armor applies to elemental damage like any other damage, and ELEMENTAL RESISTANCE lowers pure damage too. ELEMENTAL RESISTANCE is capped at 50%."
+      "Armor applies to elemental damage like any other damage. ELEMENTAL RESISTANCE then lowers it, up to its 50% cap; a Shocked target's resistance does not count."
      ]
     },
     {
@@ -277,24 +164,293 @@
    ]
   },
   {
-   "name": "Guilds",
+   "name": "Gear & Rarities",
    "questions": [
     {
-     "q": "How many people can be in a Guild?",
+     "q": "What are the rarities and tiers?",
      "a": [
-      "The initial member cap for a guild is 8 players.",
-      "You can gain +2 additional player slots per house built in your village, allowing for a maximum of 16 players if you have 4 houses."
+      "Gear rarities are Common, Uncommon, Rare, Epic and Legendary, shown as one to five bars. Mythic (gold) and Red Mythic (dark red) sit above them.",
+      "A mythic's base stats sit between the normal rarities; an Orb of Transcendence moves each of them one rarity up.",
+      "An item's tier follows its level: T1 1–20, T2 21–40, T3 41–60, T4 61–80, T5 81–105.",
+      "Above level 100, the lowest roll of an attribute rises by 5% of its range per level."
+     ]
+    },
+    {
+     "q": "How does the gear drop system work?",
+     "a": [
+      "Every drop is fully randomized based on a specific weight.",
+      "Gear drops are 30% melee weapons, 10% crossbows and 60% armor (15% for each armor piece).",
+      "Stat modifier limits are capped based on rarity: Common=3, Uncommon=3, Rare=4, Epic=4, and Legendary=5. Using a Chaos Orb can add +1 to the limit (e.g. Common can reach 4, Rare 5, Legendary 6)."
+     ]
+    },
+    {
+     "q": "How do Altars work and what are the success rates?",
+     "a": [
+      "An altar raises an item one rarity: Common to Uncommon, Uncommon to Rare, Rare to Epic. Epic is the highest an altar makes; Epic, Legendary and mythic items cannot be upgraded there.",
+      "Place the item you wish to upgrade in the center node. Each item in the altar, the center one included, adds 25%, so 4 items give 100%.",
+      "Upon a successful upgrade, the center item is upgraded while retaining all its modifiers, enchants, and augments.",
+      "A successful ritual also sets the item's level to the average of the inputs, repairs the item, and applies an Orb of Reforging.",
+      "The upgraded item is marked Transmuted and counts as its new rarity: a Transmuted Rare has the Rare ranges.",
+      "Shields and armor can be used together in altars."
+     ]
+    },
+    {
+     "q": "How does scrapping work?",
+     "a": [
+      "Scrap values are determined strictly by rarity: Common=4, Uncommon=8, Rare=16, Epic=32, and Legendary=64.",
+      "Tier 5 items have their scrap values tripled.",
+      "You can also scrap three trinkets of the same type to receive a new trinket of a random rarity."
      ]
     }
    ]
   },
   {
-   "name": "Travel",
+   "name": "Enchanting",
    "questions": [
     {
-     "q": "How do I unlock new Hearthstone destinations?",
+     "q": "What are the Enchantment success rates and limits?",
      "a": [
-      "Walk to a city: reaching another city unlocks it as a Hearthstone destination."
+      "Success rates: +1 to +3 (100%), +4 (75%), +5 (60%), +6 (50%), +7 (45%), +8 (40%).",
+      "A failed scroll after +3 destroys the item, unless it has scroll protection (Scroll: Protect Equipment, up to +6): then the item and its level are kept and the protection is used up.",
+      "Enchant scrolls stop at +8. Only the Orb of Chaos's +3 enchants result can take an item to +9; an enchant scroll cannot.",
+      "Without protection, going from +3 to +6 succeeds 22.5% of the time, +6 to +8 18%, and +3 to +8 4.05%.",
+      "The Lost City of Avalon stronghold's +5% Enchant Success Rate adds 5 points to every scroll: 28.6%, 22.5% and 6.44%."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Augmenting",
+   "questions": [
+    {
+     "q": "What does one augment roll do?",
+     "a": [
+      "Each roll at the Weaponsmith or Armorsmith re-rolls the item's augments: 1 to 4 of its bonus stats get an augment, never the base DMG, HP or ARMOR.",
+      "A roll lands at most 4 augments. Items with 5 or 6 bonus stats can still be augmented, but only 4 of their stats at a time.",
+      "The augments go to different bonus stats, each one equally likely.",
+      "A Mythic item rolls only Mythic augments.",
+      "An augment adds 10% of the stat's roll per rarity step: Common 10%, Uncommon 20%, Rare 30%, Epic 40%, Legendary 50%. A Mythic augment adds 25%.",
+      "Full Legendary augments on all 5 stats are not possible at the smith; they only come from the Fated Tablet Unrivaled Power (Maximum Legendary Augmented Modifiers).",
+      "An Orb of Chaos on a red mythic can augment every stat line, past the smith's 4."
+     ]
+    },
+    {
+     "q": "How likely is each augment rarity?",
+     "a": [
+      "Each augment's rarity is rolled on its own, from our runs (52,000+ rolls):",
+      "Common 50%, Uncommon 20%, Rare 15%, Epic 10%, Legendary 5%.",
+      "The split is the same whether a roll lands 1, 2 or 3 augments."
+     ]
+    },
+    {
+     "q": "How many augments does a roll land?",
+     "a": [
+      "1 augment 75%, 2 augments 20%, 3 augments 4%, 4 augments 1%.",
+      "This is the same for any item; a roll never lands more than 4 augments, and an item with fewer bonus stats cannot land more augments than it has stats.",
+      "On a Mythic item these are also the chances of Mythic ×1, ×2, ×3 and ×4."
+     ]
+    },
+    {
+     "q": "How do I work out the chance of a specific roll?",
+     "a": [
+      "Multiply three parts: how many augments land, whether they land on the stats you want, and their rarities.",
+      "Landing: with n bonus stats and m wanted stats, a roll of k augments covers all m with C(n−m, k−m) / C(n, k). Add that up over k, weighted 75/20/4/1%.",
+      "Rarity: each wanted stat needs its rarity or better. Legendary is 5%, Epic or better 15%, Rare or better 30%, Uncommon or better 50%. Multiply them together.",
+      "Example: 3 wanted stats out of 4, two Legendary and one Rare or better. Landing is 4% × 1/4 + 1% × 1 = 2%. Rarities are 5% × 5% × 30% = 0.075%. Total ≈ 0.0015% per roll, about 1 in 66,700.",
+      "Rolls to a hit follow a geometric distribution: about 1/P rolls on average, and ln(0.1) / ln(1 − P) rolls for a 90% chance.",
+      "The DRT Companion augment odds box beside the smith does this for your sets, including the chance of meeting any one of several sets."
+     ]
+    },
+    {
+     "q": "How many augments can I get based on Armorsmith or Weaponsmith level?",
+     "a": [
+      "Level 1: Max uncommon with up to 2 augments.",
+      "Level 2: Max rare with up to 2 augments.",
+      "Level 3: Max epic with up to 2 augments.",
+      "Level 4: Max legendary with up to 2 augments.",
+      "Level 5: Max legendary with up to 4 augments."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Orbs",
+   "questions": [
+    {
+     "q": "What kinds of Orbs exist and what do they do?",
+     "a": [
+      "Orb of Augmentation: Adds a random modifier up to the maximum limit.",
+      "Orb of Nullification: Removes a random modifier from an item.",
+      "Orb of Alteration: Rerolls all of an item's modifiers except an imprinted one, on equipment of the same tier (see below).",
+      "Orb of Chaos: 33% chance to destroy the item, otherwise one random improvement (see below). It adds the 'Chaotic' tag, preventing further orb usage.",
+      "Orb of Transcendence: Turns a mythic into a red mythic, once per mythic: every base stat moves one rarity up and keeps its place in the range. Its level does not change.",
+      "Orb of Reforging: Place on equipment to randomize the values of all permanent stats. This orb will not change any of the stat types on the item.",
+      "Orb of Divinity: Place on equipment to randomize the values of all bonus stats, except an imprinted one. This orb will not change any of the stat types on the item.",
+      "Orb of Wisdom: Place on equipment to increase its level by 1.",
+      "Orb of Duplication: Creates an exact copy of an item. The copy receives a 'Duplicated' tag and cannot be duplicated again. These only drop from loot monsters and fated tablets."
+     ]
+    },
+    {
+     "q": "What can an Orb of Chaos do?",
+     "a": [
+      "33% of the time the item is destroyed. A surviving item gets one result, each possible one equally likely, and the 'Chaotic' tag.",
+      "Normal items: +3 enchants, one more modifier, or 100% everything (every roll at its maximum); below Lv 100 also +5 levels.",
+      "Mythics: +3 enchants, Transcend (becomes a red mythic), or 100% everything (with +5 levels below Lv 100).",
+      "Red mythics: +3 enchants, an augment on every stat line (any number of lines, past the smith's 4), or 100% everything (with +5 levels below Lv 100).",
+      "A specific extra modifier on a normal item: 67% to survive × 1 in 4 below Lv 100 (1 in 3 from Lv 100) × the chance the new line is the one you want. With 1 of 4 equally likely lines that is about 4.2% (5.6% from Lv 100); the Orbing tab's Odds page uses the real weights."
+     ]
+    },
+    {
+     "q": "How does the Orb of Alteration pick new modifiers?",
+     "a": [
+      "It rerolls every modifier except an imprinted one. The number of lines is equally likely from 1 to the rarity's cap: Legendary 5, Epic and Rare 4, Uncommon and Common 3.",
+      "Each line is drawn by weight among the types the item can still take, at most one per family: one element, one vs., one of Block / Dodge / Reflection, one of Item / Gem / Key Find, one of Crushing / Execute, one of Chain / Impale.",
+      "The Orb of Augmentation adds one line the same way. The weights are on the Orbing tab's Odds page (measured from 9,477 rolls)."
+     ]
+    },
+    {
+     "q": "What does an imprint do?",
+     "a": [
+      "The Enchanter's Imprint click locks one random modifier. Each click picks again and replaces the old imprint; an item has one imprint.",
+      "The Orb of Alteration and the Orb of Divinity leave the imprinted line as it is.",
+      "Each click picks one of the item's modifiers at random, so on a 4-line item a given line comes up 1 time in 4."
+     ]
+    },
+    {
+     "q": "Can mythic items be imprinted or orbbed?",
+     "a": [
+      "Mythic items cannot be imprinted.",
+      "The Orb of Wisdom, Transcendence, Chaos, Divinity and Reforging work on mythic items."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Loot & Drops",
+   "questions": [
+    {
+     "q": "What are Loot Slimes and what do they drop?",
+     "a": [
+      "Loot slimes can spawn from killing monsters.",
+      "They drop enchanted rare, epic, legendary or mythic gear at +4.",
+      "They drop special tier-matched orbs, including the Orb of Augmentation, Nullification, Chaos, and Duplication.",
+      "Dungeon mythics cannot drop from loot slimes."
+     ]
+    },
+    {
+     "q": "How do Loot Chests (vaults) work?",
+     "a": [
+      "Keys drop from killing nearby monsters, which then float to the chest and generate items that are drop-protected for the killer.",
+      "Chests act as visual dispensers showing colored particles: green for food, white for loot, and purple for elite items. Opening them also has a chance to spawn Loot Slimes.",
+      "These chests are the vaults: food (green), loot (white) and elite (purple)."
+     ]
+    },
+    {
+     "q": "How does treasure work?",
+     "a": [
+      "Treasure comes from clue scrolls. A scroll sets an objective in one of four kinds (Combat, Fishing, Mining, Other), such as killing elite monsters or destroying beacons.",
+      "The wiki lists every objective."
+     ]
+    },
+    {
+     "q": "What applies to loot bonus in the game?",
+     "a": [
+      "All sources of loot bonus apply to fated tablets, clue scrolls, kill score, and mythic drops.",
+      "Sources of loot bonus include loot buffs, item find, party loot bonus, and alignment bonus."
+     ]
+    },
+    {
+     "q": "How do I get Loot Buffs or Experience Buffs?",
+     "a": [
+      "Either by purchasing them on the Dungeon Realms Store or from winning them from Mystery Crates!"
+     ]
+    },
+    {
+     "q": "Where can I find Ability Artifacts?",
+     "a": [
+      "An ability artifact casts one of 13 abilities, such as Smite or Fan Of Knives; the first one on your hotbar is the one cast.",
+      "Rift Tear monsters drop them at double the usual rate, every Rift Titan drops one of its rarity, and the Empowerment tablet gives a Legendary one.",
+      "The wiki lists each artifact's mana cost, cooldown, range, damage and targets."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tablets, Trinkets & Relics",
+   "questions": [
+    {
+     "q": "What are Fated Tablets?",
+     "a": [
+      "Fated Tablets are items dropped by monsters that represent a portion of a redeemable reward, which can be claimed via an altar ritual.",
+      "You need a maximum stack size for a guaranteed reward, but partial stacks offer a proportional success rate.",
+      "The drop tables for tablets are territory-dependent to allow for target farming, and you can view these tables by speaking to Maleck near the guild village portal."
+     ]
+    },
+    {
+     "q": "Which Fated Tablets are there?",
+     "a": [
+      "They reward mythic equipment (The Scourge), orbs (Abandoned Wealth, and The Unshaped for an Orb of Duplication), Legendary class weapons and armor (The Reaver, The Paladin, The Rogue, The Warrior, The Archer, Fortis Murus), a Legendary ability artifact (Empowerment), gear with maximum modifiers (Height of Mediocrity, Goblin's Hoard, Unrivaled Power), find armor (Capital Sin), a Transmuted Epic weapon (Ancestral Protector), a Realm Beacon (The Veil), a Dungeon Key (The Turning Key) and another tablet's reward (Unbound Fate).",
+      "The wiki lists each tablet's stack size and chance, and which outposts and strongholds drop it."
+     ]
+    },
+    {
+     "q": "What are trinkets and relics?",
+     "a": [
+      "Trinkets are worn items, Common to Legendary, with bonuses such as durability or double find.",
+      "Relics give a perk when their event happens, for example a duplicated drop or a loot slime.",
+      "You can scrap three trinkets of the same type for a new one of a random rarity. The wiki lists every trinket and relic."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dungeons",
+   "questions": [
+    {
+     "q": "What dungeons are there?",
+     "a": [
+      "Five, one per tier: The Bandit Trove (T1), The Conjurer's Chapel (T2), Varenglade (T3), The Infernal Abyss (T4) and Towers of the Crystalline Void (T5). Each run costs 30 Dungeon Key Fragments at the Dungeoneer.",
+      "Each has a mount you can get lucky with: Trove Ravager, Chapel Sniffer, Slimey Joe, Abyss Strider and Void Phantom.",
+      "The wiki has each dungeon's bosses and puzzles."
+     ]
+    },
+    {
+     "q": "What are the limits and scaling rules for Dungeons?",
+     "a": [
+      "The maximum group size for all instanced content, including dungeons and conquests, is 5 players.",
+      "Dungeon monster HP scales dynamically from 0.67× to 2× based on the 1–5 player count.",
+      "If you fail a dungeon attempt, dungeon key fragments are refunded proportionally to the amount of monsters remaining in the dungeon.",
+      "Orbs of Transcendence drop from high-difficulty dungeons at a rate that scales with difficulty divided by the number of players."
+     ]
+    },
+    {
+     "q": "What do dungeon modifiers do?",
+     "a": [
+      "Modifiers on a dungeon key make the run harder and raise its loot. Each costs 1 Dungeon Key Fragment, adds to the loot multiplier and stacks up to its own limit; the Towers have their own boss modifiers.",
+      "Two to watch: One For All (when one player dies, everyone dies) and Flight Master (failing an elytra course kills you).",
+      "The wiki lists every modifier."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rifts & Gateways",
+   "questions": [
+    {
+     "q": "What are Rifts and Infernal Gateways?",
+     "a": [
+      "When killing monsters, a Mystic Realmbinder has a chance to spawn, accompanied by either a Rift Tear or an Infernal Gateway.",
+      "Rift Tears: Monsters spawned from these tears wear full rare gear, grant double score (including XP, gems, and keys), and drop rift fragments. They also drop ability artifacts at double the rate.",
+      "All tiers of Rift Tears give around 30 fragments on average. Rift Tears have a 1/1000 per kill chance to spawn for every tier.",
+      "Infernal Gateways: These spawn an endless wave of underworld monsters for 20 minutes, capped at ~10–30 monsters based on nearby players. After 20 minutes, an enderman boss spawns. Gateway monsters do not drop gear; instead, their score is accumulated and dropped as a single loot item when the boss dies."
+     ]
+    },
+    {
+     "q": "What are Rift Titans?",
+     "a": [
+      "A Rift Stone summons a Rift Titan. Its name tells its rarity: Monstrous (Uncommon), Colossal (Rare), Menacing (Epic) and Malevolent (Legendary).",
+      "Every Rift Titan drops an Orb of Wisdom, an ability artifact of its rarity, and a circlet or rune of a random rarity. Higher-rarity and higher-tier titans are more likely to drop a better one.",
+      "Rift titan trinket drops scale their maximum rarity by tier: T1 = Common–Uncommon, T2 = Common–Rare, T3 = Common–Epic, T4 = Uncommon–Legendary, T5 = Rare–Legendary."
      ]
     }
    ]
@@ -303,21 +459,10 @@
    "name": "World Events",
    "questions": [
     {
-     "q": "What are Rifts and Infernal Gateways?",
+     "q": "What are Conquests?",
      "a": [
-      "When killing monsters, a Mystic Realmbinder has a chance to spawn, accompanied by either a Rift Tear or an Infernal Gateway.",
-      "Rift Tears: Monsters spawned from these tears wear full rare gear, grant double score (including XP, gems, and keys), and drop rift fragments. They also drop ability artifacts at double the rate.",
-      "Rift titan trinket drops scale their maximum rarity by tier: T1 = Common–Uncommon, T2 = Common–Rare, T3 = Common–Epic, T4 = Uncommon–Legendary, T5 = Rare–Legendary.",
-      "All tiers of Rift Tears give around 30 fragments on average. Rift Tears have a 1/1000 per kill chance to spawn for every tier.",
-      "Infernal Gateways: These spawn an endless wave of underworld monsters for 20 minutes, capped at ~10–30 monsters based on nearby players. After 20 minutes, an enderman boss spawns. Gateway monsters do not drop gear; instead, their score is accumulated and dropped as a single loot item when the boss dies."
-     ]
-    },
-    {
-     "q": "What are Fated Tablets?",
-     "a": [
-      "Fated Tablets are items dropped by monsters that represent a portion of a redeemable reward, which can be claimed via an altar ritual.",
-      "You need a maximum stack size for a guaranteed reward, but partial stacks offer a proportional success rate.",
-      "The drop tables for tablets are territory-dependent to allow for target farming, and you can view these tables by speaking to Maleck near the guild village portal."
+      "A Conquest is a guild fight at a named place, in its own instance.",
+      "DR announces it 15 minutes ahead, when it begins and when it ends, and shows a points leaderboard. The conquest command shows when the next one starts on your shard."
      ]
     },
     {
@@ -331,80 +476,99 @@
    ]
   },
   {
-   "name": "Orbs & Upgrades",
+   "name": "Professions",
    "questions": [
     {
-     "q": "What kinds of Orbs exist and what do they do?",
+     "q": "What are mining and fishing?",
      "a": [
-      "Orb of Augmentation: Adds a random modifier up to the maximum limit.",
-      "Orb of Nullification: Removes a random modifier from an item.",
-      "Orb of Chaos: Has a chance to add a modifier, increase the item's level by 5 and reroll stats to max, or increase the enchant by 3. However, it has a 33% chance to destroy the item and adds a 'Chaotic' tag, preventing further orb usage.",
-      "Orb of Duplication: Creates an exact copy of an item. The copy receives a 'Duplicated' tag and cannot be duplicated again. These only drop from loot monsters and fated tablets.",
-      "Orb of Alteration: Randomly rerolls an item's modifiers. It can roll up to the maximum modifiers without needing an Orb of Augmentation, and always rolls a minimum of 1 additional modifier if the item has an imprinted modifier.",
-      "Orb of Transcendence: Raises a mythic half a rarity step and 5 levels, once, and keeps its rolls: an Epic mythic goes halfway to Legendary, and one already halfway becomes Legendary. An Orb of Chaos that transcends a mythic does the same.",
-      "Orb of Reforging: Place on equipment to randomize the values of all permanent stats. This orb will not change any of the stat types on the item.",
-      "Orb of Divinity: Place on equipment to randomize the values of all bonus stats. This orb will not change any of the stat types on the item.",
-      "Orb of Wisdom: Place on equipment to increase its level by 1."
-     ]
-    },
-    {
-     "q": "Can mythic items be imprinted or orbbed?",
-     "a": [
-      "Mythic items cannot be imprinted.",
-      "Of the orbs, only the Orb of Chaos and the Orb of Transcendence work on mythic items."
+      "Mining and fishing are professions with their own levels.",
+      "Ore by tier: metals Copper, Tin, Iron, Mithril and Orichalcum, and gemstones Coal, Emerald, Amethyst, Lapis Lazuli and Hellstar (T1 to T5).",
+      "Fish by tier: Sardine, Herring, Cod, Tuna and Swordfish. A buff fish gives a short buff, for example of Agility (movement speed and cooldown recovery) or of Luck (gem and item find).",
+      "Hot Zones give +25% yield, and the Jagged Rocks stronghold gives more profession experience and finds."
      ]
     }
    ]
   },
   {
-   "name": "Economy & Loot",
+   "name": "Spawning & Bosses",
    "questions": [
     {
-     "q": "How does scrapping work?",
+     "q": "How do I spawn Named Elites?",
      "a": [
-      "Scrap values are determined strictly by rarity: Common=4, Uncommon=8, Rare=16, Epic=32, and Legendary=64.",
-      "Tier 5 items have their scrap values tripled.",
-      "You can also scrap three trinkets of the same type to receive a new trinket of a random rarity."
+      "Players have a personal spawn counter that syncs to their player data and persists between shards.",
+      "Every player is guaranteed a personal spawn every 100 kills."
      ]
     },
     {
-     "q": "How do Loot Chests work?",
+     "q": "How are mob respawn timers affected by players in the territory?",
      "a": [
-      "Keys drop from killing nearby monsters, which then float to the chest and generate items that are drop-protected for the killer.",
-      "Chests act as visual dispensers showing colored particles: green for food, white for loot, and purple for elite items. Opening them also has a chance to spawn Loot Slimes."
-     ]
-    },
-    {
-     "q": "Where can I find Ability Artifacts?",
-     "a": [
-      "Artifacts can be obtained as drops from Rift Tear monsters, which drop ability artifacts at double their standard rate (effectively 4× overall vs normal drops)."
-     ]
-    },
-    {
-     "q": "How do I get Loot Buffs or Experience Buffs?",
-     "a": [
-      "Either by purchasing them on the Dungeon Realms Store or from winning them from Mystery Crates!"
-     ]
-    },
-    {
-     "q": "What applies to loot bonus in the game?",
-     "a": [
-      "All sources of loot bonus apply to fated tablets, clue scrolls, kill score, and mythic drops.",
-      "Sources of loot bonus include loot buffs, item find, party loot bonus, and alignment bonus."
+      "Respawn timers are dynamic and speed up as more players enter the same territory.",
+      "Base speed (1.0x) applies when only 1 player is present.",
+      "Each additional player increases the respawn speed by 0.5x (e.g., 3 players = 2.0x speed, 5 players = 3.0x speed).",
+      "The multiplier scales up to a maximum of 4.5x speed when 8 or more players are in the territory."
      ]
     }
    ]
   },
   {
-   "name": "Dungeons",
+   "name": "PvP & Alignment",
    "questions": [
     {
-     "q": "What are the limits and scaling rules for Dungeons?",
+     "q": "What are the differences between Alignments (Lawful, Neutral, Chaotic)?",
      "a": [
-      "The maximum group size for all instanced content, including dungeons and conquests, is 5 players.",
-      "Dungeon monster HP scales dynamically from 0.67× to 2× based on the 1–5 player count.",
-      "If you fail a dungeon attempt, dungeon key fragments are refunded proportionally to the amount of monsters remaining in the dungeon.",
-      "Orbs of Transcendence drop from high-difficulty dungeons at a rate that scales with difficulty divided by the number of players."
+      "Alignments are semi-permanent settings managed via the /pvp command inside safe-zones.",
+      "Lawful: Cannot engage in open-world PvP and cannot access Chaotic or War zones.",
+      "Neutral: Flagged for PvP outside of safe zones and receives a passive 10% bonus to item find, gem yield, and village resources.",
+      "Chaotic: Flagged for PvP, but drops a piece of equipment upon dying to another Chaotic player. Chaotic players receive a 20% passive bonus to item find, gems, and resources, which increases to 30% inside Warzones."
+     ]
+    },
+    {
+     "q": "What is the Disarray mechanic in open-world PvP?",
+     "a": [
+      "While PvP-tagged in the open world, groups larger than 5 receive a new debuff called Disarray.",
+      "Being within 100 blocks of more than 5 allies applies 1 stack of Disarray for each ally past 5. Allies are players in your guild or party.",
+      "Each stack reduces outgoing damage and incoming healing effectiveness.",
+      "Disarray scales as follows: 1–5 allies = 0 stacks / 100% power; 10 allies = 5 stacks / 50% power; 15 allies = 10 stacks / 33% power; 20 allies = 15 stacks / 25% power."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Guilds, Territories & Travel",
+   "questions": [
+    {
+     "q": "How many people can be in a Guild?",
+     "a": [
+      "The initial member cap for a guild is 8 players.",
+      "You can gain +2 additional player slots per house built in your village, allowing for a maximum of 16 players if you have 4 houses."
+     ]
+    },
+    {
+     "q": "What do outposts and strongholds give?",
+     "a": [
+      "Guilds fight for outposts (1v1 to 4v4) and strongholds. Monsters killed by any player in your guild's territories give 10% extra gems, paid into your village treasury.",
+      "Each outpost and stronghold has its own Fated Tablets (the map and the wiki list them).",
+      "A stronghold also gives the guild that holds it:",
+      "Plains of Cyrene: +10% Key Find, +10% HP Recovery.",
+      "Dreadwood Swamp: +12% vs. Monsters, +30% Portal Shards.",
+      "Al Sahra: +10% Item Find, +25% Equipment Durability.",
+      "Frozen North: +15% Gem Find, -15% Repair Costs, -33% Durability Loss (On Death).",
+      "Arid Expanse: +15% Passive Movement Speed, +20% Mount Movement Speed, -33% Mount Summoning Time.",
+      "Jagged Rocks: +20% Profession Experience, +1% Treasure Find and +5% Gem Find (Mining), +1% Treasure Find and +5% Junk Find (Fishing).",
+      "Lost City of Avalon: +8% vs. Players, +5% Enchant Success Rate."
+     ]
+    },
+    {
+     "q": "How do mounts work?",
+     "a": [
+      "Buy a mount from any Merchant and upgrade its speed and jump there; your guild village's Stable gives it more health.",
+      "Summon it with /mount and pick its look with /mounts. Subscriber+ unlocks the Traveler's Mule, Merchant's Camel, Stubborn Donkey and Mountain Llama; each dungeon has a look you can get lucky with."
+     ]
+    },
+    {
+     "q": "How do I unlock new Hearthstone destinations?",
+     "a": [
+      "Walk to a city: reaching another city unlocks it as a Hearthstone destination."
      ]
     }
    ]

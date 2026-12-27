@@ -10,8 +10,8 @@ import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.Failures;
+import com.drtheory.companion.core.skills.ClassAbilities;
 import com.drtheory.companion.core.text.BuffTime;
-import com.drtheory.companion.core.text.LineKinds;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.input.ActionBarLine;
 import com.drtheory.companion.platform.session.CastArtifact;
@@ -19,10 +19,12 @@ import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.platform.text.Legacy;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.MeasurePainter;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
 
 /**
  * DR's action-bar timers as slim bars under the crosshair crescents. The action bar is one line of segments joined
@@ -31,7 +33,7 @@ import net.minecraft.network.chat.Component;
  *   (cooldown, red) · "§cDash [6s]" · "§c§lPvM Combat: [5s]" / "PvE Combat: [2s]" · "§aRESISTANCE [1m 59s]" …
  * Segments drawn as bars are removed; the rest (potion timers etc.) stays on the vanilla action bar.
  * Order, top → bottom: hearthstone cast, class ability, Dash, PvE / PvM combat, PvP combat.
- *  - Class ability (The Fast, Death's Grasp, Berserker, Divine Protection): gold while active, red on cooldown,
+ *  - Class ability (The Fast, Death's Grasp, Berserk, Divine Protection): gold while active, red on cooldown,
  *    green "ready" for 2 s once it is back.
  *  - Dash: red draining on cooldown, then green "ready" for 2 s and hidden until the next use.
  *  - PvE / PvM / PvP combat: red, draining; nothing out of combat.
@@ -46,6 +48,9 @@ public final class AbilityTimers {
     private static final Pattern DASH = Pattern.compile("^Dash:? ?\\[(\\d+)s\\]$");
     private static final Pattern PVM = Pattern.compile("^(PvM|PvE) Combat:? ?\\[(\\d+)s\\]$");
     /** Assumed wording, like PvM (not captured yet — new action-bar wordings are logged to chat.jsonl). */
+    /** A timer segment of DR's status line: "[5s]", "[1m 49s]". */
+    private static final Pattern TIMED = Pattern.compile("\\[(?:\\d+m)?\\s*(?:\\d+s)?\\]$");
+
     private static final Pattern PVP = Pattern.compile("^PvP Combat:? ?\\[(\\d+)s\\]$");
     /** DR's fish-buff countdown "LUCK FISH [15s]"; the buff bar in the frame shows it instead. */
     private static final Pattern FISH = Pattern.compile("^(LUCK|AGILITY) FISH:? ?\\[(" + BuffTime.TIME + ")\\]$");
@@ -54,9 +59,11 @@ public final class AbilityTimers {
     /** Upper-case timers ("COOKED RABBIT [7m 59s]", "RESISTANCE [1m 59s]"): only hidden when one is a bakery buff. */
     private static final Pattern NAMED_TIMER = Pattern.compile("^([A-Z][A-Z' ]+) \\[(?:(\\d+)m)?\\s*(?:(\\d+)s)?\\]$");
 
-    private static final String ABILITIES = "The Fast|Death's Grasp|Berserker|Berserk|Divine Protection";
-    /** The class abilities as chat names them; DR's cooldown line spells Death's Grasp without the apostrophe. */
-    private static final Pattern CLASS_ABILITY = Pattern.compile(ABILITIES + "|Deaths Grasp");
+    /**
+     * The class abilities' names from {@link ClassAbilities} (with DR's "Deaths Grasp" spelling). "Berserker" is not among them:
+     * it is the class, no fixture or log shows DR sending it as an ability name.
+     */
+    private static final String ABILITIES = ClassAbilities.namesRegex();
 
     private static final Pattern ABILITY_TIMER = Pattern.compile("^(" + ABILITIES + "):? ?\\[(\\d+)s\\]$");
     private static final Pattern ABILITY_READY = Pattern.compile("^(" + ABILITIES + ") is ready.*$");
@@ -108,6 +115,18 @@ public final class AbilityTimers {
         return "The Fast".equals(abilityName);
     }
 
+    /** Whether one of DR's combat timers (PvM / PvE / PvP) has been on the action bar since the last disconnect. */
+    private static boolean pvmKnown;
+
+    /**
+     * When DR's combat timers (PvM / PvE and PvP, the later of the two) end: -1 while none has been seen since the last
+     * disconnect, 0 when DR ended them (a status line without them), else the time they run out. Shadowmeld's shorter timer
+     * and Scoundrel's drop out of combat show here as DR counts them.
+     */
+    public static long combatEnd() {
+        return pvmKnown ? Math.max(PVM_T.endsAt, PVP_T.endsAt) : -1;
+    }
+
     /** Whether DR's "PvP Combat: [Ns]" timer is running at {@code now}. */
     public static boolean pvpActive(long now) {
         return PVP_T.active(now);
@@ -119,6 +138,7 @@ public final class AbilityTimers {
         PVM_T.clear();
         PVP_T.clear();
         ABILITY_T.clear();
+        pvmKnown = false;
         pvmLabel = "PvM Combat";
         abilityName = null;
         abilityActive = false;
@@ -154,10 +174,12 @@ public final class AbilityTimers {
         long now = System.currentTimeMillis();
         String[] parts = raw.split("\\s*\u25aa\\s*");
         StringBuilder rest = new StringBuilder();
-        boolean removed = false;
+        boolean removed = false, timed = false, pvm = false;
         for (String part : parts) {
             String clean = Strip.strip(part).trim();
             if (clean.isEmpty()) continue;
+            if (TIMED.matcher(clean).find()) timed = true;
+            if (PVM.matcher(clean).matches()) pvm = true;
             if (consume(part, clean, now) && HudSettings.ABILITY_BARS.get()) {
                 removed = true;
                 continue;
@@ -166,6 +188,9 @@ public final class AbilityTimers {
             rest.append(
                     TRAILING_CODES.matcher(part.trim()).replaceAll("")); // drop the separator's leftover colour codes
         }
+        // DR's status line holds every running timer: one with timers but no combat timer means DR ended the fight
+        // early.
+        if (timed && !pvm && PVM_T.active(now)) PVM_T.endsAt = 0;
         return removed ? rest.toString() : raw;
     }
 
@@ -179,10 +204,12 @@ public final class AbilityTimers {
         if ((m = PVM.matcher(clean)).matches()) {
             pvmLabel = m.group(1) + " Combat";
             PVM_T.update(Integer.parseInt(m.group(2)), now);
+            pvmKnown = true;
             return true;
         }
         if ((m = PVP.matcher(clean)).matches()) {
             PVP_T.update(Integer.parseInt(m.group(1)), now);
+            pvmKnown = true;
             return true;
         }
         if ((m = FISH.matcher(clean)).matches()) {
@@ -225,48 +252,47 @@ public final class AbilityTimers {
         return 0;
     }
 
-    private static final Pattern ACTIVATED = LineKinds.ABILITY_ACTIVATED;
-    private static final Pattern WORN_OFF = LineKinds.ABILITY_WORN_OFF;
-    private static final Pattern ON_COOLDOWN = LineKinds.ABILITY_ON_COOLDOWN;
-
     /**
      * Chat (2026-11): "[DOG] Player1 has activated The Fast.", "[DOG] Player1's The Fast has worn off.", "The Fast is on
      * cooldown for another 34s." — for the names, the class ability's active phase and the framed slot's length (the
      * timing comes from DR's slot). DR announces only class abilities; an artifact is named by its cooldown line ("Smite
-     * is on cooldown for another 3s."). "Dash is on cooldown" names nothing.
+     * is on cooldown for another 3s."). "Dash is on cooldown" names nothing. Which ability runs is the shared state
+     * ({@code SharedAbilities}), written before this is called.
      */
     public static void onChat(String clean, String me) {
         long now = System.currentTimeMillis();
-        Matcher m;
-        if ((m = ACTIVATED.matcher(clean)).matches() && m.group(1).equals(me)) {
-            abilityName = m.group(2).trim();
-            abilityActive = true;
-            ABILITY_T.restart(60, now);
-            DrSlots.named(abilityName, -1);
-            DrSlots.activated(abilityName);
-        } else if ((m = WORN_OFF.matcher(clean)).matches() && m.group(1).equals(me)) {
-            abilityName = m.group(2).trim();
-            abilityActive = false;
-            ABILITY_T.endsAt = 0;
-        } else if ((m = ON_COOLDOWN.matcher(clean)).matches()) {
-            String name = m.group(1).trim();
-            if (name.equals("Dash")) return;
-            boolean classAbility = CLASS_ABILITY.matcher(name).matches();
-            if (name.equals("Deaths Grasp")) name = "Death's Grasp";
-            if (classAbility) abilityName = name;
-            int secs = Integer.parseInt(m.group(2));
-            DrSlots.named(name, secs);
-            DrSlots.cooldownLine(name, classAbility, secs, now);
+        ClassAbilities.Line l = ClassAbilities.parse(clean, me);
+        if (l == null) return;
+        String name = l.ability() != null ? l.ability().name() : l.name();
+        switch (l.kind()) {
+            case ACTIVATED -> {
+                abilityName = name;
+                abilityActive = true;
+                ABILITY_T.restart(60, now);
+                DrSlots.named(abilityName, -1);
+                DrSlots.activated(abilityName);
+            }
+            case WORN_OFF -> {
+                abilityName = name;
+                abilityActive = false;
+                ABILITY_T.endsAt = 0;
+            }
+            case COOLDOWN -> {
+                if (name.equals("Dash")) return;
+                boolean classAbility = l.ability() != null;
+                if (classAbility) abilityName = name;
+                DrSlots.named(name, l.secs());
+                DrSlots.cooldownLine(name, classAbility, l.secs(), now);
+            }
         }
     }
 
     /**
-     * The chat's "active" phase applies to the class ability's slot only while DR's overlay is still full: once it
-     * shrinks the ability is cooling down (Death's Grasp sends no "worn off" line).
+     * The class ability's "active" phase, from the chat: "has activated" until "has worn off" (Death's Grasp sends no such
+     * line: the shared {@code AbilityState} ends it at the explosion), whatever DR's overlay does meanwhile (it drains from the cast for most abilities).
      */
     private static boolean chatActive(DrSlots.Cd c, long now) {
-        if (!c.name.equals("ability") || !abilityActive || !ABILITY_T.active(now)) return false;
-        if (c.cooling && c.overlay < 0.999F) return false;
+        if (!c.name.equals("ability") || !DrSlots.chatActive(now)) return false;
         String learned = c.learnedName();
         return learned == null || learned.equals(abilityName);
     }
@@ -312,6 +338,7 @@ public final class AbilityTimers {
         if (mc.player == null || mc.player.isSpectator()) return null;
         // A quickcast holds the artifact for a moment only: look every frame, not just every tick.
         CastArtifact.watch(mc);
+        DrSlots.chill(mc.player.hasEffect(MobEffects.WIND_CHARGED), System.currentTimeMillis());
         int food = EnergyHud.centreFoodHeight(mc.player);
         // One dry run learns how tall the bars are now (and keeps liveHeight current, even while the element is
         // hidden).
@@ -356,7 +383,9 @@ public final class AbilityTimers {
                     cast >= 0 ? cast : 0.4F,
                     HudTokens.ABILITY_PURPLE,
                     cast >= 0 ? Hearthstone.castName() : "Hearthstone",
-                    cast >= 0 ? String.format("%.1fs", Math.max(0, Hearthstone.castEnd() - now) / 1000F) : "6.0s");
+                    cast >= 0
+                            ? String.format(Locale.ROOT, "%.1fs", Math.max(0, Hearthstone.castEnd() - now) / 1000F)
+                            : "6.0s");
             y += h + 9;
             if (cast >= 0) live += h + 9;
         }
@@ -511,7 +540,7 @@ public final class AbilityTimers {
         }
         if (c.cooling) {
             float left = c.secondsLeft();
-            String v = left > 0 ? String.format("%.1fs", left) : Math.round(c.remaining() * 100) + "%";
+            String v = left > 0 ? String.format(Locale.ROOT, "%.1fs", left) : Math.round(c.remaining() * 100) + "%";
             bar(g, mc, x, y, w, h, c.remaining(), CoreTokens.RED, label, v);
             return y + h + 9;
         }
@@ -523,7 +552,7 @@ public final class AbilityTimers {
     }
 
     private static String secs(Timer t, long now) {
-        return String.format("%.1fs", Math.max(0, t.endsAt - now) / 1000F);
+        return String.format(Locale.ROOT, "%.1fs", Math.max(0, t.endsAt - now) / 1000F);
     }
 
     /** Label left and value right on a line above a slim bar. */

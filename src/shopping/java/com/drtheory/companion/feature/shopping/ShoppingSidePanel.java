@@ -142,7 +142,7 @@ final class ShoppingSidePanel {
     private static UiNode hitRow(int index, ShopHits.Hit h) {
         ShopItem it = h.item();
         String name = (it.count() > 1 ? "§7" + it.count() + "× " : "") + "§f" + it.name();
-        String price = it.hasPrice() ? "§a" + String.format("%,d", it.price()) + "g" : "";
+        String price = it.hasPrice() ? "§a" + String.format(Locale.ROOT, "%,d", it.price()) + "g" : "";
         String sub = h.flag().coloured("§8") + " · slot " + (h.slot() + 1);
         return new UiNode.Canvas("hit:" + index, ROW_W, 19, (p, w, hh, pt) -> {
             Component pc = Component.literal(price);

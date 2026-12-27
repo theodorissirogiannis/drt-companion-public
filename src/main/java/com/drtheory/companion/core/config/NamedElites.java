@@ -2,13 +2,16 @@ package com.drtheory.companion.core.config;
 
 import com.drtheory.companion.core.io.BundledJson;
 import com.drtheory.companion.core.text.Parse;
+import com.drtheory.companion.core.text.Strip;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.Locale;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /** The named elites ("Name:tier"), kept in {@code state/named-elites.json}: seeded with the built-in list ({@code data/named_elites.json}) when missing, read into a map. */
-final class NamedElites {
+public final class NamedElites {
 
     private static final String BUILT_IN = "/assets/drtcompanion/data/named_elites.json";
 
@@ -40,6 +43,15 @@ final class NamedElites {
             Parse.intOf(e.substring(i + 1).trim())
                     .ifPresent(n -> into.put(e.substring(0, i).trim(), n));
         }
+    }
+
+    /** The set's own spelling of {@code name} when it is a named elite (whole name, case-insensitive, colour codes ignored), else null. */
+    public static @Nullable String match(@Nullable Map<String, Integer> named, @Nullable String name) {
+        if (name == null || named == null || named.isEmpty()) return null;
+        String n = Strip.strip(name).trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        if (n.isEmpty()) return null;
+        for (String k : named.keySet()) if (k.trim().toLowerCase(Locale.ROOT).equals(n)) return k;
+        return null;
     }
 
     private NamedElites() {}

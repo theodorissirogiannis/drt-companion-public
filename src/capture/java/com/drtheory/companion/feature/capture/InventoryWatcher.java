@@ -3,8 +3,10 @@ package com.drtheory.companion.feature.capture;
 import com.drtheory.companion.api.v0.fact.EnchantStats;
 import com.drtheory.companion.api.v0.fact.ItemAcquired;
 import com.drtheory.companion.api.v0.fact.ItemEnchanted;
+import com.drtheory.companion.core.chat.parse.ItemRules;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.domain.ItemKind;
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.RunCounters.ChestLoot;
 import com.drtheory.companion.core.domain.RunCounters.ChestLootByType;
@@ -12,7 +14,6 @@ import com.drtheory.companion.core.domain.RunCounters.Fishing;
 import com.drtheory.companion.core.domain.RunCounters.Mining;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.io.Json;
-import com.drtheory.companion.feature.capture.parse.ItemRules;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.item.ItemRecord;
@@ -194,7 +195,11 @@ public final class InventoryWatcher {
                 RunSettings.LOG_REMOVALS.get(),
                 RunSettings.LOG_STACKABLES.get());
         for (InventoryDiff.Change c : InventoryDiff.diff(prev, cur, STATE, ctx)) apply(mc, c, records);
-        if (grace == 0) observeEnchants(prev, cur, records);
+        if (grace == 0) {
+            observeEnchants(prev, cur, records);
+            observeUpgrades(mc, prev, cur);
+        }
+        UpgradeTracker.tick();
         prev = cur;
         prevRecords = records;
     }
@@ -206,8 +211,25 @@ public final class InventoryWatcher {
             InventoryDiff.Held was = before.dupes.get(e.getKey());
             if (was == null || was.nbtHash().equals(e.getValue().nbtHash())) continue;
             ItemRecord a = prevRecords.get(e.getKey()), b = now.get(e.getKey());
-            if (a != null && b != null) Inputs.dispatcher().publish(new ItemEnchanted(streakStats(a), streakStats(b)));
+            if (a == null || b == null) continue;
+            Inputs.dispatcher().publish(new ItemEnchanted(streakStats(a), streakStats(b)));
+            UpgradeTracker.changed(a, b);
         }
+    }
+
+    /** The upgrade tracker's other inputs: dupe items that left, and a stack of Orbs of Chaos that shrank (only with no container open). */
+    private static void observeUpgrades(Minecraft mc, InventoryDiff.Snapshot before, InventoryDiff.Snapshot after) {
+        if (mc.player == null || mc.player.containerMenu != mc.player.inventoryMenu) return;
+        for (String k : before.dupes.keySet())
+            if (!after.dupes.containsKey(k) && prevRecords.get(k) != null) UpgradeTracker.gone(prevRecords.get(k));
+        if (chaosOrbs(after) < chaosOrbs(before)) UpgradeTracker.orbUsed();
+    }
+
+    private static int chaosOrbs(InventoryDiff.Snapshot s) {
+        int n = 0;
+        for (Map.Entry<String, InventoryDiff.Held> e : s.kindHeld.entrySet())
+            if (ItemTypes.CHAOS_ORB.equals(e.getValue().drType())) n += s.kinds.getOrDefault(e.getKey(), 0);
+        return n;
     }
 
     private static EnchantStats streakStats(ItemRecord r) {

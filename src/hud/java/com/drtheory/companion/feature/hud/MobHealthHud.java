@@ -21,6 +21,7 @@ import com.drtheory.companion.ui.MeasurePainter;
 import com.drtheory.companion.ui.ScaledText;
 import com.drtheory.companion.ui.Theme;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,8 @@ public final class MobHealthHud {
 
     private static Entity current;
     private static long currentSeen;
+    /** The mob the target frame shows now (the plate icons' current target), null when it shows none. */
+    private static Entity shown;
     /** entity id → {highest HP seen (the first reading, usually full), 1 once a full bar confirmed it}. */
     private static final Map<Integer, int[]> MAX_HP = new HashMap<>();
 
@@ -55,7 +58,14 @@ public final class MobHealthHud {
     public static void reset() {
         current = null;
         currentSeen = 0;
+        shown = null;
+        PlateIcons.reset();
         MAX_HP.clear();
+    }
+
+    /** The mob the target frame shows now, or null. */
+    static Entity shown() {
+        return shown;
     }
 
     public static boolean enabled() {
@@ -99,7 +109,11 @@ public final class MobHealthHud {
 
     private static UiNode model() {
         Minecraft mc = Minecraft.getInstance();
-        if (!enabled() || mc.player == null) return null;
+        if (!enabled() || mc.player == null) {
+            shown = null;
+            PlateIcons.target(null);
+            return null;
+        }
         long now = System.currentTimeMillis();
         Entity tgt = null;
         DrHudText.Plate pl = null;
@@ -117,6 +131,8 @@ public final class MobHealthHud {
             Entity hit = RecentHits.lastTarget(6000L);
             if (valid(hit) && (pl = plate(hit)) != null) tgt = hit;
         }
+        shown = tgt;
+        PlateIcons.target(tgt);
         if (tgt != null) EffectLog.seen("mob:" + tgt.getId(), pl.name, pl.effects);
         if (tgt != null)
             for (String n : DrBarsState.eliteNames())
@@ -228,8 +244,8 @@ public final class MobHealthHud {
         int pct = Math.round(frac * 100);
         float over = overShare(pl, max);
         String right = (max > 0
-                        ? String.format("%,d / %s%,d HP", pl.hp, exact ? "" : "~", max)
-                        : String.format("%,d HP", pl.hp))
+                        ? String.format(Locale.ROOT, "%,d / %s%,d HP", pl.hp, exact ? "" : "~", max)
+                        : String.format(Locale.ROOT, "%,d HP", pl.hp))
                 + overLabel(pl, max);
         ColourToken light = frac > 0.5F ? HudTokens.HP_GREEN : frac > 0.2F ? HudTokens.BAR_YELLOW : HudTokens.HP_RED;
         ColourToken dark =

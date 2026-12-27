@@ -12,7 +12,7 @@
     "y": 62,
     "z": 742
    },
-   "mount": "Sir Bones",
+   "mount": "Trove Ravager",
    "challenges": [
     {
      "name": "Gate lock",
@@ -43,7 +43,7 @@
     "y": 72,
     "z": 1001
    },
-   "mount": "Mittens",
+   "mount": "Chapel Sniffer",
    "challenges": [
     {
      "name": "Six buttons",
@@ -288,7 +288,7 @@
     "y": -21,
     "z": -475
    },
-   "mount": "Sam the Spider",
+   "mount": "Abyss Strider",
    "challenges": [
     {
      "name": "Annihilator and Door 1",
@@ -382,7 +382,7 @@
     "y": 42,
     "z": 1054
    },
-   "mount": "Void Anomaly",
+   "mount": "Void Phantom",
    "challenges": [
     {
      "name": "Wool puzzle",

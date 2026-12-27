@@ -3,7 +3,7 @@ package com.drtheory.companion.ui;
 import java.util.function.IntConsumer;
 import net.minecraft.client.gui.Font;
 
-/** A digits-only integer {@link TextField}: the Augment panel's reroll cost, the shop price, the Augments tab. */
+/** A digits-only integer {@link TextField} (the clean-up screen's days box); its static {@code digits} and {@code parse} serve the panels' integer inputs. */
 public final class IntField extends TextField {
 
     /** Typed values never exceed this many digits (a pasted longer text is cut). */

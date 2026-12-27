@@ -1,6 +1,7 @@
 package com.drtheory.companion.feature.augment;
 
 import com.drtheory.companion.core.domain.StatNames;
+import com.drtheory.companion.core.domain.augment.AugmentOdds;
 import com.drtheory.companion.feature.augment.model.AugmentRarity;
 import com.drtheory.companion.feature.augment.model.AugmentRun;
 import com.drtheory.companion.ui.RuleSetLines;
@@ -10,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -58,7 +60,9 @@ public final class AugmentStats {
 
     private static String pct(double f) {
         if (f > 0 && f < 0.0001) return "<0.01%";
-        return f > 0 && f < 0.001 ? String.format("%.2f%%", f * 100) : String.format("%.1f%%", f * 100);
+        return f > 0 && f < 0.001
+                ? String.format(Locale.ROOT, "%.2f%%", f * 100)
+                : String.format(Locale.ROOT, "%.1f%%", f * 100);
     }
 
     /** Left column: totals and the rarity of every augment. */
@@ -67,9 +71,11 @@ public final class AugmentStats {
         long gems = 0;
         for (AugmentLog.Roll r : rolls) gems += r.cost;
         out.add(head("TOTALS"));
-        out.add(text("§7Rolls", "§f" + String.format("%,d", rolls.size())));
-        out.add(text("§7Gems spent", "§a" + String.format("%,d", gems) + "g"));
-        out.add(text("§7Per roll", "§a" + (rolls.isEmpty() ? "0" : String.format("%,d", gems / rolls.size())) + "g"));
+        out.add(text("§7Rolls", "§f" + String.format(Locale.ROOT, "%,d", rolls.size())));
+        out.add(text("§7Gems spent", "§a" + String.format(Locale.ROOT, "%,d", gems) + "g"));
+        out.add(text(
+                "§7Per roll",
+                "§a" + (rolls.isEmpty() ? "0" : String.format(Locale.ROOT, "%,d", gems / rolls.size())) + "g"));
         // Rarity of every augment landed (a roll can land several); Mythic items roll only Mythic, so they are left
         // out.
         int[] byRar = new int[7];
@@ -286,9 +292,10 @@ public final class AugmentStats {
         out.add(head((ok ? "§a✔ " : "§c✘ ") + runTitle(r)));
         if (r.name != null && !r.name.isBlank()) out.add(text("§7Item", "§f" + r.item));
         out.add(text("§7Result", (ok ? "§a" : "§c") + r.result));
-        out.add(text("§7Rolls", "§f" + String.format("%,d", r.rolls)));
-        out.add(text("§7Gems spent", "§a" + String.format("%,d", r.gems) + "g"));
-        out.add(text("§7Per roll", "§a" + (r.rolls == 0 ? "0" : String.format("%,d", r.gems / r.rolls)) + "g"));
+        out.add(text("§7Rolls", "§f" + String.format(Locale.ROOT, "%,d", r.rolls)));
+        out.add(text("§7Gems spent", "§a" + String.format(Locale.ROOT, "%,d", r.gems) + "g"));
+        out.add(text(
+                "§7Per roll", "§a" + (r.rolls == 0 ? "0" : String.format(Locale.ROOT, "%,d", r.gems / r.rolls)) + "g"));
         if (r.sets != null && !r.sets.isEmpty()) {
             out.add(head("RULE SETS"));
             for (String l : RuleSetLines.of(r.sets)) out.add(text(l, null));

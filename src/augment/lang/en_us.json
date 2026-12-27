@@ -9,8 +9,6 @@
   "drtcompanion.augmentsScreen.item": "§7Item §f",
   "drtcompanion.augmentsScreen.bonusStats": " bonus stats",
   "drtcompanion.augmentsScreen.mythic": " §6Mythic",
-  "drtcompanion.augmentsScreen.rerollCostGemsPer": "§7Reroll cost (gems per roll)",
-  "drtcompanion.augmentsScreen.digits0HidesGems": "§8(digits; 0 hides gems; also in the AUGMENT panel at the smith)",
   "drtcompanion.augmentsScreen.openTheArmorsmithOr": "§7Open the Armorsmith or Weaponsmith and pick an item: its odds (and your rule sets') show here afterwards.",
   "drtcompanion.augmentsScreen.noAugmentsYetOpen": "§7No augments yet — open the Weaponsmith / Armorsmith and use the AUGMENT panel.",
   "drtcompanion.augmentsScreen.noAugmentRunsYet": "§7No augment runs yet — press Start in the AUGMENT panel at the smith.",

@@ -15,7 +15,7 @@ import java.util.Set;
  * <li>Mobs: the face of the entity type ({@link #mobHead}); types without a face of their own map to the nearest one
  *     (stray / bogged to Skeleton, husk / drowned / zombie villager to Zombie, endermite to DR's Voidling), anything else to Skeleton.</li>
  * <li>Static markers: one item per group ({@link #group}). Ores are not here: each of DR's ten ores is drawn as its own
- *     native Minecraft block item (see {@code OreTypes}), so the deepslate and plain variants all look alike.</li>
+ *     native Minecraft block item (see {@code Ores}), so the deepslate and plain variants all look alike.</li>
  * <li>Ponds: a tropical fish by tier ({@link #fish}); chests: {@link #CHEST} plus a corner badge by type ({@link #chestBadge}).</li>
  * </ul>
  * {@code Theme.tierGlow} is the colour of the glow round an icon per tier (T1..T5); no tier is neutral grey.

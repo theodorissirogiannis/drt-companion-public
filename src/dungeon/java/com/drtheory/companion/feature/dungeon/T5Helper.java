@@ -1,13 +1,14 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.chat.parse.DungeonRules;
+import com.drtheory.companion.core.domain.BossCast;
+import com.drtheory.companion.core.domain.Bosses;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The T5 helper's state machine (no Minecraft types): it is fed the boss chat lines ({@code <Boss>: <Ability>}), a
@@ -48,7 +49,10 @@ public final class T5Helper {
     /** One line to show. */
     public record Line(Kind kind, String text) {}
 
-    public static final String CHAOS = "chaos", CARNAGE = "carnage", ATZEIL = "atzeil", WATCHER = "watcher";
+    public static final String CHAOS = Bosses.CHAOS,
+            CARNAGE = Bosses.CARNAGE,
+            ATZEIL = Bosses.ATZEIL,
+            WATCHER = Bosses.WATCHER;
 
     /** The nameplate glyph shown while a Rampage lasts. */
     public static final int RAMPAGE_GLYPH = 0xF307;
@@ -64,8 +68,6 @@ public final class T5Helper {
      * 3.4 s, collapsed to the middle from 3.5 s and were gone at 4.2 s.
      */
     static final long RUN_AWAY_AFTER_MS = 3_000;
-
-    private static final Pattern LINE = Pattern.compile("^([^:]{3,60}): (.{1,80})$");
 
     private int glacials;
     private int crystals;
@@ -88,31 +90,21 @@ public final class T5Helper {
 
     /** The boss key a chat or entity name belongs to ({@code contains}, case-insensitive), or null. */
     public static String bossKey(String name) {
-        if (name == null) return null;
-        String n = name.toLowerCase(Locale.ROOT);
-        // A boss's adds carry its name in the possessive ("Harbinger of Chaos's Bodyguard", "Atzeil's Reflection").
-        if (n.contains("'s ") || n.contains("’s ")) return null;
-        if (n.contains("harbinger of chaos")) return CHAOS;
-        if (n.contains("harbinger of carnage")) return CARNAGE;
-        if (n.contains("atzeil")) return ATZEIL;
-        if (n.contains("void watcher")) return WATCHER;
-        return null;
+        return Bosses.key(name);
     }
 
     /** Takes one chat line (colour codes removed) at {@code now} (milliseconds). */
     public void onChat(String clean, long now) {
         if (clean == null) return;
         String text = clean.strip();
-        if (text.startsWith("Dungeon Modifiers:") || text.startsWith("Dungeon Complete!")) {
+        if (DungeonRules.isModifiersHeader(text) || DungeonRules.isComplete(text)) {
             reset();
             return;
         }
-        Matcher m = LINE.matcher(text);
-        if (!m.matches()) return;
-        String boss = bossKey(m.group(1));
-        if (boss == null) return;
-        String ability = m.group(2).strip().replaceAll("[.!]+$", "");
-        switch (ability.toLowerCase(Locale.ROOT)) {
+        BossCast cast = BossCast.parse(text);
+        if (cast == null) return;
+        String boss = cast.boss();
+        switch (cast.ability().toLowerCase(Locale.ROOT)) {
             case "rampage" -> {
                 rampageAt = now;
                 rampageBoss = boss;

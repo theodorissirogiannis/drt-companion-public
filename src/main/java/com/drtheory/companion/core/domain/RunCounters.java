@@ -204,6 +204,13 @@ public final class RunCounters {
     public static final class AnnouncedGearBySlot {
         public static final String CAT = "announcedGearBySlot";
 
+        /** The key a stored {@code key} counts under: the old "MACE T3" is the polearm's "POLEARM T3", so old and new runs add up. */
+        public static String normalise(String key) {
+            return key != null && key.startsWith("MACE ")
+                    ? "POLEARM " + key.substring(5)
+                    : key; // run files from before the polearm's rename
+        }
+
         private AnnouncedGearBySlot() {}
     }
 

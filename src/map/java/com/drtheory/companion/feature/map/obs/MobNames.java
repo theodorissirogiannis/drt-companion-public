@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.core.config.NamedElites;
 import com.drtheory.companion.core.domain.Tier;
 import java.util.Map;
 

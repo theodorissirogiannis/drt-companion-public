@@ -61,12 +61,6 @@ public final class ModuleStates {
         return h == null ? List.of() : h.contributions().menus().tabs();
     }
 
-    /** Whether the Modules menu lists {@code entry} (a tab entry follows its tab's own "shown" rule). */
-    public static boolean menuEntryShown(com.drtheory.companion.api.v0.MenuEntry entry) {
-        ModuleHost h = host;
-        return h == null || h.contributions().menus().shown(entry);
-    }
-
     /** The Settings pages of the modules that are present, in registration order (empty before the host started). */
     public static List<com.drtheory.companion.api.v0.SettingsPage> settingsPages() {
         ModuleHost h = host;

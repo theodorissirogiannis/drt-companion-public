@@ -62,7 +62,8 @@ public final class DataLayout {
                 "nbt_keys.json",
                 "migrations.json",
                 "wiki-elites.json")) ROOT.put(f, CORE);
-        for (String f : List.of("runs.jsonl", "run_current.json", "run_names.json", "deleted_runs.json"))
+        for (String f :
+                List.of("runs.jsonl", "run_current.json", "run_names.json", "deleted_runs.json", "upgrades.jsonl"))
             ROOT.put(f, CAPTURE);
         ROOT.put("waypoints.json", MAP);
         ROOT.put("augments.jsonl", AUGMENT);

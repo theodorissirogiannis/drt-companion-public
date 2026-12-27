@@ -29,7 +29,6 @@ public final class DungeonSettings {
     public static final Setting<Boolean> T5_RAMPAGE_SOUND = Setting.bool("dungeon", "t5RampageSound", true);
     public static final Setting<Boolean> T5_CYCLONE_SOUND = Setting.bool("dungeon", "t5CycloneSound", true);
 
-    /** The line's switch. */
     /**
      * Not shown: 1 once the T5 sounds were turned on for a config that 3.2.1 saved with them off (the default was off then). Later
      * changes by the player stay.
@@ -46,6 +45,7 @@ public final class DungeonSettings {
         return true;
     }
 
+    /** The line's switch. */
     static Setting<Boolean> line(T5Helper.Kind k) {
         return switch (k) {
             case GLACIALS -> T5_GLACIALS;

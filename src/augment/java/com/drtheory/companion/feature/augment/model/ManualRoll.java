@@ -1,8 +1,8 @@
 package com.drtheory.companion.feature.augment.model;
 
+import com.drtheory.companion.core.domain.event.GemEvent;
+import com.drtheory.companion.core.text.GemLines;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * A roll the player made with DR's own Augment button (pure). The click arms it; DR answers with "-40G" and "Transaction successful." in
@@ -14,8 +14,6 @@ public final class ManualRoll {
 
     /** How long after the click DR's answer may take. */
     public static final long WINDOW_MS = 4000L;
-
-    private static final Pattern SPENT = Pattern.compile("^-([\\d,]+) ?G$");
 
     private boolean armed, confirmed, shown;
     private long armedAt, charged;
@@ -42,9 +40,9 @@ public final class ManualRoll {
     public boolean onChat(String clean, long now) {
         if (!live(now)) return false;
         String s = clean.trim();
-        Matcher m = SPENT.matcher(s);
-        if (m.matches()) {
-            charged += Long.parseLong(m.group(1).replace(",", ""));
+        GemEvent.GemsSpent charge = GemLines.spent(s);
+        if (charge != null) {
+            charged += charge.amount();
             return false;
         }
         if (s.equals("Transaction successful.")) {

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -63,7 +64,7 @@ public final class EventWaypoints {
         public WorldCatalog.Place place(long now) {
             long left = Math.max(0, (endsAt - now + 999L) / 1000L);
             String label = size + " " + kind.title + " Lv " + level + " · " + left / 60 + ":"
-                    + String.format("%02d", left % 60);
+                    + String.format(Locale.ROOT, "%02d", left % 60);
             return new WorldCatalog.Place(label, 0, x, y, z, world, kind.rgb, PLACE_KIND);
         }
     }

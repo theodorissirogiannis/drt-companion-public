@@ -198,7 +198,7 @@ public final class WorldCatalog {
     }
 
     /**
-     * The same piece as a red mythic (after an Orb of Transmutation): its base stats and hidden rarity ({@code grade}, one above
+     * The same piece as a red mythic (after an Orb of Transcendence): its base stats and hidden rarity ({@code grade}, one above
      * the normal one); the bonus lines are the normal piece's.
      */
     public record Red(List<String> base, String grade) {}

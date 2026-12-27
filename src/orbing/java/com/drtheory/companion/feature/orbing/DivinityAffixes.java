@@ -1,6 +1,8 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.StatNames;
+import com.drtheory.companion.core.domain.item.RangeSpread;
 import com.drtheory.companion.core.domain.orbing.BonusRules;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,9 +52,16 @@ public final class DivinityAffixes {
         }
     }
 
+    /** The expected affix uses to finish {@code n} on a line with {@code spread} at minimum {@code min}; infinite when it never can. */
+    public static double uses(Need n, RangeSpread spread, double min, BonusRules br) {
+        return n.attribute()
+                ? expectedClassUses(spread, n.pct() / 100.0, min)
+                : expectedUses(br.members(n.family()).size(), spread, n.pct() / 100.0, min);
+    }
+
     /** The name of an affix ({@code dr:affix_type}). */
     public static String label(String affix) {
-        return PlanDecision.AFFIX_LABELS.getOrDefault(affix, affix);
+        return ItemTypes.affixName(affix);
     }
 
     /** The stat key of a row key ({@code "vs_monsters#0"} gives {@code "vs_monsters"}). */
@@ -63,7 +72,7 @@ public final class DivinityAffixes {
 
     /** The rows an affix converts: those of a family stat and the attributes. */
     public static Predicate<String> skip(BonusRules rules) {
-        return rowKey -> rules.family(stat(rowKey)) != null || rules.attribute(stat(rowKey));
+        return rowKey -> rules.affixFamily(stat(rowKey)) != null || rules.attribute(stat(rowKey));
     }
 
     /** What the odds, the stop check and the run skip: the affix rows with the toggle on, nothing otherwise. */
@@ -81,10 +90,9 @@ public final class DivinityAffixes {
         Map<String, Integer> targets = rules.skippedTargets(set, skip(br));
         for (Map.Entry<String, Integer> e : targets.entrySet()) {
             String s = stat(e.getKey());
-            String fam = br.family(s);
+            String fam = br.affixFamily(s);
             if (fam != null) {
-                if (families.add(fam))
-                    out.add(new Need(e.getKey(), fam, PlanDecision.familyAffix(fam), e.getValue(), 0));
+                if (families.add(fam)) out.add(new Need(e.getKey(), fam, ItemTypes.familyAffix(fam), e.getValue(), 0));
             } else if (br.attribute(s)) {
                 int rank = 0;
                 for (Map.Entry<String, Integer> o : targets.entrySet()) {
@@ -92,7 +100,7 @@ public final class DivinityAffixes {
                     if (o.getValue() > e.getValue()
                             || (o.getValue().equals(e.getValue()) && o.getKey().compareTo(e.getKey()) < 0)) rank++;
                 }
-                out.add(new Need(e.getKey(), ATTRIBUTE, PlanDecision.classAffix(s), e.getValue(), rank));
+                out.add(new Need(e.getKey(), ATTRIBUTE, ItemTypes.classAffix(s), e.getValue(), rank));
             }
         }
         return out;
@@ -178,31 +186,28 @@ public final class DivinityAffixes {
     }
 
     /**
-     * The chance that one affix use leaves the line on the wanted type with a roll at {@code t} (0..1): the affix picks one
-     * of the other {@code members - 1} types of the family, and the new line rolls within {@code spread} (the item's
-     * Enchanter minimum {@code min} applies).
+     * The expected affix uses for a line that is not yet the wanted type: {@code (members - a) / a} with
+     * {@code a = atLeast(spread, t, min)}. The affix always moves the line to another member of the family, so a use that
+     * lands on the wanted type with a roll under {@code t} is converted away again by the next use; the long-run share of
+     * uses ending on the wanted type with a good roll is {@code a / (members - 1)} per use, and the expected uses from a
+     * wrong type are {@code (members - a) / a}. Infinity when it cannot be met.
      */
-    public static double perUse(int members, OrbSpread spread, double t, double min) {
-        if (members < 2) return 0;
-        return OrbOdds.atLeast(spread, t, min) / (members - 1);
-    }
-
-    /** The expected affix uses for a line that is not yet the wanted type, {@code 1 / perUse}; infinity when it cannot be met. */
-    public static double expectedUses(int members, OrbSpread spread, double t, double min) {
-        double p = perUse(members, spread, t, min);
-        return p <= 0 ? Double.POSITIVE_INFINITY : 1 / p;
+    public static double expectedUses(int members, RangeSpread spread, double t, double min) {
+        if (members < 2) return Double.POSITIVE_INFINITY;
+        double a = OrbOdds.atLeast(spread, t, min);
+        return a <= 0 ? Double.POSITIVE_INFINITY : (members - a) / a;
     }
 
     /**
      * The chance that one class affix use leaves a line of the wanted attribute with a roll at {@code t} (0..1): the
      * converted line gets a fresh roll within {@code spread} (the Enchanter minimum {@code min} applies).
      */
-    public static double perClassUse(OrbSpread spread, double t, double min) {
+    public static double perClassUse(RangeSpread spread, double t, double min) {
         return OrbOdds.atLeast(spread, t, min);
     }
 
     /** The expected class affix uses for one attribute row, {@code 1 / perClassUse}; infinity when it cannot be met. */
-    public static double expectedClassUses(OrbSpread spread, double t, double min) {
+    public static double expectedClassUses(RangeSpread spread, double t, double min) {
         double p = perClassUse(spread, t, min);
         return p <= 0 ? Double.POSITIVE_INFINITY : 1 / p;
     }

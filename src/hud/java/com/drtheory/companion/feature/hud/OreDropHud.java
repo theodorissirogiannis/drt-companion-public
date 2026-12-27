@@ -5,10 +5,12 @@ import com.drtheory.companion.core.domain.DropRule;
 import com.drtheory.companion.core.domain.ItemKind;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
+import com.drtheory.companion.platform.session.SharedDry;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ScaledText;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The ore and drop counters beside the gem pouch and hearthstone. Ores: every ore item in the inventory, all tiers
@@ -56,29 +59,41 @@ final class OreDropHud {
         scan(p, mc.level != null ? mc.level.getGameTime() : 0);
         if (showOres && (ores > 0 || HudView.editing())) {
             if (placeholderOre == null) placeholderOre = new ItemStack(Items.COAL_ORE);
-            x = one(g, mc, x, y, oreIcon.isEmpty() ? placeholderOre : oreIcon, "Ore", ores);
+            x = one(g, mc, x, y, oreIcon.isEmpty() ? placeholderOre : oreIcon, "Ore", ores, null);
         }
-        if (showDrops && (drops > 0 || HudView.editing())) {
+        String[] dry = showDrops ? tierDry() : null;
+        if (showDrops && (drops > 0 || dry != null || HudView.editing())) {
             if (placeholderDrop == null) placeholderDrop = new ItemStack(sword(3));
-            x = one(g, mc, x, y, dropIcon.isEmpty() ? placeholderDrop : dropIcon, "Drops", drops);
+            x = one(g, mc, x, y, dropIcon.isEmpty() ? placeholderDrop : dropIcon, "Drops", drops, dry);
         }
         if (showPotions && (potions > 0 || HudView.editing())) {
             if (placeholderPotion == null) placeholderPotion = new ItemStack(Items.POTION);
-            x = one(g, mc, x, y, potionIcon.isEmpty() ? placeholderPotion : potionIcon, "Potions", potions);
+            x = one(g, mc, x, y, potionIcon.isEmpty() ? placeholderPotion : potionIcon, "Potions", potions, null);
         }
         if (showFish && (fish > 0 || HudView.editing())) {
             if (fishIcon == null) fishIcon = new ItemStack(Items.COD);
-            x = one(g, mc, x, y, fishIcon, "Fish", fish);
+            x = one(g, mc, x, y, fishIcon, "Fish", fish, null);
         }
         return x;
     }
 
-    private static int one(Painter g, Minecraft mc, int x, int y, ItemStack icon, String label, int n) {
+    /** The tier-dry part of the drops counter: {@code {tier label, dry count}} or null when the tier or the count is unknown. */
+    private static String @Nullable [] tierDry() {
+        if (!HudSettings.DROP_TIER_DRY.get()) return null;
+        int tier = TierLockLive.topTier();
+        long dry = tier > 0 ? SharedDry.tierDry(tier) : -1;
+        return dry < 0 ? null : new String[] {"T" + tier, String.format(java.util.Locale.ROOT, "%,d", dry)};
+    }
+
+    private static int one(
+            Painter g, Minecraft mc, int x, int y, ItemStack icon, String label, int n, String @Nullable [] dry) {
+        String shown = dry == null ? label : label + " \u00b7 " + dry[0] + " dry";
         ScaledText.icon(g, icon, x, y, ICON);
-        GearHud.text(g, "§7" + label, x + 15, y, HudTokens.GREY_TEXT);
-        String v = String.format("%,d", n);
-        GearHud.text(g, "§f" + v, x + 15, y + 6, CoreTokens.WHITE);
-        int w = Math.max(mc.font.width(label), mc.font.width(v));
+        GearHud.text(g, "§7" + shown, x + 15, y, HudTokens.GREY_TEXT);
+        String v = String.format(Locale.ROOT, "%,d", n);
+        String vShown = dry == null ? v : v + " \u00b7 " + dry[1];
+        GearHud.text(g, "§f" + v + (dry == null ? "" : " §8\u00b7 §6" + dry[1]), x + 15, y + 6, CoreTokens.WHITE);
+        int w = Math.max(mc.font.width(shown), mc.font.width(vShown));
         return x + 15 + Math.max(16, (int) Math.ceil(w * 0.6F)) + 8;
     }
 

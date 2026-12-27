@@ -16,6 +16,9 @@ public final class PlanSim {
     public static final long SEED = 0x5EED_0B5L;
 
     private static final int MAX_STEPS = 20_000;
+    /** Imprint clicks in a row after which a run counts as stuck and unfinished. */
+    private static final int MAX_IMPRINT_STREAK = 50;
+
     private static final int ITEM_SAMPLES = 200;
     private static final PlanAction[] ACTION = PlanAction.values();
     private static final double[] MULTIPLIERS = {0.25, 0.5, 2, 4, 8};
@@ -66,7 +69,7 @@ public final class PlanSim {
     /**
      * Runs {@code p} from {@code start}. {@code gems} prices each action (by ordinal) for the totals. {@code held} (by
      * ordinal; imprint clicks are bought at the Enchanter and never run out) limits the orbs, null for no limit. With
-     * {@code fallback} a missing orb is replaced by the best action still in stock; without, the run stops there and counts
+     * {@code fallback} a missing orb is replaced by the best orb action still in stock (never by imprint, unless imprint is the policy's own best); without, the run stops there and counts
      * as not finished.
      */
     public static Estimate run(
@@ -89,6 +92,7 @@ public final class PlanSim {
             int[] stock = held == null ? null : held.clone();
             double spent = 0;
             boolean ok = false;
+            int streak = 0;
             for (int step = 0; step < MAX_STEPS; step++) {
                 if (m.done(it)) {
                     ok = true;
@@ -96,6 +100,8 @@ public final class PlanSim {
                 }
                 PlanAction a = choose(p, it, stock, fallback, r);
                 if (a == null) break;
+                streak = a == PlanAction.IMPRINT ? streak + 1 : 0;
+                if (streak > MAX_IMPRINT_STREAK) break;
                 m.apply(a, it, r);
                 spent += gems[a.ordinal()];
                 count[a.ordinal()]++;
@@ -134,11 +140,15 @@ public final class PlanSim {
             for (PlanAction a : ACTION) if (Double.isFinite(q[a.ordinal()])) ranked.add(a);
             ranked.sort(java.util.Comparator.comparingDouble(a -> q[a.ordinal()]));
         }
+        boolean skipped = false;
         for (PlanAction a : ranked) {
             if (!m.usable(a, it)) continue;
             boolean inStock = stock == null || a == PlanAction.IMPRINT || stock[a.ordinal()] > 0;
-            if (inStock) return a;
+            // Imprint is bought with gems and never runs out: as a fallback for a missing orb it would be clicked
+            // forever, so it is only taken when it is the policy's own best action here.
+            if (inStock && !(skipped && a == PlanAction.IMPRINT)) return a;
             if (!fallback) return null;
+            skipped = true;
         }
         return null;
     }

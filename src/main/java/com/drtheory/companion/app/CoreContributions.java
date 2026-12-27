@@ -1,13 +1,22 @@
 package com.drtheory.companion.app;
 
 import com.drtheory.companion.api.v0.TickGate;
+import com.drtheory.companion.api.v0.ui.UiAnchor;
+import com.drtheory.companion.api.v0.ui.UiContribution;
+import com.drtheory.companion.api.v0.ui.UiInput;
+import com.drtheory.companion.api.v0.ui.UiNode;
+import com.drtheory.companion.api.v0.ui.UiSurface;
+import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.app.host.Contributions;
 import com.drtheory.companion.app.host.ModuleStates;
 import com.drtheory.companion.app.menu.GuiWelcome;
+import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.diag.Perf;
+import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.Guard;
 import com.drtheory.companion.core.io.PlayerNotices;
 import com.drtheory.companion.hud.chat.ChatFeed;
+import com.drtheory.companion.platform.ContainerLook;
 import com.drtheory.companion.platform.debug.DebugStore;
 import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.hudtext.DrBarsReader;
@@ -15,10 +24,16 @@ import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.input.HudPoller;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.session.CastArtifact;
+import com.drtheory.companion.platform.session.KillWatch;
 import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.platform.session.SkillStore;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The official features' tick, reset and stop contributions, registered through the core's {@link Contributions.Owner}
@@ -43,6 +58,7 @@ final class CoreContributions {
         c.registerStops();
         c.registerResets();
         c.registerTicks();
+        c.registerInventoryButton();
         // The skill tree is read here, for the HUD's passive rows and the Combat tab's modifiers alike.
         DialogState.onShown(SkillStore::onDialog);
     }
@@ -80,6 +96,37 @@ final class CoreContributions {
         o.onReset("cast-artifact", CastArtifact::reset);
     }
 
+    /**
+     * The "» MENU" tab of the restyled player inventory ({@link Settings#INVENTORY_MENU_BUTTON}): a collapsed-tab look like the
+     * side panels', anchored to the bottom of the tabs area so the host sticks it above the divider (or right under the lowest
+     * tab when they reach it). A click opens the mod's menu.
+     */
+    private void registerInventoryButton() {
+        o.ui().contribute(UiContribution.of(
+                        Id.of("core", "inventory_menu"),
+                        UiSurface.SCREEN_SIDE,
+                        UiAnchor.to(
+                                VanillaPart.INVENTORY_TABS, UiAnchor.Edge.BOTTOM_LEFT, UiAnchor.Edge.BOTTOM_LEFT, 0, 0),
+                        100,
+                        CoreContributions::menuButton)
+                .onScreens(s -> s instanceof InventoryScreen)
+                .withInput(new UiInput() {
+                    @Override
+                    public boolean click(String key, double x, double y, int button) {
+                        if (button != InputConstants.MOUSE_BUTTON_LEFT || !"expand".equals(key)) return false;
+                        GuiWelcome.openMenu(Minecraft.getInstance());
+                        return true;
+                    }
+                }));
+    }
+
+    private static @Nullable UiNode menuButton() {
+        if (!Settings.INVENTORY_MENU_BUTTON.get()
+                || !(Minecraft.getInstance().gui.screen() instanceof InventoryScreen inv)
+                || !ContainerLook.restyled(inv)) return null;
+        return new UiNode.Panel(null, List.of(new UiNode.Button("expand", Component.literal("§c» §fMENU"))));
+    }
+
     private void registerTicks() {
         // The boss bars: read here, with the HUD module off too (session location, party status, the event sinks); the
         // HUD module's slot timers follow at order 11.
@@ -92,7 +139,11 @@ final class CoreContributions {
         // The level's entity list, taken once for the six readers below (shopping to the pond observer).
         tick("entities", TickGate.NONE, null, CoreContributions::entities);
         next++; // shopping: its module registers it at this position
-        next += 3; // inventory, kills and chest-tracker: the run module registers them at these positions
+        next++; // inventory: the run module registers it at this position
+        // The kill watch: kills are seen (and published) with the run module off too; the run module's sink records
+        // them.
+        tick("kills", TickGate.NONE, null, KillWatch::tick);
+        next++; // chest-tracker: the run module registers it at this position
         next++; // debug-logger: the debug module registers it at this position
         next += 9; // region-log to map-perf-log (the map and its observers): the map module registers them at these
         // positions

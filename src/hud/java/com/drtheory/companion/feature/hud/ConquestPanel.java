@@ -4,6 +4,7 @@ import com.drtheory.companion.core.domain.worldevent.Conquest;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.ToIntFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -84,9 +85,10 @@ public final class ConquestPanel {
         String label = name == null || name.isBlank() ? "Time left" : name;
         if (r.seconds() >= 0) o.rows.add(new Object[] {"timer", "", r.seconds(), now, label});
         else if (name != null && !name.isBlank()) o.rows.add(new Object[] {"text", name});
-        if (r.points() >= 0) o.rows.add(new Object[] {"text", "Points: " + String.format("%,d", r.points())});
+        if (r.points() >= 0)
+            o.rows.add(new Object[] {"text", "Points: " + String.format(Locale.ROOT, "%,d", r.points())});
         if (myPoints >= 0 && myPoints != r.points())
-            o.rows.add(new Object[] {"text", "You: " + String.format("%,d", myPoints) + " points"});
+            o.rows.add(new Object[] {"text", "You: " + String.format(Locale.ROOT, "%,d", myPoints) + " points"});
         return o;
     }
 
@@ -97,8 +99,8 @@ public final class ConquestPanel {
         out.add("§7Top guilds");
         for (Conquest.Entry e : board) {
             boolean mine = myGuild != null && !myGuild.isBlank() && e.guild().equalsIgnoreCase(myGuild.trim());
-            out.add((mine ? "§a§l" : "§f") + e.rank() + ". " + e.guild() + " §e" + String.format("%,d", e.points())
-                    + players(e));
+            out.add((mine ? "§a§l" : "§f") + e.rank() + ". " + e.guild() + " §e"
+                    + String.format(Locale.ROOT, "%,d", e.points()) + players(e));
         }
         return out;
     }
@@ -111,7 +113,7 @@ public final class ConquestPanel {
             b.append(i > 0 ? ", " : "")
                     .append(e.top().get(i).name())
                     .append(' ')
-                    .append(String.format("%,d", e.top().get(i).points()));
+                    .append(String.format(Locale.ROOT, "%,d", e.top().get(i).points()));
         return b.append(')').toString();
     }
 

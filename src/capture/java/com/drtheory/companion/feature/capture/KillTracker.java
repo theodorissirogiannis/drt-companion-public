@@ -1,7 +1,7 @@
 package com.drtheory.companion.feature.capture;
 
-import com.drtheory.companion.api.v0.fact.MobKilled;
-import com.drtheory.companion.core.domain.DungeonTiers;
+import com.drtheory.companion.core.combat.KillScan;
+import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.KillCredit;
 import com.drtheory.companion.core.domain.RunCounters.Experience;
 import com.drtheory.companion.core.domain.RunCounters.HotZoneElitesCounts;
@@ -9,32 +9,19 @@ import com.drtheory.companion.core.domain.RunCounters.Kills;
 import com.drtheory.companion.core.domain.RunCounters.KillsByMob;
 import com.drtheory.companion.core.domain.RunCounters.KillsByTier;
 import com.drtheory.companion.core.domain.RunCounters.NearbyDeaths;
-import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.event.Service;
 import com.drtheory.companion.core.io.Json;
-import com.drtheory.companion.core.text.Strip;
-import com.drtheory.companion.feature.capture.parse.Text;
 import com.drtheory.companion.hud.RecentHits;
-import com.drtheory.companion.platform.input.EntitySnapshot;
-import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.session.HotZoneQuery;
+import com.drtheory.companion.platform.session.KillWatch;
 import com.drtheory.companion.platform.session.Session;
-import com.drtheory.companion.platform.text.Legacy;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 
 /**
  * Logs mob deaths to kills.jsonl and feeds run kill counters.
@@ -51,7 +38,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
  * Names: DR replaces a mob's name with a health bar ("▌||||▌ [Lv 19]") once it is in combat, so the
  * last non-health-bar name seen for each entity is cached and used in the kill row.
  */
-public final class KillTracker {
+public final class KillTracker implements KillWatch.Sink {
 
     private static final Pattern DIGITS = Pattern.compile("\\d+");
 
@@ -59,89 +46,64 @@ public final class KillTracker {
     private static volatile int lastKillTier = 0;
 
     private static final Service<HotZoneQuery> HOT_ZONE = new Service<>();
-    private static final KillScan.State STATE = new KillScan.State();
+    static final KillTracker SINK = new KillTracker();
 
     /** Most recent logged death, used as acquisition context. */
     private static volatile Json lastKillJson = null;
 
     private static volatile long lastKillT = 0;
 
-    /** Fabric AttackEntityCallback (client side). */
-    public static void onAttack(Player player, Entity target) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!RunSettings.TRACK_KILLS.get() || player != mc.player || target == null) return;
-        // Armor stands are holograms (capture 5: hitting "0 XP" popups logged 6 fake kills).
-        if (target instanceof ArmorStand || !(target instanceof LivingEntity)) return;
-        STATE.hit(target, target.getId(), "melee", System.currentTimeMillis());
-    }
+    private KillTracker() {}
 
     /** What the HUD's mob health frame and nameplate bars ask about the hits: the mob you hit most recently, and whether you hit a given one lately. */
     public static final RecentHits.Source HITS = new RecentHits.Source() {
         @Override
         public Entity lastTarget(long withinMs) {
-            return (Entity) STATE.lastHitTarget(withinMs, System.currentTimeMillis());
+            return KillWatch.lastTarget(withinMs);
         }
 
         @Override
         public boolean within(Entity e, long withinMs) {
-            return STATE.hitWithin(e, e == null ? 0 : e.getId(), withinMs, System.currentTimeMillis());
+            return KillWatch.hitWithin(e, withinMs);
         }
     };
 
-    public static void tick(Minecraft mc) {
-        if (!RunSettings.TRACK_KILLS.get()) return;
-        if (mc.level == null || mc.player == null) {
-            STATE.clearWorld();
-            return;
-        }
-        long now = System.currentTimeMillis();
-        List<KillScan.Ent> ents = new ArrayList<>();
-        for (Entity en : EntitySnapshot.of(mc)) ents.add(view(en, mc.player));
-        boolean dead = mc.player.getHealth() <= 0.0F || mc.player.isRemoved();
-        List<KillScan.Action> actions = KillScan.step(
-                STATE, ents, now, RunSettings.KILL_TRACK_SECONDS.get() * 1000L, dead, t -> ((Entity) t).isRemoved());
-        for (KillScan.Action a : actions) apply(a, now);
+    /** Whether the run module records what the watch sees: it is on and "Track kills" is on. */
+    private static boolean tracking() {
+        return RunSettings.TRACK_KILLS.get() && Settings.MODULE_RUN.get();
     }
 
-    /** The scan's view of one entity. */
-    private static KillScan.Ent view(Entity e, LocalPlayer me) {
-        KillScan.Kind kind = e instanceof AbstractArrow
-                ? KillScan.Kind.ARROW
-                : e instanceof ArmorStand
-                        ? KillScan.Kind.ARMOR_STAND
-                        : e instanceof LivingEntity && e != me && !(e instanceof Player)
-                                ? KillScan.Kind.MOB
-                                : KillScan.Kind.OTHER;
-        LivingEntity l = e instanceof LivingEntity le ? le : null;
-        return new KillScan.Ent(
-                e,
-                e.getId(),
-                kind,
-                e.getX(),
-                e.getY(),
-                e.getZ(),
-                e.getBbHeight(),
-                e instanceof AbstractArrow a && a.getOwner() == me,
-                kind == KillScan.Kind.ARROW ? e.distanceToSqr(me.getX(), me.getY() + me.getEyeHeight(), me.getZ()) : 0,
-                e.distanceToSqr(me),
-                l == null ? 0 : l.hurtTime,
-                l != null && (l.getHealth() <= 0.0F || l.deathTime > 0),
-                e.hasCustomName(),
-                e.tickCount,
-                () -> Legacy.of(e.getCustomName()));
+    @Override
+    public long windowMs() {
+        return RunSettings.KILL_TRACK_SECONDS.get() * 1000L;
     }
 
-    private static void apply(KillScan.Action a, long now) {
-        switch (a) {
-            case KillScan.Death d -> log((Entity) d.ref(), d.target(), d.outcome(), now);
-            case KillScan.XpPopup p -> {
-                // Chat "+ N EXP [a/b]" is the authoritative XP source; popups are kept as a cross-check only.
-                RunTracker.count(Experience.CAT, Experience.POPUP_XP, p.xp());
-                RunTracker.count(Experience.CAT, Experience.POPUPS, 1);
-            }
-            case KillScan.OtherPopup p -> logHologram(p.text(), p.raw());
-            case KillScan.PlayerDied p -> RunTracker.playerDied("health");
-        }
+    @Override
+    public void tick() {
+        DungeonTracker.lightTick();
+    }
+
+    @Override
+    public void kill(KillWatch.Kill k, long now) {
+        if (tracking()) log(k, now);
+    }
+
+    @Override
+    public void xpPopup(long xp) {
+        if (!tracking()) return;
+        // Chat "+ N EXP [a/b]" is the authoritative XP source; popups are kept as a cross-check only.
+        RunTracker.count(Experience.CAT, Experience.POPUP_XP, xp);
+        RunTracker.count(Experience.CAT, Experience.POPUPS, 1);
+    }
+
+    @Override
+    public void otherPopup(String text, String raw) {
+        if (tracking()) logHologram(text, raw);
+    }
+
+    @Override
+    public void playerDied() {
+        if (tracking()) RunTracker.playerDied("health");
     }
 
     /**
@@ -162,19 +124,19 @@ public final class KillTracker {
         }
     }
 
-    private static void log(Entity e, KillScan.Target tg, String outcome, long now) {
+    private static void log(KillWatch.Kill k, long now) {
         if (!Session.capturing()) return;
+        Entity e = k.entity();
+        KillScan.Target tg = k.target();
+        String outcome = k.outcome();
+        String baseName = k.baseName();
+        String nameRaw = k.nameRaw();
+        String current = k.currentName();
+        boolean bold = k.bold();
+        int tier = k.tier();
+        int level = k.level();
+        int others = k.others();
         Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-        String current = e.hasCustomName() ? Legacy.of(e.getCustomName()) : Legacy.of(e.getName());
-        String known = STATE.names.get(e.getId());
-        String nameRaw = known != null ? known : current;
-        String name = Strip.strip(nameRaw);
-        String baseName =
-                name == null ? "" : Text.stripGlyphs(Text.withoutLevelTag(name)).trim();
-        int level = level(current, known);
-        boolean bold = Text.hasBold(nameRaw);
-        int tier = killTier(level, nameRaw);
-        int others = otherPlayersWithin(e, 32);
         String hotWhy = hotZoneReason(e, baseName, bold, others, tg != null);
         Json j = Session.baseRow("kill")
                 .put("attributed", tg != null)
@@ -184,7 +146,7 @@ public final class KillTracker {
                 .put("uuid", e.getUUID().toString())
                 .put("type", type != null ? type.toString() : e.getClass().getSimpleName())
                 .put("name", baseName)
-                .put("nameKnown", known != null)
+                .put("nameKnown", k.nameKnown())
                 .put("level", level)
                 .put("tier", tier)
                 .put("bold", bold)
@@ -209,19 +171,6 @@ public final class KillTracker {
                 tg != null || KillCredit.soloInferred(others, e.distanceToSqr(Minecraft.getInstance().player)),
                 hotWhy,
                 now);
-        // The spawn area counts the kill too when it was a solo death (a skill's kill is no melee / arrow hit): its
-        // Kills stayed 0 otherwise.
-        Inputs.dispatcher()
-                .publish(new MobKilled(
-                        e.getUUID().toString(),
-                        baseName,
-                        tier,
-                        bold,
-                        e.getX(),
-                        e.getY(),
-                        e.getZ(),
-                        others,
-                        KillCredit.creditsArea(tg != null, others, e.distanceToSqr(Minecraft.getInstance().player))));
         lastKillT = now;
         lastKillTier = tier;
         lastKillJson = Json.obj()
@@ -284,41 +233,6 @@ public final class KillTracker {
         if (hotWhy == null) return;
         RunTracker.count(HotZoneElitesCounts.CAT, HotZoneElitesCounts.KILLS, 1);
         if (late > 0) RunTracker.count(HotZoneElitesCounts.CAT, HotZoneElitesCounts.SHARDS, late);
-    }
-
-    private static int otherPlayersWithin(Entity e, double r) {
-        Minecraft mc = Minecraft.getInstance();
-        int n = 0;
-        for (Entity p : mc.level.players()) {
-            if (p != mc.player && p.distanceToSqr(e) <= r * r) n++;
-        }
-        return n;
-    }
-
-    private static int level(String a, String b) {
-        for (String s : new String[] {a, b}) {
-            if (s == null) continue;
-            OptionalInt lv = Text.levelTag(Strip.strip(s));
-            if (lv.isPresent()) return lv.getAsInt();
-        }
-        return 0;
-    }
-
-    /**
-     * The tier a kill counts under: the plate's level, else the name colour (white / green / aqua / purple / yellow), else the dungeon's tier
-     * while in a dungeon (dungeon plates carry no level), else 0.
-     */
-    static int killTier(int level, String nameRaw) {
-        int colour = 0;
-        if (nameRaw != null) {
-            for (int i = 0; i + 1 < nameRaw.length(); i++) {
-                if (nameRaw.charAt(i) == '\u00a7' && "0123456789abcdefABCDEF".indexOf(nameRaw.charAt(i + 1)) >= 0) {
-                    colour = Tier.fromColourCode(nameRaw.charAt(i + 1)).number();
-                    break;
-                }
-            }
-        }
-        return DungeonTiers.killTier(Tier.fromLevel(level).number(), colour, DungeonTracker.activeTier());
     }
 
     /** Tier of the kill in the last 3 s (for XP attribution), else 0. */

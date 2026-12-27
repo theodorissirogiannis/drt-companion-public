@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.domain;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -15,6 +16,12 @@ public enum Rarity {
     LEGENDARY('e', 5, "Legendary"),
     MYTHIC('6', 5, "Mythic"),
     RED_MYTHIC('4', 5, "Red Mythic");
+
+    /** The five rarities gear and shop items come in, lowest first. */
+    public static final List<Rarity> GEAR = List.of(COMMON, UNCOMMON, RARE, EPIC, LEGENDARY);
+
+    /** The gear rarities plus Mythic, the six the shop filters and the dry-streak lists offer. */
+    public static final List<Rarity> LISTED = List.of(COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC);
 
     private final char code;
     private final int rank;
@@ -39,6 +46,25 @@ public enum Rarity {
     /** "Common", "Red Mythic", ... */
     public String display() {
         return display;
+    }
+
+    /** The upper-case names ({@code "COMMON"} ...) of these rarities, in order. */
+    public static List<String> names(List<Rarity> rarities) {
+        return rarities.stream().map(Rarity::name).toList();
+    }
+
+    /** The first letter of the display name (C U R E L M), as the grade bar shows it. */
+    public char letter() {
+        return display.charAt(0);
+    }
+
+    /**
+     * The rarity an altar takes four pieces of to make this one: Uncommon, Rare and Epic have one; Common, Legendary and
+     * the mythics do not (null).
+     */
+    public Rarity below() {
+        int i = GEAR.indexOf(this);
+        return i >= 1 && i <= 3 ? GEAR.get(i - 1) : null;
     }
 
     /** The rarity with this upper-case name ({@code "EPIC"}, {@code "RED_MYTHIC"}); null for anything else. */

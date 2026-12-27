@@ -3,7 +3,7 @@ package com.drtheory.companion.feature.augment.model;
 import static com.drtheory.companion.ui.PanelDraw.pct;
 
 import com.drtheory.companion.core.domain.StatNames;
-import com.drtheory.companion.feature.augment.AugmentOdds;
+import com.drtheory.companion.core.domain.augment.AugmentOdds;
 import com.drtheory.companion.ui.OddsBox;
 import java.util.ArrayList;
 import java.util.List;

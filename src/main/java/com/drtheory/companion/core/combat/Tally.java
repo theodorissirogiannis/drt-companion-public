@@ -154,6 +154,14 @@ public final class Tally {
     public final Map<String, long[]> ail = new TreeMap<>();
     /** Health received by {@link HealSources source}: {total, count}. */
     public final Map<String, long[]> heals = new TreeMap<>();
+    /** Ailments Shake It Off cleared early, by ailment key: {milliseconds of the ailment it removed, count}. */
+    public final Map<String, long[]> shake = new TreeMap<>();
+    /** Death Rites procs, key {@link #RITES}: {milliseconds taken off Death's Grasp, count}. */
+    public final Map<String, long[]> rites = new TreeMap<>();
+    /** Holy Blessing's estimated doubled heals by source ({@link HealSources}): {extra HP, count}. */
+    public final Map<String, long[]> holy = new TreeMap<>();
+    /** The key of {@link #rites}. */
+    public static final String RITES = "grasp";
     /** Milliseconds in combat: the gaps between events up to {@link CombatTracker#FIGHT_GAP}, a second for each start. */
     public long combatMs;
 
@@ -194,7 +202,14 @@ public final class Tally {
 
     /** Whether any hit, proc, heal or environment damage was added. */
     public boolean isEmpty() {
-        return dealt.hits == 0 && taken.hits == 0 && procs.isEmpty() && heals.isEmpty() && env.isEmpty();
+        return dealt.hits == 0
+                && taken.hits == 0
+                && procs.isEmpty()
+                && heals.isEmpty()
+                && shake.isEmpty()
+                && rites.isEmpty()
+                && holy.isEmpty()
+                && env.isEmpty();
     }
 
     /** Damage taken from {@code source} (FALL, LAVA ...): its own line; it is no fight, so the combat time stays. */
@@ -453,6 +468,27 @@ public final class Tally {
         if (!p.mine() || !(kind.equals(MAIN) || kind.equals(CROSSBOW))) return;
         kprocs.merge(kind + "." + p.key(), 1L, Long::sum);
         if (opponent != null) opp(opponent).kprocs.merge(kind + "." + p.key(), 1L, Long::sum);
+    }
+
+    /** An ailment Shake It Off cleared with {@code leftMs} of its time left. */
+    void shakeClear(String ailment, long leftMs) {
+        long[] s = shake.computeIfAbsent(ailment, k -> new long[2]);
+        s[0] += Math.max(0, leftMs);
+        s[1]++;
+    }
+
+    /** {@code procs} Death Rites procs, each taking {@link CooldownJumps#PROC_MS} off Death's Grasp. */
+    void ritesProc(int procs) {
+        long[] s = rites.computeIfAbsent(RITES, k -> new long[2]);
+        s[0] += procs * CooldownJumps.PROC_MS;
+        s[1] += procs;
+    }
+
+    /** A heal from {@code source} that Holy Blessing doubled: {@code extra} HP of it came from the double. */
+    void holyDouble(String source, long extra) {
+        long[] s = holy.computeIfAbsent(source, k -> new long[2]);
+        s[0] += extra;
+        s[1]++;
     }
 
     /** Health received from {@code source} ({@link HealSources}). */

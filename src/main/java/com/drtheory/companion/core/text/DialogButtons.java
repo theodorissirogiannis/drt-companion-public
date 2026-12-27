@@ -57,11 +57,6 @@ public final class DialogButtons {
         return s <= 2 ? s : 0;
     }
 
-    /** Whether {@code cp} is a piece of the greyed (disabled) button's art. */
-    public static boolean isOffArt(int cp) {
-        return isArt(cp) && state(cp) == 2;
-    }
-
     /** Whether {@code cp} is a piece of an item slot's frame (the "Pick an item" page). */
     public static boolean isSlotArt(int cp) {
         return cp >= 0xE3D0 && cp <= 0xE3DF;
@@ -98,11 +93,6 @@ public final class DialogButtons {
 
     private static int family(int cp) {
         return state(cp);
-    }
-
-    /** Whether {@code cp} is a piece of the open tab's art. */
-    public static boolean isOpenArt(int cp) {
-        return isArt(cp) && state(cp) == 1;
     }
 
     /** Whether {@code cp} is a spacer glyph (advance only). */

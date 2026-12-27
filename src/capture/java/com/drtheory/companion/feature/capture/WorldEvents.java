@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.chat.parse.Rule;
+import com.drtheory.companion.core.chat.parse.WorldRules;
 import com.drtheory.companion.core.config.GameState;
 import com.drtheory.companion.core.domain.RunCounters.AltarItemsLost;
 import com.drtheory.companion.core.domain.RunCounters.AltarRewards;
@@ -14,8 +16,6 @@ import com.drtheory.companion.core.domain.RunCounters.RiftTitansByTier;
 import com.drtheory.companion.core.domain.RunCounters.Rifts;
 import com.drtheory.companion.core.domain.event.WorldEvent;
 import com.drtheory.companion.core.io.Json;
-import com.drtheory.companion.feature.capture.parse.Rule;
-import com.drtheory.companion.feature.capture.parse.WorldRules;
 import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.item.ItemRecord;
 import com.drtheory.companion.platform.session.Session;

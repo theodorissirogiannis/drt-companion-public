@@ -1,9 +1,11 @@
 package com.drtheory.companion.feature.augment.model;
 
 import com.drtheory.companion.core.domain.StatNames;
+import com.drtheory.companion.core.rules.TargetSets;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,18 +17,10 @@ import java.util.Set;
  */
 public final class AugmentRules {
 
-    public static final int SETS = 5;
+    public static final int SETS = TargetSets.SETS;
 
-    private final List<Map<String, Integer>> targets = new ArrayList<>();
-    private final List<Set<String>> must = new ArrayList<>();
+    private final TargetSets<Integer> sets = new TargetSets<>();
     private int active;
-
-    public AugmentRules() {
-        for (int i = 0; i < SETS; i++) {
-            targets.add(new LinkedHashMap<>());
-            must.add(new HashSet<>());
-        }
-    }
 
     /** The set being edited (the panel's tab). */
     public int active() {
@@ -35,20 +29,20 @@ public final class AugmentRules {
 
     /** The edited set's targets: stat key to the lowest rarity that counts. */
     public Map<String, Integer> targets() {
-        return targets.get(active);
+        return sets.targets(active);
     }
 
     /** The edited set's mandatory stat keys. */
     public Set<String> must() {
-        return must.get(active);
+        return sets.must(active);
     }
 
     public Map<String, Integer> targets(int set) {
-        return targets.get(set);
+        return sets.targets(set);
     }
 
     public Set<String> must(int set) {
-        return must.get(set);
+        return sets.must(set);
     }
 
     /** Switches the edited set. */
@@ -56,12 +50,33 @@ public final class AugmentRules {
         active = i;
     }
 
+    /** The sets and the edited one as JSON (the remembered setup of an item). */
+    public JsonObject toJson() {
+        JsonObject o = sets.toJson(JsonPrimitive::new);
+        o.addProperty("active", active);
+        return o;
+    }
+
+    /** Replaces the sets with what {@link #toJson()} wrote; a rarity outside 1..6 is dropped. */
+    public void fromJson(JsonObject in) {
+        sets.fromJson(in, e -> {
+            int v = e.getAsInt();
+            return v >= 1 && v <= 6 ? v : null;
+        });
+        JsonElement a = in.get("active");
+        active = 0;
+        if (a != null && a.isJsonPrimitive()) {
+            try {
+                active = Math.max(0, Math.min(SETS - 1, a.getAsInt()));
+            } catch (NumberFormatException e) {
+                // a hand-edited value: the first set stays
+            }
+        }
+    }
+
     /** Empties every set and goes back to the first (another item came into the smith). */
     public void clear() {
-        for (int i = 0; i < SETS; i++) {
-            targets.get(i).clear();
-            must.get(i).clear();
-        }
+        sets.clear();
         select(0);
     }
 
@@ -70,46 +85,29 @@ public final class AugmentRules {
      * PIERCING"); without red rows, any one target. Empty sets never match.
      */
     public static boolean setMet(Map<String, Integer> targets, Set<String> must, Map<String, Integer> a) {
-        if (targets.isEmpty()) return false;
-        boolean anyOther = false, otherHit = false;
-        for (Map.Entry<String, Integer> e : targets.entrySet()) {
-            boolean ok = a.getOrDefault(e.getKey(), 0) >= e.getValue();
-            if (must.contains(e.getKey())) {
-                if (!ok) return false;
-            } // (targets only hold rows with a rarity)
-            else {
-                anyOther = true;
-                otherHit |= ok;
-            }
-        }
-        return !anyOther || otherHit;
+        return TargetSets.setMet(targets, must, (key, rarity) -> a.getOrDefault(key, 0) >= rarity);
     }
 
     /** The first rule set the augments {@code a} satisfy, or -1. */
     public int metSet(Map<String, Integer> a) {
-        for (int i = 0; i < SETS; i++) if (setMet(targets.get(i), must.get(i), a)) return i;
-        return -1;
+        return sets.metSet((key, rarity) -> a.getOrDefault(key, 0) >= rarity);
     }
 
     /** Whether any set has a target. */
     public boolean anyTargets() {
-        for (Map<String, Integer> t : targets) if (!t.isEmpty()) return true;
-        return false;
+        return sets.anyTargets();
     }
 
     /** Every set's targets merged (lowest rarity per stat): the log's "targets", what the Augments tab counts. */
     public Map<String, Integer> allTargets() {
-        Map<String, Integer> out = new LinkedHashMap<>();
-        for (Map<String, Integer> t : targets)
-            for (Map.Entry<String, Integer> e : t.entrySet()) out.merge(e.getKey(), e.getValue(), Math::min);
-        return out;
+        return sets.merged(Math::min);
     }
 
     /** Mandatory rows that also have a rarity picked, over all sets: a red box alone is not a rule. */
     public List<String> effectiveMust() {
         List<String> out = new ArrayList<>();
         for (int i = 0; i < SETS; i++)
-            for (String k : must.get(i)) if (targets.get(i).containsKey(k) && !out.contains(k)) out.add(k);
+            for (String k : sets.must(i)) if (sets.targets(i).containsKey(k) && !out.contains(k)) out.add(k);
         return out;
     }
 
@@ -117,15 +115,15 @@ public final class AugmentRules {
     public String describe() {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < SETS; i++) {
-            if (targets.get(i).isEmpty()) continue;
+            if (sets.targets(i).isEmpty()) continue;
             if (b.length() > 0) b.append(" | ");
             b.append("Set ").append(i + 1).append(": ");
             boolean first = true;
-            for (Map.Entry<String, Integer> e : targets.get(i).entrySet()) {
+            for (Map.Entry<String, Integer> e : sets.targets(i).entrySet()) {
                 if (!first) b.append(" + ");
                 first = false;
                 int r = AugmentRarity.clamp(e.getValue());
-                b.append(must.get(i).contains(e.getKey()) ? "!" : "")
+                b.append(sets.must(i).contains(e.getKey()) ? "!" : "")
                         .append(StatNames.label(e.getKey()))
                         .append(' ')
                         .append(AugmentRarity.name(r));
@@ -155,11 +153,15 @@ public final class AugmentRules {
 
     /** Every set's targets (for the odds of any set). */
     public List<Map<String, Integer>> allTargetSets() {
-        return List.copyOf(targets);
+        List<Map<String, Integer>> out = new ArrayList<>(SETS);
+        for (int i = 0; i < SETS; i++) out.add(sets.targets(i));
+        return out;
     }
 
     /** Every set's mandatory keys. */
     public List<Set<String>> allMustSets() {
-        return List.copyOf(must);
+        List<Set<String>> out = new ArrayList<>(SETS);
+        for (int i = 0; i < SETS; i++) out.add(sets.must(i));
+        return out;
     }
 }

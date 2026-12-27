@@ -2,6 +2,8 @@ package com.drtheory.companion.platform.hudtext;
 
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.core.config.ModInfo;
+import com.drtheory.companion.core.text.Glyphs;
+import com.drtheory.companion.core.text.Nameplate;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.hudtext.parse.PlateRules;
 import com.google.gson.JsonArray;
@@ -204,8 +206,11 @@ public final class DrHudText {
         public final List<String> texts = new ArrayList<>();
         /** Any private-use glyph at all (a DR HUD component, whether or not the pack's font could be read). */
         public boolean glyphs;
-        /** Bar segment widths; tall = the player's own HP bar (region tab). */
-        public int track, health, overhealth;
+        /**
+         * Bar segment widths; tall = the player's own HP bar (region tab). {@code guard}: the grey cells with the shield icon
+         * DR draws over the left end while Divine Protection lasts ({@code top_bar_tall_guard_N}).
+         */
+        public int track, health, overhealth, guard;
 
         public boolean tall, food;
         /** Ring frames 0–40, -1 when the ring is not drawn (DR hides it while full). */
@@ -264,6 +269,7 @@ public final class DrHudText {
             if (track > 0)
                 b.append(" bar=").append(health).append('/').append(track).append(tall ? " tall" : "");
             if (overhealth > 0) b.append(" over=").append(overhealth);
+            if (guard > 0) b.append(" guard=").append(guard);
             if (energy >= 0) b.append(" energy=").append(energy).append("/40");
             if (mana >= 0) b.append(" mana=").append(mana).append("/40");
             if (food) b.append(" food");
@@ -292,7 +298,8 @@ public final class DrHudText {
     /** DR's fonts with glyphs DRT reads: the HUD (boss bars, tab list) and the nameplates (mob debuff icons). */
     private static final String[] FONTS = {"hud", "nameplate"};
 
-    private static final Pattern BAR = Pattern.compile("^top_bar_(tall_)?.*?_(track|health|overhealth)_(\\d+)$");
+    private static final Pattern BAR =
+            Pattern.compile("^top_bar_(tall_)?(?:.*?_)?(track|health|overhealth|guard)_(\\d+)$");
     private static volatile Map<Integer, Glyph> glyphs = Map.of();
     /** Counts every table that was installed (a resource reload, or a retry that found glyphs): readers drop what they parsed with an older one. */
     private static volatile int generation = 0;
@@ -303,7 +310,7 @@ public final class DrHudText {
 
     /** Private-use area: DR's HUD glyphs and the spacers between them. U+FFFC = an inline sprite (player head). */
     public static boolean isGlyph(int cp) {
-        return (cp >= 0xE000 && cp <= 0xF8FF) || cp == 0xFFFC;
+        return Glyphs.isPrivateUse(cp) || cp == 0xFFFC;
     }
 
     public static Parsed parse(Component c) {
@@ -445,6 +452,9 @@ public final class DrHudText {
                     break;
                 case "health":
                     p.health += w;
+                    break;
+                case "guard":
+                    p.guard += w;
                     break;
                 default:
                     p.overhealth += w;
@@ -605,9 +615,6 @@ public final class DrHudText {
         return c == null ? null : plate(c, table());
     }
 
-    /** The first line of a nameplate that has no health line yet: "Red Wizard [Lv 72]" (no class tag: a player's plate has one). */
-    private static final Pattern LEVEL_ONLY = Pattern.compile("^([^\\[].*?)\\s*\\[Lv\\.? ?(\\d+)\\]$");
-
     /**
      * The level a mob's nameplate states, 0 when it states none. DR shows a mob at full health as a one-line plate
      * ("\u00a7dRed Wizard\u00a7r\u00a77 [Lv 72]", no bar), which {@link #plate} does not take (it needs a health line), so this
@@ -620,9 +627,9 @@ public final class DrHudText {
     static int levelOfText(String text) {
         if (text == null) return 0;
         String first = Strip.strip(text.split("\n", 2)[0]).trim();
-        Matcher m = LEVEL_ONLY.matcher(first);
-        if (!m.matches()) return 0;
-        int level = Integer.parseInt(m.group(2));
+        Nameplate np = first.startsWith("[") ? null : Nameplate.parseClean(first);
+        if (np == null || np.classTag() != null || np.name().isEmpty()) return 0;
+        int level = np.level();
         return level >= 1 && level <= 200 ? level : 0;
     }
 

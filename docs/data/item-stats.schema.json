@@ -1,0 +1,787 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Item stat baseline",
+  "description": "docs/data/item-stats.json, written by scripts/itemdb/build_item_stats.py (docs/data/item-stats.md). Per item kind, tier and rarity: the min and max of every stat at the tier's first and last level, with how each value was found. Attributes and augment lines are one bracket (bracket) per kind and tier: the lowest min to the highest max seen at any item level; in tier 5 the attribute bracket is the one of the levels up to 100 (attribute_above_100 checks the rise above it); above_knee, tier 5 only, is the bracket seen only above level 100 when it differs.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 3
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "generated": {
+          "type": "string"
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "since": {
+              "type": "string"
+            },
+            "first_row": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_row": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "since",
+            "first_row",
+            "last_row"
+          ],
+          "additionalProperties": false
+        },
+        "files_read": {
+          "type": "integer"
+        },
+        "items_read": {
+          "type": "integer"
+        },
+        "distinct_gear_observations": {
+          "type": "integer"
+        },
+        "excluded": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "ignored": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "rows_before_wipe_skipped": {
+          "type": "integer"
+        },
+        "cells": {
+          "type": "integer"
+        },
+        "cells_with_level_conflict": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generated",
+        "window",
+        "files_read",
+        "items_read",
+        "distinct_gear_observations",
+        "excluded",
+        "ignored",
+        "rows_before_wipe_skipped",
+        "cells",
+        "cells_with_level_conflict"
+      ],
+      "additionalProperties": false
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "weapon",
+              "crossbow",
+              "armor"
+            ]
+          },
+          "tiers": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[1-5]$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "first_level": {
+                  "type": "integer"
+                },
+                "last_level": {
+                  "type": "integer"
+                },
+                "rarities": {
+                  "type": "object",
+                  "propertyNames": {
+                    "enum": [
+                      "COMMON",
+                      "UNCOMMON",
+                      "RARE",
+                      "EPIC",
+                      "LEGENDARY"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "integer"
+                      },
+                      "stats": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "enum": [
+                                "base",
+                                "innate",
+                                "attribute",
+                                "augment"
+                              ]
+                            },
+                            "items": {
+                              "type": "integer"
+                            },
+                            "levels_seen": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "level_conflicts": {
+                              "type": "integer"
+                            },
+                            "parts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "min": {
+                                    "type": "object",
+                                    "properties": {
+                                      "first": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "last": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "first",
+                                      "last"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "max": {
+                                    "type": "object",
+                                    "properties": {
+                                      "first": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "last": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "first",
+                                      "last"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "basis": {
+                                    "type": "object",
+                                    "properties": {
+                                      "first": {
+                                        "enum": [
+                                          "observed",
+                                          "interpolated",
+                                          "extrapolated",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "last": {
+                                        "enum": [
+                                          "observed",
+                                          "interpolated",
+                                          "extrapolated",
+                                          "unknown"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "first",
+                                      "last"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "fit": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "properties": {
+                                          "levels": {
+                                            "type": "integer"
+                                          },
+                                          "slope": {
+                                            "type": "number"
+                                          },
+                                          "intercept": {
+                                            "type": "number"
+                                          },
+                                          "max_residual": {
+                                            "type": "number"
+                                          },
+                                          "loo_error": {
+                                            "type": [
+                                              "number",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "levels",
+                                          "slope",
+                                          "intercept",
+                                          "max_residual",
+                                          "loo_error"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "max": {
+                                        "type": [
+                                          "object",
+                                          "null"
+                                        ],
+                                        "properties": {
+                                          "levels": {
+                                            "type": "integer"
+                                          },
+                                          "slope": {
+                                            "type": "number"
+                                          },
+                                          "intercept": {
+                                            "type": "number"
+                                          },
+                                          "max_residual": {
+                                            "type": "number"
+                                          },
+                                          "loo_error": {
+                                            "type": [
+                                              "number",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "levels",
+                                          "slope",
+                                          "intercept",
+                                          "max_residual",
+                                          "loo_error"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "min",
+                                  "max",
+                                  "basis",
+                                  "fit"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            },
+                            "bracket": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            },
+                            "above_knee": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                              },
+                              "minItems": 1,
+                              "maxItems": 2
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "role",
+                            "items",
+                            "levels_seen",
+                            "level_conflicts"
+                          ],
+                          "additionalProperties": false,
+                          "oneOf": [
+                            {
+                              "required": [
+                                "parts"
+                              ],
+                              "not": {
+                                "required": [
+                                  "bracket"
+                                ]
+                              }
+                            },
+                            {
+                              "required": [
+                                "bracket"
+                              ],
+                              "not": {
+                                "required": [
+                                  "parts"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "items",
+                      "stats"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "attributes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "enum": [
+                          "base",
+                          "innate",
+                          "attribute",
+                          "augment"
+                        ]
+                      },
+                      "items": {
+                        "type": "integer"
+                      },
+                      "levels_seen": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        }
+                      },
+                      "level_conflicts": {
+                        "type": "integer"
+                      },
+                      "parts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "min": {
+                              "type": "object",
+                              "properties": {
+                                "first": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "last": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "first",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "max": {
+                              "type": "object",
+                              "properties": {
+                                "first": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "last": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "first",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "basis": {
+                              "type": "object",
+                              "properties": {
+                                "first": {
+                                  "enum": [
+                                    "observed",
+                                    "interpolated",
+                                    "extrapolated",
+                                    "unknown"
+                                  ]
+                                },
+                                "last": {
+                                  "enum": [
+                                    "observed",
+                                    "interpolated",
+                                    "extrapolated",
+                                    "unknown"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "first",
+                                "last"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "fit": {
+                              "type": "object",
+                              "properties": {
+                                "min": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "levels": {
+                                      "type": "integer"
+                                    },
+                                    "slope": {
+                                      "type": "number"
+                                    },
+                                    "intercept": {
+                                      "type": "number"
+                                    },
+                                    "max_residual": {
+                                      "type": "number"
+                                    },
+                                    "loo_error": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "levels",
+                                    "slope",
+                                    "intercept",
+                                    "max_residual",
+                                    "loo_error"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "max": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "levels": {
+                                      "type": "integer"
+                                    },
+                                    "slope": {
+                                      "type": "number"
+                                    },
+                                    "intercept": {
+                                      "type": "number"
+                                    },
+                                    "max_residual": {
+                                      "type": "number"
+                                    },
+                                    "loo_error": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "levels",
+                                    "slope",
+                                    "intercept",
+                                    "max_residual",
+                                    "loo_error"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "min",
+                                "max"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "min",
+                            "max",
+                            "basis",
+                            "fit"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 1,
+                        "maxItems": 2
+                      },
+                      "bracket": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "minItems": 1,
+                        "maxItems": 2
+                      },
+                      "above_knee": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "minItems": 1,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "role",
+                      "items",
+                      "levels_seen",
+                      "level_conflicts"
+                    ],
+                    "additionalProperties": false,
+                    "oneOf": [
+                      {
+                        "required": [
+                          "parts"
+                        ],
+                        "not": {
+                          "required": [
+                            "bracket"
+                          ]
+                        }
+                      },
+                      {
+                        "required": [
+                          "bracket"
+                        ],
+                        "not": {
+                          "required": [
+                            "parts"
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "first_level",
+                "last_level",
+                "rarities",
+                "attributes"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "label",
+          "group",
+          "tiers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "enum": [
+            "innate",
+            "attribute",
+            "augment"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[1-5]$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "differs_by_kind": {
+                "type": "boolean"
+              },
+              "items": {
+                "type": "integer"
+              },
+              "kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "differs_by_kind",
+              "items",
+              "kinds"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "level_model": {
+      "type": "object",
+      "description": "Per base stat and tier: how well the level rule predicts the seen inner levels (n bounds, mean and max absolute error, share of exact matches), for cells whose two ends were seen (both) and all (any)."
+    },
+    "attribute_above_100": {
+      "type": "object",
+      "description": "Tier 5 attributes above level 100: kind/attribute brackets at levels 101-105 compared with min + round half up of (max - min) x 5 % x (level - 100): how many matched exactly, were off by one step, or had another max.",
+      "properties": {
+        "comparisons": {"type": "integer"},
+        "exact": {"type": "integer"},
+        "off_by_one": {"type": "integer"},
+        "max_changed": {"type": "integer"}
+      },
+      "required": ["comparisons", "exact", "off_by_one", "max_changed"],
+      "additionalProperties": false
+    },
+    "attribute_rarity": {
+      "type": "object",
+      "properties": {
+        "levels_with_two_or_more_rarities": {
+          "type": "integer"
+        },
+        "differing": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "levels_with_two_or_more_rarities",
+        "differing"
+      ],
+      "additionalProperties": false
+    },
+    "augment_lines": {
+      "type": "object",
+      "description": "Every seen augment line against the attribute of its kind and tier: lines, how many have the attribute, how many lie inside its bracket, how many equal it.",
+      "properties": {
+        "augment_lines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_attribute": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inside": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "augment_lines",
+        "with_attribute",
+        "inside",
+        "equal"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "meta",
+    "kinds",
+    "attributes",
+    "level_model",
+    "attribute_above_100",
+    "attribute_rarity",
+    "augment_lines"
+  ],
+  "additionalProperties": false
+}

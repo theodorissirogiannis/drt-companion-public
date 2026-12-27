@@ -2,6 +2,7 @@ package com.drtheory.companion.ui;
 
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ui.Painter;
+import com.drtheory.companion.core.text.Gems;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -165,15 +166,7 @@ public final class ScaledText {
 
     /** Short form of a count: 950, 1.2k, 12k, 3.4m. */
     public static String compact(double v) {
-        if (v >= 1_000_000) return trim(v / 1_000_000) + "m";
-        if (v >= 10_000) return Math.round(v / 1000) + "k";
-        if (v >= 1_000) return trim(v / 1000) + "k";
-        return String.valueOf(Math.round(v));
-    }
-
-    private static String trim(double v) {
-        String s = String.format("%.1f", v);
-        return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
+        return Gems.compact(v);
     }
 
     private ScaledText() {}

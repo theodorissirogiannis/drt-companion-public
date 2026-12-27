@@ -12,6 +12,7 @@ import com.drtheory.companion.ui.CoreTokens;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -178,7 +179,8 @@ public final class DpsMeter {
             String hp = s.substring(s.lastIndexOf('[') + 1, s.length() - 1);
             CombatLive.hit(true, who, n, markOf(m.group(2)), m.group(3), hpOf(hp));
             (pvp ? PVP_OUT : PVE_OUT).add(now, n, who, CombatLive.clock(pvp));
-            line("§a▶ §f§l" + String.format("%,d", n) + (m.group(2).isEmpty() ? "" : " §6" + m.group(2)) + " §7→ §f"
+            line("§a▶ §f§l" + String.format(Locale.ROOT, "%,d", n) + (m.group(2).isEmpty() ? "" : " §6" + m.group(2))
+                    + " §7→ §f"
                     + RiftTitan.styled(who, "§f") + (m.group(3) != null ? " §8(" + m.group(3) + ")" : "") + " §8[" + hp
                     + "]"
                     + (pvp ? " §6PvP" : ""));
@@ -194,7 +196,8 @@ public final class DpsMeter {
             CombatLive.hit(false, who, n, markOf(m.group(2)), null, -1);
             (pvp ? PVP_IN : PVE_IN).add(now, n, who, CombatLive.clock(pvp));
             String hp = s.substring(s.lastIndexOf('[') + 1, s.length() - 1);
-            line("§c◀ §f§l" + String.format("%,d", n) + (m.group(2).isEmpty() ? "" : " §6" + m.group(2)) + " §7← "
+            line("§c◀ §f§l" + String.format(Locale.ROOT, "%,d", n) + (m.group(2).isEmpty() ? "" : " §6" + m.group(2))
+                    + " §7← "
                     + RiftTitan.styled(who, "§f") + (apos > 0 ? "§7's " + src.substring(apos + 3) : "") + " §8[" + hp
                     + "]"
                     + (pvp ? " §6PvP" : ""));
@@ -204,7 +207,8 @@ public final class DpsMeter {
         if (m.matches()) {
             long n = Long.parseLong(m.group(1).replace(",", ""));
             CombatLive.heal(m.group(2).trim(), n);
-            line("§a✚ §f§l+" + String.format("%,d", n) + " §7← §f" + m.group(2).trim() + " §8[" + m.group(3) + "]");
+            line("§a✚ §f§l+" + String.format(Locale.ROOT, "%,d", n) + " §7← §f"
+                    + m.group(2).trim() + " §8[" + m.group(3) + "]");
             return true;
         }
         m = NOTICE.matcher(s);
@@ -273,9 +277,9 @@ public final class DpsMeter {
     }
 
     public static String fmt(double v) {
-        if (v >= 1e6) return String.format("%.1fM", v / 1e6);
-        if (v >= 1e4) return String.format("%.1fk", v / 1e3);
-        return String.format("%,d", Math.round(v));
+        if (v >= 1e6) return String.format(Locale.ROOT, "%.1fM", v / 1e6);
+        if (v >= 1e4) return String.format(Locale.ROOT, "%.1fk", v / 1e3);
+        return String.format(Locale.ROOT, "%,d", Math.round(v));
     }
 
     private DpsMeter() {}

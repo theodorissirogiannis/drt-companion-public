@@ -102,13 +102,6 @@ final class AffixRun {
         LOGGER.info("[orbing] affix step over: {} ({} uses)", why, uses);
     }
 
-    /** Stop while paused. */
-    static void cancel() {
-        armed = false;
-        needs = List.of();
-        OrbingModule.setStopReason("Stopped");
-    }
-
     private static Map<String, Integer> held(InventoryMenu m) {
         Map<String, Integer> out = PlanItemReader.affixes(m, tier);
         String c = PlanItemReader.endAffixOf(m.getCarried(), tier);
@@ -172,6 +165,7 @@ final class AffixRun {
             case DONE -> {
                 armed = false;
                 OrbingModule.finishRun("§aTargets reached (Set " + (set + 1) + ", " + uses + " affixes)");
+                OrbingModule.itemDone(); // the queue goes on to the next item
             }
             case STUCK -> OrbingModule.stopRun(s.text());
             case SHORT -> {

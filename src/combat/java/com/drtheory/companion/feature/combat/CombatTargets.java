@@ -1,11 +1,12 @@
 package com.drtheory.companion.feature.combat;
 
 import com.drtheory.companion.core.combat.Names;
+import com.drtheory.companion.core.combat.PlateGlyphs;
 import com.drtheory.companion.core.combat.Proc;
+import com.drtheory.companion.core.text.Glyphs;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.hudtext.DrHudText;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -102,25 +103,12 @@ final class CombatTargets {
 
     /** The ailment icons in a plate's text. */
     static Set<Proc> icons(String text) {
-        Set<Proc> out = EnumSet.noneOf(Proc.class);
-        for (int i = 0; i < text.length(); i++)
-            switch (text.charAt(i)) {
-                case '\uF300' -> out.add(Proc.OUT_SCORCH);
-                case '\uF301' -> out.add(Proc.OUT_CHILL);
-                case '\uF302' -> out.add(Proc.OUT_SHOCK);
-                case '\uF303' -> out.add(Proc.OUT_POISON);
-                case '\uF304' -> out.add(Proc.OUT_PURIFY);
-                case '\uF305' -> out.add(Proc.OUT_VOID);
-                default -> {}
-            }
-        return out;
+        return PlateGlyphs.procs(text);
     }
 
     /** "[DOG] ☣ Thieving Slime [Lv 4]" (the plate's first line) to "thieving slime". */
     static String plateName(String text) {
-        String first = Strip.strip(text.split("\n", 2)[0])
-                .replaceAll("[\\uE000-\\uF8FF]", "")
-                .trim();
+        String first = Glyphs.strip(Strip.strip(text.split("\n", 2)[0])).trim();
         int lv = first.lastIndexOf(" [Lv");
         if (lv >= 0) first = first.substring(0, lv);
         if (first.startsWith("[")) {

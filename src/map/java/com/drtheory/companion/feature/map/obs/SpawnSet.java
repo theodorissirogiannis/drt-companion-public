@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.core.config.NamedElites;
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.domain.EventMobs;
 import com.drtheory.companion.core.domain.world.MapWorld;

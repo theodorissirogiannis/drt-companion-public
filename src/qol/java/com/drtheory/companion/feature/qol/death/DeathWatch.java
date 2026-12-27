@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.qol.death;
 
+import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.api.v0.fact.EnchantStats;
 import com.drtheory.companion.api.v0.fact.PlayerSlain;
 import com.drtheory.companion.core.domain.DrWorlds;
@@ -8,15 +9,14 @@ import com.drtheory.companion.core.domain.Elimination;
 import com.drtheory.companion.core.domain.LevelUp;
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.SlainLine;
+import com.drtheory.companion.core.domain.event.EnchantFailed;
+import com.drtheory.companion.core.domain.world.NamedPlace;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
-import com.drtheory.companion.feature.map.MapModule;
-import com.drtheory.companion.feature.map.atlas.AtlasData;
-import com.drtheory.companion.feature.map.atlas.AtlasItem;
-import com.drtheory.companion.feature.map.atlas.AtlasStore;
 import com.drtheory.companion.feature.qol.death.DeathMessages.On;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
+import com.drtheory.companion.platform.map.PlaceNames;
 import com.drtheory.companion.platform.session.Identity;
 import com.drtheory.companion.platform.session.OnlinePlayers;
 import com.drtheory.companion.platform.session.SessionLocation;
@@ -31,6 +31,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Minecraft side of the death messages. When the player dies it counts the death for the character, remembers where they stood
@@ -50,6 +51,8 @@ public final class DeathWatch {
     private static final long LOADOUT_EVERY_MS = 500L;
     /** DR's region tab counts as current for this long after it was drawn. */
     private static final long REGION_FRESH_MS = 10_000L;
+
+    private static @Nullable ServiceRef<PlaceNames> places;
 
     private record Slain(SlainLine line, boolean weaponNamed, long at) {}
 
@@ -139,7 +142,7 @@ public final class DeathWatch {
      * "New Level: N" tries the level messages.
      */
     public static void onChat(String clean) {
-        if (EnchantStreak.isFailure(clean)) STREAK.failed();
+        if (EnchantFailed.parse(clean) != null) STREAK.failed();
         Minecraft mc = Minecraft.getInstance();
         String me = mc == null || mc.player == null ? null : mc.player.getName().getString();
         if (Elimination.isOf(clean, me)) died();
@@ -217,22 +220,23 @@ public final class DeathWatch {
         return DeathCounter.increment(dir, Identity.accountHash(p.getUUID()));
     }
 
+    /** Where the place names come from (the map's service, the same rule as the party frame's); handed over at registration. */
+    public static void bind(ServiceRef<PlaceNames> ref) {
+        places = ref;
+    }
+
     private static Place placeOf(Minecraft mc) {
         String dim = mc.level.dimension().identifier().toString();
         boolean dungeon = DrWorlds.isDungeonDimension(dim), rift = DrWorlds.isRiftDimension(dim);
         String region = null, sub = null;
         boolean outpost = false;
-        String world = MapModule.drawWorld();
-        if (!dungeon && !rift && world != null) {
-            AtlasData atlas = AtlasStore.data();
-            if (atlas != null) {
-                region = atlas.regionAt(world, mc.player.getX(), mc.player.getZ());
-                AtlasItem it = atlas.namedAt(world, mc.player.getX(), mc.player.getZ(), true);
-                if (it != null) {
-                    if (!it.regionOnly()) sub = it.name();
-                    if (region == null) region = it.region();
-                    outpost = it.outpostSize() != null;
-                }
+        PlaceNames service = places == null ? null : places.find();
+        if (!dungeon && !rift && service != null) {
+            NamedPlace n = service.at(mc.player.getX(), mc.player.getZ());
+            if (n != null) {
+                region = n.region();
+                sub = n.place();
+                outpost = n.outpost();
             }
         }
         SessionLocation.PlayerBar tab = SessionLocation.playerBar();

@@ -8,8 +8,6 @@ import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiScreenModel;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.core.io.DataDirs;
-import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Failures;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Stamp;
@@ -18,6 +16,7 @@ import com.drtheory.companion.core.wipe.Kind;
 import com.drtheory.companion.core.wipe.StatsScope;
 import com.drtheory.companion.core.wipe.Wipe;
 import com.drtheory.companion.core.wipe.WipeRows;
+import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.ui.CleanUpScreen;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ListScreenParts;
@@ -27,6 +26,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.LongSupplier;
 import net.minecraft.client.Minecraft;
@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Augments screen as a SCREEN contribution, drawn by the UI host, in three parts picked with the tabs at its top:
  * <ul>
- * <li>Odds: the smith's odds box (the same rows) for the last item seen in a smith, with the adjustable reroll cost.</li>
+ * <li>Odds: the smith's odds box (the same rows) for the last item seen in a smith, with the reroll cost set in the smith's panel.</li>
  * <li>Statistics: what augmenting has cost and rolled, from drt-companion/augments.jsonl. Left: totals (rolls, gems) and the
  * rarity of every augment. Right: roll combinations grouped.</li>
  * <li>Runs: every augment run with its details; Delete and Rename live here.</li>
@@ -49,7 +49,7 @@ final class AugmentsScreen implements UiInput {
     static final Id ID = Id.of("augment", "screen");
 
     static final int ROW_H = 24, LIST_W = 200;
-    private static final String RENAME_KEY = "rename_field", COST_KEY = "cost_field", TAB = "tab:";
+    private static final String RENAME_KEY = "rename_field", TAB = "tab:";
 
     /** The part last open, kept while switching between the DRT window's tabs (the screen lives as long as the game). */
     private @Nullable AugmentPage remembered;
@@ -76,8 +76,6 @@ final class AugmentsScreen implements UiInput {
 
         Odds odds();
 
-        void setCost(int gems);
-
         /** Whether an item has been seen in a smith this session (the Odds page is the default then). */
         default boolean itemSeen() {
             return odds().item() != null;
@@ -95,7 +93,6 @@ final class AugmentsScreen implements UiInput {
     private int selected;
     private boolean renaming;
     private String renameText = "";
-    private String costText = "";
 
     AugmentsScreen(LongSupplier clock, Store store, Runnable cleanUp) {
         this.store = store;
@@ -137,7 +134,6 @@ final class AugmentsScreen implements UiInput {
             page = remembered != null
                     ? remembered
                     : AugmentPage.defaultFor(store.itemSeen(), d.stats().rolls() > 0);
-            costText = String.valueOf(store.odds().cost());
         }
         selected = Math.max(0, Math.min(selected, d.view().size() - 1));
     }
@@ -221,9 +217,6 @@ final class AugmentsScreen implements UiInput {
                         + Lang.get("drtcompanion.augmentsScreen.bonusStats")
                         + (o.mythic() ? Lang.get("drtcompanion.augmentsScreen.mythic") : "");
         out.add(line(itemLine, CoreTokens.VALUE));
-        out.add(line(Lang.get("drtcompanion.augmentsScreen.rerollCostGemsPer"), CoreTokens.VALUE));
-        out.add(new UiNode.Field(COST_KEY, costState()));
-        out.add(line(Lang.get("drtcompanion.augmentsScreen.digits0HidesGems"), CoreTokens.FAINT));
         if (o.item() == null)
             out.add(line(Lang.get("drtcompanion.augmentsScreen.openTheArmorsmithOr"), CoreTokens.FAINT));
         for (String[] r : o.rows()) {
@@ -269,7 +262,7 @@ final class AugmentsScreen implements UiInput {
         boolean ok = run.result != null && run.result.startsWith(Lang.get("drtcompanion.augmentsScreen.targets"));
         Component title = Component.literal((ok ? "§a✔ §f" : "§c✘ §f") + AugmentStats.runTitle(run));
         Component sub = Component.literal("§7" + Stamp.dateTime(run.t) + " §8· §7" + run.rolls
-                + Lang.get("drtcompanion.augmentsScreen.rolls") + String.format("%,d", run.gems) + "g");
+                + Lang.get("drtcompanion.augmentsScreen.rolls") + String.format(Locale.ROOT, "%,d", run.gems) + "g");
         return new UiNode.ListView.Row(
                 key,
                 new UiNode.Grid(
@@ -315,23 +308,6 @@ final class AugmentsScreen implements UiInput {
             @Override
             public void set(String text) {
                 renameText = text.length() > 48 ? text.substring(0, 48) : text;
-            }
-        };
-    }
-
-    /** The reroll cost: digits only; a number sets the cost of the item last seen in the smith. */
-    private UiNode.FieldState costState() {
-        return new UiNode.FieldState() {
-            @Override
-            public String text() {
-                return costText;
-            }
-
-            @Override
-            public void set(String text) {
-                String digits = text.replaceAll("\\D", "");
-                costText = digits.length() > 7 ? digits.substring(0, 7) : digits;
-                if (!costText.isEmpty()) store.setCost(Integer.parseInt(costText));
             }
         };
     }
@@ -390,7 +366,6 @@ final class AugmentsScreen implements UiInput {
         page = remembered = p;
         renaming = false;
         confirm.clear();
-        costText = String.valueOf(store.odds().cost());
     }
 
     private void select(int i) {
@@ -489,7 +464,7 @@ final class AugmentsScreen implements UiInput {
                 List<AugmentLog.Roll> rolls = (List<AugmentLog.Roll>) data[0];
                 List<AugmentLog.Run> all = (List<AugmentLog.Run>) data[1];
                 List<AugmentLog.Run> live = (List<AugmentLog.Run>) data[2];
-                File dir = DataDirs.of(DataLayout.AUGMENT);
+                File dir = Session.baseDir();
                 return new Loaded(
                         new AugmentStats(rolls, all),
                         new WipeRows<>(
@@ -522,11 +497,6 @@ final class AugmentsScreen implements UiInput {
                     AugmentModule.lastItemMythic(),
                     AugmentModule.oddsRows(AugmentModule.lastItemStats(), AugmentModule.lastItemMythic()),
                     AugmentModule.rollCost());
-        }
-
-        @Override
-        public void setCost(int gems) {
-            AugmentModule.setRollCost(gems);
         }
     }
 }

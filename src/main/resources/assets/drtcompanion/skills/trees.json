@@ -1,0 +1,730 @@
+{
+ "version": 1,
+ "nodes": [
+  {
+   "class": "Rogue",
+   "name": "The Fast",
+   "kind": "ability",
+   "max": 1,
+   "description": "Shed Slowness and Chill, and gain Speed and Haste for 8 seconds. Reset start-of-combat bonuses.",
+   "cooldownSeconds": 45
+  },
+  {
+   "class": "Rogue",
+   "name": "Combo Strike",
+   "kind": "modifier",
+   "max": 1,
+   "description": "During The Fast, gain 5% DPS for each consecutive hit on the same target, up to a maximum of 40%."
+  },
+  {
+   "class": "Rogue",
+   "name": "Executioner",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Gain a 15% chance to Execute for the duration of The Fast."
+  },
+  {
+   "class": "Rogue",
+   "name": "Invigorating Presence",
+   "kind": "modifier",
+   "max": 1,
+   "description": "The Fast gives you and allies within 10 blocks Strength while it lasts."
+  },
+  {
+   "class": "Rogue",
+   "name": "The Furious",
+   "kind": "modifier",
+   "max": 1,
+   "description": "During The Fast, gain 3 Piercing per tier of your weapon."
+  },
+  {
+   "class": "Rogue",
+   "name": "Adrenaline",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain a flat increase to Energy Regen for 8 seconds after killing an enemy."
+  },
+  {
+   "class": "Rogue",
+   "name": "Adroitness",
+   "kind": "passive",
+   "max": 5,
+   "description": "You gain an additional chance to execute for the first 4 seconds of combat."
+  },
+  {
+   "class": "Rogue",
+   "name": "Ambush",
+   "kind": "passive",
+   "max": 5,
+   "description": "You gain additional DPS for the first 4 seconds of combat."
+  },
+  {
+   "class": "Rogue",
+   "name": "Analysis",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain Accuracy during the first 4 seconds of combat."
+  },
+  {
+   "class": "Rogue",
+   "name": "Band of Thieves",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your damage and resistance against players is increased by a percentage."
+  },
+  {
+   "class": "Rogue",
+   "name": "Feather Falling",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your fall damage is reduced by a percentage."
+  },
+  {
+   "class": "Rogue",
+   "name": "First Strike",
+   "kind": "passive",
+   "max": 5,
+   "description": "You gain an additional chance to critically strike for the first 4 seconds of combat."
+  },
+  {
+   "class": "Rogue",
+   "name": "Grave Robber",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a flat amount of item find."
+  },
+  {
+   "class": "Rogue",
+   "name": "Greedy",
+   "kind": "passive",
+   "max": 5,
+   "description": "Increase the chance to loot gems from mob kills."
+  },
+  {
+   "class": "Rogue",
+   "name": "It's Just My Nature",
+   "kind": "passive",
+   "max": 5,
+   "description": "Increases the duration of all start-of-combat skills."
+  },
+  {
+   "class": "Rogue",
+   "name": "Leeching Poison",
+   "kind": "passive",
+   "max": 10,
+   "description": "A portion of outgoing Poison Damage is gained as health. An equal portion of your elemental damage is converted to Poison damage."
+  },
+  {
+   "class": "Rogue",
+   "name": "Potency",
+   "kind": "passive",
+   "max": 10,
+   "description": "Deal increased damage to poisoned enemies."
+  },
+  {
+   "class": "Rogue",
+   "name": "Precision",
+   "kind": "passive",
+   "max": 10,
+   "description": "This share of your accuracy also acts as piercing."
+  },
+  {
+   "class": "Rogue",
+   "name": "Recuperation",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain increased healing from all sources while out of combat."
+  },
+  {
+   "class": "Rogue",
+   "name": "Scoundrel",
+   "kind": "passive",
+   "max": 5,
+   "description": "When you kill a player or monster, gain a chance to drop out of combat. (1/4th as likely for monsters)"
+  },
+  {
+   "class": "Rogue",
+   "name": "Shadowmeld",
+   "kind": "passive",
+   "max": 10,
+   "description": "Your combat timer is reduced by a percentage."
+  },
+  {
+   "class": "Rogue",
+   "name": "Swift",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain additional dodge that stacks with your armor's dodge."
+  },
+  {
+   "class": "Rogue",
+   "name": "Sword Mastery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain an additional chance to execute while wielding a sword."
+  },
+  {
+   "class": "Rogue",
+   "name": "Toxic Steel",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain Poison damage, multiplied by 2 ^ weapon tier."
+  },
+  {
+   "class": "Rogue",
+   "name": "Underdog",
+   "kind": "passive",
+   "max": 5,
+   "description": "If you have less max health than your attacker, gain additional thorns."
+  },
+  {
+   "class": "Rogue",
+   "name": "Vicious",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain additional critical damage (Critical Power), added to the Critical Power your DEX gives."
+  },
+  {
+   "class": "Reaver",
+   "name": "Death's Grasp",
+   "kind": "ability",
+   "max": 1,
+   "description": "For 5 seconds, all damage you deal is Marked. At the end of Death's Grasp, it explodes for 40% of the Marked damage, split evenly between enemies within 8 blocks.",
+   "cooldownSeconds": 50
+  },
+  {
+   "class": "Reaver",
+   "name": "Binding",
+   "kind": "modifier",
+   "max": 1,
+   "description": "During Death's Grasp, apply a Slowness and Glowing aura to all enemies within 8 blocks, and re-apply to all enemies its explosion hits, for 5 seconds."
+  },
+  {
+   "class": "Reaver",
+   "name": "Blood Siphon",
+   "kind": "modifier",
+   "max": 1,
+   "description": "At the end of Death's Grasp, half of the damage its explosion deals is restored to you as health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Bloodied Frenzy",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Death's Grasp has 0.75% increased effect per percent of your missing health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Empowered Cleave",
+   "kind": "modifier",
+   "max": 1,
+   "description": "During Death's Grasp, cleave bonus damage is increased from 50% to 100%, and cleave slow chance is increased from 30% to 100%."
+  },
+  {
+   "class": "Reaver",
+   "name": "Arcane Literacy",
+   "kind": "passive",
+   "max": 5,
+   "description": "The duration of teleportation channeling is reduced by a percentage."
+  },
+  {
+   "class": "Reaver",
+   "name": "Arcane Obscurity",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain Reflect and Thorns while below 50% of your max health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Blood Rites",
+   "kind": "passive",
+   "max": 10,
+   "description": "Killing an enemy restores a percentage of your missing health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Blood Transfusion",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain HP Recovery while below 50% of your max health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Cull The Weak",
+   "kind": "passive",
+   "max": 5,
+   "description": "Increased damage to slowed targets by a percentage."
+  },
+  {
+   "class": "Reaver",
+   "name": "Death Rites",
+   "kind": "passive",
+   "max": 10,
+   "description": "Killing an enemy has a chance to reduce the cooldown of Death's Grasp by 2 seconds."
+  },
+  {
+   "class": "Reaver",
+   "name": "Deathly Chill",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain Ice damage, multiplied by 2 ^ weapon tier."
+  },
+  {
+   "class": "Reaver",
+   "name": "Desecration",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your attacks build up elemental ailments faster, by a percentage."
+  },
+  {
+   "class": "Reaver",
+   "name": "Draining",
+   "kind": "passive",
+   "max": 5,
+   "description": "Recover energy from the damage your attackers deal you."
+  },
+  {
+   "class": "Reaver",
+   "name": "Leech",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain lifesteal for 5 seconds after killing an enemy."
+  },
+  {
+   "class": "Reaver",
+   "name": "Mirrored Warding",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a passive chance to reflect."
+  },
+  {
+   "class": "Reaver",
+   "name": "Mortal Transmutation",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain lifesteal while below 50% health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Necrotic Invigoration",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a percentage increase to your Energy Regen while below 50% health."
+  },
+  {
+   "class": "Reaver",
+   "name": "Numb",
+   "kind": "passive",
+   "max": 5,
+   "description": "Ignore a percentage of enemy thorns and reflect."
+  },
+  {
+   "class": "Reaver",
+   "name": "Phylactery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Upon PvE death, your durability loss is reduced by a percentage."
+  },
+  {
+   "class": "Reaver",
+   "name": "Putrid Proliferation",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain an additional chance to cleave against enemies that are not slowed."
+  },
+  {
+   "class": "Reaver",
+   "name": "Sapping",
+   "kind": "passive",
+   "max": 5,
+   "description": "A percentage of your lifesteal is added as additional damage."
+  },
+  {
+   "class": "Reaver",
+   "name": "Scythe Mastery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain an additional chance to cleave while wielding a scythe."
+  },
+  {
+   "class": "Reaver",
+   "name": "Slicing Blows",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a passive chance to execute enemies that are slowed."
+  },
+  {
+   "class": "Reaver",
+   "name": "Soul Harvest",
+   "kind": "passive",
+   "max": 10,
+   "description": "Killing an enemy gives you Strength for this long."
+  },
+  {
+   "class": "Reaver",
+   "name": "Undying",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain Resistance while below 25% of your max health, plus this much more."
+  },
+  {
+   "class": "Warrior",
+   "name": "Berserk",
+   "kind": "ability",
+   "max": 1,
+   "description": "Gain Strength and Resistance for 10 seconds, powering your Berserk skills.",
+   "cooldownSeconds": 55
+  },
+  {
+   "class": "Warrior",
+   "name": "Bloodthirsty",
+   "kind": "modifier",
+   "max": 1,
+   "description": "For 10 seconds after Berserk ends, gain 12% Life Steal."
+  },
+  {
+   "class": "Warrior",
+   "name": "Deadly Blows",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Gain 12% Critical Strike chance during Berserk."
+  },
+  {
+   "class": "Warrior",
+   "name": "Iron Core",
+   "kind": "modifier",
+   "max": 1,
+   "description": "While Berserk is active, you are immune to Slowness, Chill and knockback."
+  },
+  {
+   "class": "Warrior",
+   "name": "Ragnarok",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Gain 15% Block and 15% Energy Recovery during Berserk."
+  },
+  {
+   "class": "Warrior",
+   "name": "Axe Mastery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain an additional chance to shatter while wielding an axe."
+  },
+  {
+   "class": "Warrior",
+   "name": "Blood Drinker",
+   "kind": "passive",
+   "max": 10,
+   "description": "Once every second when hitting an enemy, recover a percentage of your current health."
+  },
+  {
+   "class": "Warrior",
+   "name": "Champion",
+   "kind": "passive",
+   "max": 5,
+   "description": "Every second in combat, gain 2% increased armor, up to a maximum."
+  },
+  {
+   "class": "Warrior",
+   "name": "Devour",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a chance to refill 5% of your maximum health and hunger on kill."
+  },
+  {
+   "class": "Warrior",
+   "name": "Fiery Fury",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain Fire damage, multiplied by 2 ^ weapon tier."
+  },
+  {
+   "class": "Warrior",
+   "name": "Frenzy",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain an additional chance to critically strike targets under 20% health."
+  },
+  {
+   "class": "Warrior",
+   "name": "Gladiator",
+   "kind": "passive",
+   "max": 5,
+   "description": "Every second in combat, gain 1% additional Healing, up to a maximum."
+  },
+  {
+   "class": "Warrior",
+   "name": "Immovable Object",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a chance to push enemies back when you Block their melee attack."
+  },
+  {
+   "class": "Warrior",
+   "name": "Juggernaut",
+   "kind": "passive",
+   "max": 10,
+   "description": "Every second in combat, gain 1 additional armor, up to a maximum."
+  },
+  {
+   "class": "Warrior",
+   "name": "Madman",
+   "kind": "passive",
+   "max": 5,
+   "description": "Missing a swing costs less energy."
+  },
+  {
+   "class": "Warrior",
+   "name": "Overwhelming Odds",
+   "kind": "passive",
+   "max": 5,
+   "description": "For each enemy nearby (Max 5), gain increased cooldown recovery."
+  },
+  {
+   "class": "Warrior",
+   "name": "Rage",
+   "kind": "passive",
+   "max": 5,
+   "description": "You have a chance to gain 7.5 energy upon being hit."
+  },
+  {
+   "class": "Warrior",
+   "name": "Relentless Pursuit",
+   "kind": "passive",
+   "max": 10,
+   "description": "You have a chance to gain Speed for 5 seconds upon being hit."
+  },
+  {
+   "class": "Warrior",
+   "name": "Shake It Off",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your attacks have a chance to free you from one of your harmful status effects, at random."
+  },
+  {
+   "class": "Warrior",
+   "name": "Shattering Steel",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain an additional chance to shatter when you have higher armor than the target you are hitting."
+  },
+  {
+   "class": "Warrior",
+   "name": "Shield Wall",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain a flat amount of block."
+  },
+  {
+   "class": "Warrior",
+   "name": "Sustainability",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a chance for your weapon to not lose durability."
+  },
+  {
+   "class": "Warrior",
+   "name": "Tough Skin",
+   "kind": "passive",
+   "max": 5,
+   "description": "Adds a percentage of your Elemental Resistance as extra Armor, up to a maximum of 15."
+  },
+  {
+   "class": "Warrior",
+   "name": "Unstoppable Force",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a chance for critical strikes to also be accurate strikes, ignoring blodge."
+  },
+  {
+   "class": "Warrior",
+   "name": "Vampyric",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your life stealing effects are scaled by a percentage."
+  },
+  {
+   "class": "Warrior",
+   "name": "Weathered Warrior",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain a flat amount of elemental resistance."
+  },
+  {
+   "class": "Paladin",
+   "name": "Divine Protection",
+   "kind": "ability",
+   "max": 1,
+   "description": "Gain a guard worth 15% of your maximum health for 10 seconds, which takes damage before your health. The hit that breaks it doesn't reach your health.",
+   "cooldownSeconds": 60
+  },
+  {
+   "class": "Paladin",
+   "name": "Consecration",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Your Pure damage is increased by 25% during Divine Protection."
+  },
+  {
+   "class": "Paladin",
+   "name": "Rejuvenation",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Heal yourself and your allies by 2% of your max health per second during Divine Protection."
+  },
+  {
+   "class": "Paladin",
+   "name": "The Phalanx",
+   "kind": "modifier",
+   "max": 1,
+   "description": "Divine Protection gives you and allies within 15 blocks Resistance while it lasts."
+  },
+  {
+   "class": "Paladin",
+   "name": "Undying Will",
+   "kind": "modifier",
+   "max": 1,
+   "description": "While Divine Protection is active, you are immune to slowness. If your guard is broken, knock back and damage enemies in a 8 block radius for 30% of the guard's starting amount."
+  },
+  {
+   "class": "Paladin",
+   "name": "Attunement",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a flat amount of elemental resistance."
+  },
+  {
+   "class": "Paladin",
+   "name": "Bastion",
+   "kind": "passive",
+   "max": 5,
+   "description": "If you have more max health than your attacker, you have a flat increased chance to block their attack."
+  },
+  {
+   "class": "Paladin",
+   "name": "Cleansing Aura",
+   "kind": "passive",
+   "max": 5,
+   "description": "A percentage of your Pure damage acts as healing, and is split between yourself and allies within 15 blocks."
+  },
+  {
+   "class": "Paladin",
+   "name": "Crushing Blows",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain a chance to deal a crushing blow with attacks."
+  },
+  {
+   "class": "Paladin",
+   "name": "Defender",
+   "kind": "passive",
+   "max": 10,
+   "description": "Gain a flat amount of armor if you've blocked in the last 4 seconds."
+  },
+  {
+   "class": "Paladin",
+   "name": "Devotion Aura",
+   "kind": "passive",
+   "max": 5,
+   "description": "You and allies in a 25 block radius are granted additional block. (Does not stack)"
+  },
+  {
+   "class": "Paladin",
+   "name": "Exorcism",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your damage to monsters is increased by a percentage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Faith",
+   "kind": "passive",
+   "max": 10,
+   "description": "Your maximum health is increased by a percentage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Guardian Angel",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your allies within 15 blocks gain additional armor if they are below 50% health."
+  },
+  {
+   "class": "Paladin",
+   "name": "Holy Blessing",
+   "kind": "passive",
+   "max": 10,
+   "description": "Healing you receive has a chance to be doubled."
+  },
+  {
+   "class": "Paladin",
+   "name": "Holy Strikes",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain Pure damage, multiplied by 2 ^ weapon tier."
+  },
+  {
+   "class": "Paladin",
+   "name": "Holy Wrath",
+   "kind": "passive",
+   "max": 10,
+   "description": "Deal a percentage increased Pure damage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Mace Mastery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain an additional chance to crush while wielding a mace."
+  },
+  {
+   "class": "Paladin",
+   "name": "Purity",
+   "kind": "passive",
+   "max": 5,
+   "description": "A portion of your elemental damage is converted to Pure damage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Quick Recovery",
+   "kind": "passive",
+   "max": 5,
+   "description": "Gain a flat amount of HP Recovery."
+  },
+  {
+   "class": "Paladin",
+   "name": "Sanctified",
+   "kind": "passive",
+   "max": 10,
+   "description": "Your Divine Protection guard is worth a percentage more."
+  },
+  {
+   "class": "Paladin",
+   "name": "Sanctity",
+   "kind": "passive",
+   "max": 5,
+   "description": "Reduce your Divine Protection cooldown by a percentage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Smite",
+   "kind": "passive",
+   "max": 5,
+   "description": "Your damage to players is increased by a percentage."
+  },
+  {
+   "class": "Paladin",
+   "name": "Strength in Numbers",
+   "kind": "passive",
+   "max": 5,
+   "description": "Increase your health by a percentage for each ally in a 15 block radius, up to a maximum of 4 allies."
+  },
+  {
+   "class": "Paladin",
+   "name": "Zeal Aura",
+   "kind": "passive",
+   "max": 5,
+   "description": "The energy of allies in a 15 block radius is increased by a flat value. (Does not stack)"
+  }
+ ]
+}

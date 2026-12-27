@@ -19,7 +19,8 @@ public final class DungeonWikiText {
         public static final int HEAD = 0, TITLE = 1, PLACE = 2, TEXT = 3, GAP = 4;
     }
 
-    private static final String[] RARITIES = {"Common", "Uncommon", "Rare", "Epic", "Legendary"};
+    private static final List<String> RARITIES =
+            Rarity.GEAR.stream().map(Rarity::display).toList();
 
     public static String coords(int x, int y, int z) {
         return x + ", " + y + ", " + z;

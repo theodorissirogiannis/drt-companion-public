@@ -10,6 +10,7 @@ import com.drtheory.companion.ui.CoreTokens;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The estimate lines under the DPS meter, from the meter's current fight: what the effects and procs changed per second, the weapon lines
@@ -72,16 +73,57 @@ public final class CombatLines {
                 out.add(new Row(
                         HealSources.label(src), "+" + DpsMeter.fmt(h[0]) + " HP (" + h[1] + ")", NEUTRAL.argb()));
         }
+        shakeRow(out, t);
+        ritesRow(out, t);
+        holyRow(out, t);
         Tally.Side crit = t.phits.get("out.crit"), plain = t.phits.get("out.plain");
         if (crit != null && crit.hits > 0 && CombatSettings.shown(Proc.OUT_CRIT)) out.add(avg("Critical hit", crit));
         if (plain != null && plain.hits > 0) out.add(avg("Normal hit", plain));
         procRow(out, "Procs", t, p -> p.mine());
         procRow(out, "On you", t, p -> p.theirs());
-        procRow(out, "Defence", t, p -> p.name().startsWith("MY_") || p.name().startsWith("OPP_"));
+        procRow(out, "Your defence", t, p -> p.name().startsWith("MY_"));
+        procRow(out, "Their defence", t, p -> p.name().startsWith("OPP_"));
         if (t.procs.isEmpty() && t.dealt.hits + t.taken.hits >= 3) out.add(new Row(HINT, "", MUTED.argb()));
-        for (CombatTracker.PvpLine l : pvp)
+        for (CombatTracker.PvpLine l : pvp) {
             out.add(new Row(l.name(), DpsMeter.fmt(l.dealt()) + " / " + DpsMeter.fmt(l.taken()), NEUTRAL.argb()));
+            if (CombatSettings.METER_PLAYER_DEFENCE.get()) playerDefence(out, t.opps.get(l.name()));
+        }
         return out;
+    }
+
+    /** "Shake It Off": "cleared N · -Ns", only when the node cleared an ailment in this fight. */
+    private static void shakeRow(List<Row> out, Tally t) {
+        if (!CombatSettings.METER_SHAKE_IT_OFF.get()) return;
+        long count = 0, ms = 0;
+        for (long[] s : t.shake.values()) {
+            ms += s[0];
+            count += s[1];
+        }
+        if (count > 0) out.add(new Row("Shake It Off", "cleared " + count + " · -" + seconds(ms), NEUTRAL.argb()));
+    }
+
+    /** "Death Rites": "N · -Ns", only when it took time off Death's Grasp in this fight. */
+    private static void ritesRow(List<Row> out, Tally t) {
+        if (!CombatSettings.METER_DEATH_RITES.get()) return;
+        long[] s = t.rites.get(Tally.RITES);
+        if (s != null && s[1] > 0) out.add(new Row("Death Rites", s[1] + " · -" + seconds(s[0]), NEUTRAL.argb()));
+    }
+
+    /** "Holy Blessing": "N · +X HP", only when a heal in this fight looked doubled. */
+    private static void holyRow(List<Row> out, Tally t) {
+        if (!CombatSettings.METER_HOLY_BLESSING.get()) return;
+        long count = 0, hp = 0;
+        for (long[] s : t.holy.values()) {
+            hp += s[0];
+            count += s[1];
+        }
+        if (count > 0) out.add(new Row("Holy Blessing", count + " · +" + DpsMeter.fmt(hp) + " HP", NEUTRAL.argb()));
+    }
+
+    /** Milliseconds as whole or tenth seconds: 4200 as "4.2s", 3000 as "3s". */
+    static String seconds(long ms) {
+        double s = Math.round(ms / 100.0) / 10.0;
+        return (s == Math.rint(s) ? String.valueOf((long) s) : String.valueOf(s)) + "s";
     }
 
     /** The menu and HUD name of a weapon kind. */
@@ -120,6 +162,28 @@ public final class CombatLines {
                 label,
                 "avg " + DpsMeter.fmt(s.total / (double) s.hits) + " · med " + DpsMeter.fmt(s.median()),
                 NEUTRAL.argb());
+    }
+
+    /** Under a player's damage line: their dodges, blocks, reflects and guards against you, as counted for that player. */
+    private static void playerDefence(List<Row> out, Tally.@Nullable Opp o) {
+        if (o == null) return;
+        String line = defenceText(o.procs);
+        if (!line.isEmpty()) out.add(new Row("  Defence", line, NEUTRAL.argb()));
+    }
+
+    /** "Dodged 4 Blocked 2" from one opponent's proc counts: their defences against you, each with its switch on. */
+    static String defenceText(Map<String, Long> procs) {
+        StringBuilder b = new StringBuilder();
+        for (Proc p : Proc.values()) {
+            if (!p.name().startsWith("OPP_") || !CombatSettings.shown(p)) continue;
+            long n = procs.getOrDefault(p.key(), 0L);
+            if (n > 0)
+                b.append(b.length() == 0 ? "" : " ")
+                        .append(p.shortLabel())
+                        .append(' ')
+                        .append(n);
+        }
+        return b.toString();
     }
 
     private static void procRow(List<Row> out, String label, Tally t, java.util.function.Predicate<Proc> which) {

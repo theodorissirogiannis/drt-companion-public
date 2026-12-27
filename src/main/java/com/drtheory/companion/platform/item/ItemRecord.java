@@ -1,12 +1,11 @@
 package com.drtheory.companion.platform.item;
 
 import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.item.RollBytes;
 import com.drtheory.companion.core.io.Json;
 import com.drtheory.companion.core.text.Parse;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.text.Legacy;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -155,7 +154,7 @@ public final class ItemRecord {
     /**
      * Decoded doubles of one section ("modifiers" = permanent stats, "temp_modifiers" = bonus stats). On 26.3 an entry
      * is a byte array of little-endian doubles. A <b>rolled</b> entry is those doubles plus a trailing flag byte 1
-     * ({@link #isRolled}): each double is the <b>roll fraction q in 0..1</b> within the lore range, not a stat value —
+     * ({@link RollBytes#isRolled}): each double is the <b>roll fraction q in 0..1</b> within the lore range, not a stat value —
      * 9 bytes = one roll, 17 bytes = a min-max stat (DMG, ARMOR) with one q per end. A fixed item-kind stat
      * (EXECUTE on swords) is a bare double (8 bytes, no flag) holding the value itself. The flag byte is not returned.
      */
@@ -175,17 +174,9 @@ public final class ItemRecord {
         return out;
     }
 
-    /** True for a rolled entry: little-endian doubles plus a trailing flag byte 1 (length 8n+1, n >= 1). */
-    public static boolean isRolled(byte[] a) {
-        return a.length >= 9 && a.length % 8 == 1 && a[a.length - 1] == 1;
-    }
-
     /** The little-endian doubles of an entry, without the flag byte of a rolled one (see {@link #stats}). */
     public static double[] decodeDoubles(byte[] a) {
-        double[] d = new double[a.length / 8];
-        ByteBuffer bb = ByteBuffer.wrap(a).order(ByteOrder.LITTLE_ENDIAN);
-        for (int i = 0; i < d.length; i++) d[i] = bb.getDouble(i * 8);
-        return d;
+        return RollBytes.decodeDoubles(a);
     }
 
     public String cleanName() {

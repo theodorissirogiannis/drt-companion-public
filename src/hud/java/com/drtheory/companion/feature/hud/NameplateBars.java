@@ -18,6 +18,7 @@ import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
@@ -147,6 +148,25 @@ public final class NameplateBars {
         return HudSettings.PLATE_SCALE.get() / 100F * (float) Math.max(0.85, 1.0 - it.dist() / 160.0);
     }
 
+    private static int iconsWidth(Font font, Item it) {
+        return it.light() != null ? 0 : iconsWidth(font, PlateIcons.cardIcons(it.e(), it.plate()));
+    }
+
+    private static int iconsWidth(Font font, List<Component> icons) {
+        int w = 0;
+        for (Component c : icons) w += font.width(c) + 1;
+        return w;
+    }
+
+    /** The class icons of {@link PlateIcons} from {@code x}, 1 px apart; the x after them. */
+    private static int drawIcons(Painter g, Font font, List<Component> icons, int x, int y) {
+        for (Component c : icons) {
+            g.text(c, x, y, CoreTokens.WHITE, true);
+            x += font.width(c) + 1;
+        }
+        return x;
+    }
+
     /** Where a card covers on the screen, its bottom edge at the anchor (before the shift). */
     private static PlateSpread.Box cardBox(Font font, Item it) {
         float sc = scaleOf(it);
@@ -154,7 +174,7 @@ public final class NameplateBars {
             return new PlateSpread.Box(it.sx(), it.sy() - HEAD_GAP + 1, font.width(it.light()) * sc, 12 * sc);
         DrHudText.Plate pl = it.plate();
         boolean charge = pl.chargeSlots > 0 && !pl.charge.isEmpty();
-        float w = Math.max(W, font.width(head(it)) + 10 * pl.effects.size()) + 4;
+        float w = Math.max(W, font.width(head(it)) + 10 * pl.effects.size() + iconsWidth(font, it)) + 4;
         float h = BAR_H + 10 + 4 + (charge ? 8 : 0);
         return new PlateSpread.Box(it.sx(), it.sy() - HEAD_GAP + 2, w * sc, h * sc);
     }
@@ -248,12 +268,15 @@ public final class NameplateBars {
         int x = -W / 2, barY = -BAR_H - (charge ? 4 : 0), headY = barY - 10;
         String head = head(it);
         int hw = font.width(head);
-        int ex = 10 * pl.effects.size();
+        List<Component> classIcons = PlateIcons.cardIcons(it.e(), pl);
+        int iw = iconsWidth(font, classIcons);
+        int ex = 10 * pl.effects.size() + iw;
         int left = -(hw + ex) / 2;
         int boxL = Math.min(x, left) - 2, boxR = Math.max(x + W, left + hw + ex) + 2;
         g.fill(boxL, headY - 2, boxR - boxL, -1 + 2 - (headY - 2), HudTokens.PLATE_HEAD_BACK);
         g.text(Component.literal(head), left, headY, CoreTokens.WHITE, true);
         int ix = left + hw + 2;
+        if (PlateIcons.first()) ix = drawIcons(g, font, classIcons, ix, headY);
         for (DrHudText.Effect e : pl.effects) {
             g.pushPose();
             g.translate(ix, headY - 2);
@@ -262,6 +285,7 @@ public final class NameplateBars {
             g.popPose();
             ix += 10;
         }
+        if (!PlateIcons.first()) drawIcons(g, font, classIcons, ix, headY);
         ColourToken light = frac > 0.5F ? HudTokens.HP_GREEN : frac > 0.2F ? HudTokens.BAR_YELLOW : HudTokens.HP_RED;
         ColourToken dark =
                 frac > 0.5F ? HudTokens.BAR_GREEN_DARK : frac > 0.2F ? HudTokens.BAR_YELLOW_DARK : CoreTokens.RED_DARK;
@@ -274,9 +298,10 @@ public final class NameplateBars {
         EnergyHud.overhealth(g, x, barY, W, BAR_H, frac, MobHealthHud.overShare(pl, max));
         if (pl.guard > 0 && pl.cells > 0)
             g.fill(x, barY, Math.max(1, Math.round(W * pl.guard / (float) pl.cells)), 2, CoreTokens.WHITE);
-        String right =
-                (max > 0 ? String.format("%,d / %s%,d", pl.hp, exact ? "" : "~", max) : String.format("%,d", pl.hp))
-                        + MobHealthHud.overLabel(pl, max);
+        String right = (max > 0
+                        ? String.format(Locale.ROOT, "%,d / %s%,d", pl.hp, exact ? "" : "~", max)
+                        : String.format(Locale.ROOT, "%,d", pl.hp))
+                + MobHealthHud.overLabel(pl, max);
         // HP in the full-size font (the part that must read at range); the % smaller on the left.
         EnergyHud.label(g, Math.round(frac * 100) + "%", x + 2, barY + 2, 0.75F, false);
         g.text(Component.literal(right), x + W - 2 - font.width(right), barY + 1, CoreTokens.WHITE, true);

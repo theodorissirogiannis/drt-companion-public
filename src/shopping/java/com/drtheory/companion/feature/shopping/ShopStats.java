@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.text.Gems;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,17 +29,10 @@ public record ShopStats(int n, int min, int max, double median) {
 
     /** A gem amount in its short form: 950, 1.2k, 12.3k, 100k, 1.5m. */
     public static String shortGems(long v) {
-        if (v < 1000) return String.valueOf(v);
-        if (v < 1_000_000) return trim(v / 1000.0) + "k";
-        return trim(v / 1_000_000.0) + "m";
-    }
-
-    private static String trim(double d) {
-        String t = d >= 100 ? String.valueOf(Math.round(d)) : String.format(java.util.Locale.ROOT, "%.1f", d);
-        return t.endsWith(".0") ? t.substring(0, t.length() - 2) : t;
+        return Gems.shortForm(v);
     }
 
     private static String g(long v) {
-        return String.format("%,d", v) + "g";
+        return Gems.grouped(v) + "g";
     }
 }

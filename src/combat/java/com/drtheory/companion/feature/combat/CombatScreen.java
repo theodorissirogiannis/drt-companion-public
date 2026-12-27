@@ -103,7 +103,7 @@ final class CombatScreen implements UiInput {
     /** Registers the screen's contribution. */
     static void register(ModuleContext ctx) {
         CombatScreen s = running();
-        ctx.ui().contribute(UiContribution.screen(ID, 0, s::model, s));
+        ctx.ui().contribute(UiContribution.screen(ID, 0, s::model, s).asFullWindow());
     }
 
     private Loaded data() {
@@ -195,14 +195,26 @@ final class CombatScreen implements UiInput {
                                 draw(p, w, DetailColumns.layout(t -> p.width(Component.literal(t)), lines, w - 2))));
     }
 
-    /** The pane width the height assumes: a heading that wraps here takes two lines (a wider pane just leaves a little room at the end). */
-    private static final int ASSUMED_PANE_W = 300;
+    /**
+     * What the full-window frame, the list and the pane's chrome take from the screen's width, with room to spare: the height is
+     * counted at the screen's width less this. A Canvas has a fixed height, so a narrower guess only leaves blank room at the end.
+     */
+    private static final int PANE_SLACK = 20 + LIST_W + 40;
+
+    /** The narrowest pane width the height assumes when the screen's width is unknown (tests). */
+    private static final int MIN_PANE_W = 120;
+
+    private static int paneWidth(Minecraft mc) {
+        return mc.getWindow() == null
+                ? MIN_PANE_W
+                : Math.max(MIN_PANE_W, mc.getWindow().getGuiScaledWidth() - PANE_SLACK);
+    }
 
     private static int detailHeight(List<String[]> lines) {
         Minecraft mc = Minecraft.getInstance();
         int rows = mc == null || mc.font == null
                 ? lines.size()
-                : DetailColumns.layout(mc.font::width, lines, ASSUMED_PANE_W).size();
+                : DetailColumns.layout(mc.font::width, lines, paneWidth(mc)).size();
         return rows * LINE_H + 4;
     }
 

@@ -9,8 +9,8 @@ import java.util.function.ToIntFunction;
  * the last touching the pane's edge. The columns line up across every table: the k-th column from the right is as wide as its
  * widest cell over all lines with two or more columns, plus a {@link #GAP}, and a {@code |} divider sits in the gap before each
  * column (the first one between the label and the values). A one-value line ("Started", "Biggest hit") is right-aligned at the edge
- * and does not widen the tables. The label has the room left of its first column, less a gap. A heading whose label would run into
- * its column titles puts the titles on their own line under the label; any other label that is too long is cut with an ellipsis.
+ * and does not widen the tables. The label has the room left of its first column, less a gap. A label that would run into its first
+ * column is never cut: it takes its own row and the values go on the row under it.
  */
 final class DetailColumns {
 
@@ -20,12 +20,12 @@ final class DetailColumns {
     /** One cell: its text and the x of its right edge. */
     record Cell(String text, int right) {}
 
-    /** One drawn line: the label (cut to fit, may be empty), its cells and the x of each {@code |} divider. */
+    /** One drawn line: the label (may be empty), its cells and the x of each {@code |} divider. */
     record Row(String label, List<Cell> cells, List<Integer> dividers) {}
 
     private DetailColumns() {}
 
-    /** The lines to draw for {@code lines} in a pane whose value columns end at {@code edge}; a wrapped heading is two rows. */
+    /** The lines to draw for {@code lines} in a pane whose value columns end at {@code edge}; a label too long for its room makes two rows. */
     static List<Row> layout(ToIntFunction<String> width, List<String[]> lines, int edge) {
         int cols = 0;
         for (String[] l : lines) if (l.length > 2) cols = Math.max(cols, l.length - 1);
@@ -59,26 +59,11 @@ final class DetailColumns {
             }
             int room = first - GAP;
             if (width.applyAsInt(l[0]) <= room) rows.add(new Row(l[0], cells, dividers));
-            else if (allTitles(l)) {
+            else {
                 rows.add(new Row(l[0], List.of(), List.of()));
                 rows.add(new Row("", cells, dividers));
-            } else rows.add(new Row(cut(width, l[0], room), cells, dividers));
+            }
         }
         return rows;
-    }
-
-    /** Whether every cell of the line is a column title (the headings write them in grey, {@code §7}). */
-    private static boolean allTitles(String[] l) {
-        for (int c = 1; c < l.length; c++) if (l[c] != null && !l[c].isEmpty() && !l[c].startsWith("§7")) return false;
-        return true;
-    }
-
-    /** {@code text} cut to at most {@code max} pixels, ending in "..." when it was cut (empty when not even that fits). */
-    static String cut(ToIntFunction<String> width, String text, int max) {
-        if (width.applyAsInt(text) <= max) return text;
-        String s = text;
-        while (!s.isEmpty() && width.applyAsInt(s + "...") > max) s = s.substring(0, s.length() - 1);
-        if (s.endsWith("§")) s = s.substring(0, s.length() - 1);
-        return width.applyAsInt(s + "...") <= max ? s + "..." : "";
     }
 }

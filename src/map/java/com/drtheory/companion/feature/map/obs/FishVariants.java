@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.core.domain.Fish;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,12 +22,16 @@ public final class FishVariants {
     /** A known variant: its key ("sunstreak/light_gray/white"), DR species and tier. */
     public record Known(String key, String species, int tier) {}
 
+    private static Known known(String key, int tier) {
+        return new Known(key, Fish.name(tier), tier);
+    }
+
     public static final List<Known> TABLE = List.of(
-            new Known("sunstreak/light_gray/white", "Sardine", 1),
-            new Known("brinely/light_blue/white", "Herring", 2),
-            new Known("spotty/brown/white", "Cod", 3),
-            new Known("kob/blue/yellow", "Tuna", 4),
-            new Known("dasher/black/light_blue", "Swordfish", 5));
+            known("sunstreak/light_gray/white", 1),
+            known("brinely/light_blue/white", 2),
+            known("spotty/brown/white", 3),
+            known("kob/blue/yellow", 4),
+            known("dasher/black/light_blue", 5));
 
     /**
      * Vanilla's default {@code TropicalFish} variant (kob, white, white): what a client shows before the server's entity data arrives. It is

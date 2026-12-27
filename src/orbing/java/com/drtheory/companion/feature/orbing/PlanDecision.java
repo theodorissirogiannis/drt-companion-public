@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.core.domain.orbing.BonusRules;
 import com.drtheory.companion.core.domain.orbing.PlanAction;
@@ -8,7 +9,6 @@ import com.drtheory.companion.core.domain.orbing.PlanModel;
 import com.drtheory.companion.core.domain.orbing.PlanSolver;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -134,42 +134,6 @@ final class PlanDecision {
         return imprinted ? "Remove the imprint at the Enchanter (free)" : "Affixes: see below";
     }
 
-    /** The end-step affixes' {@code dr:affix_type} with their names, in the order the planner shows them. */
-    static final Map<String, String> AFFIX_LABELS = new LinkedHashMap<>();
-
-    static {
-        AFFIX_LABELS.put("POLARIC_ALTERATION", "Polaric Alteration");
-        AFFIX_LABELS.put("UNWAVERING_ALTERATION", "Unwavering Alteration");
-        AFFIX_LABELS.put("ALLURING_ALTERATION", "Alluring Alteration");
-        AFFIX_LABELS.put("PRISMATIC_ALTERATION", "Prismatic Alteration");
-        AFFIX_LABELS.put("WARRIOR_ALTERATION", "Warrior Alteration");
-        AFFIX_LABELS.put("ROGUE_ALTERATION", "Rogue Alteration");
-        AFFIX_LABELS.put("REAVER_ALTERATION", "Reaver Alteration");
-        AFFIX_LABELS.put("PALADIN_ALTERATION", "Paladin Alteration");
-    }
-
-    private static final Map<String, String> FAMILY_AFFIX = Map.of(
-            "vs", "POLARIC_ALTERATION",
-            "defence", "UNWAVERING_ALTERATION",
-            "find", "ALLURING_ALTERATION",
-            "element", "PRISMATIC_ALTERATION");
-
-    private static final Map<String, String> CLASS_AFFIX = Map.of(
-            "strength", "WARRIOR_ALTERATION",
-            "dexterity", "ROGUE_ALTERATION",
-            "intellect", "REAVER_ALTERATION",
-            "vitality", "PALADIN_ALTERATION");
-
-    /** The class affix that turns another attribute into {@code stat} (strength, dexterity, intellect, vitality), null for none. */
-    static String classAffix(String stat) {
-        return CLASS_AFFIX.get(stat);
-    }
-
-    /** The family affix that converts a member of {@code family}, null for none. */
-    static String familyAffix(String family) {
-        return family == null ? null : FAMILY_AFFIX.get(family);
-    }
-
     enum EndKind {
         /** Apply {@code affix}. */
         APPLY,
@@ -206,12 +170,12 @@ final class PlanDecision {
         if (imprinted != null) return new EndStep(EndKind.IMPRINT, null, endStep(true));
         String affix = null;
         for (String w : missing) {
-            String fam = rules.family(w);
+            String fam = rules.affixFamily(w);
             if (fam == null || exact.contains(w)) continue;
             boolean member = false;
             for (String l : lines) member |= fam.equals(rules.family(l));
             if (!member) return new EndStep(EndKind.STUCK, null, "No " + fam + " line to convert into " + label(w));
-            affix = FAMILY_AFFIX.get(fam);
+            affix = ItemTypes.familyAffix(fam);
             break;
         }
         if (affix == null) {
@@ -222,9 +186,9 @@ final class PlanDecision {
             for (String w : wanted) if (attrs.contains(w)) want |= 1 << attrs.indexOf(w);
             int x = PlanEndStep.bestAttribute(have, want, attrs.size());
             if (x < 0) return new EndStep(EndKind.STUCK, null, "No attribute line to convert");
-            affix = CLASS_AFFIX.get(attrs.get(x));
+            affix = ItemTypes.classAffix(attrs.get(x));
         }
-        String name = AFFIX_LABELS.getOrDefault(affix, affix);
+        String name = ItemTypes.affixName(affix);
         if (held.getOrDefault(affix, 0) <= 0)
             return new EndStep(EndKind.SHORT, affix, "Short on " + name + " (T" + tier + ")");
         return new EndStep(EndKind.APPLY, affix, "Next: " + name);

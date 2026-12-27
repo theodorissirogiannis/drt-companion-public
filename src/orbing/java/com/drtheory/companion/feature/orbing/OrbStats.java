@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -60,22 +61,29 @@ public final class OrbStats {
 
     public static String pct(double f) {
         if (f > 0 && f < 0.0001) return "<0.01%";
-        return f > 0 && f < 0.001 ? String.format("%.2f%%", f * 100) : String.format("%.1f%%", f * 100);
+        return f > 0 && f < 0.001
+                ? String.format(Locale.ROOT, "%.2f%%", f * 100)
+                : String.format(Locale.ROOT, "%.1f%%", f * 100);
     }
 
     /** "odds 2.1% → expected 48 orbs, used 51" (expected "?" when the chance was 0). */
     public static String oddsVsActual(OrbLog.Run r) {
-        String exp = r.expected < 0 || r.chance <= 0 ? "?" : String.format("%,d", Math.max(1, Math.round(r.expected)));
-        return pct(r.chance) + " → expected " + exp + ", used " + String.format("%,d", r.used);
+        String exp = r.expected < 0 || r.chance <= 0
+                ? "?"
+                : String.format(Locale.ROOT, "%,d", Math.max(1, Math.round(r.expected)));
+        return pct(r.chance) + " → expected " + exp + ", used " + String.format(Locale.ROOT, "%,d", r.used);
     }
 
     /** The totals header: one text line with the runs, the success rate and the orbs per orb type. */
     public List<String> header() {
         List<String> out = new ArrayList<>();
         StringBuilder b = new StringBuilder("§7Runs §f" + runs.size() + " §8· §7success §f"
-                + (runs.isEmpty() ? "-" : String.format("%.0f%%", successRate() * 100)));
+                + (runs.isEmpty() ? "-" : String.format(Locale.ROOT, "%.0f%%", successRate() * 100)));
         for (OrbType t : OrbType.values())
-            b.append(" §8· §7").append(t.label).append(" orbs §f").append(String.format("%,d", by.get(t).orbsUsed));
+            b.append(" §8· §7")
+                    .append(t.label)
+                    .append(" orbs §f")
+                    .append(String.format(Locale.ROOT, "%,d", by.get(t).orbsUsed));
         out.add(b.toString());
         return out;
     }
@@ -87,11 +95,14 @@ public final class OrbStats {
         if (r.name != null && !r.name.isBlank()) out.add(new String[] {"§7Item", "§f" + r.item});
         out.add(new String[] {"§7Orb", "§f" + r.orbLabel() + " §8(min " + r.min + "%)"});
         out.add(new String[] {"§7Result", (r.success() ? "§a" : "§c") + r.result});
-        out.add(new String[] {"§7Orbs used", "§f" + String.format("%,d", r.used)});
+        out.add(new String[] {"§7Orbs used", "§f" + String.format(Locale.ROOT, "%,d", r.used)});
         out.add(new String[] {"§7Chance per orb at start", "§f" + pct(r.chance)});
         out.add(new String[] {
             "§7Expected orbs at start",
-            "§f" + (r.expected < 0 || r.chance <= 0 ? "?" : String.format("%,d", Math.max(1, Math.round(r.expected))))
+            "§f"
+                    + (r.expected < 0 || r.chance <= 0
+                            ? "?"
+                            : String.format(Locale.ROOT, "%,d", Math.max(1, Math.round(r.expected))))
         });
         if (!r.sets.isEmpty()) {
             out.add(new String[] {"§lRULE SETS", null});

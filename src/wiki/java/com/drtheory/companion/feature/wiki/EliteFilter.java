@@ -1,46 +1,37 @@
 package com.drtheory.companion.feature.wiki;
 
+import com.drtheory.companion.core.domain.GearKind;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The Named elites page's filters: tier, weapon type, armour type (each "All" when unset, combined with AND). The data
  * has no type field, so the type comes from the vanilla item id of an elite's mythic pieces, with the names DR's
- * players use ({@link com.drtheory.companion.platform.item.HoverDrop}'s classes): shovel = Mace, hoe = Scythe.
+ * players use ({@link com.drtheory.companion.platform.item.HoverDrop}'s classes): shovel = Polearm, hoe = Scythe.
  */
 public final class EliteFilter {
 
     /** Weapon types in menu order; only those some elite drops are offered. */
-    public static final List<String> WEAPONS = List.of("Sword", "Axe", "Mace", "Scythe", "Crossbow");
+    public static final List<String> WEAPONS = List.of(
+            GearKind.SWORD.label(),
+            GearKind.AXE.label(),
+            GearKind.POLEARM.label(),
+            GearKind.SCYTHE.label(),
+            GearKind.CROSSBOW.label());
 
-    public static final List<String> ARMOR = List.of("Helmet", "Chestplate", "Leggings", "Boots");
+    public static final List<String> ARMOR = List.of(
+            GearKind.HELMET.label(), GearKind.CHESTPLATE.label(), GearKind.LEGGINGS.label(), GearKind.BOOTS.label());
 
-    /** "minecraft:copper_shovel" → "Mace"; null when the id is no weapon. */
+    /** "minecraft:copper_shovel" → "Polearm"; null when the id is no weapon. */
     public static String weaponType(String id) {
-        String p = path(id);
-        if (p.endsWith("_sword")) return "Sword";
-        if (p.endsWith("_axe")) return "Axe";
-        if (p.endsWith("_shovel")) return "Mace";
-        if (p.endsWith("_hoe")) return "Scythe";
-        if (p.equals("bow") || p.endsWith("crossbow")) return "Crossbow"; // "bow": an item stored before bows went
-        return null;
+        GearKind k = GearKind.of(id);
+        return k != null && k.isWeapon() ? k.label() : null;
     }
 
     /** "minecraft:copper_boots" → "Boots"; null when the id is no armour piece. */
     public static String armorType(String id) {
-        String p = path(id);
-        if (p.endsWith("_helmet")) return "Helmet";
-        if (p.endsWith("_chestplate")) return "Chestplate";
-        if (p.endsWith("_leggings")) return "Leggings";
-        if (p.endsWith("_boots")) return "Boots";
-        return null;
-    }
-
-    private static String path(String id) {
-        if (id == null) return "";
-        int c = id.indexOf(':');
-        return (c >= 0 ? id.substring(c + 1) : id).toLowerCase(Locale.ROOT);
+        GearKind k = GearKind.of(id);
+        return k != null && k.isArmour() ? k.label() : null;
     }
 
     /**

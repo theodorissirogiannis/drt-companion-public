@@ -19,7 +19,8 @@ public final class OrbingSettings {
     static final Setting<Boolean> PART_REFORGE = Setting.bool("orbing", OrbSettings.PART_REFORGE, true),
             PART_DIVINITY = Setting.bool("orbing", OrbSettings.PART_DIVINITY, true),
             PART_PLANNER = Setting.bool("orbing", OrbSettings.PART_PLANNER, true),
-            PART_IMPRINT = Setting.bool("orbing", OrbSettings.PART_IMPRINT, true);
+            PART_IMPRINT = Setting.bool("orbing", OrbSettings.PART_IMPRINT, true),
+            PRICE_FROM_SHOPS = Setting.bool("orbing", OrbSettings.PRICE_FROM_SHOPS, true);
 
     private OrbingSettings() {}
 
@@ -37,6 +38,8 @@ public final class OrbingSettings {
                         new SettingsEntry.Toggle("partDivinity", PART_DIVINITY),
                         new SettingsEntry.Toggle("partPlanner", PART_PLANNER),
                         new SettingsEntry.Toggle("partImprint", PART_IMPRINT),
+                        new SettingsEntry.Header("prices"),
+                        new SettingsEntry.Toggle("priceFromShops", PRICE_FROM_SHOPS),
                         new SettingsEntry.Header("minimums"),
                         new SettingsEntry.Custom("reforgeMin", new Minimum("reforgeMin")),
                         new SettingsEntry.Custom("divinityMin", new Minimum("divinityMin")),

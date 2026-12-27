@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -461,7 +462,8 @@ public final class Waypoints {
         double d = distance(p);
         Component name = Component.literal(p.name());
         Component coords = Component.literal(coords(p) + "  ");
-        Component dist = Component.literal((d >= 1000 ? String.format("%.1fk", d / 1000) : Math.round(d) + "") + "m");
+        Component dist = Component.literal(
+                (d >= 1000 ? String.format(Locale.ROOT, "%.1fk", d / 1000) : Math.round(d) + "") + "m");
         int nw = g.width(name), swd = g.width(coords) + g.width(dist);
         int bw = Math.max(nw, swd) + 6;
         int bx = Math.max(2, Math.min(fw - bw - 2, sx - bw / 2));

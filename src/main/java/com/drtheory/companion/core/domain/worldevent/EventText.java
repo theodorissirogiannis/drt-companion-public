@@ -1,5 +1,6 @@
 package com.drtheory.companion.core.domain.worldevent;
 
+import com.drtheory.companion.core.text.Glyphs;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,7 +24,7 @@ public final class EventText {
                 i++;
                 continue;
             }
-            if (c >= '\uE000' && c <= '\uF8FF') continue;
+            if (Glyphs.isPrivateUse(c)) continue;
             b.append(c);
         }
         return b.toString();

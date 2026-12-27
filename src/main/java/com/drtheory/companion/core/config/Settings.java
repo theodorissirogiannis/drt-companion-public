@@ -75,6 +75,8 @@ public final class Settings {
     public static final Setting<Boolean> COMPRESS_LOGS = bool("capture", "compressLogs", true);
 
     public static final Setting<Boolean> HUD_ENABLED = bool("ui", "hudEnabled", true);
+    /** The "» MENU" button in the restyled player inventory's side column (opens the mod's menu). */
+    public static final Setting<Boolean> INVENTORY_MENU_BUTTON = bool("ui", "inventoryMenuButton", true);
     /** Gap (scaled px) between the HUD and the screen edges. */
     public static final Setting<Integer> HUD_MARGIN = integer("ui", "hudMargin", 8);
     /** The id of the active colour theme ({@code drt_classic}, a bundled or a player's {@code config/drtcompanion-themes/<id>.json}). */
@@ -186,6 +188,7 @@ public final class Settings {
             DEBUG_LOGGING,
             HUD_ENABLED,
             HUD_MARGIN,
+            INVENTORY_MENU_BUTTON,
             THEME,
             THEME_ACCENT,
             THEME_CHROMA,

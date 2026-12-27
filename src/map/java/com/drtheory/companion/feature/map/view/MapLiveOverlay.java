@@ -305,8 +305,8 @@ public final class MapLiveOverlay {
         else if (m.elite()) sb.append("  ·  Elite");
         l.add(Component.literal(sb.toString()));
         if (m.hp() >= 0)
-            l.add(Component.literal(
-                    "HP " + String.format("%,d", m.hp()) + " (" + Math.round(m.hpFrac() * 100) + " % of the bar)"));
+            l.add(Component.literal("HP " + String.format(Locale.ROOT, "%,d", m.hp()) + " ("
+                    + Math.round(m.hpFrac() * 100) + " % of the bar)"));
         l.add(Component.literal(distance(m.x(), m.z()) + "  ·  " + Math.round(m.x()) + ", " + Math.round(m.y()) + ", "
                         + Math.round(m.z()))
                 .withStyle(s -> s.withColor(0x6B7280)));

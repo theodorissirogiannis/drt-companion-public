@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.item.RangeSpread;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +27,7 @@ public record OrbLine(
         String valueText,
         String rangeText,
         boolean locked,
-        OrbSpread[] spreads,
+        RangeSpread[] spreads,
         double[] values) {
 
     /**
@@ -37,7 +38,7 @@ public record OrbLine(
      * @param now    the shown value's roll fraction 0..1 (the stored q when the lore has no value)
      */
     public record Row(
-            String rowKey, String label, double q, boolean locked, OrbSpread spread, double value, double now) {}
+            String rowKey, String label, double q, boolean locked, RangeSpread spread, double value, double now) {}
 
     public OrbLine(String key, String label, double[] q, String valueText, String rangeText, boolean locked) {
         this(
@@ -47,8 +48,8 @@ public record OrbLine(
                 valueText,
                 rangeText,
                 locked,
-                OrbSpread.parseRange(rangeText, q.length),
-                OrbSpread.parseValues(valueText, q.length));
+                RangeSpread.parseRange(rangeText, q.length),
+                RangeSpread.parseValues(valueText, q.length));
     }
 
     public int rolls() {
@@ -82,8 +83,8 @@ public record OrbLine(
      * The values the mean of two rolls can show, for display only: from the mean of the lows to the mean of the highs,
      * one digit finer than the rolls (the mean of 467 and 485 is 476, of 466 and 485 is 475.5).
      */
-    static OrbSpread meanSpread(OrbSpread a, OrbSpread b) {
-        return new OrbSpread((a.lo() + b.lo()) / 2, (a.hi() + b.hi()) / 2, Math.max(a.decimals(), b.decimals()) + 1);
+    static RangeSpread meanSpread(RangeSpread a, RangeSpread b) {
+        return new RangeSpread((a.lo() + b.lo()) / 2, (a.hi() + b.hi()) / 2, Math.max(a.decimals(), b.decimals()) + 1);
     }
 
     /** The label of roll i: the line's label, or "<LABEL> Low" / "<LABEL> High" on a two-roll line (D2). */

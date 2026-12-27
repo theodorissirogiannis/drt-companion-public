@@ -28,7 +28,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Upgrade preview: while Shift is held over a weapon, armour piece or crossbow, three more tooltips are drawn on the right of
  * the item's own: the item one level higher, at +1 enchant (up to +8), after an Orb of Chaos (+3, up to +9; not on a chaosed item) and, on a normal
- * mythic, after an Orb of Transmutation (the red mythic), each with a header line over
+ * mythic, after an Orb of Transcendence (the red mythic), each with a header line over
  * it. The numbers are {@link UpgradeModel}'s. Off by default: Settings → Quality of Life → "Upgrade preview (hold Shift)".
  *
  * <p>The item tooltip event ({@link #onTooltip}) only notes the hovered item and its lines; the screen draws the previews
@@ -70,8 +70,9 @@ public final class UpgradePreview {
         String kind = UpgradeModel.kindOf(
                 BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
         int level = DrItem.num(stack, DrTags.LEVEL, 0);
-        if (kind == null || level < 1) return null;
         boolean chaosed = Chaos.chaosed(DrItem.num(stack, DrTags.ITEM_FLAGS, 0), text);
+        if (kind != null && level < 1) return UpgradeModel.fromLore(kind, text, chaosed); // shown in chat: no dr:* data
+        if (kind == null) return null;
         return new UpgradeModel.Gear(
                 kind, level, DrItem.rarity(stack), DrItem.num(stack, DrTags.ENCHANT_LEVEL, 0), chaosed);
     }
@@ -155,7 +156,7 @@ public final class UpgradePreview {
     /**
      * The preview tooltips of a note, each starting with its header line: level +1 (not at the tier's last level, not on a chaosed item), enchant +1
      * (not past +8), the Orb of Chaos (+3 up to +9, not on an item already chaosed) and, on a normal mythic, the Orb of
-     * Transmutation (the red mythic).
+     * Transcendence (the red mythic).
      */
     static List<List<Component>> previews(Note n) {
         List<String> text = new ArrayList<>();
@@ -164,7 +165,7 @@ public final class UpgradePreview {
         if (UpgradeModel.hasNextLevel(n.gear())) out.add(build(n, UpgradeModel.level(n.gear(), text)));
         if (UpgradeModel.hasNextEnchant(n.gear())) out.add(build(n, UpgradeModel.enchant(n.gear(), 1, text)));
         if (UpgradeModel.canChaos(n.gear())) out.add(build(n, UpgradeModel.chaos(n.gear(), text)));
-        if (UpgradeModel.canTransmute(n.gear())) out.add(build(n, UpgradeModel.transmute(n.gear(), text), true));
+        if (UpgradeModel.canTranscend(n.gear())) out.add(build(n, UpgradeModel.transcend(n.gear(), text), true));
         return out;
     }
 
@@ -183,7 +184,7 @@ public final class UpgradePreview {
                     red
                             ? redMythic(edited(n.raw().get(i), r.edits().get(i)))
                             : edited(n.raw().get(i), r.edits().get(i)));
-        // The same roll-quality lines (and mythic grade scale) as the item's own tooltip; only the transmutation
+        // The same roll-quality lines (and mythic grade scale) as the item's own tooltip; only the transcendence
         // preview moves the grade marker, the others keep the item's own grade.
         if (Settings.MODULE_HUD.get()) {
             List<String> own = null;

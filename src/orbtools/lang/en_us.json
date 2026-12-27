@@ -1,0 +1,5 @@
+{
+  "drtcompanion.settings.modules.m.orbtools.name": "Orb tools (maintainer)",
+  "drtcompanion.settings.modules.m.orbtools.desc": "The Sample page of the orbing panel: uses an orb X times on the marked item and records every result; not part of the shipped jar",
+  "module.orbtools": "Orb tools"
+}

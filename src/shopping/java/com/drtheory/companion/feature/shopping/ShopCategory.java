@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.ItemTypes;
 import java.util.Set;
 
 /** The owner's list of what a shop item can be, each mapped to its {@code dr:type} values. */
@@ -14,17 +15,17 @@ public enum ShopCategory {
     TRINKETS("Trinkets", "TRINKET"),
     ORBS(
             "Orbs",
-            "ALTERATION_ORB",
-            "AUGMENT_ORB",
-            "CHAOS_ORB",
-            "NULLIFY_ORB",
-            "DUPE_ORB",
-            "WISDOM_ORB",
-            "TRANSCENDENT_ORB",
-            "DIVINE_ORB",
-            "REFORGING_ORB",
-            "FLIGHT_ORB"),
-    SCROLLS("Scrolls", "SCROLL_WEAPON", "SCROLL_ARMOR", "PROTECTION_SCROLL"),
+            ItemTypes.ALTERATION_ORB,
+            ItemTypes.AUGMENT_ORB,
+            ItemTypes.CHAOS_ORB,
+            ItemTypes.NULLIFY_ORB,
+            ItemTypes.DUPE_ORB,
+            ItemTypes.WISDOM_ORB,
+            ItemTypes.TRANSCENDENT_ORB,
+            ItemTypes.DIVINE_ORB,
+            ItemTypes.REFORGING_ORB,
+            ItemTypes.FLIGHT_ORB),
+    SCROLLS("Scrolls", ItemTypes.SCROLL_WEAPON, ItemTypes.SCROLL_ARMOR, ItemTypes.PROTECTION_SCROLL),
     FOOD_POTIONS("Food & potions", "FOOD", "RATIONS", "POTION", "LINGERING_POTION"),
     PROFESSIONS("Professions", "PICKAXE", "FISHING_SPEAR"),
     RIFT_INFERNAL("Rift & infernal", "RIFT_FRAGMENT", "RIFT_STONE", "VOID_BEACON", "INFERNAL_BEACON", "INFERNAL_AURA"),

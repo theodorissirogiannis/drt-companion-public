@@ -48,7 +48,7 @@ public final class DryView {
     public record Row(String key, String label, long dry, long drops, long last) {}
 
     /** The rarities every tier lists, rarest last; red mythic is listed once a drop of it was seen. */
-    static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
+    static final List<String> RARITIES = Rarity.names(Rarity.LISTED);
 
     public static List<Row> rows(DryModel m, Section s) {
         List<Row> out = new ArrayList<>();

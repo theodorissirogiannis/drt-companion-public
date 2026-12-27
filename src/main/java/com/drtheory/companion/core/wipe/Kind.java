@@ -37,9 +37,11 @@ public record Kind(String file, String timeKey, String idKey, List<Side> maps, S
             new Kind("shops.jsonl", "t", "key", List.of(new Side("shops_seen.json", true, true, true)), null);
     public static final Kind ORBING = new Kind("orbing.jsonl", "t", null, List.of(), null);
 
+    public static final Kind UPGRADES = new Kind("upgrades.jsonl", "t", "id", List.of(), null);
+
     public static final Kind TRADES = new Kind("shop_trades.jsonl", "t", null, List.of(), null);
 
-    public static final List<Kind> ALL = List.of(RUNS, AUGMENTS, SHOPS, ORBING, TRADES);
+    public static final List<Kind> ALL = List.of(RUNS, AUGMENTS, SHOPS, ORBING, TRADES, UPGRADES);
 
     /** The row's time, or -1 when the line is not an object or has none. */
     public long timeOf(String line) {

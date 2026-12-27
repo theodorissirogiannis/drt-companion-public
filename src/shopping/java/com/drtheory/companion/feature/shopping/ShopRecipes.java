@@ -1,5 +1,8 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.core.domain.ItemTypes;
+import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.Recipes;
 import java.util.List;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
@@ -12,13 +15,12 @@ import org.jspecify.annotations.Nullable;
 public final class ShopRecipes {
 
     /** The tier of the orbs that have a refinery recipe. */
-    static final int ORB_TIER = 5;
+    static final int ORB_TIER = Recipes.ORB_TIER;
     /** Alteration orbs per Reforge orb, and per Divinity orb. */
-    static final int REFORGE_ALTERATIONS = 8, DIVINITY_ALTERATIONS = 4;
+    static final int REFORGE_ALTERATIONS = Recipes.REFORGE_ALTERATIONS,
+            DIVINITY_ALTERATIONS = Recipes.DIVINITY_ALTERATIONS;
     /** Pieces of the rarity below that an altar turns into one piece. */
-    static final int ALTAR_PIECES = 4;
-
-    private static final List<String> RARITIES = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY");
+    static final int ALTAR_PIECES = Recipes.ALTAR_PIECES;
 
     /** The altar groups: only pieces of one group go into the same altar. */
     enum Group {
@@ -60,9 +62,9 @@ public final class ShopRecipes {
         if (!"ORBS".equals(r.category())) return null;
         boolean tierless = r.tier() == 0;
         if (!tierless && r.tier() != ORB_TIER) return null;
-        if ("DIVINE_ORB".equals(r.subtype()))
+        if (ItemTypes.DIVINE_ORB.equals(r.subtype()))
             return new Recipe("refinery", List.of(alteration(DIVINITY_ALTERATIONS)), "Divinity orb");
-        if ("REFORGING_ORB".equals(r.subtype()))
+        if (ItemTypes.REFORGING_ORB.equals(r.subtype()))
             return new Recipe(
                     "refinery",
                     List.of(
@@ -84,7 +86,7 @@ public final class ShopRecipes {
                 "Alteration T" + ORB_TIER,
                 x -> x.uniqueId() == null
                         && "ORBS".equals(x.category())
-                        && "ALTERATION_ORB".equals(x.subtype())
+                        && ItemTypes.ALTERATION_ORB.equals(x.subtype())
                         && x.tier() == ORB_TIER);
     }
 
@@ -102,8 +104,9 @@ public final class ShopRecipes {
 
     /** The rarity an altar takes four of to make {@code rarity}: Uncommon, Rare and Epic have one; Common and Legendary do not. */
     static @Nullable String below(@Nullable String rarity) {
-        int i = rarity == null ? -1 : RARITIES.indexOf(rarity);
-        return i >= 1 && i <= 3 ? RARITIES.get(i - 1) : null;
+        Rarity r = Rarity.parse(rarity);
+        Rarity b = r == null ? null : r.below();
+        return b == null ? null : b.name();
     }
 
     private ShopRecipes() {}

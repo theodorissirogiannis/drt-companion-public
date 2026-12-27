@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.domain.dungeon.ModifierLine;
 import com.drtheory.companion.feature.capture.model.RunRows;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -12,7 +14,7 @@ import java.util.function.IntFunction;
 
 /**
  * The lines the run browser shows for a dungeon run, one block per recorded dungeon of the run: a header (dungeon, completion
- * time, loot multiplier, kill rank and score, group), Key (the modifiers read back through {@link EffectMatcher}, with quantity and the
+ * time, loot multiplier, kill rank and score, group), Key (the modifiers read back through {@link ModifierLine}, with quantity and the
  * wiki's difficulty; lines no wiki modifier matches are kept as text), Kills (per mob, bosses first), Gems and Drops. Pure: it
  * reads rows it is given. The kills and gem rows belong to the dungeon when their time {@code t} lies in the dungeon's span (its
  * row's {@code t} minus the completion time), else every row of the run is used.
@@ -36,7 +38,7 @@ public final class DungeonRunView {
             List<JsonObject> dungeons,
             List<JsonObject> kills,
             List<JsonObject> events,
-            IntFunction<List<DungeonMod>> wiki) {
+            IntFunction<List<DungeonModifier>> wiki) {
         List<String> out = new ArrayList<>();
         for (JsonObject d : dungeons) {
             if (!out.isEmpty()) out.add("");
@@ -50,7 +52,7 @@ public final class DungeonRunView {
             JsonObject d,
             List<JsonObject> kills,
             List<JsonObject> events,
-            IntFunction<List<DungeonMod>> wiki) {
+            IntFunction<List<DungeonModifier>> wiki) {
         String name = text(d, "dungeon");
         long secs = num(d, "completionTimeSec");
         out.add("§6" + (name.isEmpty() ? "Dungeon" : name) + " §8· §7" + time(secs)
@@ -76,13 +78,13 @@ public final class DungeonRunView {
 
     // ------------------------------------------------------------------ key
 
-    private static void key(List<String> out, JsonObject d, List<DungeonMod> wiki) {
+    private static void key(List<String> out, JsonObject d, List<DungeonModifier> wiki) {
         List<String> parts = new ArrayList<>();
         for (String line : strings(d, "modifiers")) {
-            if (EffectMatcher.clean(line).isEmpty() || EffectMatcher.isTotal(line)) continue;
-            EffectMatcher.Match m = EffectMatcher.match(line, wiki);
+            if (ModifierLine.clean(line).isEmpty() || ModifierLine.isTotal(line)) continue;
+            ModifierLine.Match m = ModifierLine.match(line, wiki);
             if (m == null) {
-                parts.add("§7" + EffectMatcher.clean(line));
+                parts.add("§7" + ModifierLine.clean(line));
                 continue;
             }
             String dif = m.mod().difficulty().isEmpty() ? "" : " §8(" + m.mod().difficulty() + ")";

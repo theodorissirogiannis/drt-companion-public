@@ -832,7 +832,7 @@
     "x": -919,
     "y": 63,
     "z": 507,
-    "rewards": ["+20% Monster Experience","+10% HP Recovery"],
+    "rewards": ["+10% Key Find","+10% HP Recovery"],
     "tablets": ["Unrivaled Power"]
    },
    "subregions": [

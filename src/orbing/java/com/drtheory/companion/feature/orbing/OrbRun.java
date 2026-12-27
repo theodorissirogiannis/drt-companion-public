@@ -142,6 +142,13 @@ public final class OrbRun {
         return limit > 0 && used >= limit;
     }
 
+    /** The stop text when {@code line} rolled under the floor of the {@code minPct} % minimum: the buff seems inactive. */
+    public static String buffOffMessage(String line, int minPct) {
+        return "§cMinimum buff inactive: " + line + " rolled under the " + minPct
+                + "% minimum: the buff seems inactive, or the setting does not match DR. The estimate is wrong. Fix"
+                + " Settings > Orbing minimum, then start again";
+    }
+
     /** A roll fraction as the panel prints it: "73.4%". */
     public static String pct1(double q) {
         return String.format(Locale.ROOT, "%.1f%%", q * 100);

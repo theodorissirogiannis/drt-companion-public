@@ -462,6 +462,7 @@ public final class com.drtheory.companion.api.v0.fact.AbilityUsed extends java.l
   public static final com.drtheory.companion.core.id.Id ID;
   public static final int VERSION;
   public com.drtheory.companion.api.v0.fact.AbilityUsed(java.lang.String, java.lang.String);
+  public com.drtheory.companion.api.v0.fact.AbilityUsed(java.lang.String, java.lang.String, java.lang.String, com.drtheory.companion.api.v0.fact.AbilityUsed$Kind);
   public com.drtheory.companion.core.id.Id id();
   public int version();
   public final java.lang.String toString();
@@ -469,6 +470,16 @@ public final class com.drtheory.companion.api.v0.fact.AbilityUsed extends java.l
   public final boolean equals(java.lang.Object);
   public java.lang.String clean();
   public java.lang.String player();
+  public java.lang.String ability();
+  public com.drtheory.companion.api.v0.fact.AbilityUsed$Kind kind();
+}
+
+public final class com.drtheory.companion.api.v0.fact.AbilityUsed$Kind extends java.lang.Enum<com.drtheory.companion.api.v0.fact.AbilityUsed$Kind> {
+  public static final com.drtheory.companion.api.v0.fact.AbilityUsed$Kind ACTIVATED;
+  public static final com.drtheory.companion.api.v0.fact.AbilityUsed$Kind WORN_OFF;
+  public static final com.drtheory.companion.api.v0.fact.AbilityUsed$Kind COOLDOWN;
+  public static com.drtheory.companion.api.v0.fact.AbilityUsed$Kind[] values();
+  public static com.drtheory.companion.api.v0.fact.AbilityUsed$Kind valueOf(java.lang.String);
 }
 
 public final class com.drtheory.companion.api.v0.fact.BuffStarted extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {
@@ -669,6 +680,8 @@ public final class com.drtheory.companion.api.v0.fact.MobKilled extends java.lan
   public static final com.drtheory.companion.core.id.Id ID;
   public static final int VERSION;
   public com.drtheory.companion.api.v0.fact.MobKilled(java.lang.String, java.lang.String, int, boolean, double, double, double, int, boolean);
+  public com.drtheory.companion.api.v0.fact.MobKilled(java.lang.String, java.lang.String, int, boolean, double, double, double, int, boolean, com.drtheory.companion.api.v0.fact.MobKilled$Attribution);
+  public boolean mine();
   public com.drtheory.companion.core.id.Id id();
   public int version();
   public final java.lang.String toString();
@@ -683,6 +696,15 @@ public final class com.drtheory.companion.api.v0.fact.MobKilled extends java.lan
   public double z();
   public int othersNearby();
   public boolean credited();
+  public com.drtheory.companion.api.v0.fact.MobKilled$Attribution attribution();
+}
+
+public final class com.drtheory.companion.api.v0.fact.MobKilled$Attribution extends java.lang.Enum<com.drtheory.companion.api.v0.fact.MobKilled$Attribution> {
+  public static final com.drtheory.companion.api.v0.fact.MobKilled$Attribution HIT;
+  public static final com.drtheory.companion.api.v0.fact.MobKilled$Attribution SOLO_INFERRED;
+  public static final com.drtheory.companion.api.v0.fact.MobKilled$Attribution NEARBY;
+  public static com.drtheory.companion.api.v0.fact.MobKilled$Attribution[] values();
+  public static com.drtheory.companion.api.v0.fact.MobKilled$Attribution valueOf(java.lang.String);
 }
 
 public final class com.drtheory.companion.api.v0.fact.NamedFact extends java.lang.Record implements com.drtheory.companion.api.v0.fact.Fact {

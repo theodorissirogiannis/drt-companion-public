@@ -40,7 +40,7 @@ public final class PlanEndStep {
         List<String> have = m.names(it);
         List<String> wantAttr = new ArrayList<>();
         for (String w : m.goal().wanted()) {
-            String fam = rules.family(w);
+            String fam = rules.affixFamily(w);
             if (rules.attribute(w)) {
                 wantAttr.add(w);
                 continue;

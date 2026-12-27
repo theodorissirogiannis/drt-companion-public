@@ -85,7 +85,6 @@ public final class DrDialogs {
     public static final String PRICE = "Price";
 
     private static final String BUY_PREFIX = "Buy ";
-    private static final Pattern BUY_MAX = Pattern.compile("(?i)\\b1\\s+to\\s+([\\d,]+)");
 
     /** The "Buy <item name>" dialog (one text input: how many). */
     public static boolean isBuy(String title) {
@@ -114,13 +113,7 @@ public final class DrDialogs {
     /** The N of "How many? 1 to N, at X gems each." in the visible text, or -1 when it does not read so. */
     public static long buyMax(String visible) {
         if (visible == null) return -1;
-        Matcher m = BUY_MAX.matcher(plain(visible));
-        if (!m.find()) return -1;
-        try {
-            return Long.parseLong(m.group(1).replace(",", ""));
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return ShopText.max(plain(visible));
     }
 
     /** A quick-amount button of a dialog: its label, the number it puts in the field, and whether the dialog allows it. */
@@ -250,9 +243,7 @@ public final class DrDialogs {
     /** Text without DR's private-use glyphs (frames, spacers, the click glyph). */
     public static String visible(String s) {
         if (s == null) return "";
-        StringBuilder b = new StringBuilder(s.length());
-        s.codePoints().filter(c -> c < 0xE000 || c > 0xF8FF).forEach(b::appendCodePoint);
-        return b.toString();
+        return Glyphs.strip(s);
     }
 
     private DrDialogs() {}

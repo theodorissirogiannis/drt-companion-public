@@ -10,11 +10,12 @@ import com.drtheory.companion.core.domain.RunCounters.HotZoneElitesCounts;
 import com.drtheory.companion.core.domain.RunCounters.Pvp;
 import com.drtheory.companion.core.domain.RunCounters.RiftTitans;
 import com.drtheory.companion.core.domain.Tier;
+import com.drtheory.companion.core.domain.dungeon.DungeonMounts;
 import com.drtheory.companion.core.domain.worldevent.Conquest;
+import com.drtheory.companion.core.text.ItemName;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.feature.capture.ConquestResult;
-import com.drtheory.companion.feature.capture.DungeonMounts;
 import com.drtheory.companion.feature.capture.DungeonScore;
 import com.drtheory.companion.feature.capture.RunTracker;
 import com.drtheory.companion.ui.Theme;
@@ -26,20 +27,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.ToIntFunction;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * The text of a run's details pane (pure): the DETAILS lines of a run row (per-type breakdowns, elites by name,
  * gateways, titans, altars, dungeons), the one-line gear drops and the plain-words start / end reasons.
  */
 public final class RunDetails {
-
-    private static final Pattern RARITY_LEVEL_HEAD =
-            Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Unique)\\b.*\\[Lv \\d+\\]");
-
-    private static final Pattern RARITY_LEVEL_LINE =
-            Pattern.compile("^(Common|Uncommon|Rare|Epic|Legendary|Mythic|Unique).*\\[Lv \\d+\\].*$");
 
     /** The event rows a run's details list besides its counters. */
     public record Extras(
@@ -87,7 +80,7 @@ public final class RunDetails {
                     newBlock = stats.length() > 0;
                     continue;
                 }
-                if (RARITY_LEVEL_LINE.matcher(clean).matches()) continue;
+                if (ItemName.head(clean) != null) continue;
                 if (stats.length() > 0) stats.append(newBlock ? " \u00a78| " : "  ");
                 stats.append(l.trim()).append("\u00a7r");
                 newBlock = false;
@@ -142,13 +135,13 @@ public final class RunDetails {
             sb.append(mine != null && mine.equalsIgnoreCase(e.guild()) ? "§a" : "§f")
                     .append(e.guild());
             if (e.guildName() != null) sb.append(" §8(").append(e.guildName()).append(')');
-            sb.append(" §e").append(String.format("%,d", e.points()));
+            sb.append(" §e").append(String.format(Locale.ROOT, "%,d", e.points()));
             int i = 0;
             for (Conquest.Player p : e.players()) {
                 sb.append(i++ == 0 ? " §8: §7" : " §8· §7")
                         .append(p.name())
                         .append(' ')
-                        .append(String.format("%,d", p.points()));
+                        .append(String.format(Locale.ROOT, "%,d", p.points()));
             }
             out.add(sb.toString());
         }
@@ -362,8 +355,8 @@ public final class RunDetails {
         String rarity = RunRows.str(rw, "effectiveRarity");
         if (rarity == null && rw.has("loreClean") && rw.get("loreClean").isJsonArray()) {
             for (JsonElement el : rw.getAsJsonArray("loreClean")) {
-                Matcher m = RARITY_LEVEL_HEAD.matcher(el.getAsString().trim());
-                if (m.find()) rarity = m.group(1).toUpperCase(Locale.ROOT);
+                ItemName head = ItemName.head(el.getAsString().trim());
+                if (head != null) rarity = head.id();
             }
         }
         int tier =

@@ -6,7 +6,7 @@ import com.drtheory.companion.core.domain.TextHover;
 import com.drtheory.companion.core.io.Failures;
 import com.drtheory.companion.core.io.Json;
 import com.drtheory.companion.core.text.Strip;
-import com.drtheory.companion.feature.capture.parse.Text;
+import com.drtheory.companion.core.text.Text;
 import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.input.LineClassifier;

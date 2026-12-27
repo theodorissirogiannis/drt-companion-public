@@ -1,9 +1,10 @@
 package com.drtheory.companion.feature.map.markers;
 
+import com.drtheory.companion.core.domain.Fish;
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.core.domain.world.MapWorld;
 import com.drtheory.companion.feature.map.WorldOptions;
 import com.drtheory.companion.feature.map.obs.ChestSet;
-import com.drtheory.companion.feature.map.obs.OreTypes;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -49,21 +50,6 @@ public final class MarkerMenu {
 
         void leaf(String key, boolean on);
     }
-
-    /** The mod's ponds: the fish the observed ponds hold, by tier. */
-    private static final List<String> FISH = List.of("Sardine", "Herring", "Cod", "Tuna", "Swordfish");
-    /** The ten DR ores in the menu's order (tier, plain block's name first): the type of each. */
-    private static final List<String> ORE_ORDER = List.of(
-            "Coal Ore",
-            "Copper Ore",
-            "Emerald Ore",
-            "Tin Ore",
-            "Amethyst Ore",
-            "Iron Ore",
-            "Lapis Lazuli Ore",
-            "Mithril Ore",
-            "Hellstar Ore",
-            "Orichalcum Ore");
 
     private static final int[] CHEST_COLOURS = {0x22C55E, 0xE5E7EB, 0xA855F7}; // food, normal, elite (the webapp's)
 
@@ -123,13 +109,10 @@ public final class MarkerMenu {
         out.add(tiers(MarkerGroup.NAMED_ELITES, "Named Elites"));
         List<Leaf> ponds = new ArrayList<>();
         for (int t = 1; t <= 5; t++)
-            ponds.add(new Leaf(MarkerFilter.tierKey(MarkerGroup.PONDS, t), FISH.get(t - 1), t, ""));
+            ponds.add(new Leaf(MarkerFilter.tierKey(MarkerGroup.PONDS, t), Fish.name(t), t, ""));
         out.add(new Row(MarkerGroup.PONDS, "Ponds", Layout.LIST, ponds));
         List<Leaf> ores = new ArrayList<>();
-        for (String name : ORE_ORDER) {
-            for (OreTypes.Ore o : OreTypes.ORES)
-                if (o.name().equals(name)) ores.add(new Leaf("ore." + o.type(), o.name(), o.tier(), o.type()));
-        }
+        for (Ores.Ore o : Ores.menuOrder()) ores.add(new Leaf("ore." + o.type(), o.name(), o.tier(), o.type()));
         out.add(new Row(MarkerGroup.ORES, "Ores", Layout.LIST, ores));
         return out;
     }

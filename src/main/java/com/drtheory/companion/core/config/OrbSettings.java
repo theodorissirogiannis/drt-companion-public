@@ -11,11 +11,6 @@ public final class OrbSettings {
     /** The Enchanter's minimum levels, in percent. */
     private static final int[] MINIMUMS = {0, 15, 30};
 
-    /** A copy of {@link #MINIMUMS}. */
-    public static int[] minimums() {
-        return MINIMUMS.clone();
-    }
-
     public static final int DEFAULT_LIMIT = 50, MAX_LIMIT = 100_000;
 
     /** The next (or, with {@code back}, previous) value of {@link #MINIMUMS}, wrapping; an unknown value counts as the nearest lower one. */
@@ -76,6 +71,14 @@ public final class OrbSettings {
             PART_PLANNER = "partPlanner",
             PART_IMPRINT = "partImprint";
 
+    /** Config key (section {@code orbing}): the planner prices orbs and ore from the shop history when the player gave no price. */
+    public static final String PRICE_FROM_SHOPS = "priceFromShops";
+
+    /** Whether the shop history is the planner's default price (on by default). */
+    public static boolean priceFromShops() {
+        return CompanionConfig.getBool("orbing", PRICE_FROM_SHOPS, true);
+    }
+
     /** Whether a part ({@code PART_*} key) is switched on; all are on by default. */
     public static boolean partOn(String key) {
         return CompanionConfig.getBool("orbing", key, true);
@@ -107,6 +110,15 @@ public final class OrbSettings {
 
     public static void toggleDivinityAffixes() {
         CompanionConfig.setBool("orbing", "divinityAffixes", !divinityAffixes());
+    }
+
+    /** Whether the Divinity tab's "Imprint" is on: the run stops to imprint the hardest target line once it rolls at its target. */
+    public static boolean divinityImprint() {
+        return CompanionConfig.getBool("orbing", "divinityImprint", false);
+    }
+
+    public static void toggleDivinityImprint() {
+        CompanionConfig.setBool("orbing", "divinityImprint", !divinityImprint());
     }
 
     public static int defaultLimit() {

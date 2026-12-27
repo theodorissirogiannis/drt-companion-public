@@ -1,6 +1,9 @@
 package com.drtheory.companion.feature.shopping;
 
 import com.drtheory.companion.core.domain.Chaos;
+import com.drtheory.companion.core.domain.ItemFlags;
+import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.upgrade.UpgradeStats;
 import com.drtheory.companion.core.text.Strip;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
@@ -101,9 +104,9 @@ public record ShopItem(
 
     private static final Pattern ORE_TIER = Pattern.compile("⛏\\s*T(\\d)");
     private static final Pattern FISH_TIER = Pattern.compile("🔱\\s*T(\\d)");
-    private static final Set<String> RARITIES = Set.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
-    /** {@code dr:item_flags} bits: 4 untradeable, 8 duplicated, 16 chaotic. */
-    public static final int FLAG_CHAOTIC = Chaos.FLAG;
+    private static final Set<String> RARITIES = Set.copyOf(Rarity.names(Rarity.LISTED));
+    /** The {@code dr:item_flags} chaos bit. */
+    public static final int FLAG_CHAOTIC = ItemFlags.CHAOS;
 
     public boolean hasPrice() {
         return price >= 0;
@@ -164,7 +167,7 @@ public record ShopItem(
                 rarity,
                 elite,
                 chaotic,
-                mythic >= 2,
+                UpgradeStats.Group.of(mythic) == UpgradeStats.Group.RED_MYTHIC,
                 DrItem.num(raw, DrTags.TRANSMUTED, 0) != 0,
                 cooked,
                 buff,
@@ -173,7 +176,7 @@ public record ShopItem(
                 DrItem.str(raw, DrTags.DUPE),
                 clean,
                 key,
-                (flags & ShopKinds.FLAG_DUPLICATED) != 0,
+                ItemFlags.has(flags, ItemFlags.DUPLICATED),
                 level,
                 gearKind);
     }

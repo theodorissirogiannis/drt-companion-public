@@ -3,6 +3,7 @@ package com.drtheory.companion.feature.map.view;
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.core.diag.Perf;
+import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.feature.map.GroupKinds;
 import com.drtheory.companion.feature.map.IconGroups;
@@ -12,7 +13,6 @@ import com.drtheory.companion.feature.map.MapTooltipLines;
 import com.drtheory.companion.feature.map.markers.MarkerFilter;
 import com.drtheory.companion.feature.map.markers.MarkerGroup;
 import com.drtheory.companion.feature.map.obs.OreTracker;
-import com.drtheory.companion.feature.map.obs.OreTypes;
 import com.drtheory.companion.feature.map.obs.OreVein;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.Theme;
@@ -63,7 +63,7 @@ public final class MapOreOverlay {
             int filter = Objects.hash(
                     layer,
                     deep,
-                    OreTypes.TYPES.stream().map(MarkerFilter::acceptsOre).toList());
+                    Ores.TYPES.stream().map(MarkerFilter::acceptsOre).toList());
             IconGroups<OreVein> groups = CACHE.get(
                     world,
                     OreTracker.version(world),
@@ -156,7 +156,7 @@ public final class MapOreOverlay {
         }
 
         public String label(OreVein ve) {
-            return OreTypes.label(ve.type) + (OreTypes.tier(ve.type) > 0 ? " T" + OreTypes.tier(ve.type) : "");
+            return Ores.label(ve.type) + (Ores.tier(ve.type) > 0 ? " T" + Ores.tier(ve.type) : "");
         }
 
         public double x(OreVein ve) {
@@ -168,7 +168,7 @@ public final class MapOreOverlay {
         }
 
         public int tier(OreVein ve) {
-            return OreTypes.tier(ve.type);
+            return Ores.tier(ve.type);
         }
 
         public boolean pending(OreVein ve) {
@@ -218,21 +218,19 @@ public final class MapOreOverlay {
                     .withStyle(s -> s.withColor(0x9CA3AF).withBold(true)));
             Map<String, Integer> byType = new LinkedHashMap<>();
             for (OreVein v : grp.veins()) byType.merge(v.type, 1, Integer::sum);
-            byType.forEach((t, n) -> l.add(Component.literal(OreTypes.label(t) + " ×" + n)));
+            byType.forEach((t, n) -> l.add(Component.literal(Ores.label(t) + " ×" + n)));
             l.add(Component.literal("Zoom in for the veins").withStyle(s -> s.withColor(0x6B7280)));
             return l;
         }
         OreVein v = grp.veins().get(0);
         l.add(Component.literal(
-                        OreTypes.of(v.type) != null
-                                ? OreTypes.of(v.type).name() + " vein"
-                                : OreTypes.label(v.type) + " ore vein")
-                .withStyle(s -> s.withColor(
-                                OreTypes.tier(v.type) > 0 ? Theme.tierGlow(Tier.of(OreTypes.tier(v.type))) : 0xFBBF24)
-                        .withBold(true)));
-        if (OreTypes.tier(v.type) > 0)
-            l.add(Component.literal("Tier " + OreTypes.tier(v.type) + "  ·  "
-                    + OreTypes.of(v.type).kind()));
+                        Ores.of(v.type) != null ? Ores.of(v.type).name() + " vein" : Ores.label(v.type) + " ore vein")
+                .withStyle(
+                        s -> s.withColor(Ores.tier(v.type) > 0 ? Theme.tierGlow(Tier.of(Ores.tier(v.type))) : 0xFBBF24)
+                                .withBold(true)));
+        if (Ores.tier(v.type) > 0)
+            l.add(Component.literal(
+                    "Tier " + Ores.tier(v.type) + "  ·  " + Ores.of(v.type).kind()));
         l.add(Component.literal(MapTooltipLines.mined(v.minedCount())));
         l.add(Component.literal(
                 v.mined() ? "Not seen on last scan" : v.count() + " block" + (v.count() == 1 ? "" : "s")));

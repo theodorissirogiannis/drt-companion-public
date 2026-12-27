@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.orbing;
 
+import com.drtheory.companion.core.domain.item.RangeSpread;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -12,11 +13,12 @@ import java.util.function.IntPredicate;
 /**
  * Odds of one Reforging / Divinity orb meeting the rule sets picked in the panel (pure, no Minecraft classes).
  * <p>
- * Model (D5, the spread only): a row (one roll; a DMG / ARMOR line has two) can show the finite set of values of its
- * lore range at its printed precision ({@link OrbSpread}: 10-12 is {10, 11, 12}), each equally likely. A value's roll %
- * is {@code (v - lo) / (hi - lo)}. The Enchanter minimum m (0 / 15 / 30 %, D4) removes every value whose roll % is below
- * m. A target t needs the first value whose roll % is at least t, so with {@code K} possible values of which {@code k}
- * reach it, the row's chance is {@code k / K}; every target inside one band of values gives the same chance.
+ * Model (D5 and measured rolls): a row (one roll; a DMG / ARMOR line has two) shows one of the finite values of its lore
+ * range at its printed precision ({@link RangeSpread}: 10-12 is {10, 11, 12}). DR rolls a continuous fraction q uniform
+ * in {@code [floor, 1]} and the lore shows it rounded, so the lowest and highest shown values carry half the weight of
+ * the ones between. The floor is the Enchanter minimum m (0 / 15 / 30 %, D4) pushed up one step ({@link #effectiveFloor}:
+ * 30 % rolls from 0.40). A value's roll % is {@code (v - lo) / (hi - lo)}; a target t needs the first value whose roll %
+ * is at least t, and the row's chance is the probability mass of the values from there up.
  * <p>
  * A <b>set</b> maps rowKey to target; its red rows are mandatory. It is met when every red row meets its target and, if
  * it has non-red rows, at least one of them does; a set without red rows needs any one row; an empty set never matches.
@@ -40,50 +42,126 @@ public final class OrbOdds {
 
     public static final long MC_SEED = 0x0FB1_9017L;
     private static final double EPS = 1e-9;
+    /** The step the Enchanter minimum is pushed up by: the rolls skip the minimum itself and start at the next step. */
+    private static final double FLOOR_STEP = 0.10;
 
     /** @param met P(any set met) per orb; @param perSet each set alone; @param exact false when Monte Carlo */
     public record Chance(double met, double[] perSet, boolean exact) {}
 
-    /** The first possible value (index) once the minimum {@code m} (0..1) removed the values below it. */
-    public static int firstPossible(OrbSpread s, double m) {
-        return s.firstAtLeast(Math.max(0, Math.min(0.99, m)));
+    /**
+     * The roll floor the Enchanter's minimum {@code min} (0..1, the setting) acts as: Dungeon Realms rolls the line's
+     * fraction q uniformly in {@code [floor, 1]}. Measured on a 30 % setting: floor 0.40 (the rolls cannot fall on exactly
+     * 30 %, they go to the next step, 40 %). 0 gives 0. The 15 % level has no data: it is assumed to follow the same
+     * "one step up" rule, {@code min + 0.10}. Capped at 0.99.
+     */
+    public static double effectiveFloor(double min) {
+        if (min <= 0) return 0;
+        return Math.min(0.99, min + FLOOR_STEP);
+    }
+
+    /**
+     * The floor a shown roll may be compared with to prove the minimum buff is off: the measured 0.40 for a 30 % setting,
+     * the setting itself for any other level (whose effective floor is only assumed), so an assumption can't stop a run.
+     */
+    public static double provenFloor(double min) {
+        if (min <= 0) return 0;
+        return Math.abs(min - 0.30) < EPS ? effectiveFloor(min) : Math.min(0.99, min);
+    }
+
+    /**
+     * True when a shown roll value {@code v} of a line with range {@code s} can't happen under the minimum {@code min}:
+     * even rounding half a step up and a further half step for fractional true bounds, its roll fraction is below the
+     * {@link #provenFloor}. Proves the Enchanter buff is not active.
+     */
+    public static boolean belowFloor(RangeSpread s, double v, double min) {
+        int n = s.count();
+        if (n <= 2) return false;
+        double r = s.rollOf(v);
+        return r + 1.0 / (n - 1) <= provenFloor(min) + EPS;
+    }
+
+    /**
+     * The label of the first line of {@code rows} whose shown value proves the minimum {@code min} is not active
+     * ({@link #belowFloor}); null when none does. Locked and average rows and rows without a shown value are skipped.
+     */
+    public static String buffOffRow(List<OrbLine.Row> rows, double min) {
+        for (OrbLine.Row r : rows) {
+            if (r.locked() || OrbLine.isAvg(r.rowKey()) || Double.isNaN(r.value())) continue;
+            if (belowFloor(r.spread(), r.value(), min)) return r.label();
+        }
+        return null;
+    }
+
+    /** The first possible value (index) once the minimum {@code m} (0..1, the setting) removed the values below it. */
+    public static int firstPossible(RangeSpread s, double m) {
+        return firstIdx(s, effectiveFloor(m));
+    }
+
+    /** The first index of {@code s} that a roll in {@code [f, 1]} can round to. */
+    private static int firstIdx(RangeSpread s, double f) {
+        int n = s.count();
+        if (n <= 1 || f <= 0) return 0;
+        return (int) Math.max(0, Math.min(n - 1, Math.floor(f * (n - 1) + 0.5 + EPS)));
+    }
+
+    /** P(the shown index is below {@code i}) for a roll uniform in {@code [f, 1]} rounded onto the values of {@code s}. */
+    private static double cum(RangeSpread s, int i, double f) {
+        int n = s.count();
+        if (n <= 1) return i <= 0 ? 0 : 1;
+        if (i <= 0) return 0;
+        if (i >= n) return 1;
+        double edge = (i - 0.5) / (n - 1);
+        return Math.max(0, Math.min(1, (edge - f) / (1 - f)));
+    }
+
+    /** P(the shown value has index in {@code [from, to)}). */
+    private static double mass(RangeSpread s, int from, int to, double f) {
+        return cum(s, to, f) - cum(s, from, f);
     }
 
     /** The first value (index) a target {@code t} (0..1) needs among the possible ones: never below the minimum's cut. */
-    public static int needIndex(OrbSpread s, double t, double m) {
+    public static int needIndex(RangeSpread s, double t, double m) {
         return Math.max(s.firstAtLeast(t), firstPossible(s, m));
     }
 
     /** The value a target {@code t} (0..1) needs at least, among the possible ones. */
-    public static double needValue(OrbSpread s, double t, double m) {
+    public static double needValue(RangeSpread s, double t, double m) {
         return s.value(needIndex(s, t, m));
     }
 
     /** How many values stay possible under the minimum {@code m}. */
-    public static int possible(OrbSpread s, double m) {
+    public static int possible(RangeSpread s, double m) {
         return s.count() - firstPossible(s, m);
     }
 
     /** How many possible values meet target {@code t}. */
-    public static int hits(OrbSpread s, double t, double m) {
+    public static int hits(RangeSpread s, double t, double m) {
         return s.count() - needIndex(s, t, m);
     }
 
-    /** P(one roll meets target t): hits / possible values. */
-    public static double atLeast(OrbSpread s, double t, double m) {
-        return hits(s, t, m) / (double) possible(s, m);
+    /**
+     * P(one roll meets target t): the roll is uniform in {@code [floor, 1]} and shown rounded, so the lowest and highest
+     * shown values carry half the weight of the ones between.
+     */
+    public static double atLeast(RangeSpread s, double t, double m) {
+        double f = effectiveFloor(m);
+        return mass(s, needIndex(s, t, m), s.count(), f);
     }
 
-    /** P(the mean of two rolls' fractions meets t), counting every pair of possible values; both rolls obey the minimum. */
-    public static double avgAtLeast(OrbSpread a, OrbSpread b, double t, double m) {
-        int fa = firstPossible(a, m), fb = firstPossible(b, m);
-        long hit = 0, all = 0;
-        for (int i = fa; i < a.count(); i++)
-            for (int j = fb; j < b.count(); j++) {
-                all++;
-                if ((a.roll(i) + b.roll(j)) / 2 >= t - EPS) hit++;
-            }
-        return all == 0 ? 0 : hit / (double) all;
+    /**
+     * P(the mean of two rolls' fractions meets t), summing every pair of shown values by its probability; both rolls obey
+     * the minimum.
+     */
+    public static double avgAtLeast(RangeSpread a, RangeSpread b, double t, double m) {
+        double f = effectiveFloor(m);
+        int fa = firstIdx(a, f), fb = firstIdx(b, f);
+        double hit = 0;
+        for (int i = fa; i < a.count(); i++) {
+            double wi = mass(a, i, i + 1, f);
+            for (int j = fb; j < b.count(); j++)
+                if ((a.roll(i) + b.roll(j)) / 2 >= t - EPS) hit += wi * mass(b, j, j + 1, f);
+        }
+        return Math.min(1, hit);
     }
 
     /** Mean orbs to a hit, 1/P (infinity at P = 0). */
@@ -116,10 +194,11 @@ public final class OrbOdds {
 
     /**
      * Chance one orb meets ANY set, and each set alone, with Enchanter minimum {@code m}. {@code spreads} maps rowKey to
-     * the row's possible values; a row without one counts as {@link OrbSpread#PERCENT}.
+     * the row's possible values; a row without one counts as {@link RangeSpread#PERCENT}.
      */
     public static Chance chance(
-            double m, List<Map<String, Double>> sets, List<Set<String>> must, Map<String, OrbSpread> spreads) {
+            double m, List<Map<String, Double>> sets, List<Set<String>> must, Map<String, RangeSpread> spreads) {
+        double f = effectiveFloor(m);
         Compiled c = compile(sets, must);
         int n = c.rules.size();
         double[] per = new double[n];
@@ -136,7 +215,7 @@ public final class OrbOdds {
             }
         if (c.rules.stream().allMatch(Rule::empty)) return new Chance(0, per, true);
 
-        OrbSpread[] sp = new OrbSpread[rows];
+        RangeSpread[] sp = new RangeSpread[rows];
         int[] first = new int[rows], total = new int[rows];
         boolean[] used = new boolean[rows], fine = new boolean[rows];
         for (Rule r : c.rules)
@@ -148,8 +227,8 @@ public final class OrbOdds {
         List<Integer> live = new ArrayList<>();
         double combos = 1;
         for (int i = 0; i < rows; i++) {
-            sp[i] = spreads.getOrDefault(c.keys.get(i), OrbSpread.PERCENT);
-            first[i] = firstPossible(sp[i], m);
+            sp[i] = spreads.getOrDefault(c.keys.get(i), RangeSpread.PERCENT);
+            first[i] = firstIdx(sp[i], f);
             total[i] = sp[i].count();
         }
         for (Rule r : c.rules)
@@ -177,7 +256,7 @@ public final class OrbOdds {
         if (combos <= MAX_COMBOS) {
             int[] level = new int[rows];
             double[] hit = new double[1];
-            enumerate(c, first, total, th, live, 0, 1.0, level, per, hit, sp, avg);
+            enumerate(c, first, total, th, live, 0, 1.0, level, per, hit, sp, avg, f);
             return new Chance(Math.min(1, hit[0]), per, true);
         }
 
@@ -186,7 +265,7 @@ public final class OrbOdds {
         long any = 0;
         long[] cnt = new long[n];
         for (int s = 0; s < MC_SAMPLES; s++) {
-            for (int i = 0; i < rows; i++) if (used[i]) idx[i] = first[i] + rnd.nextInt(total[i] - first[i]);
+            for (int i = 0; i < rows; i++) if (used[i]) idx[i] = sampleIdx(sp[i], f, rnd);
             boolean a = false;
             for (int k = 0; k < n; k++) {
                 Rule r = c.rules.get(k);
@@ -212,8 +291,9 @@ public final class OrbOdds {
             int[] level,
             double[] per,
             double[] hit,
-            OrbSpread[] sp,
-            int[][] avg) {
+            RangeSpread[] sp,
+            int[][] avg,
+            double f) {
         if (at == live.size()) {
             boolean any = false;
             int[] idx = new int[level.length];
@@ -232,18 +312,25 @@ public final class OrbOdds {
         }
         int row = live.get(at);
         int[] t = th[row];
-        int possible = total[row] - first[row];
         for (int j = 0; j <= t.length; j++) {
             int lo = j == 0 ? first[row] : t[j - 1], hi = j == t.length ? total[row] : t[j];
             if (hi <= lo) continue;
             level[row] = j;
-            enumerate(c, first, total, th, live, at + 1, prob * (hi - lo) / possible, level, per, hit, sp, avg);
+            enumerate(c, first, total, th, live, at + 1, prob * mass(sp[row], lo, hi, f), level, per, hit, sp, avg, f);
         }
         level[row] = 0;
     }
 
+    /** One shown value index of a roll uniform in {@code [f, 1]}. */
+    private static int sampleIdx(RangeSpread s, double f, Random rnd) {
+        int n = s.count();
+        if (n <= 1) return 0;
+        double q = f + rnd.nextDouble() * (1 - f);
+        return (int) Math.max(0, Math.min(n - 1, Math.floor(q * (n - 1) + 0.5)));
+    }
+
     /** Whether the mean of the fractions of the two rolls {@code parts} at value indexes {@code idx} meets {@code t}. */
-    private static boolean avgMet(OrbSpread[] sp, int[] parts, int[] idx, double t) {
+    private static boolean avgMet(RangeSpread[] sp, int[] parts, int[] idx, double t) {
         return (sp[parts[0]].roll(idx[parts[0]]) + sp[parts[1]].roll(idx[parts[1]])) / 2 >= t - EPS;
     }
 

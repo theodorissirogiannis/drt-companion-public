@@ -10,7 +10,7 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.feature.capture.DungeonTracker;
+import com.drtheory.companion.platform.session.SharedDungeon;
 import com.drtheory.companion.platform.sound.ProcSounds;
 import com.drtheory.companion.ui.CoreTokens;
 import java.util.List;
@@ -159,7 +159,7 @@ public final class T5Hud {
 
     /** The warnings run only inside a tier 5 dungeon (an end crystal in the safe zone is no warning). */
     private static boolean inTierFive() {
-        return DungeonTracker.activeTier() == 5;
+        return SharedDungeon.activeTier() == 5;
     }
 
     static void reset() {

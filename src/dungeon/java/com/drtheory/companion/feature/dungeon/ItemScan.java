@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.text.Glyphs;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import java.util.ArrayList;
@@ -41,14 +43,14 @@ final class ItemScan {
 
     /** The page of a storage title ({@code "1/2"} for {@code Dungeons and Realms (1/2)}, window art ignored); null for any other title. */
     static @Nullable String storagePage(String title) {
-        Matcher m = STORAGE.matcher(title.replaceAll("[\\uE000-\\uF8FF]", "").trim());
+        Matcher m = STORAGE.matcher(Glyphs.strip(title).trim());
         return m.matches() ? m.group(1) + "/" + m.group(2) : null;
     }
 
     /** The modifier type an item stands for: {@code dr:modifier_type}, else the type of its name. */
     static String modifierType(ItemStack st) {
         String t = tag(st, DrTags.MODIFIER_TYPE);
-        return t.isEmpty() ? DungeonMod.typeOf(st.getHoverName().getString()) : t.toUpperCase(Locale.ROOT);
+        return t.isEmpty() ? DungeonModifier.typeOf(st.getHoverName().getString()) : t.toUpperCase(Locale.ROOT);
     }
 
     /**

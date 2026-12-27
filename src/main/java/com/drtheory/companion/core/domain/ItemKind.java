@@ -47,6 +47,12 @@ public enum ItemKind {
         };
     }
 
+    /** Whether the {@code dr:type} is a profession tool (pickaxe, fishing rod or spear), not a weapon. */
+    public static boolean isTool(String drType) {
+        ItemKind k = of(drType);
+        return k == PICKAXE || k == FISHING_TOOL;
+    }
+
     /** Weapons, crossbows and armour: the gear the drop counter counts (off-hands, artifacts and trinkets are not). */
     public static boolean isDropGear(String drType) {
         return switch (drType == null ? "" : drType) {

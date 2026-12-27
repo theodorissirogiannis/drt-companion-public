@@ -25,6 +25,16 @@ public final class SkillTree {
     /** One node: its level, its maximum and DR's value at this level as printed ("15", "0.6/s", "2.5s", "4%"; "" when none). */
     public record Node(String name, int level, int max, String current) {
 
+        /** Whether the player has points in the node (a passive with level 1 or more, a modifier that is chosen). The one rule. */
+        public boolean isTaken() {
+            return level > 0;
+        }
+
+        /** Whether the node is a skill modifier the player chose (a modifier has one level: maximum 1 and taken). */
+        public boolean isModifierChosen() {
+            return max == 1 && level == 1;
+        }
+
         /** The leading number of {@link #current} ("2.5s" → 2.5), 0 when there is none. */
         public double value() {
             Matcher m = NUMBER.matcher(current);

@@ -266,46 +266,49 @@ public final class WikiPlaceLines {
     }
 
     /**
-     * A mythic piece: icon + name + rarity, then its normal and red mythic (Orb of Transmutation) base stats, each with the
+     * A mythic piece: icon + name + rarity, then its normal and red mythic (Orb of Transcendence) base stats, each with the
      * rarity its spread matches ("≈ Rare +50 % → Epic" and a C─U─R─E─L scale, by DMG or HP), the bonus lines both variants share
      * and the flavour line.
      */
     void itemLines(List<WikiLine> out, WorldCatalog.EliteItem it) {
-        out.add(new WikiLine(WikiLine.ITEM, "§" + it.colour() + it.name(), "§c" + it.rarity(), null, null, it.id()));
+        WikiTip mythic = WikiTip.mythic(it), red = WikiTip.red(it);
+        out.add(new WikiLine(WikiLine.ITEM, "§" + it.colour() + it.name(), "§c" + it.rarity(), null, null, it.id())
+                .withTip(mythic));
         String kind = WikiRanges.kindOf(it.id());
         int level = it.level();
-        variant(out, it.red() == null ? "" : "§7Normal", it.base(), kind, level);
-        if (it.red() != null) variant(out, "§cRed mythic", it.red().base(), kind, level);
+        variant(out, it.red() == null ? "" : "§7Normal", it.base(), kind, level, mythic);
+        if (it.red() != null) variant(out, "§cRed mythic", it.red().base(), kind, level, red);
         List<String> bonus = new ArrayList<>();
         for (String s : it.bonus()) bonus.add("§c" + statRange(s));
-        wrap(out, bonus);
+        wrap(out, bonus, null);
         if (!it.flavor().isEmpty()) out.add(WikiLine.text("      §8§o" + it.flavor()));
     }
 
     /** One variant's header (its name, the rarity its spread matches and the scale) and its base stats. */
-    private void variant(List<WikiLine> out, String name, List<String> base, String kind, int level) {
+    private void variant(List<WikiLine> out, String name, List<String> base, String kind, int level, WikiTip tip) {
         double pos = MythicGrade.gradeOf(kind, level, base);
         if (!Double.isNaN(pos))
             out.add(WikiLine.text("      " + (name.isEmpty() ? "" : name + "  ") + "§8≈ §f" + MythicGrade.label(pos)
-                    + "  " + MythicGrade.bar(pos)));
-        else if (!name.isEmpty()) out.add(WikiLine.text("      " + name));
+                            + "  " + MythicGrade.bar(pos))
+                    .withTip(tip));
+        else if (!name.isEmpty()) out.add(WikiLine.text("      " + name).withTip(tip));
         List<String> tokens = new ArrayList<>();
         for (String s : base) tokens.add("§7" + statRange(s));
-        wrap(out, tokens);
+        wrap(out, tokens, tip);
     }
 
-    /** The tokens joined with dots, wrapped to the pane. */
-    private void wrap(List<WikiLine> out, List<String> tokens) {
+    /** The tokens joined with dots, wrapped to the pane; each row shows {@code tip} (null for none) on hover. */
+    private void wrap(List<WikiLine> out, List<String> tokens, WikiTip tip) {
         int width = (int) ((pw - 60) / env.textScale());
         StringBuilder row = new StringBuilder();
         for (String t : tokens) {
             String next = row.length() == 0 ? t : row + "  §8·  " + t;
             if (row.length() > 0 && env.width(next) > width) {
-                out.add(WikiLine.text("      " + row));
+                out.add(WikiLine.text("      " + row).withTip(tip));
                 next = t;
             }
             row = new StringBuilder(next);
         }
-        if (row.length() > 0) out.add(WikiLine.text("      " + row));
+        if (row.length() > 0) out.add(WikiLine.text("      " + row).withTip(tip));
     }
 }

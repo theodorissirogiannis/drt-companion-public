@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -23,10 +24,10 @@ public final class ModPage {
      * @param lore the item's lore lines, without colour codes
      * @param wiki the wiki's modifiers of the page's dungeon
      */
-    public static DungeonMod fromItem(
-            String itemName, String modifierType, String rarity, List<String> lore, List<DungeonMod> wiki) {
+    public static DungeonModifier fromItem(
+            String itemName, String modifierType, String rarity, List<String> lore, List<DungeonModifier> wiki) {
         String name = itemName.replaceFirst("(?i)^\\s*" + PREFIX + "\\s*", "").trim();
-        DungeonMod w = DungeonMod.match(wiki, name, modifierType);
+        DungeonModifier w = DungeonModifier.match(wiki, name, modifierType);
         double loot = w == null ? 0 : w.loot();
         int stack = w == null ? 1 : w.stack();
         for (String l : lore) {
@@ -36,9 +37,9 @@ public final class ModPage {
             if (m.find()) stack = Integer.parseInt(m.group(1));
         }
         // The wiki's type is the one keys and past runs use, so a typo in either name still lands on one type.
-        String type = w != null ? w.type() : !modifierType.isEmpty() ? modifierType : DungeonMod.typeOf(name);
+        String type = w != null ? w.type() : !modifierType.isEmpty() ? modifierType : DungeonModifier.typeOf(name);
         String rar = !rarity.isEmpty() ? capitalise(rarity) : w == null ? "" : w.rarity();
-        return new DungeonMod(
+        return new DungeonModifier(
                 type,
                 name,
                 loot,
