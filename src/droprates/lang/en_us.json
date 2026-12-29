@@ -1,0 +1,16 @@
+{
+  "module.droprates": "Drop rates",
+  "drtcompanion.settings.modules.m.droprates.name": "Drop rates (maintainer)",
+  "drtcompanion.settings.modules.m.droprates.desc": "Counts the rarity of the items the Beta Vendor makes on a Rarity RANDOM redraw, up to a number of legendaries; not part of the shipped jar",
+  "drtcompanion.settings.droprates.title": "Drop rates",
+  "drtcompanion.settings.droprates.sampler.name": "SAMPLER",
+  "drtcompanion.settings.droprates.legendaryCap.name": "Legendary cap",
+  "drtcompanion.settings.droprates.legendaryCap.desc": "A run stops when this many legendary items were counted",
+  "drtcompanion.settings.droprates.clickTicks.name": "Click interval",
+  "drtcompanion.settings.droprates.clickTicks.desc": "The fewest game ticks from one click to the next (20 ticks are one second); the next click also waits until the new items are read",
+  "drtcompanion.settings.droprates.method.name": "Re-roll method",
+  "drtcompanion.settings.droprates.method.desc": "What is clicked to make the items again: the Item Level (+1 then -1), the Rarity (next, then back to RANDOM) or auto (level, and rarity if the level does not redraw the items)",
+  "drtcompanion.settings.droprates.method.opt.auto": "Auto",
+  "drtcompanion.settings.droprates.method.opt.level": "Level",
+  "drtcompanion.settings.droprates.method.opt.rarity": "Rarity"
+}

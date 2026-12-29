@@ -106,7 +106,7 @@ public final class DurabilityPop {
                                 UiAnchor.Edge.CENTER,
                                 UiAnchor.Edge.TOP,
                                 0,
-                                -(EnergyHud.R + 34 + 26 + PAD_Y)),
+                                -(EnergyRing.R + 34 + 26 + PAD_Y)),
                         52,
                         DurabilityPop::model)
                 .underScreens()
@@ -138,7 +138,7 @@ public final class DurabilityPop {
         g.stack(st, 0, 0);
         g.popPose();
         String txt = popPct + "% durability";
-        EnergyHud.label(g, "§c§l" + txt, cx - (int) (mc.font.width(txt) * 0.8F / 2), cy + 24, 0.8F, false);
+        HudDraw.label(g, "§c§l" + txt, cx - (int) (mc.font.width(txt) * 0.8F / 2), cy + 24, 0.8F, false);
     }
 
     private DurabilityPop() {}

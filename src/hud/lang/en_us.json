@@ -218,6 +218,8 @@
   "drtcompanion.settings.hud.miniQuests.name": "Treasure scrolls",
   "drtcompanion.settings.hud.miniQuestsUnderObjectives.desc": "On: the parchments continue the objectives column. Off: bottom right",
   "drtcompanion.settings.hud.miniQuestsUnderObjectives.name": "Parchment quests under objectives",
+  "drtcompanion.settings.hud.manaTint.desc": "Colour ability and artifact icons red when mana is too low to cast and yellow when mana covers two casts",
+  "drtcompanion.settings.hud.manaTint.name": "Ability mana colours",
   "drtcompanion.settings.hud.mobHealthHud.desc": "Target frame + cards over mobs and players within 16 blocks",
   "drtcompanion.settings.hud.mobHealthHud.name": "Enemy health",
   "drtcompanion.settings.hud.mountHud.desc": "Mount HP while riding; jump charge in the cooldown bars",

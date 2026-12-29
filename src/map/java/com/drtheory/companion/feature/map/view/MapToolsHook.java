@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.view;
 
+import com.drtheory.companion.feature.map.waypoints.api.WaypointsPanel;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -127,11 +128,11 @@ public final class MapToolsHook {
 
     /** The waypoints panel's width and its margin at the map's right edge (the paint button lines up with it). */
     public static int waypointsWidth() {
-        return MapWaypointsPanel.WIDTH;
+        return WaypointsPanel.WIDTH;
     }
 
     public static int waypointsMargin() {
-        return MapWaypointsPanel.MARGIN;
+        return WaypointsPanel.MARGIN;
     }
 
     /** The top of the waypoints panel before the paint button pushes it down (it clears the zoom readout, and the sources legend line). */

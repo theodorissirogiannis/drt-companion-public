@@ -2,6 +2,7 @@ package com.drtheory.companion.feature.orbing;
 
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ModuleContext;
+import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.api.v0.ui.CanvasDraw;
 import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
@@ -12,8 +13,6 @@ import com.drtheory.companion.core.domain.upgrade.UpgradeAttempt;
 import com.drtheory.companion.core.domain.upgrade.UpgradeLog;
 import com.drtheory.companion.core.domain.upgrade.UpgradeStats;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.core.io.DataDirs;
-import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.Stamp;
 import com.drtheory.companion.core.wipe.ArchiveView;
@@ -22,6 +21,7 @@ import com.drtheory.companion.core.wipe.StatsScope;
 import com.drtheory.companion.core.wipe.Wipe;
 import com.drtheory.companion.core.wipe.WipeRows;
 import com.drtheory.companion.platform.item.ItemSnbt;
+import com.drtheory.companion.platform.run.UpgradeHistory;
 import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.ui.CleanUpScreen;
 import com.drtheory.companion.ui.CoreTokens;
@@ -29,6 +29,11 @@ import com.drtheory.companion.ui.FitText;
 import com.drtheory.companion.ui.ListScreenParts;
 import com.drtheory.companion.ui.ListScreenParts.TwoClick;
 import com.drtheory.companion.ui.ListScreenParts.WipeWatch;
+import com.drtheory.companion.ui.SharedTable;
+import com.drtheory.companion.ui.SharedTable.Align;
+import com.drtheory.companion.ui.SharedTable.Column;
+import com.drtheory.companion.ui.SharedTable.Row;
+import com.drtheory.companion.ui.SharedTable.Width;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.File;
 import java.util.ArrayList;
@@ -42,20 +47,17 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Orbing tab as a SCREEN contribution, drawn by the UI host, in three parts like the Augments tab. Odds: the plus (+4 to +8)
- * and Orb of Chaos rates sampled from the player's own upgrade log (reforge and divinity spreads depend on the item, so they have
- * no table). Statistics: the run totals (runs, success rate, orbs per orb type) and the plus and chaos counts. Runs: left, the
- * runs newest first with a row for every item lost to chaos or to a failed scroll without protection, then a group per archived
- * wipe that opens on a click; right, the selected run's details. A row with a stored item tag shows the item's tooltip on hover.
- * A live-wipe run can be renamed (a field with Save and Cancel) or deleted (a second click within four seconds); a loss row is
- * read-only (deleting it would change the plus and chaos tables). The scope button counts the current wipe or every wipe. The lists
- * are read again when an archive or restore ends and when the screen opens. Data: orbing/orbing.jsonl and capture/upgrades.jsonl.
+ * The Orbing screen shows orb odds, statistics and runs, including read-only Chaos loss rows.
+ * Live and archived upgrade records remain in capture's shared storage.
  */
 final class OrbingScreen implements UiInput {
 
     static final Id ID = Id.of("orbing", "screen");
 
     static final int ROW_H = 24, LIST_W = 200;
+    private static final int TABLE_ROW_H = 14;
+    private static final SharedTable.Style TABLE_STYLE =
+            new SharedTable.Style(CoreTokens.VALUE, CoreTokens.MUTED, CoreTokens.VALUE, CoreTokens.FAINT);
     private static final String RENAME_KEY = "rename_field", TAB = "tab:";
 
     /** What the screen reads and changes. */
@@ -90,8 +92,8 @@ final class OrbingScreen implements UiInput {
     }
 
     /** The screen of the running game. */
-    static OrbingScreen running() {
-        return new OrbingScreen(System::currentTimeMillis, new LogStore(), () -> {
+    static OrbingScreen running(ServiceRef<UpgradeHistory> upgrades) {
+        return new OrbingScreen(System::currentTimeMillis, new LogStore(upgrades), () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.gui.setScreen(new CleanUpScreen(mc.gui.screen(), OrbLog.cleanUp()));
         });
@@ -99,7 +101,7 @@ final class OrbingScreen implements UiInput {
 
     /** Registers the screen's contribution. */
     static void register(ModuleContext ctx) {
-        OrbingScreen s = running();
+        OrbingScreen s = running(ctx.services().ref(UpgradeHistory.class));
         ctx.ui().contribute(UiContribution.screen(ID, 0, s::model, s));
     }
 
@@ -146,53 +148,53 @@ final class OrbingScreen implements UiInput {
         List<UiScreenModel.Tab> tabs = new ArrayList<>();
         for (OrbPage p : OrbPage.values()) tabs.add(new UiScreenModel.Tab(TAB + p.name(), Component.literal(p.label)));
         UiNode body = switch (page) {
-            case ODDS ->
-                rowsBody("odds", OrbUpgradeRows.odds(), List.of(), OrbUpgradeRows.weightTables(BonusRules.get()));
+            case ODDS -> oddsBody();
             case STATS ->
-                rowsBody(
-                        "stats",
-                        OrbUpgradeRows.stats(data.upgrades()),
-                        data.stats().header(),
-                        List.of());
+                resultTable(
+                                "Count",
+                                OrbUpgradeRows.stats(data.upgrades()),
+                                data.stats().header())
+                        .node("stats");
             case RUNS -> runsBody(v);
         };
         return new UiScreenModel(
                 Component.translatable("drtcompanion.tab.orbing"), tabs, TAB + page.name(), "orbing", body, footer());
     }
 
-    /** A scrolling page of {label, value} rows under the {@code intro} lines. */
-    private static UiNode rowsBody(
-            String key, List<String[]> rows, List<String> intro, List<OrbUpgradeRows.WeightTable> tables) {
+    /** The Chaos odds and both bonus-weight tables scroll together. */
+    private static UiNode oddsBody() {
         List<UiNode> out = new ArrayList<>();
-        for (String s : intro) out.add(line(s, CoreTokens.VALUE));
-        if (!intro.isEmpty()) out.add(new UiNode.Spacer(6));
-        for (String[] l : rows) {
-            Component left = Component.literal(l[0]);
-            Component right = l[1] == null ? Component.empty() : Component.literal(l[1]);
-            out.add(new UiNode.Line(() -> left, () -> right, CoreTokens.VALUE, CoreTokens.VALUE));
-        }
-        for (OrbUpgradeRows.WeightTable t : tables) weightTable(out, t);
-        return new UiNode.Scroll(key, new UiNode.Panel(null, out));
+        out.add(resultTable("Odds", OrbUpgradeRows.odds(), List.of()).canvas("odds/chaos"));
+        var tables = OrbUpgradeRows.weightTables(BonusRules.get());
+        for (int i = 0; i < tables.size(); i++) weightTable(out, "odds/weights/" + i, tables.get(i));
+        return new UiNode.Scroll("odds", new UiNode.Panel(null, out));
     }
 
-    /** A weight table: its title, then a grid with the kinds as columns (the stat names first) and a row per stat. */
-    private static void weightTable(List<UiNode> out, OrbUpgradeRows.WeightTable t) {
+    private static SharedTable resultTable(String valueHeader, List<String[]> source, List<String> intro) {
+        List<Column> columns = List.of(
+                new Column("Result", Align.LEFT, Width.FLEX, 1, false),
+                new Column(valueHeader, Align.RIGHT, Width.CONTENT, 120, true));
+        List<Row> rows = new ArrayList<>();
+        for (String[] entry : source)
+            rows.add(entry[1] == null ? Row.section(entry[0]) : Row.values(entry[0], entry[1]));
+        return new SharedTable(columns, rows, TABLE_ROW_H, TABLE_STYLE, intro);
+    }
+
+    /** The kind columns and notes from the bonus rules, with stat names spanning a wider first column. */
+    private static void weightTable(List<UiNode> out, String key, OrbUpgradeRows.WeightTable t) {
+        List<Column> columns = new ArrayList<>();
+        columns.add(new Column("Stat", Align.LEFT, Width.FLEX, 2, false));
+        for (String kind : t.columns()) columns.add(new Column(kind, Align.RIGHT, Width.FLEX, 1, true));
+        List<Row> rows = new ArrayList<>();
+        for (OrbUpgradeRows.WeightTable.Row weight : t.rows()) {
+            List<String> cells = new ArrayList<>();
+            cells.add(weight.label());
+            cells.addAll(weight.cells());
+            rows.add(new Row(false, cells));
+        }
+        for (String note : t.notes()) rows.add(Row.section(note));
         out.add(new UiNode.Spacer(4));
-        out.add(UiNode.Title.of("§l" + t.title()));
-        List<UiNode> cells = new ArrayList<>();
-        cells.add(cell(""));
-        for (String c : t.columns()) cells.add(cell("§l" + c));
-        for (OrbUpgradeRows.WeightTable.Row r : t.rows()) {
-            cells.add(cell(r.label()));
-            for (String c : r.cells()) cells.add(cell(c));
-        }
-        out.add(new UiNode.Grid(t.columns().size() + 1, cells));
-        for (String n : t.notes()) out.add(line(n, CoreTokens.VALUE));
-    }
-
-    private static UiNode cell(String text) {
-        Component c = Component.literal(text);
-        return new UiNode.Line(() -> c, Component::empty, CoreTokens.VALUE, CoreTokens.VALUE);
+        out.add(new SharedTable(columns, rows, TABLE_ROW_H, TABLE_STYLE, List.of("§l" + t.title())).canvas(key));
     }
 
     private UiNode runsBody(WipeRows<OrbLog.Run> v) {
@@ -319,8 +321,7 @@ final class OrbingScreen implements UiInput {
         out.add(new String[] {"§7When", "§f" + Stamp.dateTime(run.t)});
         out.add(new String[] {"§7Item", "§f" + OrbLossRows.meta(a)});
         out.add(new String[] {"§7Lost", "§c" + run.result});
-        out.add(new String[] {"§7Protection scroll", a.protectedBefore() ? "§aon the item" : "§7none"});
-        out.add(new String[] {"§8Lost items are read-only here: they feed the plus and chaos tables.", null});
+        out.add(new String[] {"§8Lost items are read-only here: they feed the chaos table.", null});
         return out;
     }
 
@@ -443,6 +444,12 @@ final class OrbingScreen implements UiInput {
 
     /** {@link OrbLog} behind the screen's {@link Store}. */
     private static final class LogStore implements Store {
+        private final ServiceRef<UpgradeHistory> upgrades;
+
+        LogStore(ServiceRef<UpgradeHistory> upgrades) {
+            this.upgrades = upgrades;
+        }
+
         /** The live runs and the archived wipes' groups; the statistics count the live runs, or every wipe's with "All wipes". */
         @Override
         public Loaded load() {
@@ -468,10 +475,10 @@ final class OrbingScreen implements UiInput {
                     new UpgradeStats(countedUp));
         }
 
-        /** The live wipe's upgrade attempts (capture/upgrades.jsonl); none before the data folder is known. */
-        private static List<UpgradeAttempt> loadUpgrades() {
-            File dir = DataDirs.of(DataLayout.CAPTURE);
-            return dir == null ? List.of() : UpgradeLog.load(new File(dir, "upgrades.jsonl").toPath());
+        /** The live wipe's upgrade attempts (capture's {@link UpgradeHistory}); none while nothing provides it or before the data folder is known. */
+        private List<UpgradeAttempt> loadUpgrades() {
+            UpgradeHistory history = upgrades.find();
+            return history == null ? List.of() : history.attempts();
         }
 
         @Override

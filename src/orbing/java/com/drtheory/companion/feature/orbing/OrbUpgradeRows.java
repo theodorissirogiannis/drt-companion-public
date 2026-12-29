@@ -5,7 +5,6 @@ import com.drtheory.companion.core.domain.ItemTypes;
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.core.domain.orbing.BonusRules;
 import com.drtheory.companion.core.domain.upgrade.ChaosImprovement;
-import com.drtheory.companion.core.domain.upgrade.EnchantRules;
 import com.drtheory.companion.core.domain.upgrade.StandardOdds;
 import com.drtheory.companion.core.domain.upgrade.UpgradeStats;
 import java.util.ArrayList;
@@ -16,7 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The text rows of the Orbing tab's Odds and Statistics parts for the plus (+4 to +8) scrolls and the Orb of Chaos, as
+ * The text rows of the Orbing tab's Odds and Statistics parts for the Orb of Chaos, as
  * {label, value} pairs (a null value is a heading or free text): the Odds part shows the standard odds ({@link StandardOdds}),
  * the Statistics part the counts from the player's own records. Pure.
  */
@@ -25,17 +24,11 @@ final class OrbUpgradeRows {
     private OrbUpgradeRows() {}
 
     /**
-     * The standard odds ({@link StandardOdds}): the plus scrolls' success per level, then the Orb of Chaos: the loss rate and,
+     * The standard odds ({@link StandardOdds}) for the Orb of Chaos: the loss rate and,
      * for an item that survives, each result's share for normal, mythic and red mythic items, below level 100 and from it.
      */
     static List<String[]> odds() {
         List<String[]> out = new ArrayList<>();
-        out.add(new String[] {"§lPLUS SCROLLS §7(success per scroll)", null});
-        for (int t = EnchantRules.FIRST_PLUS; t <= EnchantRules.LAST_PLUS; t++)
-            out.add(new String[] {"§f+" + t, "§f" + EnchantRules.plusSuccess(t) + "%"});
-        out.add(new String[] {
-            "§8A failed scroll destroys the item unless a protection scroll is on it (up to +6).", null
-        });
         out.add(new String[] {"§lORB OF CHAOS", null});
         out.add(new String[] {"§7Destroyed", "§c" + StandardOdds.CHAOS_DESTROYED + "%"});
         out.add(new String[] {
@@ -49,24 +42,8 @@ final class OrbUpgradeRows {
                 out.add(new String[] {"§f" + c.label(g), share(low) + " §8· " + share(cap)});
             }
         }
-        out.addAll(plusChains());
         out.addAll(chaosWantedLine(BonusRules.get()));
         out.addAll(weightsIntro());
-        return out;
-    }
-
-    /** The odds of climbing several plus levels in a row, from {@link StandardOdds}. */
-    static List<String[]> plusChains() {
-        List<String[]> out = new ArrayList<>();
-        out.add(new String[] {"§lSEVERAL SCROLLS IN A ROW", null});
-        out.add(new String[] {"§7+3 to +6, no protection", "§f" + pct(StandardOdds.plusChain(3, 6), 2)});
-        out.add(new String[] {"§7+6 to +8 §8(no protection works here)", "§f" + pct(StandardOdds.plusChain(6, 8), 2)});
-        out.add(new String[] {"§7+3 to +8, no protection", "§f" + pct(StandardOdds.plusChain(3, 8), 2)});
-        int bonus = EnchantRules.AVALON_BONUS;
-        out.add(new String[] {"§7With the Lost City of Avalon stronghold buff §8(+" + bonus + "% per scroll)", null});
-        out.add(new String[] {"§7+3 to +6, no protection", "§f" + pct(StandardOdds.plusChain(3, 6, bonus), 2)});
-        out.add(new String[] {"§7+6 to +8", "§f" + pct(StandardOdds.plusChain(6, 8, bonus), 2)});
-        out.add(new String[] {"§7+3 to +8, no protection", "§f" + pct(StandardOdds.plusChain(3, 8, bonus), 2)});
         return out;
     }
 
@@ -186,19 +163,9 @@ final class OrbUpgradeRows {
         };
     }
 
-    /** The counts: per plus level the successes, the failures a protection scroll saved and the items destroyed; the Orb of Chaos' uses and results. */
+    /** The Orb of Chaos uses and results. */
     static List<String[]> stats(UpgradeStats s) {
         List<String[]> out = new ArrayList<>();
-        out.add(new String[] {"§lPlus scrolls", null});
-        for (UpgradeStats.Level l : s.levels()) {
-            String saved = EnchantRules.canProtect(l.target())
-                    ? " §8· §e" + l.saved() + " §7failed, saved by protection"
-                    : ""; // no protection scroll above +6
-            out.add(new String[] {
-                "§f+" + l.target() + " §8· §7" + l.tries() + " tries",
-                "§a" + l.success() + " §7successes" + saved + " §8· §c" + l.destroyed() + " §7destroyed"
-            });
-        }
         out.add(new String[] {"§lOrb of Chaos", null});
         out.add(new String[] {"§7All uses", "§f" + s.chaosTries()});
         for (UpgradeStats.Group g : UpgradeStats.Group.values()) {

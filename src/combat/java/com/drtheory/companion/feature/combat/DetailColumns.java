@@ -1,69 +1,51 @@
 package com.drtheory.companion.feature.combat;
 
+import com.drtheory.companion.api.v0.ui.UiNode;
+import com.drtheory.companion.ui.CoreTokens;
+import com.drtheory.companion.ui.SharedTable;
+import com.drtheory.companion.ui.SharedTable.Align;
+import com.drtheory.companion.ui.SharedTable.Column;
+import com.drtheory.companion.ui.SharedTable.Row;
+import com.drtheory.companion.ui.SharedTable.Width;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.ToIntFunction;
 
-/**
- * Where the detail pane puts its text (pure, no Minecraft): the label of each line at the left and the value columns right-aligned,
- * the last touching the pane's edge. The columns line up across every table: the k-th column from the right is as wide as its
- * widest cell over all lines with two or more columns, plus a {@link #GAP}, and a {@code |} divider sits in the gap before each
- * column (the first one between the label and the values). A one-value line ("Started", "Biggest hit") is right-aligned at the edge
- * and does not widen the tables. The label has the room left of its first column, less a gap. A label that would run into its first
- * column is never cut: it takes its own row and the values go on the row under it.
- */
-final class DetailColumns {
+/** Maps a record's detail rows, which have different numbers of values, into one table. */
+record DetailColumns(List<Column> columns, List<Row> rows) {
 
-    /** The least space between two columns and between a label and the first column, in pixels. */
-    static final int GAP = 6;
+    private static final int ROW_HEIGHT = 10;
+    private static final int VALUE_WIDTH = 100;
+    private static final int LAST_WIDTH = 140; // Timestamps share the rightmost column.
+    private static final SharedTable.Style STYLE =
+            new SharedTable.Style(CoreTokens.VALUE, CoreTokens.VALUE, CoreTokens.VALUE, CoreTokens.FAINT);
 
-    /** One cell: its text and the x of its right edge. */
-    record Cell(String text, int right) {}
+    static DetailColumns from(List<String[]> lines) {
+        int count = 1;
+        for (String[] line : lines) count = Math.max(count, line.length);
 
-    /** One drawn line: the label (may be empty), its cells and the x of each {@code |} divider. */
-    record Row(String label, List<Cell> cells, List<Integer> dividers) {}
+        List<Column> columns = new ArrayList<>(count);
+        columns.add(new Column(lines.getFirst()[0], Align.LEFT, Width.FLEX, 1, false));
+        for (int i = 1; i < count; i++)
+            columns.add(new Column("", Align.RIGHT, Width.CONTENT, i == count - 1 ? LAST_WIDTH : VALUE_WIDTH, true));
 
-    private DetailColumns() {}
-
-    /** The lines to draw for {@code lines} in a pane whose value columns end at {@code edge}; a label too long for its room makes two rows. */
-    static List<Row> layout(ToIntFunction<String> width, List<String[]> lines, int edge) {
-        int cols = 0;
-        for (String[] l : lines) if (l.length > 2) cols = Math.max(cols, l.length - 1);
-        int[] colW = new int[Math.max(1, cols)];
-        for (String[] l : lines)
-            if (l.length > 2)
-                for (int c = 1; c < l.length; c++)
-                    if (l[c] != null) colW[l.length - 1 - c] = Math.max(colW[l.length - 1 - c], width.applyAsInt(l[c]));
-        int[] rights = new int[colW.length];
-        int x = edge;
-        for (int k = 0; k < colW.length; k++) {
-            rights[k] = x;
-            x -= colW[k] + GAP;
-        }
         List<Row> rows = new ArrayList<>();
-        for (String[] l : lines) {
-            int n = l.length - 1;
-            List<Cell> cells = new ArrayList<>();
-            List<Integer> dividers = new ArrayList<>();
-            int first = Integer.MAX_VALUE;
-            for (int c = 1; c < l.length; c++) {
-                int k = n - c;
-                int left = rights[k] - (n == 1 ? width.applyAsInt(l[c] == null ? "" : l[c]) : colW[k]);
-                first = Math.min(first, left);
-                dividers.add(left - GAP / 2);
-                if (l[c] != null && !l[c].isEmpty()) cells.add(new Cell(l[c], rights[k]));
-            }
-            if (cells.isEmpty()) {
-                rows.add(new Row(l[0], cells, List.of()));
+        for (int i = 1; i < lines.size(); i++) {
+            String[] line = lines.get(i);
+            if (line.length == 1) {
+                rows.add(Row.section(line[0]));
                 continue;
             }
-            int room = first - GAP;
-            if (width.applyAsInt(l[0]) <= room) rows.add(new Row(l[0], cells, dividers));
-            else {
-                rows.add(new Row(l[0], List.of(), List.of()));
-                rows.add(new Row("", cells, dividers));
-            }
+
+            List<String> cells = new ArrayList<>(count);
+            cells.add(line[0]);
+            for (int j = line.length; j < count; j++) cells.add("");
+            for (int j = 1; j < line.length; j++) cells.add(line[j] == null ? "" : line[j]);
+            rows.add(new Row(false, cells));
         }
-        return rows;
+        return new DetailColumns(List.copyOf(columns), List.copyOf(rows));
+    }
+
+    UiNode node(String key) {
+        return new SharedTable(columns, rows, ROW_HEIGHT, STYLE).node(key);
     }
 }

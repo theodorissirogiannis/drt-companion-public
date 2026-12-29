@@ -57,12 +57,20 @@ import com.drtheory.companion.core.domain.RunCounters.Rifts;
 import com.drtheory.companion.core.domain.RunCounters.Tablets;
 import com.drtheory.companion.core.domain.RunCounters.TabletsByType;
 import com.drtheory.companion.core.domain.RunCounters.ZonesEntered;
+import com.drtheory.companion.core.domain.run.ConquestResult;
 import com.drtheory.companion.core.domain.worldevent.Conquest;
+import com.drtheory.companion.core.dry.DryFacts;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.AtomicFiles;
 import com.drtheory.companion.core.io.Json;
 import com.drtheory.companion.core.io.JsonlWriter;
 import com.drtheory.companion.core.text.Stamp;
+import com.drtheory.companion.feature.capture.conquest.api.ConquestEvents;
+import com.drtheory.companion.feature.capture.conquest.api.ConquestRunState;
+import com.drtheory.companion.feature.capture.drops.api.DropFacts;
+import com.drtheory.companion.feature.capture.dungeon.api.DungeonFeature;
+import com.drtheory.companion.feature.capture.dungeon.api.DungeonRunNames;
+import com.drtheory.companion.feature.capture.dungeon.api.DungeonRunState;
 import com.drtheory.companion.feature.capture.model.RunBadges;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.item.DrHints;
@@ -378,25 +386,26 @@ public final class RunTracker {
             return;
         }
         current = null;
+        boolean save = Session.saving();
         if (r.isEmpty() && !"manual".equals(reason)) {
-            if (currentFile != null) currentFile.delete();
+            if (currentFile != null && save) currentFile.delete();
             counter--;
-            RunStore.rename(
-                    r.id, null); // a name given to a run that is not kept (an auto "<dungeon> #n") goes with it, so the
-            // number is used again
+            if (save) RunStore.rename(r.id, null); // release the number for a discarded automatic run
             Session.chat("§7Run #" + r.number + " discarded (" + reason + ", nothing happened).");
             return;
         }
         String named = activityName(r);
-        if (named != null) RunStore.rename(r.id, named);
-        runsWriter.write(summary(r, reason));
-        runsWriter.flush();
-        if (currentFile != null) currentFile.delete();
+        if (save) {
+            if (named != null) RunStore.rename(r.id, named);
+            runsWriter.write(summary(r, reason));
+            runsWriter.flush();
+            if (currentFile != null) currentFile.delete();
+        }
         if (facts != null) facts.publish(runEnded(r, reason, System.currentTimeMillis()));
         Session.chat(
                 "§bRun #" + r.number + " ended §7(" + formatDuration(System.currentTimeMillis() - r.startedAt) + ", "
                         + r.c.get(Kills.CAT, Kills.TOTAL) + " kills, " + r.c.get(Gems.CAT, Gems.RECEIVED) + " gems, "
-                        + r.c.total(GearDropsByTier.CAT) + " gear drops). Saved to runs.jsonl.");
+                        + r.c.total(GearDropsByTier.CAT) + " gear drops)." + (save ? " Saved to runs.jsonl." : ""));
     }
 
     /**
@@ -462,7 +471,7 @@ public final class RunTracker {
 
     public static void saveCurrent() {
         Run r = current;
-        if (r == null || currentFile == null) return;
+        if (r == null || currentFile == null || !Session.saving()) return;
         AtomicFiles.tryWrite(currentFile, summary(r, "in_progress"));
     }
 
@@ -522,7 +531,7 @@ public final class RunTracker {
         if (e == DungeonRunState.Entry.START) {
             startNew(DungeonRunState.REASON_PREFIX + dungeon, null); // (ends an active automatic run as "new_run")
             DUNGEON.started(current.id, dungeon, System.currentTimeMillis());
-            RunStore.rename(current.id, DungeonRunNames.next(dungeon, RunStore.runNames()));
+            if (Session.saving()) RunStore.rename(current.id, DungeonRunNames.next(dungeon, RunStore.runNames()));
         }
         return e == DungeonRunState.Entry.SAME;
     }
@@ -559,7 +568,7 @@ public final class RunTracker {
      * You are in a conquest's world: starts a run named "<conquest> #n" (n continues from the names on disk) unless the setting is off or a run
      * you started yourself is active (that one is kept). An automatic run active is ended first, as a dungeon's entry does.
      */
-    static void conquestEntered(String conquest) {
+    public static void conquestEntered(String conquest) {
         ConquestRunState.Entry e =
                 CONQUEST.entered(RunSettings.CONQUEST_RUNS.get(), id(), current == null ? null : current.startReason);
         if (e == ConquestRunState.Entry.IGNORE && RunSettings.CONQUEST_RUNS.get() && current != null)
@@ -569,30 +578,30 @@ public final class RunTracker {
             startNew(ConquestRunState.REASON_PREFIX + conquest, null);
             Conquest.Finished lastEnd = Conquest.live().finished();
             CONQUEST.started(current.id, conquest, lastEnd == null ? 0 : lastEnd.seq(), System.currentTimeMillis());
-            RunStore.rename(current.id, DungeonRunNames.next(conquest, RunStore.runNames()));
+            if (Session.saving()) RunStore.rename(current.id, DungeonRunNames.next(conquest, RunStore.runNames()));
         } else if (e == ConquestRunState.Entry.IGNORE) {
             CONQUEST.declined();
         }
     }
 
     /** The conquest ended: the run it started gets the guild board (the final one when DR printed it) and ends. */
-    static void conquestFinished(Conquest.Finished f) {
+    public static void conquestFinished(Conquest.Finished f) {
         boolean mine = CONQUEST.ended(id());
         if (mine)
             current.conquest = ConquestResult.toJson(
-                    f.name(), f.near(), f.location(), ConquestRuns.myGuild(), f.finalBoard(), f.board());
+                    f.name(), f.near(), f.location(), ConquestEvents.myGuild(), f.finalBoard(), f.board());
         if (mine) end("conquest_ended");
     }
 
     /** The player has been out of the conquest's world for good: the run ends with the last board seen. */
-    static void conquestLeft() {
+    public static void conquestLeft() {
         Conquest.State st = Conquest.live().state(System.currentTimeMillis());
         String name = CONQUEST.name();
         boolean mine = CONQUEST.ended(id());
         if (!mine) return;
         if (st != null && st.name() != null && st.name().equalsIgnoreCase(name))
             current.conquest = ConquestResult.toJson(
-                    st.name(), st.near(), Conquest.live().location(), ConquestRuns.myGuild(), false, st.board());
+                    st.name(), st.near(), Conquest.live().location(), ConquestEvents.myGuild(), false, st.board());
         end("left_conquest");
     }
 
@@ -606,11 +615,11 @@ public final class RunTracker {
                             DrWorlds.isDungeonDimension(
                                     mc.level.dimension().identifier().toString()),
                             System.currentTimeMillis()))
-                DungeonTracker
+                DungeonFeature
                         .leftDimension(); // (chat may name the dungeon before the dimension changes, hence "seen" / the
             // timeout)
         }
-        ConquestRuns.tick(CONQUEST);
+        ConquestEvents.tick(CONQUEST);
         if (pendingRegion != null && System.currentTimeMillis() - pendingRegionT > 1500L) {
             String r = pendingRegion;
             pendingRegion = null;
@@ -673,6 +682,22 @@ public final class RunTracker {
         return c == null ? 0 : (int) c.get(Pvp.CAT, Pvp.KILLS);
     }
 
+    /** Tells the dry tally about a gear item that reached your inventory: whether its origin names you, and what the item is. */
+    private static void announceGear(ItemRecord r) {
+        String[] origin = DrHints.originCategoryAndPlayer(r.str(DrTags.ORIGIN));
+        Minecraft mc = Minecraft.getInstance();
+        String me = mc != null && mc.player != null ? mc.player.getName().getString() : null;
+        Inputs.dispatcher()
+                .publish(new DryFacts.GearDrop(
+                        System.currentTimeMillis(),
+                        me != null && me.equals(origin[1]),
+                        origin[0],
+                        r.tier,
+                        r.effectiveRarity(),
+                        r.str(DrTags.CUSTOM_SET),
+                        r.cleanName()));
+    }
+
     public static void count(String category, String key, long n) {
         Counters c = c();
         if (c != null) c.add(category, key, n);
@@ -696,8 +721,8 @@ public final class RunTracker {
         String kind = dropKind(itemKind, t);
         if (kind != null) c.add(Drops.CAT, kind, amount);
         if (itemKind == ItemKind.GEAR) {
-            DropLog.write(r);
-            DryLive.onGear(r);
+            DropFacts.writeDrop(r);
+            announceGear(r);
             current.rarestDrop = RunBadges.rarer(current.rarestDrop, RunBadges.dropOf(r.effectiveRarity()));
             c.add(GearDropsByTier.CAT, tier, amount);
             String rarity = r.effectiveRarity();
@@ -774,7 +799,7 @@ public final class RunTracker {
         }
         c.add(GatherSource.CAT, source, amount);
         // Given server-side right after a gateway you were in ended: the gateway's end drops (not mob drops inside).
-        if ("server".equals(source) && WorldEvents.gatewayRewardWindow())
+        if ("server".equals(source) && ConquestEvents.gatewayRewardWindow())
             c.add(GatewayDrops.CAT, tier + " " + r.cleanName(), amount);
     }
 

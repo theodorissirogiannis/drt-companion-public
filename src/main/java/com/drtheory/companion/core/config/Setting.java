@@ -168,7 +168,20 @@ public final class Setting<T> implements com.drtheory.companion.api.v0.SettingRe
         } catch (Exception e) {
             value = last;
         }
-        changed(before);
+        boolean was = syncing;
+        syncing = true;
+        try {
+            changed(before);
+        } finally {
+            syncing = was;
+        }
+    }
+
+    private static boolean syncing;
+
+    /** Whether a {@link #onChange} listener is being called for a re-read of the file (not for a {@link #set}). */
+    public static boolean syncing() {
+        return syncing;
     }
 
     /** The value the setting has before any file sets it (tests that need a process-fresh state). */

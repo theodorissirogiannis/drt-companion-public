@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.hud;
 
+import com.drtheory.companion.feature.hud.objectives.api.EventObjectives;
 import com.drtheory.companion.hud.HudVisibility;
 import com.drtheory.companion.platform.hudtext.parse.DrPanels;
 

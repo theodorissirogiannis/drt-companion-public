@@ -3,9 +3,8 @@ package com.drtheory.companion.feature.map;
 import com.drtheory.companion.core.diag.ChannelRow;
 import com.drtheory.companion.core.diag.Channels;
 import com.drtheory.companion.core.domain.Ores;
-import com.drtheory.companion.feature.map.obs.OreCluster;
-import com.drtheory.companion.feature.map.obs.OreExposure;
-import com.drtheory.companion.feature.map.obs.OreTracker;
+import com.drtheory.companion.feature.map.obs.ores.api.OreExposure;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
 import com.drtheory.companion.platform.session.Session;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,12 +22,12 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Finds the ore blocks of a loaded chunk for the ore map ({@link com.drtheory.companion.feature.map.obs.OreTracker}). The
+ * Finds the ore blocks of a loaded chunk for the ore map ({@link com.drtheory.companion.feature.map.obs.ores.OreTracker}). The
  * column passes of {@link CaveScanner} jump over whole sections that are solid, so ore buried in stone is never read by
  * them; instead the section loop they already run asks {@link #sectionHasOre} (a look at the section's block palette,
  * a handful of entries) and only the sections whose palette holds an ore state are walked block by block here. A
  * section without ore in its palette costs a palette check, nothing more; a chunk has about 24 sections and ore
- * sits in a fraction of them. Buried ore is dropped ({@link OreExposure}). Hits are grouped by {@link OreCluster#find} (flood fill around the hits only). Main thread.
+ * sits in a fraction of them. Buried ore is dropped ({@link OreExposure}). The hits go to {@link OreLayer#record}, which groups them into clusters (flood fill around the hits only). Main thread.
  */
 final class OreScanner {
 
@@ -90,7 +89,7 @@ final class OreScanner {
         int n = level.getSectionsCount();
         boolean[] has = new boolean[n];
         for (int i = 0; i < n; i++) has[i] = sectionHasOre(chunk.getSection(i));
-        OreTracker.record(world, chunk.getPos().x(), chunk.getPos().z(), scan(level, chunk, level.getMinY(), has));
+        OreLayer.record(world, chunk.getPos().x(), chunk.getPos().z(), scan(level, chunk, level.getMinY(), has));
         wakeNeighbours(chunk.getPos().x(), chunk.getPos().z());
     }
 
@@ -131,8 +130,8 @@ final class OreScanner {
      * neighbouring chunk when it is loaded (not loaded = closed; the chunk is then queued to be scanned again when that
      * one loads). Cost: up to 6 block reads per ore block, nothing for the rest of the section.
      */
-    static List<OreCluster> scan(ClientLevel level, LevelChunk chunk, int minY, boolean[] hasOre) {
-        List<OreCluster.OreBlock> hits = new ArrayList<>();
+    static List<OreExposure.OreBlock> scan(ClientLevel level, LevelChunk chunk, int minY, boolean[] hasOre) {
+        List<OreExposure.OreBlock> hits = new ArrayList<>();
         int cx = chunk.getPos().x(), cz = chunk.getPos().z();
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         int maxY = level.getMaxY();
@@ -179,7 +178,7 @@ final class OreScanner {
                             for (int i = 0; i < 256; i++)
                                 top[i] = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, i & 15, i >> 4) - 1;
                         }
-                        hits.add(new OreCluster.OreBlock(x, y, z, t, y >= top[lz * 16 + lx] - 3));
+                        hits.add(new OreExposure.OreBlock(x, y, z, t, y >= top[lz * 16 + lx] - 3));
                     }
         }
         if (missing[0]) {
@@ -188,7 +187,7 @@ final class OreScanner {
         } else {
             WAITING.remove(TileCoords.packChunk(cx, cz));
         }
-        return OreCluster.find(cx, cz, hits);
+        return hits;
     }
 
     private OreScanner() {}

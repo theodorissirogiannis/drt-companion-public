@@ -36,7 +36,7 @@ public final class ModulesMapStep implements MigrationStep {
     }
 
     private static final String DEBUG_ID = "drtcompanion:debug";
-    private static final String RUN_ID = "drtcompanion:capture";
+    static final String RUN_ID = "drtcompanion:capture";
 
     @Override
     public String id() {

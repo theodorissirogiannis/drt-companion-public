@@ -107,7 +107,7 @@ public final class Hearthstone {
     }
 
     /** 0..1 cast progress, or -1 when not casting. A cast that ran its full time counts as a teleport. */
-    static float castProgress(long now) {
+    public static float castProgress(long now) {
         if (!casting) return -1;
         if (now >= castEnd + 800L) {
             casting = false; // the spent charge itself is seen in the tooltip (refresh)

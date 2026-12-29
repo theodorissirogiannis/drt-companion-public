@@ -56,13 +56,18 @@ public final class UpgradeWatch {
 
     /** A held item changed (same dupe id, other data). */
     public void changed(String dupe, UpgradeItem b, UpgradeItem a, long now) {
+        changed(dupe, b, a, now, null);
+    }
+
+    /** A held item changed, with a snapshot of the resulting item when available. */
+    public void changed(String dupe, UpgradeItem b, UpgradeItem a, long now, String snbt) {
         if (a.protectedItem()) {
             protectedItems.remove(dupe);
             protectedItems.put(dupe, a);
         }
         Line saved = nearest(Failure.SAVED, now);
         Optional<UpgradeAttempt> r = UpgradeClassifier.classify(
-                id(dupe, now), now, b, a, saved == null ? Failure.NONE : Failure.SAVED, false);
+                id(dupe, now), now, b, a, saved == null ? Failure.NONE : Failure.SAVED, false, snbt);
         if (r.isPresent()) {
             // a chaos result is what the orb that was just used did: it can't also destroy another item
             if (r.get().kind() == UpgradeAttempt.Kind.CHAOS) claimOrb(now);

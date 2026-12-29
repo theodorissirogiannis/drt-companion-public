@@ -16,6 +16,11 @@ import com.drtheory.companion.core.wipe.ArchiveView;
 import com.drtheory.companion.core.wipe.Kind;
 import com.drtheory.companion.core.wipe.StatsScope;
 import com.drtheory.companion.core.wipe.WipeRows;
+import com.drtheory.companion.feature.shopping.markers.api.ShopMarkerStore;
+import com.drtheory.companion.feature.shopping.markers.api.ShopPlace;
+import com.drtheory.companion.feature.shopping.markers.api.ShopPlaceStore;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
+import com.drtheory.companion.feature.shopping.prices.api.ShopPriceSeries;
 import com.drtheory.companion.platform.item.ItemSnbt;
 import com.drtheory.companion.platform.session.Session;
 import com.drtheory.companion.ui.CleanUpScreen;
@@ -26,6 +31,11 @@ import com.drtheory.companion.ui.ListScreenParts;
 import com.drtheory.companion.ui.ListScreenParts.TwoClick;
 import com.drtheory.companion.ui.ListScreenParts.WipeWatch;
 import com.drtheory.companion.ui.MeasurePainter;
+import com.drtheory.companion.ui.SharedTable;
+import com.drtheory.companion.ui.SharedTable.Align;
+import com.drtheory.companion.ui.SharedTable.Column;
+import com.drtheory.companion.ui.SharedTable.Row;
+import com.drtheory.companion.ui.SharedTable.Width;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -51,7 +61,7 @@ import org.jspecify.annotations.Nullable;
  * Mark shop puts a frame and a waypoint on the item's shop. The Trades view replaces the items with the purchases and sales.
  * The filter is kept while the game runs; the rest is forgotten when the screen closes.
  */
-final class ShopsScreen implements UiInput {
+public final class ShopsScreen implements UiInput {
 
     static final Id ID = Id.of("shopping", "screen");
 
@@ -71,7 +81,7 @@ final class ShopsScreen implements UiInput {
     private static @Nullable ShopsScreen running;
 
     /** The Seen period the Shops screen is set to (the price help beside DR's Price dialog counts the same time). */
-    static ShopPeriod period() {
+    public static ShopPeriod period() {
         ShopsScreen s = running;
         return (s == null ? ShopFilter.NONE : s.filter).period();
     }
@@ -163,11 +173,9 @@ final class ShopsScreen implements UiInput {
     private boolean dirty = true;
     private List<UiNode.ListView.Row> rows = List.of();
     private List<DLine> detail = List.of();
-    private int detailHeight;
-    /** The selected item's price graph (null when the detail has none) and the heights of the lines above and below it. */
+    /** The selected item’s price graph (null when the detail has none). */
     private ShopPriceSeries.@Nullable Series graph;
 
-    private int topHeight, bottomHeight;
     private @Nullable List<ShopTrade> graphTrades;
     private List<Component> catOpts = List.of(), tierOpts = List.of(), rarityOpts = List.of(), ownerOpts = List.of();
     private List<Component> kindOpts = List.of(), seenOpts = List.of();
@@ -241,12 +249,6 @@ final class ShopsScreen implements UiInput {
         rows = tradesView ? tradeRows() : itemRows();
         graph = null;
         detail = tradesView ? tradeDetail() : itemDetail();
-        detailHeight = paint(measure, MEASURE_W, detail);
-        int at = graphAt(detail);
-        if (at >= 0) {
-            topHeight = paint(measure, MEASURE_W, detail.subList(0, at));
-            bottomHeight = paint(measure, MEASURE_W, detail.subList(at + 1, detail.size()));
-        }
     }
 
     /** The Kind drop-down: the gear kinds for gear and elite drops, the kinds of the chosen type for the others, nothing before a type is chosen. */
@@ -676,27 +678,59 @@ final class ShopsScreen implements UiInput {
         return pane("trade:" + tradeSel);
     }
 
+    private static final SharedTable.Style DETAIL_STYLE =
+            new SharedTable.Style(CoreTokens.VALUE, CoreTokens.MUTED, CoreTokens.MUTED, CoreTokens.MUTED);
+    private static final List<Column> VALUE_COLUMNS =
+            List.of(new Column("", Align.LEFT, Width.FLEX, 1, false), new Column("", Align.LEFT, Width.FLEX, 2, true));
+    private static final List<Column> HISTORY_COLUMNS = List.of(
+            new Column("", Align.LEFT, Width.CONTENT, 95, false),
+            new Column("", Align.RIGHT, Width.CONTENT, 100, true),
+            new Column("", Align.RIGHT, Width.CONTENT, 50, true),
+            new Column("", Align.LEFT, Width.FLEX, 1, true));
+
     private UiNode pane(String key) {
-        List<DLine> lines = detail;
-        int at = graphAt(lines);
-        if (graph != null && at >= 0) {
-            List<DLine> top = lines.subList(0, at), bottom = lines.subList(at + 1, lines.size());
-            List<UiNode> c = new ArrayList<>();
-            c.add(new UiNode.Canvas("detailTop", UiNode.Canvas.FILL, topHeight, (p, w, h, pt) -> paint(p, w, top)));
-            c.add(PriceGraph.node("graph", graph, UiNode.Canvas.FILL));
-            c.add(rangeButtons());
-            c.add(new UiNode.Canvas(
-                    "detailBottom", UiNode.Canvas.FILL, bottomHeight, (p, w, h, pt) -> paint(p, w, bottom)));
-            return new UiNode.Scroll(key, UiNode.Panel.bare(c));
+        List<UiNode> children = new ArrayList<>();
+        int first = 0;
+        while (first < detail.size()) {
+            K kind = detail.get(first).kind();
+            if (kind == K.GRAPH) {
+                if (graph != null) {
+                    children.add(Prices.graph("graph", graph, UiNode.Canvas.FILL));
+                    children.add(rangeButtons());
+                }
+                first++;
+                continue;
+            }
+
+            int end = first + 1;
+            boolean table = kind == K.ROW || kind == K.HIST;
+            while (end < detail.size()) {
+                K next = detail.get(end).kind();
+                if (table ? next != kind : next == K.ROW || next == K.HIST || next == K.GRAPH) break;
+                end++;
+            }
+            List<DLine> lines = detail.subList(first, end);
+            String block = "detail/" + first;
+            if (table) children.add(detailTable(block, kind, lines));
+            else
+                children.add(new UiNode.Canvas(
+                        block,
+                        UiNode.Canvas.FILL,
+                        paint(measure, MEASURE_W, lines),
+                        (p, w, h, pt) -> paint(p, w, lines)));
+            first = end;
         }
-        return new UiNode.Scroll(
-                key,
-                new UiNode.Canvas("detail", UiNode.Canvas.FILL, detailHeight, (p, w, h, pt) -> paint(p, w, lines)));
+        return new UiNode.Scroll(key, UiNode.Panel.bare(children));
     }
 
-    private static int graphAt(List<DLine> lines) {
-        for (int i = 0; i < lines.size(); i++) if (lines.get(i).kind == K.GRAPH) return i;
-        return -1;
+    private static UiNode.Canvas detailTable(String key, K kind, List<DLine> lines) {
+        boolean history = kind == K.HIST;
+        List<Row> rows = lines.stream()
+                .map(line -> history
+                        ? Row.values("§7" + line.a(), GEM + line.b(), "§7" + line.c(), "§f" + line.d())
+                        : Row.values("§7" + line.a(), line.b()))
+                .toList();
+        return new SharedTable(history ? HISTORY_COLUMNS : VALUE_COLUMNS, rows, 14, DETAIL_STYLE).canvas(key);
     }
 
     /** The range buttons under the graph: 1 month, 3, 2 and 1 weeks; the chosen one is yellow. */
@@ -729,7 +763,7 @@ final class ShopsScreen implements UiInput {
                 stats,
                 ref,
                 graphTrades,
-                PriceHelp.tradeMatcher(ref),
+                Prices.tradeMatcher(ref),
                 end,
                 days,
                 ShopSettings.graphStepHours(days),
@@ -862,11 +896,7 @@ final class ShopsScreen implements UiInput {
 
     /** Draws the detail lines {@code w} pixels wide; returns the height they take (a measuring painter draws nothing). */
     private static int paint(Painter p, int w, List<DLine> lines) {
-        int x = 4, vx = x + 62, inner = w - 2 * x, y = 4;
-        int priceW = wd(p, "999,999,999g");
-        int priceX = x + wd(p, "May 30  00:00") + 8;
-        int countX = priceX + priceW + 6;
-        int ownerX = countX + wd(p, "×99") + 8;
+        int x = 4, inner = w - 2 * x, y = 0;
         for (DLine l : lines) {
             switch (l.kind) {
                 case TITLE -> {
@@ -876,15 +906,6 @@ final class ShopsScreen implements UiInput {
                 case META -> {
                     p.text(Component.literal(FitText.cut(p, "§7" + l.a, inner, 1F)), x, y, CoreTokens.MUTED);
                     y += 12;
-                }
-                case ROW -> {
-                    p.text(Component.literal("§7" + l.a), x, y, CoreTokens.MUTED);
-                    p.text(
-                            Component.literal(FitText.cut(p, l.b, Math.max(0, w - x - vx), 1F)),
-                            vx,
-                            y,
-                            CoreTokens.VALUE);
-                    y += 10;
                 }
                 case SECTION -> {
                     p.text(Component.literal(FitText.cut(p, l.a, inner, 1F)), x, y, CoreTokens.MUTED);
@@ -904,21 +925,10 @@ final class ShopsScreen implements UiInput {
                     }
                 }
                 case GAP -> y += 3;
-                case GRAPH -> {}
-                case HIST -> {
-                    p.text(Component.literal("§7" + l.a), x, y, CoreTokens.VALUE);
-                    p.text(Component.literal(GEM + l.b), priceX + priceW - wd(p, l.b), y, CoreTokens.VALUE);
-                    p.text(Component.literal("§7" + l.c), countX, y, CoreTokens.VALUE);
-                    p.text(
-                            Component.literal(FitText.cut(p, "§f" + l.d, Math.max(0, w - x - ownerX), 1F)),
-                            ownerX,
-                            y,
-                            CoreTokens.VALUE);
-                    y += 10;
-                }
+                case ROW, GRAPH, HIST -> {}
             }
         }
-        return y + 4;
+        return y;
     }
 
     /** {@code text} broken into lines no wider than {@code max} pixels, at spaces; each line keeps the colour code the text starts with. */

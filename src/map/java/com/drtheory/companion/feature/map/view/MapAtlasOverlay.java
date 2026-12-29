@@ -13,7 +13,7 @@ import com.drtheory.companion.feature.map.atlas.AtlasLabels;
 import com.drtheory.companion.feature.map.atlas.AtlasLayer;
 import com.drtheory.companion.feature.map.atlas.AtlasRaster;
 import com.drtheory.companion.feature.map.atlas.AtlasTooltip;
-import com.drtheory.companion.feature.map.obs.RegionRangeFeed;
+import com.drtheory.companion.feature.map.region.api.RegionReadout;
 import com.drtheory.companion.ui.CoreTokens;
 import java.util.ArrayList;
 import java.util.List;
@@ -221,7 +221,7 @@ public final class MapAtlasOverlay {
         AtlasItem it = hover;
         if (it == null) return;
         boolean sub = it.layer() == AtlasLayer.NAMED && !it.regionOnly();
-        String levels = RegionRangeFeed.text(v.world(), sub ? it.region() : it.name(), sub ? it.name() : null);
+        String levels = RegionReadout.levelsText(v.world(), sub ? it.region() : it.name(), sub ? it.name() : null);
         List<String> lines =
                 AtlasTooltip.lines(it, it.layer() == AtlasLayer.NAMED ? MapAtlasState.info(it) : null, levels);
         List<Component> tip = new ArrayList<>();

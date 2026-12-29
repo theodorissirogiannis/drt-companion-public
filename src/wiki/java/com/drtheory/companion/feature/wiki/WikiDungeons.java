@@ -1,7 +1,8 @@
 package com.drtheory.companion.feature.wiki;
 
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers.Modifiers;
 import com.drtheory.companion.core.io.BundledJson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -52,22 +53,6 @@ public final class WikiDungeons {
             int ez,
             String mount,
             List<Challenge> challenges) {}
-
-    /**
-     * A Dungeoneer modifier: loot = the loot multiplier one stack adds, damage = the % all monsters' damage rises; difficulty = low / medium /
-     * high / very_high as the DRT webapp rates it; boss only on the T5-only ones.
-     */
-    public record Modifier(
-            String name,
-            double loot,
-            String effect,
-            int damage,
-            int stack,
-            String rarity,
-            String difficulty,
-            String boss) {}
-
-    public record Modifiers(String price, List<Modifier> common, List<Modifier> t5) {}
 
     public record Data(List<Dungeon> dungeons, Modifiers modifiers) {}
 
@@ -134,28 +119,7 @@ public final class WikiDungeons {
                     d.get("mount").getAsString(),
                     cs));
         }
-        JsonObject m = root.getAsJsonObject("modifiers");
-        return new Data(
-                ds,
-                new Modifiers(
-                        m.get("price").getAsString(), mods(m.getAsJsonArray("common")), mods(m.getAsJsonArray("t5"))));
-    }
-
-    private static List<Modifier> mods(JsonArray a) {
-        List<Modifier> out = new ArrayList<>();
-        for (JsonElement e : a) {
-            JsonObject o = e.getAsJsonObject();
-            out.add(new Modifier(
-                    o.get("name").getAsString(),
-                    o.get("loot").getAsDouble(),
-                    o.get("effect").getAsString(),
-                    o.get("damage").getAsInt(),
-                    o.get("stack").getAsInt(),
-                    o.get("rarity").getAsString(),
-                    o.get("difficulty").getAsString(),
-                    o.has("boss") ? o.get("boss").getAsString() : null));
-        }
-        return out;
+        return new Data(ds, DungeonModifiers.parse(root.getAsJsonObject("modifiers")));
     }
 
     private static List<String> strings(JsonObject o, String k) {

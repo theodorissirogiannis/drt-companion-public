@@ -16,10 +16,10 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** Small helpers shared by the observation stores ({@code spawns.json}, {@code elites.json}): pretty Gson, crash-safe write, tolerant reads. */
-final class ObsFiles {
+public final class ObsFiles {
 
     /** Whether the text is a JSON object: the stores whose readers skip what they cannot parse use it to tell an unreadable file from an empty one. */
-    static boolean isJsonObject(String text) {
+    public static boolean isJsonObject(String text) {
         try {
             return JsonParser.parseString(text).isJsonObject();
         } catch (RuntimeException e) {
@@ -28,7 +28,7 @@ final class ObsFiles {
     }
 
     /** The file's text, or null when it is missing or unreadable. */
-    static String read(File f) {
+    public static String read(File f) {
         try {
             return f.isFile() ? Files.readString(f.toPath(), StandardCharsets.UTF_8) : null;
         } catch (IOException e) {
@@ -41,7 +41,8 @@ final class ObsFiles {
      * JSON building and the file write of a big world cost tens of ms that must not land on a frame, so {@code capture} copies what
      * it needs on the main thread and returns what prints it on the IO thread.
      */
-    static <T> JsonStore<T> store(Function<String, T> parse, Function<T, Supplier<String>> capture, Supplier<T> empty) {
+    public static <T> JsonStore<T> store(
+            Function<String, T> parse, Function<T, Supplier<String>> capture, Supplier<T> empty) {
         return new JsonStore<>(parse, capture, empty).async(ObsIo::submit, task -> () -> {
             long t = Perf.start();
             task.run();
@@ -50,34 +51,34 @@ final class ObsFiles {
     }
 
     /** {@code " (<world>)"} for a log line, empty when the object names none. */
-    static String worldOf(JsonObject o) {
+    public static String worldOf(JsonObject o) {
         String w = str(o, "world");
         return w == null ? "" : " (" + w + ")";
     }
 
-    static JsonObject counts(Map<?, Integer> m) {
+    public static JsonObject counts(Map<?, Integer> m) {
         JsonObject o = new JsonObject();
         m.forEach((k, v) -> o.addProperty(String.valueOf(k), v));
         return o;
     }
 
-    static int num(JsonObject j, String k) {
+    public static int num(JsonObject j, String k) {
         return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsInt() : 0;
     }
 
-    static long lng(JsonObject j, String k) {
+    public static long lng(JsonObject j, String k) {
         return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsLong() : 0L;
     }
 
-    static double dbl(JsonObject j, String k) {
+    public static double dbl(JsonObject j, String k) {
         return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsDouble() : 0.0;
     }
 
-    static String str(JsonObject j, String k) {
+    public static String str(JsonObject j, String k) {
         return j.has(k) && !j.get(k).isJsonNull() ? j.get(k).getAsString() : null;
     }
 
-    static void readCounts(JsonObject j, String key, BiConsumer<String, Integer> into) {
+    public static void readCounts(JsonObject j, String key, BiConsumer<String, Integer> into) {
         if (!j.has(key)) return;
         for (Map.Entry<String, JsonElement> e : j.getAsJsonObject(key).entrySet())
             into.accept(e.getKey(), e.getValue().getAsInt());

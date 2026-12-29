@@ -15,7 +15,7 @@ import java.util.Map;
  * The known Miscellaneous loot chests: the few chests that give a one-off reward (a Writable Book) instead of tiered loot. The list
  * is the bundled file {@code assets/drtcompanion/map/misc_chests.json}: {@code {"radius": 1, "<world>": [{"x":..,"y":..,"z":..,"note":".."}]}};
  * add a chest by adding a line there. A chest within {@code radius} blocks (each axis) of a listed spot is Miscellaneous whatever particle
- * types it ({@link ChestSet#reclassifyMisc}). Pure (no Minecraft types).
+ * types it ({@code ChestSet#reclassifyMisc}). Pure (no Minecraft types).
  */
 public final class MiscChests {
 

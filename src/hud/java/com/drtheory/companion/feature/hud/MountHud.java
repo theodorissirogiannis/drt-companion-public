@@ -35,7 +35,7 @@ public final class MountHud {
      * on.
      */
     static UiContribution contribution() {
-        int dy = -(2 + 20 + 8 + EnergyHud.FRAME_H + H + 4);
+        int dy = -(2 + 20 + 8 + UnitFrame.FRAME_H + H + 4);
         return UiContribution.of(
                         ID,
                         UiSurface.OVERLAY,
@@ -43,7 +43,7 @@ public final class MountHud {
                                 VanillaPart.HOTBAR,
                                 UiAnchor.Edge.TOP,
                                 UiAnchor.Edge.TOP_LEFT,
-                                -EnergyHud.FRAME_OFFSET - EnergyHud.FRAME_W,
+                                -UnitFrame.FRAME_OFFSET - UnitFrame.FRAME_W,
                                 dy),
                         100,
                         MountHud::model)
@@ -62,18 +62,18 @@ public final class MountHud {
         float hp = preview ? 40 : ((LivingEntity) v).getHealth(),
                 maxHp = preview ? 53 : ((LivingEntity) v).getMaxHealth();
         String name = preview ? "Mount" : v.getName().getString();
-        return new UiNode.Canvas("mount", EnergyHud.FRAME_W, H, (pa, w, h, pt) -> draw(pa, name, hp, maxHp));
+        return new UiNode.Canvas("mount", UnitFrame.FRAME_W, H, (pa, w, h, pt) -> draw(pa, name, hp, maxHp));
     }
 
     /** The bar at the painter's origin: the name, then the HP bar with the percentage and "x / X HP". */
     static void draw(Painter p, String name, float hp, float maxHp) {
-        EnergyHud.label(p, "\u00a76" + name, 1, 0, 0.65F, false);
+        HudDraw.label(p, "\u00a76" + name, 1, 0, 0.65F, false);
         float frac = maxHp > 0 ? hp / maxHp : 0;
-        EnergyHud.bar(
+        HudDraw.bar(
                 p,
                 0,
                 7,
-                EnergyHud.FRAME_W,
+                UnitFrame.FRAME_W,
                 9,
                 frac,
                 HudTokens.MOUNT_BAR_DARK,

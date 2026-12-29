@@ -5,21 +5,21 @@ import com.drtheory.companion.feature.map.VersionedIndex;
 import com.drtheory.companion.feature.map.ViewRect;
 import com.drtheory.companion.feature.map.markers.Marker;
 import com.drtheory.companion.feature.map.markers.MarkerStore;
-import com.drtheory.companion.feature.map.obs.Chest;
-import com.drtheory.companion.feature.map.obs.ChestObserver;
-import com.drtheory.companion.feature.map.obs.OreTracker;
-import com.drtheory.companion.feature.map.obs.OreVein;
-import com.drtheory.companion.feature.map.obs.Pond;
-import com.drtheory.companion.feature.map.obs.PondObserver;
-import com.drtheory.companion.feature.map.obs.SpawnArea;
-import com.drtheory.companion.feature.map.obs.SpawnObserver;
+import com.drtheory.companion.feature.map.obs.chests.api.Chest;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestLayer;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
+import com.drtheory.companion.feature.map.obs.ores.api.OreVein;
+import com.drtheory.companion.feature.map.obs.ponds.api.Pond;
+import com.drtheory.companion.feature.map.obs.ponds.api.PondLayer;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnArea;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnLayer;
 
 /**
  * The spatial indexes the map overlays and the minimap query with the visible rectangle (see {@link SpatialIndex}): one per
  * kind of observation, per world, rebuilt lazily when the owning set's version moves ({@link VersionedIndex}). Everything
  * here is main-thread only (the overlays draw there).
  */
-final class MapIndexes {
+public final class MapIndexes {
 
     private static final VersionedIndex<Chest> CHESTS = new VersionedIndex<>((c, b) -> {
         b[0] = c.x;
@@ -55,20 +55,20 @@ final class MapIndexes {
     private static Object markerSet;
     private static long markerStamp;
 
-    static SpatialIndex<Chest> chests(String world) {
-        return CHESTS.get(world, ChestObserver.version(world), () -> ChestObserver.chests(world));
+    public static SpatialIndex<Chest> chests(String world) {
+        return CHESTS.get(world, ChestLayer.version(world), () -> ChestLayer.chests(world));
     }
 
-    static SpatialIndex<OreVein> veins(String world) {
-        return VEINS.get(world, OreTracker.version(world), () -> OreTracker.veins(world));
+    public static SpatialIndex<OreVein> veins(String world) {
+        return VEINS.get(world, OreLayer.version(world), () -> OreLayer.veins(world));
     }
 
-    static SpatialIndex<Pond> ponds(String world) {
-        return PONDS.get(world, PondObserver.version(world), () -> PondObserver.ponds(world));
+    public static SpatialIndex<Pond> ponds(String world) {
+        return PONDS.get(world, PondLayer.version(world), () -> PondLayer.ponds(world));
     }
 
-    static SpatialIndex<SpawnArea> areas(String world) {
-        return AREAS.get(world, SpawnObserver.version(world), () -> SpawnObserver.areas(world));
+    public static SpatialIndex<SpawnArea> areas(String world) {
+        return AREAS.get(world, SpawnLayer.version(world), () -> SpawnLayer.areas(world));
     }
 
     /** The website / wiki markers of a world (static data: the index is rebuilt when the store hands out another set). */
@@ -83,7 +83,7 @@ final class MapIndexes {
     }
 
     /** The world rectangle {@code {minX, minZ, maxX, maxZ}} the view shows, grown by {@code padPx} screen pixels. */
-    static double[] rect(MapOverlayView v, double padPx) {
+    public static double[] rect(MapOverlayView v, double padPx) {
         return ViewRect.of(
                 v.worldX(v.left()),
                 v.worldZ(v.top()),

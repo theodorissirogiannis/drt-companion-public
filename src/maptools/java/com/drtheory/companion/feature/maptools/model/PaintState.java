@@ -2,8 +2,8 @@ package com.drtheory.companion.feature.maptools.model;
 
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.domain.world.MapLayers;
-import com.drtheory.companion.feature.map.obs.RegionAttr;
-import com.drtheory.companion.feature.map.obs.RegionMerge;
+import com.drtheory.companion.feature.map.region.RegionAttr;
+import com.drtheory.companion.feature.map.region.RegionMerge;
 
 /**
  * What the Paint regions tool remembers while the game runs: the mode, tool, brush, target and the selected name, plus the two

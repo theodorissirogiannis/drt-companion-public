@@ -7,6 +7,7 @@ import com.drtheory.companion.core.io.Jsonl;
 import com.drtheory.companion.core.text.GemLines;
 import com.drtheory.companion.core.text.ShopText;
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
 import com.drtheory.companion.platform.dialog.DialogState;
 import com.drtheory.companion.platform.item.ItemSnbt;
 import java.io.File;
@@ -25,7 +26,9 @@ import java.util.regex.Pattern;
 public final class ShopTrades {
 
     /** How long a "Buy" dialog waits for its "You bought" line, and how long after leaving a shop a Buy dialog still belongs to it. */
-    static final long BUY_WAIT_MS = 60_000, SHOP_GRACE_MS = 120_000;
+    static final long BUY_WAIT_MS = 60_000;
+
+    public static final long SHOP_GRACE_MS = 120_000;
 
     private static final Pattern SOLD = Pattern.compile("^SOLD (\\d+)x '(.+)' for ([\\d,]+)g to (\\S+)$");
     private static final String DONE = "Transaction successful.";
@@ -66,7 +69,7 @@ public final class ShopTrades {
             price = confirm.price();
         } else {
             ShopText.Many many = ShopText.many(text);
-            item = PriceHelp.buyItemOf(title);
+            item = Prices.buyItemOf(title);
             if (item == null || many == null) return null;
             max = many.max();
             each = many.each();
@@ -85,14 +88,14 @@ public final class ShopTrades {
                 max);
     }
 
-    static ShopScreen.Stock stocked(ShopVisit shop, String item) {
+    public static ShopScreen.Stock stocked(ShopVisit shop, String item) {
         String want = bare(item);
         for (ShopScreen.Stock s : shop.stock()) if (bare(s.item().name()).equals(want)) return s;
         return null;
     }
 
     /** An item name for comparing: without the "[+3] " enchant prefix, colour codes and case. */
-    static String bare(String name) {
+    public static String bare(String name) {
         return ENCHANT.matcher(Strip.strip(name == null ? "" : name).strip())
                 .replaceFirst("")
                 .toLowerCase(Locale.ROOT);

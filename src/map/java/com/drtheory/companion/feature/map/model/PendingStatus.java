@@ -1,6 +1,6 @@
 package com.drtheory.companion.feature.map.model;
 
-import com.drtheory.companion.feature.map.obs.PendingCycle;
+import com.drtheory.companion.feature.map.obs.api.PendingCycle;
 
 /** The "Next pending" walk's last result and the click area of the status line. */
 public final class PendingStatus {

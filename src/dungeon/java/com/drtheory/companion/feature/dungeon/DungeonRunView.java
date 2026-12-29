@@ -2,7 +2,7 @@ package com.drtheory.companion.feature.dungeon;
 
 import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
 import com.drtheory.companion.core.domain.dungeon.ModifierLine;
-import com.drtheory.companion.feature.capture.model.RunRows;
+import com.drtheory.companion.core.domain.run.RunRows;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;

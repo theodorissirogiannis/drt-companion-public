@@ -3,9 +3,9 @@ package com.drtheory.companion.feature.map.view;
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.feature.map.MapPerfKeys;
 import com.drtheory.companion.feature.map.markers.MarkerFilter;
-import com.drtheory.companion.feature.map.obs.Chest;
-import com.drtheory.companion.feature.map.obs.ChestObserver;
-import com.drtheory.companion.feature.map.obs.Pending;
+import com.drtheory.companion.feature.map.obs.api.Pending;
+import com.drtheory.companion.feature.map.obs.chests.api.Chest;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestLayer;
 
 /** The "pending: 3 chests" line of the map: how many chests of the viewed world still lack their type. */
 public final class MapPending {
@@ -33,7 +33,7 @@ public final class MapPending {
 
     private static String count(String world) {
         int chests = 0;
-        for (Chest c : ChestObserver.chests(world)) if (Pending.chest(c) != null) chests++;
+        for (Chest c : ChestLayer.chests(world)) if (Pending.chest(c) != null) chests++;
         return Pending.status(chests);
     }
 

@@ -20,10 +20,10 @@ import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.hud.channel.ChatChannels;
 import com.drtheory.companion.feature.hud.event.EventSettings;
 import com.drtheory.companion.feature.hud.event.EventWatch;
-import com.drtheory.companion.feature.hud.refinery.Refinery;
-import com.drtheory.companion.feature.hud.refinery.RefineryHud;
-import com.drtheory.companion.feature.hud.refinery.RefinerySettings;
-import com.drtheory.companion.feature.hud.skills.PassiveWatch;
+import com.drtheory.companion.feature.hud.guild.api.GuildTracker;
+import com.drtheory.companion.feature.hud.nameplates.api.Nameplates;
+import com.drtheory.companion.feature.hud.objectives.api.Quests;
+import com.drtheory.companion.feature.hud.status.api.StatusHud;
 import com.drtheory.companion.platform.GameHooks;
 import com.drtheory.companion.platform.HudSeams;
 import com.drtheory.companion.platform.hudtext.ObjectivesEntry;
@@ -80,7 +80,7 @@ public final class HudDrtModule implements DrtModule {
                         ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
-                        List.of(Id.of("map")),
+                        List.of(Id.of("map"), Id.of("capture")),
                         true,
                         ModuleDescriptor.Activation.SESSION)
                 .withOrder(10);
@@ -99,36 +99,38 @@ public final class HudDrtModule implements DrtModule {
         // The Chats sections switch is a contribution of this module, not a module: the Modules menu lists it, and the
         // channel module is its child.
         ctx.settings().switchable(CHATS, "chats", CHATS_ORDER, true);
-        RefinerySettings.register(ctx);
+        GuildTracker.register(ctx);
         EventSettings.register(ctx);
         ModuleContext.Lifecycle l = ctx.lifecycle();
         l.onReset("mob-health-hud", MobHealthHud::reset);
         l.onReset("hud-live", HudLive::reset);
-        l.onReset("party-place", PartyPlace::reset);
+        l.onReset("party-place", Nameplates::resetPlaces);
         l.onReset("proc-title", ProcTitle::reset);
         l.onReset("gear-hud", GearHud::reset);
-        l.onReset("mini-quests", MiniQuests::reset);
+        l.onReset("mini-quests", Quests::reset);
         l.onReset("potion-hud", PotionHud::reset);
         l.onReset("hearthstone", Hearthstone::reset);
-        l.onReset("ability-timers", AbilityTimers::reset);
+        l.onReset("ability-timers", StatusHud::resetAbilityTimers);
         l.onReset("energy-hud", EnergyHud::reset);
         l.onReset("crossbow-hud", CrossbowHud::reset);
-        l.onReset("passives", PassiveWatch::reset);
+        l.onReset("passives", StatusHud::resetPassives);
         ctx.facts().subscribe(MobKilled.class, "passives-kill", f -> {
-            if (f.mine()) PassiveWatch.kill();
+            if (f.mine()) StatusHud.killPassives();
         });
-        ctx.facts().subscribe(CombatLine.class, "passives-combat", f -> PassiveWatch.combatLine(f.clean()));
+        ctx.facts().subscribe(CombatLine.class, "passives-combat", f -> StatusHud.combatLine(f.clean()));
 
         ModuleContext.Ticks t = ctx.ticks();
         t.every("hud-live", HUD_LIVE_ORDER, TickGate.NONE, () -> HudLive.tick(Minecraft.getInstance()));
         t.every("hearthstone", HEARTHSTONE_ORDER, TickGate.NONE, Hearthstone::tick);
-        t.every("mini-quests", MINI_QUESTS_ORDER, TickGate.NONE, () -> MiniQuests.tick(Minecraft.getInstance()));
+        t.every("mini-quests", MINI_QUESTS_ORDER, TickGate.NONE, () -> Quests.tick(Minecraft.getInstance()));
         t.every("durability-pop", DURABILITY_ORDER, TickGate.NONE, () -> DurabilityPop.tick(Minecraft.getInstance()));
 
         // Elements on the UI contract (C3b): the host lays them out and stores their offsets under the element's old
         // key.
         ctx.ui().contribute(ActionBar.contribution());
-        ctx.ui().contribute(WeaponHud.contribution());
+        ctx.ui().contribute(ManaTint.vanillaHotbar());
+        ctx.ui().contribute(ManaTint.inventory());
+        ctx.ui().contribute(StatusHud.weapon());
         ctx.ui().contribute(MountHud.contribution());
         // The hotbar and energy elements, each anchored to a vanilla part or to the one before it (C3c).
         ctx.ui().contribute(GearHud.armorContribution());
@@ -137,8 +139,8 @@ public final class HudDrtModule implements DrtModule {
         SlotPairs.contributions().forEach(ctx.ui()::contribute);
         ctx.ui().contribute(PotionHud.contribution());
         ctx.ui().contribute(CrossbowHud.contribution());
-        ctx.ui().contribute(AbilityTimers.contribution());
-        ctx.ui().contribute(ReadyIcons.contribution());
+        ctx.ui().contribute(StatusHud.abilityBars());
+        ctx.ui().contribute(StatusHud.readyIcons());
         ctx.ui().contribute(DurabilityPop.contribution());
         EnergyHud.contributions().forEach(ctx.ui()::contribute);
         // The world layer and the panels likewise.
@@ -152,14 +154,14 @@ public final class HudDrtModule implements DrtModule {
 
     /** The Village Refinery reader: its tick, the click on its screen, the guild chat lines and the end of the objectives stack. */
     private static void registerRefinery(ModuleContext ctx) {
-        ctx.ticks().every("refinery", REFINERY_ORDER, TickGate.NONE, () -> Refinery.tick(Minecraft.getInstance()));
+        ctx.ticks().every("refinery", REFINERY_ORDER, TickGate.NONE, () -> GuildTracker.tick(Minecraft.getInstance()));
         // The same click on the Village Refinery's screen: the ore count may change by hand, not by smelting.
         ctx.inputs().row(ContainerClick.class, InputPhase.MONITOR, "refinery", "refinery", InputFailure.PASS, c -> {
-            Refinery.onClick();
+            GuildTracker.onClick();
             return false;
         });
-        ctx.chat().onSystemLine("refinery", Refinery::onChat); // the guild village refinery
-        ctx.services().provide(ObjectivesEntry.class, RefineryHud::entry);
+        ctx.chat().onSystemLine("refinery", GuildTracker::onChat); // the guild village refinery
+        ctx.services().provide(ObjectivesEntry.class, GuildTracker::entry);
     }
 
     /** The hot zone and conquest watch: its tick, reset, tab-header row, chat row and the {@code ConquestBarSeen} subscriber. */
@@ -172,7 +174,7 @@ public final class HudDrtModule implements DrtModule {
             EventWatch.onTabHeader(t);
             return false;
         });
-        // Conquest lines: tracked and logged even with capture off.
+        // Conquest lines: tracked whether or not runs are saved to disk.
         ctx.inputs().row(ChatLine.class, InputPhase.MODIFY, "event-conquest", "chat:event", InputFailure.PASS, line -> {
             if (!line.actionBar()) EventWatch.onChat(line.clean(), new ArrayList<>(line.hovers()));
             return false;
@@ -207,7 +209,7 @@ public final class HudDrtModule implements DrtModule {
                 return MountHud.riding(mc);
             }
         });
-        HudSeams.bindActionBar(AbilityTimers::onActionBar);
+        HudSeams.bindActionBar(StatusHud::onActionBar);
         HudSeams.bindHiddenKinds(kinds -> HudSettings.ABILITY_BARS.get()
                 && (kinds & (LineKind.FISH_BUFF.bit() | LineKind.TELEPORT_COUNTDOWN.bit())) != 0);
         // What the module replaces of vanilla: the same switches the old core flags answered, and only while the module
@@ -231,7 +233,7 @@ public final class HudDrtModule implements DrtModule {
         // The container look is the HUD module's: with the module off (or failed) every container is vanilla.
         com.drtheory.companion.platform.ContainerLook.enabled(
                 () -> HudSettings.RESTYLE_CONTAINERS.get() && GameHooks.ownerRuns(ID));
-        GameHooks.nameplate(NameplateText::laidOut);
+        GameHooks.nameplate(Nameplates::laidOut);
         ctx.inputs()
                 .row(
                         ActionBarLine.class,
@@ -239,15 +241,15 @@ public final class HudDrtModule implements DrtModule {
                         "ability-timers",
                         "ability-timers",
                         InputFailure.PASS,
-                        AbilityTimers::onActionBar);
+                        StatusHud::onActionBar);
         ctx.inputs().row(ChatLine.class, InputPhase.MODIFY, "hud-live", "hud-live", InputFailure.PASS, line -> {
             if (!line.actionBar()) HudLive.onChat(line.clean());
             return false;
         });
         ModuleContext.Facts f = ctx.facts();
-        f.subscribe(AbilityUsed.class, "ability-timers", a -> AbilityTimers.onChat(a.clean(), a.player()));
+        f.subscribe(AbilityUsed.class, "ability-timers", a -> StatusHud.onChat(a.clean(), a.player()));
         f.subscribe(DurabilityLow.class, "durability-pop", d -> DurabilityPop.warn(d.item(), d.pct()));
-        f.subscribe(BuffStarted.class, "buff-bar", b -> BuffBar.start(b.kind(), b.name(), b.seconds()));
+        f.subscribe(BuffStarted.class, "buff-bar", b -> StatusHud.startBuff(b.kind(), b.name(), b.seconds()));
         f.subscribe(HearthCast.class, "hearthstone", HudDrtModule::hearth);
         f.subscribe(ProcFired.class, "proc-title", HudDrtModule::procTitle);
     }

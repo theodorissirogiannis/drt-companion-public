@@ -48,6 +48,11 @@ public final class DryStore {
             JsonObject o = c.getValue().getAsJsonObject();
             DryModel m = new DryModel();
             if (o.has("seeded")) m.seededAt(o.get("seeded").getAsLong());
+            if (o.has("lootSeeded")) m.lootSeededAt(o.get("lootSeeded").getAsLong());
+            m.dungeonBinSeeded(
+                    o.has("dungeonBinSeeded") && o.get("dungeonBinSeeded").getAsBoolean());
+            m.professionSeeded(
+                    o.has("professionSeeded") && o.get("professionSeeded").getAsBoolean());
             m.rules(o.has("rules") ? o.get("rules").getAsInt() : 1); // a file without it was written by the first rules
             if (o.has("kills"))
                 for (Map.Entry<String, JsonElement> k :
@@ -76,7 +81,10 @@ public final class DryStore {
             DryModel m = c.getValue();
             JsonObject o = new JsonObject();
             o.addProperty("seeded", m.seededAt());
+            o.addProperty("lootSeeded", m.lootSeededAt());
             o.addProperty("rules", m.rules());
+            if (m.dungeonBinSeeded()) o.addProperty("dungeonBinSeeded", true);
+            if (m.professionSeeded()) o.addProperty("professionSeeded", true);
             JsonObject kills = new JsonObject();
             m.counters().forEach(kills::addProperty);
             o.add("kills", kills);

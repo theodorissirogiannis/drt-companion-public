@@ -2,7 +2,9 @@ package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.domain.world.MapWorld;
 import com.drtheory.companion.core.io.AtomicFiles;
-import com.drtheory.companion.feature.map.obs.PackLayer;
+import com.drtheory.companion.feature.map.obs.api.PackLayer;
+import com.drtheory.companion.feature.map.packs.api.MapPack;
+import com.drtheory.companion.feature.map.packs.api.MapPacks;
 import com.drtheory.companion.platform.session.Session;
 import java.io.File;
 import java.io.IOException;
@@ -51,7 +53,7 @@ public final class DungeonWorlds {
     /** Every world the map can show: Weferi Island, Andalucia, Avalon City, then each dungeon seen (live folders, pack, or entered this session). */
     public static synchronized List<String> worlds() {
         Path base = Session.baseDir().toPath().resolve("map");
-        PackStore pack = MapModule.pack();
+        MapPack pack = MapPacks.pack();
         Set<String> packWorlds = new HashSet<>();
         if (pack != null) {
             packWorlds.addAll(pack.worlds());
@@ -107,7 +109,7 @@ public final class DungeonWorlds {
             if (f.isFile())
                 n = Files.readString(f.toPath(), StandardCharsets.UTF_8).trim();
             else {
-                PackStore pack = MapModule.pack();
+                MapPack pack = MapPacks.pack();
                 String t = pack == null ? null : pack.observation(world, "name.txt");
                 if (t != null) n = t.trim();
             }

@@ -3,6 +3,7 @@ package com.drtheory.companion.feature.orbing;
 import com.drtheory.companion.core.config.OrbSettings;
 import com.drtheory.companion.core.domain.OrbType;
 import com.drtheory.companion.core.text.DrDialogs;
+import com.drtheory.companion.feature.orbing.planner.api.Planner;
 import com.drtheory.companion.platform.dialog.DialogState;
 import java.util.Map;
 
@@ -20,7 +21,7 @@ public final class EnchanterUpgrades {
         long price = DrDialogs.imprintCost(s.visible());
         PlanItemReader.Gear g = price > 0 ? PlanItemReader.read(s.item()) : null;
         if (g != null && g.tier() > 0 && price <= Integer.MAX_VALUE)
-            PlannerState.setImprintPrice(g.tier(), g.rarity(), (int) price);
+            Planner.get().setImprintPrice(g.tier(), g.rarity(), (int) price);
     }
 
     /** The visible text of an Enchanter dialog. */

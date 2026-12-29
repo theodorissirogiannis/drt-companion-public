@@ -49,10 +49,17 @@ public final class DropRules {
             .when(l -> "CHAT".equals(l.type()) || "SYSTEM".equals(l.type()));
 
     /** 2026-11 relic perks: "Your relic modifier converted a weapon drop." / "... resulted in a Loot Slime." etc. */
-    static final Rule<DrLine> RELIC = ChatRule.trimmed(
-            "drops.relic",
-            Pattern.compile("^Your relic modifier (.+?)\\.?$"),
-            m -> new RelicProc(relicKind(m.group(1)), m.group(1)));
+    private static final Pattern RELIC_LINE =
+            Pattern.compile("^Your (?i:relic modifier|relic of realmbinding) (.+?)\\.?$");
+
+    static final Rule<DrLine> RELIC =
+            ChatRule.trimmed("drops.relic", RELIC_LINE, m -> new RelicProc(relicKind(m.group(1)), m.group(1)));
+
+    public static boolean ownRealmbinder(String text) {
+        if (text == null) return false;
+        var line = RELIC_LINE.matcher(text.trim());
+        return line.matches() && "realmbinder".equals(relicKind(line.group(1)));
+    }
 
     static final Rule<DrLine> LOOT_SLIME = ChatRule.clean(
                     "drops.loot-slime", Pattern.compile("ambushed by a loot slime"), m -> new LootSlimeAmbush())

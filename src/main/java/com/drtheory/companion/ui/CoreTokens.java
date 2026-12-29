@@ -126,6 +126,12 @@ public final class CoreTokens {
     public static final ColourToken VALUE = ColourToken.of(OWNER, "value", 0xFFF1F3F8, ThemeRole.TEXT);
 
     /** Section titles and other faint text. */
+    /** Labels at a small HUD scale. */
+    public static final ColourToken LABEL_BOOST = ColourToken.of(OWNER, "label_boost", 0xFFC9D0DF, ThemeRole.TEXT);
+
+    /** Section titles at a small HUD scale. */
+    public static final ColourToken MUTED_BOOST = ColourToken.of(OWNER, "muted_boost", 0xFFA3ACC0, ThemeRole.TEXT_DIM);
+
     public static final ColourToken FAINT = ColourToken.of(OWNER, "faint", 0xFF5D6577, ThemeRole.TEXT_FAINT);
 
     /** Thin rule between panel sections. */

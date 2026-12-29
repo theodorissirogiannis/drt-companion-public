@@ -1,6 +1,6 @@
 package com.drtheory.companion.feature.maptools.model;
 
-import com.drtheory.companion.feature.map.obs.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionPaint;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;

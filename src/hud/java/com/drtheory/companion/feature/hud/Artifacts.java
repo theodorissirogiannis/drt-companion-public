@@ -13,12 +13,12 @@ import org.jspecify.annotations.Nullable;
  * The ability artifact on the hotbar, when there is only one: the artifact cooldown's name of last resort (the cast one, from
  * {@link CastArtifact}, comes first; with two or more on the hotbar the last one touched says nothing about the cast).
  */
-final class Artifacts {
+public final class Artifacts {
 
     private Artifacts() {}
 
     /** The ability of the only artifact on the hotbar ("Smite"), or null when it holds none or several. */
-    static @Nullable String equipped(Minecraft mc) {
+    public static @Nullable String equipped(Minecraft mc) {
         if (mc.player == null) return null;
         Inventory inv = mc.player.getInventory();
         String found = null;

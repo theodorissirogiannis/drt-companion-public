@@ -12,17 +12,33 @@ public enum ProcKind {
     GEM_FIND("gem_find", true),
     KEY_FIND("key_find", true),
     LOOT_BUFF("loot_buff", true),
-    OTHER("other", false);
+    OTHER("other", false),
+    /** Fishing and mining result lines: no sound, no settings row; their line goes where {@link #OTHER}'s goes. */
+    TREASURE_FIND("treasure_find", false, false),
+    JUNK_FIND("junk_find", false, false),
+    DOUBLE_FIND("double_find", false, false),
+    TRIPLE_FIND("triple_find", false, false);
 
     /** The resource namespace of the mod's sound events. */
     public static final String NAMESPACE = "drtcompanion";
 
     private final String id;
     private final boolean sound;
+    private final boolean listed;
 
     ProcKind(String id, boolean sound) {
+        this(id, sound, true);
+    }
+
+    ProcKind(String id, boolean sound, boolean listed) {
         this.id = id;
         this.sound = sound;
+        this.listed = listed;
+    }
+
+    /** Whether Settings shows rows for the kind; the find kinds only tell Statistics what DR printed. */
+    public boolean inSettings() {
+        return listed;
     }
 
     /** The short id ({@code item_find}). */
@@ -63,6 +79,10 @@ public enum ProcKind {
         if (s.contains("gem find")) return GEM_FIND;
         if (s.contains("key find")) return KEY_FIND;
         if (s.contains("loot buff")) return LOOT_BUFF;
+        if (s.contains("treasure find")) return TREASURE_FIND;
+        if (s.contains("junk find")) return JUNK_FIND;
+        if (s.contains("double find") || s.contains("double ore")) return DOUBLE_FIND;
+        if (s.contains("triple find")) return TRIPLE_FIND;
         return OTHER;
     }
 }

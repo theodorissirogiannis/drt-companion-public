@@ -141,7 +141,7 @@ public final class TileStore implements TileSource {
     }
 
     /** Decodes a tile PNG into the tile's pixels (IO thread, tile not ready yet); wrong size or broken PNG = IOException. */
-    static void fill(byte[] png, MapTile t) throws IOException {
+    public static void fill(byte[] png, MapTile t) throws IOException {
         PngCodec.Image img = PngCodec.decode(png);
         if (img.width() != MapTile.SIZE || img.height() != MapTile.SIZE)
             throw new IOException("size " + img.width() + "x" + img.height());

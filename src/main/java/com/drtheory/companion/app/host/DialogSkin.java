@@ -74,6 +74,7 @@ public final class DialogSkin {
         DialogLook.begin(screen);
         if (!dialog) return;
         DialogState.Shown shown = DialogState.on(screen, t -> true);
+        if (shown != null && CompactDialogSkin.draw(screen, shown, g, mx, my)) return;
         List<DialogText.Line> lines = DialogText.lines(screen);
         boolean art = DialogText.hasArt(lines);
         DialogText.hideArt(

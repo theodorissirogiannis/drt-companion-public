@@ -1,6 +1,6 @@
 package com.drtheory.companion.feature.maptools.model;
 
-import com.drtheory.companion.feature.map.obs.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionPaint;
 import java.util.List;
 
 /** Paints or erases a list of chunks for the Paint regions tool, recording each touched chunk in the undo history. */

@@ -1,6 +1,6 @@
 # Bundled data: generators and schemas
 
-Covers: `src/main/resources/assets/drtcompanion/`, `scripts/map/`, `scripts/wiki/` · Checked against: 3.2.3
+Covers: `src/main/resources/assets/drtcompanion/`, `src/statistics/resources/`, `scripts/map/`, `scripts/wiki/`, `scripts/stats/` · Checked against: 3.2.3
 
 The data the jar ships under `src/main/resources/assets/drtcompanion/` (`wiki/`, `aliases/`, `lang/`; the map's data is the map module's, `src/map/resources/assets/drtcompanion/map/`) and the offline
 Python scripts that build part of it. The files the mod writes for the player are in [data-files.md](data-files.md).
@@ -13,7 +13,7 @@ not under MIT.
 
 | Data | Source | Permission |
 |---|---|---|
-| `wiki/wiki.json`, `wiki/dungeons.json`, `wiki/faq.json`, `wiki/guild.json` (`faq`, `guild` and `tips` are in `src/wiki/resources/assets/drtcompanion/wiki/`, the rest in `src/main/resources`) | DR's menus, the webapp API and the server's text | DR: included with an administrator's permission |
+| `wiki/wiki.json`, `wiki/dungeons.json`, `wiki/faq.json`, `wiki/guild.json` (`faq` and `tips` are in `src/wiki/resources/assets/drtcompanion/wiki/`, the rest in `src/main/resources`; `guild.json` is in the core because `GuildPerkLine` reads its find-perk steps) | DR's menus, the webapp API and the server's text | DR: included with an administrator's permission |
 | `wiki/tips.json` | the server's ">> TIP" chat lines, word for word | DR: same |
 | `wiki/item_ranges.json` | min and max of item stats, derived from recorded items | DR (its stat rules): same |
 | `data/*.json` (mob types, named elites, relic perks, stat names, `shop_catalog.json`) | DR's game data and shops | DR: same |
@@ -90,14 +90,14 @@ It was built from the DOG guild's village (the one with every building) and the 
 ## Generator scripts
 
 Offline Python under `scripts/` (standard library only, run with `python3 -I`). Tests: `python3 -B -m unittest discover -s scripts/map`
-and `python3 -B -m unittest discover -s scripts/wiki`. Each script's header says what it reads; the inputs (database backups, debug
+`python3 -B -m unittest discover -s scripts/wiki` and `python3 -B -m unittest discover -s scripts/stats`. Each script's header says what it reads; the inputs (database backups, debug
 sessions, the owner's lists) are never committed.
 
 | Script | Writes |
 |---|---|
 | `scripts/map/gen_markers.py` | `map/markers.json`, from a plain-SQL database backup (`--from-sql`; `scripts/dbcopy.py` reads only the named world tables) |
 | `scripts/wiki/gen_wiki.py` | `wiki/wiki.json` (regions, sub-regions, tablets, elites), from menu dumps and the backup; `--transmuted items.jsonl…` (also with `--base`) adds each named-elite piece's hidden rarity (`grade`) and its red mythic's base stats and rarity (`red: {base, grade}`) from items logged before and after an Orb of Transmutation |
-| `scripts/wiki/gen_dungeons.py` | `wiki/dungeons.json`, from `data/wiki-dungeons/` |
+| `scripts/wiki/gen_dungeons.py` | `wiki/dungeons.json`, from `data/wiki-dungeons/` (read by `WikiDungeons`; the `modifiers` object by `core.domain.dungeon.DungeonModifiers`) |
 | `scripts/wiki/gen_guild.py` | `wiki/guild.json`, from the webapp's public Guild Village API (the one script that reads the network; the mod itself never does) |
 | `scripts/itemdb/build_item_stats.py` | `wiki/item_ranges.json` (and the webapp's `docs/data/item-stats.json`), from the owner's recorded items; read-only, stdlib only |
 | `scripts/map/gen_subregions.py` | `map/subregions.json` and the sub-region part of `wiki.json`; mapping `scripts/map/subregion_map.json`, tier review `scripts/map/subregion_tiers.csv` |
@@ -152,7 +152,45 @@ Regenerate (offline; `data.sql` is a plain-SQL restore of the backup, never comm
 **Sub-region data and densities** (`scripts/map/gen_subregions.py`, name mapping `scripts/map/subregion_map.json`, tests `python3 -B -m unittest discover -s scripts/map`): reads the saved region data (`drt-companion/map/atlas/`, never committed), the webapp's `/api/v1/world` copy and your observation files, and writes the committed `subregions.json` and updates the bundled `wiki.json` in place (region and sub-region x / z / box, tiers and `samples`, the new sub-regions; written readable with `scripts/jsonfmt.py`, as every bundled JSON file is). Densities: a tier spans 20 levels; per tier levels 1-5 are Very Low, 6-10 Low, 11-15 Mid, 16-20 High, and in T5 96-99 High, 100-105 Highest. A sub-region with at least 5 mob level readings gets the distinct (tier, band) pairs of them (nameplates in `debug/*/entities.jsonl` and the spawn areas' `levels`, each placed in the smallest outline holding it), else the webapp's. The wiki's region page lists them per sub-region ("T1 Very Low · T1 Low · T2 Mid"); when your own sampled spawn areas rest on more readings than the bundled ones, the page shows yours ("(yours, n)"). Mob levels are read from the plate's first line since an unhurt mob has no health bar ("Red Wizard [Lv 72]"); before this fix almost no spawn area had levels.
 **Sub-region boundaries and the tier review round trip** (`scripts/map/subregion_map.json`, `scripts/map/subregion_tiers.csv`): the one switch `"boundaries"` in `subregion_map.json` is `"saved"` (the saved outlines; a sub-region made of several parts is unioned on a 4-block grid, parts at most 8 blocks apart are bridged, and only the outer boundary of each connected piece is kept: one outline, no internal edges, hover and highlight treat the parts as one) or `"webapp"` (every sub-region the webapp has, and the 10 regions, use the webapp's own `bounds` polygon; the saved outlines stay only for the sub-regions the webapp lacks, Merchant's Pass and Desolate Plains, and for the region-only areas). Flip the value and re-run the generator to switch; the flip and its regenerated outputs are one commit, so `git revert` of it goes back. Tiers: a sub-region or region-only area with at least 5 mob level readings gets the distinct (tier, band) pairs of them, else the webapp's, else the territory's tier; region-only areas are sampled like sub-regions (a reading counts for the smallest sub-region holding it, else for the region-only area), and Desolate Plains shares the readings it overlaps with Skullneck Caverns (`shared_readings`). Review round trip: (1) `python3 -I scripts/map/gen_subregions.py --atlas ... --world ... --obs ... --debug ... --export-tiers review.csv` writes one row per sub-region and region-only area (region, sub_region, kind, alignment, tiers_in_mod, tiers_on_webapp, level_samples and an empty `your_tiers` column; a region-only area has an empty sub_region and is told apart by its order within the region); (2) edit the `your_tiers` column: a tier list `4:Low,4:Mid,5:Very Low` replaces the tiers, `keep webapp` takes the webapp's, `keep mod` the generator's own, anything else is reported and ignored; (3) put the file at `scripts/map/subregion_tiers.csv`; (4) run the generator again (it reads that file by default, `--tiers FILE` picks another): a filled `your_tiers` wins over the sampled and the webapp tiers, in `subregions.json`, `wiki.json` and so in every tooltip. Exporting again keeps the `your_tiers` cells already in `subregion_tiers.csv`.
 
+## assets/drtcompanion/statistics/base_rates.json (Statistics base rates, written by scripts/stats/seed_base_rates.py)
+The base data of the Statistics module (the Statistics module plan): per table row the number of trials and hits in the recorded play of
+one wipe. Counts only: no player name, uuid, chat text, position or item id.
+`{"schema":1,"built":"YYYY-MM-DD","period":{"from":"YYYY-MM-DD","to":"YYYY-MM-DD"},"datasets":N,"tabletAreas":{"<tablet>":[["<sub-region>","<region>"],...]},"rows":[{"table":"T1","key":{...},"trials":n,"hits":n,"ifHits":n?,...}]}`
+- `table` is `T1`..`T16` (the plan's tables). `key` is a flat object of strings, integers and booleans that names the row; its fields per table:
+  T1 `tier`, `elite` (gear from open-world kills; no rarity split); T2 `tier`, `source` (`mob`, `rift_minion`; artifacts drop from Rift Minions);
+  T3 `kind` (a slime roll's item kind; trials are all slime rolls) or `kind:"rolls_per_slime"`, `itemFind`; T4 `tier`, `kind:"spawn"` (a Mystic Realmbinder
+  per kill) or `kind:"outcome"`, `item`; T5 `elite` (name), `tier`, `item` (`Mythic`, `Dungeon key fragment`, `Orb of Alteration`, `Enchant scroll`, `Gems`, `Fated Tablet`);
+  T6 `tier`, `kind` (`fragment`, `key_find_fragment`, `key_find_vault_key`); T7 `tier`, `kind` (`gem_pile` with `gems`, `gem_find_proc`); T8 `source` (`mobs`, `fishing`, `mining`), `tier`;
+  T9 `tablet`, `tier`, `elite` (kills inside the outpost's area); T10 `kind:"titan"`, `grade`; T11 `dungeon`, `kind:"transcendence"` (`expected` = the formula's orbs);
+  T12 `tier`, `kind` (`gem_find` with `gems`, `treasure`), `item`; T13 `tier`, `kind` (`catch`, `junk`, `treasure`), `item`; T14 `chest` (`normal`, `elite`, `food`), `tier`, `item`
+  (`(chest)` is the chest count; `amount` counts the items); T16 `kind` (`headhunter`, `merchant`) and `rarity`
+  for the outcome rows. Only confirmed items enter the observed rates. T15 was used for earlier altar rows.
+- `trials`, `hits`: non-negative integers. `ifHits` (T1, T2, T5, T9 only): hits on a kill with an "Item Find resulted in a drop" line; `hits` are the base hits without one. A row with `hits` above `trials` counts items per trial (rolls per slime, rewards).
+  Elite kills count x2 the base rate for gear and tablets (owner, Q1); the seed prints the measured factor next to the x2 used.
+- `period.to` is the last day with a kill; `datasets` the number of data folders read.
+- Rules the script applies: open-world kills (not slimes, Realmbinders, rift or gateway mobs, not in dungeons; tier from the kill row); an item belongs to the kill it
+  spawned at (pickup time minus ground age within 1.5 s of the kill, within 6 blocks of the body); chest loot is a potion, Orb of Alteration, enchant scroll or gem pouch picked up within 1.5 blocks
+  of the chest's centre (3D when the chest's and the pickup's heights are both recorded, else along the ground: the mod's `ChestLoot`); any other pickup made at a chest may still belong to a kill, as in the mod; a spot belongs to the smallest non-safe sub-region box holding it, else to its region box; a tablet counts only for kills in its area: the outpost's own sub-region, the sub-regions of the same region whose box holds the outpost's coordinates, and sub-regions where it dropped at least twice at 1 in 1000 kills or better (`tabletAreas` in the file is that final map; the mod's `OutpostAreas` uses the same rule; outposts and their tablets come from `wiki.json`); the dungeon
+  multiplier is 1 + the modifier weights and the expected orbs `constant x min(multiplier - 1, 1)` (Crystal Void 0.13, Infernal Abyss 0.2, Varenglade 0.33, Conjurers Chapel 0.5, Bandit Trove 0.5 and 1.0 from 2026-12-27);
+  rows inside a debug session on a test shard (`*-TEST`) or the lobby (`LOBBY-*`) and rows before `--from` are dropped.
+- Build: `python3 -I scripts/stats/seed_base_rates.py <capture folder>... --from <wipe date> --out base_rates.json [--debug <debug folder>...]` (a debug folder applies to the capture folder next to it),
+  tests `python3 -B -m unittest discover -s scripts/stats`. The data folders are the owners' and testers' `drt-companion/capture` folders (or copies); they stay private and are never committed.
+- **Pool the players' exports**: `python3 -I scripts/stats/pool_exports.py <export.json>... [--base base_rates.json]` sums the files "Export my statistics" writes by row and prints per row the base rate, the pooled rate, the number of players and whether the pooled rate is outside the base rate's 95% range (Wilson). A file with an unknown schema is rejected, unknown fields are ignored. It only reports; `base_rates.json` changes only through the seed and rebuild below, after review.
+- **Rebuild after a wipe or a balance change**: `scripts/stats/rebuild.sh <capture folder>... --from <wipe date> [--debug <debug folder>...]` runs the tests, the seed into a temp file, the schema check
+  (`scripts/stats/check_base_rates.py`) and prints a diff against the committed file (rows that moved more than their old 95% range are marked `!`), then copies the file into place. Review the diff, check the
+  elite factor and the tablet rule lines in the seed output, refresh the outposts first (`gen_wiki.py --base wiki.json --outposts scripts/wiki/outposts.json --out wiki.json`, with `outposts.json` copied from DR's Outpost Overview menu) when DR changed the outposts' tablets, and ship the new file in one small PR.
+
 ## assets/drtcompanion/map/markers.json (jar resource, since map P5 2026-11-30; written by scripts/map/gen_markers.py)
 `{generated, source, pending, worlds:{andalucia:[...], "avalon-city":[...]}}`; each marker `{group, name, tier?, x, y?, z, region?, subRegion?, source?, extra:{...}}`. `group` is one of `dungeons`, `rifts`, `altars`, `hearthstones`, `named_elites` (`teleport_books` was retired: the game dropped them; the mod ignores that group if it appears). Generated from the webapp's PostgreSQL backup of 2026-10-23 (`gen_markers.py --from-sql`; `source` = "webapp database backup 2026-10-23", `generated` = the run date, `pending` = []); each row's `source` is `db-2026-10-23`, which the mod shows as "Source:". It is a **baseline**: the observed named-elite spawns (`map/observations/<world>/elites.json`) beat a wiki sighting (`wiki-elites.json` / jar sightings) beat the database spot, and an observed spawn or sighting hides the database marker of the same elite. Outposts come from `wiki.json` at run time. World split like the website: Avalon City = DB region 3, Andalucia = everything else; hearthstones go to Avalon when all their linked sub-regions are in region 3. `pending` lists website groups still to come (empty now; a group listed there with no markers is greyed out). Config: `map.markers.<group>` and `map.markers.t1`..`t5` (booleans, default true) in the config file.
 
 `wiki.json` additions from the same backup (`gen_wiki.py --from-sql`, a baseline the menu scrapes override): a sub-region has `exact: true`, `y` and `source: "db-2026-10-23"` when the DB had its waypoint (x / z replaced), otherwise it keeps the map box centre and no height; every region has `approx: true` (the DB has no region-level point); a named elite in a region's `elites` has `source` `seen` (sightings > 0) or `database` (sightings 0, with its sub-region).
+
+## assets/drtcompanion/altars/base_rates.json
+
+Schema 2 stores grouped loot outcomes for four random-reward tablets. Each row has an offering, tier, reward
+class, successful ritual count and hit count. A reward class counts at most once per successful ritual of that
+tablet and tier. Equipment is grouped by rarity; orb and tablet rewards retain their type. Test and lobby
+records are excluded.
+
+Regenerate the resource with `python3 -I scripts/stats/seed_altar_odds.py <capture folders> --from <wipe date> --debug <debug folders> --out <file>`.
+The bundled file contains offering and reward labels and counts.

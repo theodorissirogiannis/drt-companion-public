@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
  * "?" when a member is pending), the hover tooltip and the click that zooms in on a group until it splits.
  * The minimap never groups (its square shows a few dozen items at most).
  */
-final class MapGroups {
+public final class MapGroups {
 
     /** Fullscreen only: the minimap is narrower than this. */
     private static final int MIN_WIDTH = 300;
@@ -45,7 +45,7 @@ final class MapGroups {
     private static double lastZoom = 1;
 
     /** One cached grouping per world: valid for the data version and filter state it was built for. */
-    static final class Cache<T> {
+    public static final class Cache<T> {
         private String world;
         private long version = Long.MIN_VALUE;
         private int filter;
@@ -56,7 +56,8 @@ final class MapGroups {
          * The grouping for the world, data version, filter state and the loaded atlas (a reload or the first load rebuilds it, so
          * the item to zone assignment is computed once per data version and atlas, not per frame).
          */
-        IconGroups<T> get(String world, long version, int filter, Supplier<List<T>> items, IconGroups.Spec<T> spec) {
+        public IconGroups<T> get(
+                String world, long version, int filter, Supplier<List<T>> items, IconGroups.Spec<T> spec) {
             AtlasData atlasData = MapAtlasState.data();
             if (groups == null
                     || !world.equals(this.world)
@@ -118,7 +119,7 @@ final class MapGroups {
     }
 
     /** The grouping level to draw at, or -1 when this view draws items one by one (the minimap, close zoom, the switch off). */
-    static int level(MapOverlayView v) {
+    public static int level(MapOverlayView v) {
         if (v.width() < MIN_WIDTH || !MapLayerToggles.on(MapLayerToggles.Layer.GROUP)) return -1;
         return IconGroups.levelFor(v.zoom());
     }
@@ -127,7 +128,7 @@ final class MapGroups {
      * Draws one multi-member group at its centroid. {@code drawLead} paints the lead member's icon centred on the point it is
      * given; {@code unit} names the members in the tooltip ("spawn areas"). Returns whether the mouse is over it (the tooltip is then set).
      */
-    static <T> boolean draw(
+    public static <T> boolean draw(
             Painter g,
             MapOverlayView v,
             IconGroups<T> src,
@@ -140,7 +141,7 @@ final class MapGroups {
     }
 
     /** As above; {@code extra} gives more tooltip lines (computed only while the group is hovered), e.g. the level ranges of spawn areas. */
-    static <T> boolean draw(
+    public static <T> boolean draw(
             Painter g,
             MapOverlayView v,
             IconGroups<T> src,

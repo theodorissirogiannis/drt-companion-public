@@ -21,7 +21,8 @@ public final class Migrations {
             new HudFoldStep(),
             new CaptureRenameStep(),
             new QolFoldStep(),
-            new SlotGlowStep());
+            new SlotGlowStep(),
+            new CaptureRequiredStep());
 
     /** The steps in the order they run. */
     public static List<MigrationStep> all() {

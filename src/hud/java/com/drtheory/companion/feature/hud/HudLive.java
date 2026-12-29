@@ -1,5 +1,7 @@
 package com.drtheory.companion.feature.hud;
 
+import com.drtheory.companion.feature.hud.objectives.api.Headhunter;
+import com.drtheory.companion.feature.hud.tierlock.api.TierLockHud;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import net.minecraft.client.Minecraft;
 
@@ -12,22 +14,21 @@ public final class HudLive {
     /** Client tick. */
     public static void tick(Minecraft mc) {
         if (mc.player != null) {
-            TierLockLive.tick(mc.player.getUUID());
-            TierLockLive.onLevel(DrBarsState.tabLevel());
+            TierLockHud.tick(mc.player.getUUID(), DrBarsState.tabLevel());
         }
-        HeadhunterCoins.tick(mc);
+        Headhunter.tick(mc);
     }
 
     /** On disconnect. */
     public static void reset() {
-        TierLockLive.reset();
-        HeadhunterCoins.reset();
+        TierLockHud.reset();
+        Headhunter.reset();
     }
 
     /** One chat line (colour codes removed). */
     public static void onChat(String clean) {
-        TierLockLive.onChat(clean);
-        HeadhunterCoins.onChat(clean);
+        TierLockHud.onChat(clean);
+        Headhunter.onChat(clean);
     }
 
     private HudLive() {}

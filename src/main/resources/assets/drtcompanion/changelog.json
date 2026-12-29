@@ -2,6 +2,40 @@
  "version": 1,
  "entries": [
  {
+  "version": "3.2.4",
+  "sections": [
+   {
+    "heading": "Added",
+    "items": [
+     "Statistics shows drop rates, player totals and luck by activity, with separate live and test-shard histories and an export of your counts.",
+     "Altars shows the ritual success rules, statistics grouped by tier and offering type, and runs with hoverable offerings and rewards.",
+     "Enchanting has its own Odds, Statistics and Runs tabs. New successful enchants save the resulting item for inspection.",
+     "Dry tracks dungeon Transcendence, Rift Titan grades, trinkets, Treasure Scrolls, Mining orbs, Fishing rewards and slime drops.",
+     "Weapon and armor tooltips show the recorded drop source and player. Named-elite mythics also identify the elite.",
+     "The smith panel marks when a lower augment rarity gives the same rounded bonus as Legendary.",
+     "Optional mana colours on ability shortcuts and artifacts show when you can cast twice or lack mana for one cast."
+    ]
+   },
+   {
+    "heading": "Changed",
+    "items": [
+     "Capture keeps tracking during play. Save runs to disk controls which activity is recorded for later.",
+     "Dry, Orbing, Augments, Combat and Shops share table layout and full-text hover for clipped cells.",
+     "Short confirmations and the selected Relic swap use centered dialogs.",
+     "HUD elements move independently and hotbar labels show current key bindings."
+    ]
+   },
+   {
+    "heading": "Fixed",
+    "items": [
+     "Dungeon Collection Bin gear with a verified origin can be attributed to its original run during the active wipe.",
+     "The Dungeoneer shows modifier quantities above the item icons and lets you scroll recorded keys independently.",
+     "Improved tracking for tablets, key fragments, gems, chest openings, Treasure Scrolls, Realmbinders, and trinket exchanges."
+    ]
+   }
+  ]
+ },
+ {
   "version": "3.2.3",
   "sections": [
    {

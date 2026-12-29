@@ -19,7 +19,7 @@ import net.minecraft.world.item.component.ItemLore;
  * What the Orbing module reads from the player's inventory menu (Minecraft glue): the slots of the main inventory and
  * hotbar, where the marked item is, what is on the cursor, how many orbs there are and the marked stack's parsed lines.
  */
-final class OrbInventory {
+public final class OrbInventory {
 
     private static final int FIRST_INV = 9, LAST_INV = 44; // InventoryMenu: main 9..35, hotbar 36..44
 
@@ -45,7 +45,7 @@ final class OrbInventory {
 
     private OrbInventory() {}
 
-    static InventoryMenu menu() {
+    public static InventoryMenu menu() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player == null ? null : mc.player.inventoryMenu;
     }

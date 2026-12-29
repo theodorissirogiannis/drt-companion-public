@@ -14,6 +14,8 @@ import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.domain.RiftTitan;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.hud.objectives.api.ObjectiveToggles;
+import com.drtheory.companion.feature.hud.status.api.StatusHud;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.ui.CoreTokens;
@@ -225,11 +227,11 @@ public final class BossBarsHud {
         ScaledText.icon(g, ICONS[ELITE], x, top - 1, 0.5F);
         String name = (rarityColour != null ? rarityColour : "\u00a76") + "\u00a7l" + clean;
         int nameW = (int) Math.ceil(g.width(Component.literal(name)) * 0.65F);
-        int w = Math.max(EnergyHud.FRAME_W, nameW + 12);
-        EnergyHud.label(g, name, x + 10, top, 0.65F, false);
+        int w = Math.max(UnitFrame.FRAME_W, nameW + 12);
+        HudDraw.label(g, name, x + 10, top, 0.65F, false);
         // DR's debuff icons on the enemy (e.g. trial omen), after the name.
         int ex = x + 12 + nameW;
-        for (DrHudText.Effect e : efx) ex += EnergyHud.drawEffect(g, e, ex, top - 3) + 1;
+        for (DrHudText.Effect e : efx) ex += StatusHud.drawEffect(g, e, ex, top - 3) + 1;
         int pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
         // "693 HP" → "693 HP +70": the bar's overhealth share of the HP number DR prints (its max isn't printed).
         int hp = 0;
@@ -237,19 +239,19 @@ public final class BossBarsHud {
         if (hm.matches() && progress > 0)
             hp = Math.round(Integer.parseInt(hm.group(1).replace(",", "")) / progress);
         if (overHp > 0 && hp > 0) over = overHp / (float) hp; // DR printed it: exact
-        String overStr = overHp > 0 ? String.format(" \u00a76+%,d", overHp) : EnergyHud.overText(over, hp);
-        EnergyHud.bar(
+        String overStr = overHp > 0 ? String.format(" \u00a76+%,d", overHp) : UnitFrame.overText(over, hp);
+        HudDraw.bar(
                 g,
                 x,
                 top + 7,
                 w,
                 11,
                 progress,
-                EnergyHud.alpha(CoreTokens.RED_DARK),
-                EnergyHud.alpha(CoreTokens.RED),
+                HudDraw.alpha(CoreTokens.RED_DARK),
+                HudDraw.alpha(CoreTokens.RED),
                 pct + "%",
                 right + overStr);
-        EnergyHud.overhealth(g, x, top + 7, w, 11, progress, over);
+        UnitFrame.overhealth(g, x, top + 7, w, 11, progress, over);
         return w;
     }
 
@@ -280,7 +282,7 @@ public final class BossBarsHud {
         g.popPose();
         int stripW = Math.round((w - 4) * Math.max(0, Math.min(1, progress)));
         g.fill(x + 2, y + 18, right - x - 2, 2, HudTokens.TRACK);
-        g.fill(x + 2, y + 18, stripW, 2, EnergyHud.alpha(barColour(colour)));
+        g.fill(x + 2, y + 18, stripW, 2, HudDraw.alpha(barColour(colour)));
     }
 
     /** The strip colour of DR's boss-bar colour {@code c}: a named palette entry per colour. */

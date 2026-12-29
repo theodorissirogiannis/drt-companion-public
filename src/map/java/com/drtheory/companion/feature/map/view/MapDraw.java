@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 public final class MapDraw {
 
     /** The game's font for a text box (the boxes wrap vanilla edit boxes); null where there is no game (tests). */
-    static @Nullable Font font() {
+    public static @Nullable Font font() {
         Minecraft mc = Minecraft.getInstance();
         return mc == null ? null : mc.font;
     }

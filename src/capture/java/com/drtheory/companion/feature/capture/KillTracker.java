@@ -1,7 +1,7 @@
 package com.drtheory.companion.feature.capture;
 
 import com.drtheory.companion.core.combat.KillScan;
-import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.domain.KillCredit;
 import com.drtheory.companion.core.domain.RunCounters.Experience;
 import com.drtheory.companion.core.domain.RunCounters.HotZoneElitesCounts;
@@ -9,9 +9,14 @@ import com.drtheory.companion.core.domain.RunCounters.Kills;
 import com.drtheory.companion.core.domain.RunCounters.KillsByMob;
 import com.drtheory.companion.core.domain.RunCounters.KillsByTier;
 import com.drtheory.companion.core.domain.RunCounters.NearbyDeaths;
+import com.drtheory.companion.core.domain.stats.LootFacts;
+import com.drtheory.companion.core.dry.DryFacts;
 import com.drtheory.companion.core.event.Service;
 import com.drtheory.companion.core.io.Json;
+import com.drtheory.companion.feature.capture.drops.api.DropFacts;
+import com.drtheory.companion.feature.capture.dungeon.api.DungeonFeature;
 import com.drtheory.companion.hud.RecentHits;
+import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.session.HotZoneQuery;
 import com.drtheory.companion.platform.session.KillWatch;
 import com.drtheory.companion.platform.session.Session;
@@ -68,9 +73,9 @@ public final class KillTracker implements KillWatch.Sink {
         }
     };
 
-    /** Whether the run module records what the watch sees: it is on and "Track kills" is on. */
+    /** Whether capture records what the watch sees: "Track kills" is on. */
     private static boolean tracking() {
-        return RunSettings.TRACK_KILLS.get() && Settings.MODULE_RUN.get();
+        return RunSettings.TRACK_KILLS.get();
     }
 
     @Override
@@ -80,7 +85,7 @@ public final class KillTracker implements KillWatch.Sink {
 
     @Override
     public void tick() {
-        DungeonTracker.lightTick();
+        DungeonFeature.lightTick();
     }
 
     @Override
@@ -138,7 +143,7 @@ public final class KillTracker implements KillWatch.Sink {
         int others = k.others();
         Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
         String hotWhy = hotZoneReason(e, baseName, bold, others, tg != null);
-        Json j = Session.baseRow("kill")
+        Json j = Session.baseRow("kill", now)
                 .put("attributed", tg != null)
                 .put("via", tg != null ? tg.via : null)
                 .put("outcome", outcome)
@@ -164,7 +169,7 @@ public final class KillTracker implements KillWatch.Sink {
             j.put("hits", tg.hits).put("msSinceLastHit", now - tg.lastHit).put("fightMs", now - tg.firstHit);
         Session.killsWriter().write(j.toString());
 
-        countForRun(e, tg, baseName, bold, tier, others);
+        countForRun(e, tg, baseName, bold, tier, others, now);
         countHotZoneElite(
                 baseName,
                 bold,
@@ -189,27 +194,44 @@ public final class KillTracker implements KillWatch.Sink {
         HOT_ZONE.install(q);
     }
 
+    /** Tells the dry tally about a kill of yours. */
+    private static void announce(String dim, int tier, String baseName, boolean bold, Entity e, long now) {
+        Inputs.dispatcher().publish(new DryFacts.Kill(now, dim, tier, baseName, e.getX(), e.getZ()));
+        StatsFacts.kill(
+                now,
+                dim,
+                tier,
+                baseName,
+                e.getX(),
+                e.getZ(),
+                bold && !baseName.isEmpty(),
+                CompanionConfig.namedElites().containsKey(baseName));
+    }
+
     /** Runs count YOUR kills; unattributed nearby deaths are tracked separately. */
-    private static void countForRun(Entity e, KillScan.Target tg, String baseName, boolean bold, int tier, int others) {
+    private static void countForRun(
+            Entity e, KillScan.Target tg, String baseName, boolean bold, int tier, int others, long now) {
         boolean elite = bold && !baseName.isEmpty();
         String dim = Minecraft.getInstance().level == null
                 ? ""
                 : Minecraft.getInstance().level.dimension().identifier().toString();
         if (tg != null) {
-            DryLive.onKill(dim, tier, baseName, e.getX(), e.getZ());
+            announce(dim, tier, baseName, bold, e, now);
+            if ("Mystic Realmbinder".equals(baseName))
+                StatsFacts.publish(new LootFacts.RealmbinderEncounter(now, tg.firstHit));
             RunTracker.count(Kills.CAT, Kills.TOTAL, 1);
             RunTracker.count(Kills.CAT, Kills.ATTRIBUTED, 1);
             RunTracker.count(KillsByTier.CAT, "T" + tier, 1);
             RunTracker.count(KillsByMob.CAT, baseName.isEmpty() ? "unknown" : baseName, 1);
-            if (elite) DropEffects.eliteKill(baseName, "kill_" + (tg.via == null ? "?" : tg.via));
+            if (elite) DropFacts.eliteKill(baseName, "kill_" + (tg.via == null ? "?" : tg.via));
             return;
         }
         RunTracker.count(NearbyDeaths.CAT, "T" + tier, 1);
         // No other player within 32 blocks and close to you: almost certainly your kill.
         if (!KillCredit.soloInferred(others, e.distanceToSqr(Minecraft.getInstance().player))) return;
         RunTracker.count(Kills.CAT, Kills.SOLO_INFERRED, 1);
-        DryLive.onKill(dim, tier, baseName, e.getX(), e.getZ());
-        if (elite) DropEffects.eliteKill(baseName, "kill_solo_inferred");
+        announce(dim, tier, baseName, bold, e, now);
+        if (elite) DropFacts.eliteKill(baseName, "kill_solo_inferred");
     }
 
     /**
@@ -217,7 +239,7 @@ public final class KillTracker implements KillWatch.Sink {
      * solo death close to you) can count.
      */
     private static String hotZoneReason(Entity e, String baseName, boolean bold, int others, boolean attributed) {
-        if (!bold || baseName.isEmpty() || !"eliteKills".equals(DropEffects.eliteBucket(baseName))) return null;
+        if (!bold || baseName.isEmpty() || !"eliteKills".equals(DropFacts.eliteBucket(baseName))) return null;
         if (!KillCredit.creditsArea(attributed, others, e.distanceToSqr(Minecraft.getInstance().player))) return null;
         HotZoneQuery q = HOT_ZONE.get();
         return q == null
@@ -229,14 +251,14 @@ public final class KillTracker implements KillWatch.Sink {
     /** Counts the kill under the run's hot-zone counters (and the shards of its line when that arrived first) and records it for the shard matcher. */
     private static void countHotZoneElite(String baseName, boolean bold, boolean mine, String hotWhy, long now) {
         if (!bold || baseName.isEmpty() || !mine) return;
-        long late = HotKillShards.SHARED.onKill(baseName, hotWhy != null, now);
+        long late = DropFacts.hotKillLate(baseName, hotWhy != null, now);
         if (hotWhy == null) return;
         RunTracker.count(HotZoneElitesCounts.CAT, HotZoneElitesCounts.KILLS, 1);
         if (late > 0) RunTracker.count(HotZoneElitesCounts.CAT, HotZoneElitesCounts.SHARDS, late);
     }
 
     /** Tier of the kill in the last 3 s (for XP attribution), else 0. */
-    static int recentKillTier() {
+    public static int recentKillTier() {
         return System.currentTimeMillis() - lastKillT < 3000L ? lastKillTier : 0;
     }
 

@@ -3,8 +3,8 @@ package com.drtheory.companion.feature.map;
 import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.feature.map.markers.Marker;
 import com.drtheory.companion.feature.map.markers.MarkerFilter;
-import com.drtheory.companion.feature.map.obs.OreVein;
-import com.drtheory.companion.feature.map.obs.Pond;
+import com.drtheory.companion.feature.map.obs.ores.api.OreVein;
+import com.drtheory.companion.feature.map.obs.ponds.api.Pond;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -48,10 +48,10 @@ public final class MapSearch {
         }
         for (Pond p : ponds) {
             String where = "Fish pond, peak " + p.peakFish();
-            if (p.species.isEmpty())
+            if (p.catchesBySpecies().isEmpty())
                 out.add(new Candidate(
                         "pond", "Fish pond", "no catches yet, peak " + p.peakFish(), p.markerX(), p.markerZ(), false));
-            for (Map.Entry<String, Integer> e : p.species.entrySet())
+            for (Map.Entry<String, Integer> e : p.catchesBySpecies().entrySet())
                 out.add(new Candidate(
                         "pond",
                         e.getKey() + " (fish pond)",
@@ -61,12 +61,12 @@ public final class MapSearch {
                         false));
         }
         for (OreVein v : veins) {
-            if (!MarkerFilter.acceptsOre(v.type)) continue;
+            if (!MarkerFilter.acceptsOre(v.type())) continue;
             String detail = v.mined() ? "mined" : v.count() + " block" + (v.count() == 1 ? "" : "s");
             int[] b = v.box();
             detail += ", Y " + (b[2] == b[3] ? b[2] : b[2] + " to " + b[3]);
             out.add(new Candidate(
-                    "ore", Ores.label(v.type) + " ore vein", detail, v.centerX(), v.centerZ(), !v.nearSurface()));
+                    "ore", Ores.label(v.type()) + " ore vein", detail, v.centerX(), v.centerZ(), !v.nearSurface()));
         }
         return out;
     }

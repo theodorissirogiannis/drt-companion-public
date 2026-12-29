@@ -6,21 +6,21 @@ import com.drtheory.companion.feature.map.atlas.Alignment;
 import com.drtheory.companion.feature.map.model.FilterBox;
 import com.drtheory.companion.feature.map.model.MapFrame;
 import com.drtheory.companion.feature.map.obs.ClickConfirm;
-import com.drtheory.companion.feature.map.obs.RegionAttr;
-import com.drtheory.companion.feature.map.obs.RegionDev;
-import com.drtheory.companion.feature.map.obs.RegionDevStore;
-import com.drtheory.companion.feature.map.obs.RegionFill;
-import com.drtheory.companion.feature.map.obs.RegionGrid;
-import com.drtheory.companion.feature.map.obs.RegionGrids;
-import com.drtheory.companion.feature.map.obs.RegionMerge;
-import com.drtheory.companion.feature.map.obs.RegionNames;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
-import com.drtheory.companion.feature.map.obs.RegionPaintStore;
-import com.drtheory.companion.feature.map.obs.RegionRangeFeed;
-import com.drtheory.companion.feature.map.obs.RegionRanges;
-import com.drtheory.companion.feature.map.obs.RegionReview;
+import com.drtheory.companion.feature.map.region.RegionAttr;
+import com.drtheory.companion.feature.map.region.RegionDev;
+import com.drtheory.companion.feature.map.region.RegionDevStore;
+import com.drtheory.companion.feature.map.region.RegionFill;
+import com.drtheory.companion.feature.map.region.RegionGrid;
+import com.drtheory.companion.feature.map.region.RegionGrids;
+import com.drtheory.companion.feature.map.region.RegionMerge;
+import com.drtheory.companion.feature.map.region.RegionNames;
+import com.drtheory.companion.feature.map.region.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionPaintStore;
+import com.drtheory.companion.feature.map.region.RegionRangeFeed;
+import com.drtheory.companion.feature.map.region.RegionReview;
+import com.drtheory.companion.feature.map.region.api.RegionLayer;
+import com.drtheory.companion.feature.map.region.api.RegionRanges;
 import com.drtheory.companion.feature.map.view.MapOverlayView;
-import com.drtheory.companion.feature.map.view.MapRegionOverlay;
 import com.drtheory.companion.feature.map.view.MapScreenTools;
 import com.drtheory.companion.feature.maptools.model.PaintBrush;
 import com.drtheory.companion.feature.maptools.model.PaintDevOps;
@@ -52,7 +52,7 @@ import net.minecraft.client.input.KeyEvent;
  *     the tools, 1 / 3 / 5 the brush.</li>
  * </ul>
  * On a height band "this band only" stores the painted chunk for that band alone. A painted chunk never replaces what the
- * region tab said while you walked ({@link RegionMerge}); where they disagree {@link MapRegionOverlay} marks a conflict and
+ * region tab said while you walked ({@link RegionMerge}); where they disagree {@code MapRegionOverlay} marks a conflict and
  * the panel counts them. Edits save in the background ({@link RegionPaintStore}).
  */
 public final class MapRegionPaint implements MapScreenTools {
@@ -134,7 +134,7 @@ public final class MapRegionPaint implements MapScreenTools {
         endStroke();
         S.on = false;
         setFilterFocus(false);
-        MapRegionOverlay.setForced(false);
+        RegionLayer.setForced(false);
     }
 
     // ------------------------------------------------------------------ state helpers

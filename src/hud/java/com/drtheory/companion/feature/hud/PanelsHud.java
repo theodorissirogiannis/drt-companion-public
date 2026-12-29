@@ -19,7 +19,13 @@ import com.drtheory.companion.core.domain.worldevent.Conquest;
 import com.drtheory.companion.core.domain.worldevent.HotZone;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.text.Strip;
-import com.drtheory.companion.feature.hud.refinery.RefineryHud;
+import com.drtheory.companion.feature.hud.guild.api.GuildTracker;
+import com.drtheory.companion.feature.hud.nameplates.api.Nameplates;
+import com.drtheory.companion.feature.hud.objectives.api.Headhunter;
+import com.drtheory.companion.feature.hud.objectives.api.ObjectiveBars;
+import com.drtheory.companion.feature.hud.objectives.api.Quests;
+import com.drtheory.companion.feature.hud.status.api.StatusHud;
+import com.drtheory.companion.feature.hud.tierlock.api.TierLockHud;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.DrHudText;
 import com.drtheory.companion.platform.hudtext.ObjectivesEntry;
@@ -67,7 +73,7 @@ public final class PanelsHud {
     static void bind(ServiceRef<ObjectivesEntry> ref, ServiceRef<RunHud> run, ServiceRef<PlaceNames> places) {
         objectivesEntry = ref;
         runHud = run;
-        PartyPlace.bind(places);
+        Nameplates.bindPlaces(places);
     }
 
     /** The elements' layout keys and contribution ids. */
@@ -149,19 +155,19 @@ public final class PanelsHud {
         }
         DrPanels.Objective bakery = provider == null || !refineryShown(sample, inDungeon(mc), inConquest(mc))
                 ? null
-                : RefineryHud.bakeryEntry(sample, now);
+                : GuildTracker.bakeryEntry(sample, now);
         if (bakery != null) {
             bars = new ArrayList<>(bars);
             bars.add(new ObjectiveBars.Bar(DrPanels.Kind.REFINERY, bakery));
         }
-        if (MiniQuests.underObjectives() && !MiniQuests.hiddenHere(mc)) {
+        if (Quests.underObjectives() && !Quests.hiddenHere(mc)) {
             // The parchments as one window below the lead bar, its rows trimmed to the room under the others (the
             // screen's bottom).
             int others = 0;
             for (ObjectiveBars.Bar b : bars) others += barHeight(b, notes(b, mc.font)) + GAP;
             int used = others + HEAD_H + 2; // the window's own heading and padding come first, its rows after
-            ObjectiveBars.Bar window = MiniQuests.window(PanelsLayout.cardsThatFit(
-                    MiniQuests.rowHeights(), used, 0, mc.getWindow().getGuiScaledHeight()));
+            ObjectiveBars.Bar window = Quests.window(PanelsLayout.cardsThatFit(
+                    Quests.rowHeights(), used, 0, mc.getWindow().getGuiScaledHeight()));
             if (window != null) bars = ObjectiveBars.withParchments(bars, List.of(window));
         }
         if (bars.isEmpty()) return null;
@@ -180,13 +186,13 @@ public final class PanelsHud {
         return ObjectiveBars.withHeadhunter(
                 ObjectiveBars.layout(
                         new ObjectiveBars.Input(
-                                HudPreview.objectives(now), false, null, null, 0, null, 0, TierLock.preview(now)),
+                                HudPreview.objectives(now), false, null, null, 0, null, 0, TierLockHud.preview(now)),
                         now),
-                HudSettings.HEADHUNTER_COINS.get() ? HeadhunterCoins.sample() : null);
+                HudSettings.HEADHUNTER_COINS.get() ? Headhunter.sample() : null);
     }
 
     /** Whether the refinery block closes the stack: not inside a dungeon or a conquest, except in the Move HUD editor and Preview. */
-    static boolean refineryShown(boolean sample, boolean inDungeon, boolean inConquest) {
+    public static boolean refineryShown(boolean sample, boolean inDungeon, boolean inConquest) {
         return sample || !(inDungeon || inConquest);
     }
 
@@ -218,9 +224,9 @@ public final class PanelsHud {
                                 HotZone.secondsLeft(now),
                                 c.state(now),
                                 c.nextAt(now),
-                                TierLockLive.bar(now)),
+                                TierLockHud.bar(now)),
                         now),
-                HudSettings.HEADHUNTER_COINS.get() ? HeadhunterCoins.coins() : null);
+                HudSettings.HEADHUNTER_COINS.get() ? Headhunter.coins() : null);
     }
 
     /**
@@ -258,12 +264,12 @@ public final class PanelsHud {
         g.fill(x, y, W, h, HudTokens.PANEL);
         String head = "§d§lPARTY §r§7" + (pn.size >= 0 ? pn.size + "/" + pn.max : "")
                 + (pn.bonus != null ? " §8· §a" + pn.bonus : "");
-        EnergyHud.label(g, head, x + 3, y + 2, 0.6F, false);
+        HudDraw.label(g, head, x + 3, y + 2, 0.6F, false);
         int ry = y + 11;
         for (DrPanels.Member m : pn.members) {
             int ix = x + 3;
             DrHudText.Effect w = m.weapon != null ? DrHudText.glyph(m.weapon) : null;
-            if (w != null) ix += EnergyHud.drawEffect(g, w, ix, ry - 1) + 1;
+            if (w != null) ix += StatusHud.drawEffect(g, w, ix, ry - 1) + 1;
             String name = (m.leader ? "§6★ " : "") + "§f" + m.name + (m.level > 0 ? " §7" + m.level : "")
                     + (m.combat ? " §c⚔" : "");
             int ex = x + W - 3;
@@ -271,12 +277,12 @@ public final class PanelsHud {
                 DrHudText.Effect e = DrHudText.glyph("effect_" + m.effects.get(k));
                 if (e == null) continue;
                 ex -= 10;
-                EnergyHud.drawEffect(g, e, ex, ry - 1);
+                StatusHud.drawEffect(g, e, ex, ry - 1);
             }
             PanelDraw.fitLabel(g, name, ix, ry + 1, ex - ix - 2, 0.6F); // shrinks to the room left of the effect icons
             int by = ry + 9; // the bar's top
             if (place) {
-                String where = sample ? PartyPlace.PREVIEW_LINE : PartyPlace.line(mc, m, now);
+                String where = sample ? Nameplates.PREVIEW_PLACE_LINE : Nameplates.placeLine(mc, m, now);
                 if (where != null) PanelDraw.fitLabel(g, "§7" + where, x + 3, by, W - 6, 0.5F);
                 by += PanelsLayout.PLACE_H;
             }
@@ -288,20 +294,20 @@ public final class PanelsHud {
                     ? HudTokens.PARTY_UNKNOWN_DARK
                     : f > 0.5F ? HudTokens.BAR_GREEN_DARK : f > 0.2F ? HudTokens.BAR_YELLOW_DARK : CoreTokens.RED_DARK;
             String right = memberRight(m);
-            EnergyHud.bar(
+            HudDraw.bar(
                     g,
                     x + 3,
                     by,
                     W - 6,
                     BAR_H,
                     f < 0 ? 1F : f,
-                    EnergyHud.alpha(dark),
-                    EnergyHud.alpha(light),
+                    HudDraw.alpha(dark),
+                    HudDraw.alpha(light),
                     f < 0 ? "" : Math.round(f * 100) + "%",
                     right);
             // after the bar: drawn before it, the bar covered the arrow
             if (m.arrow >= 0 && m.distance >= 0) {
-                double angle = sample ? PartyDirection.glyphAngle(m.arrow) : PartyPlace.angle(mc, m);
+                double angle = sample ? PartyDirection.glyphAngle(m.arrow) : Nameplates.placeAngle(mc, m);
                 if (!Double.isNaN(angle)) {
                     int tx = x + W - 3 - 2 - (int) Math.ceil(font.width(right) * 0.6F);
                     drawArrow(g, tx - ARROW_SIZE / 2 - 1, arrowCentreY(by), angle); // just left of the distance
@@ -503,7 +509,7 @@ public final class PanelsHud {
         if (dry < 0) return;
         String v = "Dry: " + String.format(Locale.ROOT, "%,d", dry);
         int vw = (int) Math.ceil(font.width(v) * 0.5F);
-        EnergyHud.label(g, "\u00a77" + v, x + W - 3 - vw, y + 3, 0.5F, false);
+        HudDraw.label(g, "\u00a77" + v, x + W - 3 - vw, y + 3, 0.5F, false);
     }
 
     private static void bar(
@@ -513,7 +519,7 @@ public final class PanelsHud {
         g.fill(x, y, 2, h, heading(b.kind()));
         DrHudText.Effect hi = o.icon != null && b.subtitle() == null ? DrHudText.glyph(o.icon) : null;
         int hx = x + 5;
-        if (hi != null) hx += EnergyHud.drawEffect(g, hi, hx, y - 1) + 2;
+        if (hi != null) hx += StatusHud.drawEffect(g, hi, hx, y - 1) + 2;
         if (b.kind() == DrPanels.Kind.PARCHMENT) {
             ScaledText.icon(g, new ItemStack(Items.FILLED_MAP), hx, y + 1, 0.55F);
             hx += 11;
@@ -532,7 +538,7 @@ public final class PanelsHud {
         int ry = y + HEAD_H;
         if (b.kind() == DrPanels.Kind.QUEST) {
             for (QuestLine l : questLines(o, font::width)) {
-                EnergyHud.label(g, l.text(), x + 6, ry, QUEST_SCALE, false);
+                HudDraw.label(g, l.text(), x + 6, ry, QUEST_SCALE, false);
                 if (l.first()) {
                     String right = (l.max() > 0
                             ? (l.cur() >= l.max() ? "§a" : "§f")
@@ -541,7 +547,7 @@ public final class PanelsHud {
                     String tag = l.isNew() ? "§e§lNEW" : "";
                     String both = tag + (!tag.isEmpty() && !right.isEmpty() ? " " : "") + right;
                     int bw = (int) Math.ceil(font.width(Strip.strip(both)) * QUEST_SCALE);
-                    if (!both.isEmpty()) EnergyHud.label(g, both, x + W - 4 - bw, ry, QUEST_SCALE, false);
+                    if (!both.isEmpty()) HudDraw.label(g, both, x + W - 4 - bw, ry, QUEST_SCALE, false);
                 }
                 ry += 8;
                 if (l.lastOfStep() && l.max() > 0) {
@@ -561,7 +567,7 @@ public final class PanelsHud {
         if (b.subtitle() != null) {
             int ix = x + 5;
             DrHudText.Effect icon = o.icon != null ? DrHudText.glyph(o.icon) : null;
-            if (icon != null) ix += EnergyHud.drawEffect(g, icon, ix, ry - 2) + 2;
+            if (icon != null) ix += StatusHud.drawEffect(g, icon, ix, ry - 2) + 2;
             // Whole name, shrunk to fit (named elites were clipped).
             PanelDraw.fitLabel(g, "§f§l" + b.subtitle(), ix, ry + 1, x + W - 3 - ix, 0.6F);
             ry += TITLE_H;
@@ -574,8 +580,8 @@ public final class PanelsHud {
             long left = Math.max(0, (ge[0] - now) / 1000L);
             if (ge[1] == 0 && bf >= 0) left = Math.round(bf * 15 * 60);
             String v = (ge[1] == 1 ? "" : "~") + left / 60 + ":" + String.format(Locale.ROOT, "%02d", left % 60);
-            EnergyHud.label(g, "§7Time left", x + 6, ry, 0.55F, false);
-            EnergyHud.label(
+            HudDraw.label(g, "§7Time left", x + 6, ry, 0.55F, false);
+            HudDraw.label(
                     g,
                     (left <= 60 ? "§c" : "§e") + v,
                     x + W - 4 - (int) Math.ceil(font.width(v) * 0.55F),
@@ -600,7 +606,7 @@ public final class PanelsHud {
                                     + String.format(Locale.ROOT, "%,d", max);
                     int vw = (int) Math.ceil(font.width(Strip.strip(v)) * 0.55F);
                     PanelDraw.fitLabel(g, "§7" + r[1], x + 6, ry, W - 14 - vw, 0.55F);
-                    EnergyHud.label(g, v, x + W - 4 - vw, ry, 0.55F, false);
+                    HudDraw.label(g, v, x + W - 4 - vw, ry, 0.55F, false);
                     g.fill(x + 6, ry + 7, W - 10, 2, HudTokens.TRACK);
                     g.fill(
                             x + 6,
@@ -624,7 +630,7 @@ public final class PanelsHud {
                             ? (String) r[4]
                             : up ? "Elapsed" : "Time left"; // a conquest's timer carries its name
                     PanelDraw.fitLabel(g, "§7" + label, x + 6, ry, W - 14 - vw, 0.55F);
-                    EnergyHud.label(g, (up ? "§f" : t <= 60 ? "§c" : "§e") + v, x + W - 4 - vw, ry, 0.55F, false);
+                    HudDraw.label(g, (up ? "§f" : t <= 60 ? "§c" : "§e") + v, x + W - 4 - vw, ry, 0.55F, false);
                     ry += 8;
                     break;
                 }
@@ -636,8 +642,8 @@ public final class PanelsHud {
                     String v = "§e" + String.format(Locale.ROOT, "%,d", (Long) r[1]) + " §7yours §8\u00b7 §b"
                             + String.format(Locale.ROOT, "%,d", (Long) r[2]) + " §7guild";
                     int vw = (int) Math.ceil(font.width(Strip.strip(v)) * 0.55F);
-                    EnergyHud.label(g, "§7Coins", x + 6, ry, 0.55F, false);
-                    EnergyHud.label(g, v, x + W - 4 - vw, ry, 0.55F, false);
+                    HudDraw.label(g, "§7Coins", x + 6, ry, 0.55F, false);
+                    HudDraw.label(g, v, x + W - 4 - vw, ry, 0.55F, false);
                     ry += 8;
                     break;
                 }
@@ -649,7 +655,7 @@ public final class PanelsHud {
         if (!notes.isEmpty()) {
             ry += 2;
             for (String n : notes) {
-                EnergyHud.label(g, n, x + 6, ry, NOTE_SCALE, false);
+                HudDraw.label(g, n, x + 6, ry, NOTE_SCALE, false);
                 ry += NOTE_H;
             }
         }

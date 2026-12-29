@@ -11,6 +11,8 @@ import com.drtheory.companion.core.domain.ChestFinder;
 import com.drtheory.companion.core.domain.RunCounters.Vaults;
 import com.drtheory.companion.core.domain.VaultChests;
 import com.drtheory.companion.core.domain.VaultIndex;
+import com.drtheory.companion.core.domain.stats.AreaTier;
+import com.drtheory.companion.core.domain.stats.LootFacts;
 import com.drtheory.companion.core.event.Service;
 import com.drtheory.companion.core.io.Json;
 import com.drtheory.companion.platform.input.EntitySnapshot;
@@ -52,10 +54,11 @@ import net.minecraft.world.level.chunk.LevelChunk;
  */
 public final class ChestTracker {
 
-    static final class Opened {
+    public static final class Opened {
         final BlockPos pos;
-        String type;
+        public String type;
         private boolean typePending;
+        private boolean personalOpening;
         final long t;
         boolean rewarded;
 
@@ -63,6 +66,57 @@ public final class ChestTracker {
             this.pos = pos;
             this.type = type;
             this.t = t;
+        }
+
+        /** When it was opened, epoch ms. */
+        public long openedAt() {
+            return t;
+        }
+
+        /** How far (blocks) the point is from the middle of the chest. */
+        public double distanceTo(double x, double y, double z) {
+            return Math.sqrt(sq(pos.getX() + 0.5 - x) + sq(pos.getY() + 0.5 - y) + sq(pos.getZ() + 0.5 - z));
+        }
+
+        private static double sq(double v) {
+            return v * v;
+        }
+
+        /** Tells the Statistics module this chest was opened (once the type is known). */
+        void announce() {
+            announce(false);
+        }
+
+        void publishOpening() {
+            if (personalOpening || type == null || "unknown".equals(type)) return;
+            personalOpening = true;
+            StatsFacts.publish(new LootFacts.ChestOpened(
+                    t,
+                    type == null ? "unknown" : type,
+                    AreaTier.at(pos.getX(), pos.getZ()),
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ()));
+        }
+
+        /** A nearby qualifying reward reached this player's inventory. */
+        public void confirmPickup() {
+            resolve();
+            publishOpening();
+        }
+
+        void announce(boolean byClick) {
+            if (byClick) publishOpening();
+            if (Session.capturing()) {
+                Session.eventsWriter()
+                        .write(Session.baseRow("chest_opened", t)
+                                .put("type", type)
+                                .put("byClick", byClick)
+                                .put("x", pos.getX())
+                                .put("y", pos.getY())
+                                .put("z", pos.getZ())
+                                .toString());
+            }
         }
 
         /** An opening whose map type is read once the facts published with it were delivered (see {@link #resolve}). */
@@ -77,6 +131,7 @@ public final class ChestTracker {
             if (!typePending) return;
             typePending = false;
             type = typeAt(pos.getX(), pos.getY(), pos.getZ());
+            announce();
         }
     }
 
@@ -135,7 +190,7 @@ public final class ChestTracker {
      * (26.3 capture, 32 unlocks): green = food, white = normal, light purple = elite — the same colours as the
      * particles above the vaults.
      */
-    static void vaultUnlocked(int x, int y, int z, String type) {
+    public static void vaultUnlocked(int x, int y, int z, String type) {
         long now = System.currentTimeMillis();
         BlockPos pos = new BlockPos(x, y, z);
         if (pos.equals(lastVault) && now - lastVaultAt < 3000L) return; // same message twice
@@ -147,8 +202,16 @@ public final class ChestTracker {
         BlockPos at = known == null ? pos : new BlockPos(known[0], known[1], known[2]);
         // The message colour is only the run stats' type; the map's type comes from the particle over the chest.
         publish(new ChestOpened(at.getX(), at.getY(), at.getZ()));
-        if (!recentAt(at, now))
-            RECENT.add(new Opened(at, type, now)); // loot dropped next to it is tagged as vault loot
+        Opened recent = recentOpening(at, now);
+        if (recent == null) {
+            Opened o = new Opened(at, type, now);
+            RECENT.add(o); // loot dropped next to it is tagged as vault loot
+            o.publishOpening();
+        } else {
+            if (!recent.personalOpening) recent.type = type;
+            recent.typePending = false;
+            recent.publishOpening();
+        }
         if (Session.capturing())
             Session.eventsWriter()
                     .write(Session.baseRow("vault_unlocked")
@@ -287,17 +350,9 @@ public final class ChestTracker {
             Long clicked = CLICKED.get(pos);
             String type = TYPE.get(pos);
             boolean byClick = clicked != null && now - clicked < 10000L;
-            RECENT.add(new Opened(pos, type, now));
-            if (Session.capturing()) {
-                Session.eventsWriter()
-                        .write(Session.baseRow("chest_opened")
-                                .put("type", type)
-                                .put("byClick", byClick)
-                                .put("x", pos.getX())
-                                .put("y", pos.getY())
-                                .put("z", pos.getZ())
-                                .toString());
-            }
+            Opened opened = new Opened(pos, type, now);
+            RECENT.add(opened);
+            opened.announce(byClick);
         }
         tracked = current;
         Iterator<Opened> it = RECENT.iterator();
@@ -406,16 +461,20 @@ public final class ChestTracker {
     }
 
     private static boolean recentAt(BlockPos pos, long now) {
+        return recentOpening(pos, now) != null;
+    }
+
+    private static Opened recentOpening(BlockPos pos, long now) {
         for (int i = RECENT.size() - 1; i >= 0; i--) {
             Opened o = RECENT.get(i);
             if (now - o.t > RECENT_DEDUPE_MS) break;
-            if (o.pos.equals(pos)) return true;
+            if (o.pos.equals(pos)) return o;
         }
-        return false;
+        return null;
     }
 
     /** The chest opened in the last 60 s within chestLootRadius of (x,y,z), or null. */
-    static Opened lootOf(double x, double y, double z) {
+    public static Opened lootOf(double x, double y, double z) {
         double r = RunSettings.CHEST_LOOT_RADIUS.get();
         for (int i = RECENT.size() - 1; i >= 0; i--) {
             Opened o = RECENT.get(i);
@@ -425,7 +484,7 @@ public final class ChestTracker {
         return null;
     }
 
-    static Json toJson(Opened o) {
+    public static Json toJson(Opened o) {
         o.resolve();
         return Json.obj()
                 .put("type", o.type)

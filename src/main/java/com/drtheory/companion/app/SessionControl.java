@@ -40,10 +40,10 @@ public final class SessionControl {
     }
 
     /** The run module (Capture) was switched: a capture the disk had stopped starts again; switched off, what is open is flushed. */
-    public static void captureSwitched(boolean on) {
+    public static void saveSwitched(boolean on) {
         Session.setCapturing(true);
         if (on) Failures.resume();
-        Session.chat("Capture: " + (on ? "§aON" : "§cOFF"));
+        Session.chat("Save runs to disk: " + (on ? "§aON" : "§cOFF"));
         if (!on) Session.flushAll();
     }
 

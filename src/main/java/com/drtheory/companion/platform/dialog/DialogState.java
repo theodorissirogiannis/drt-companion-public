@@ -4,9 +4,11 @@ import com.drtheory.companion.core.text.DialogStack;
 import com.drtheory.companion.core.text.DrDialogs;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -61,9 +63,22 @@ public final class DialogState {
 
     /**
      * What was read from one dialog. {@code yesKey} is the {@code dr_click} of a confirmation dialog's confirm button (the Destroy Item
-     * dialog), null for any other.
+     * dialog), null for any other. {@code hovers} is the text of every hover in the body, clickable or not, in order and without
+     * repeats (the Profile menu's stat tooltips).
      */
-    public record Shown(String title, ItemStack item, List<Click> clicks, String visible, long seq, String yesKey) {
+    public record Shown(
+            String title,
+            ItemStack item,
+            List<Click> clicks,
+            String visible,
+            long seq,
+            String yesKey,
+            List<String> hovers,
+            DialogCards.Content card) {
+        public Shown(String title, ItemStack item, List<Click> clicks, String visible, long seq, String yesKey) {
+            this(title, item, clicks, visible, seq, yesKey, List.of(), null);
+        }
+
         public Click first(DrDialogs.Kind k) {
             for (Click c : clicks) if (c.kind() == k) return c;
             return null;
@@ -113,7 +128,7 @@ public final class DialogState {
     static Shown read(Dialog d) {
         List<Component> texts = new ArrayList<>();
         for (DialogBody b : d.common().body()) if (b instanceof PlainMessage pm) texts.add(pm.contents());
-        return read(d.common().title().getString(), texts, yesKey(d));
+        return read(d.common().title().getString(), texts, yesKey(d), DialogCards.read(d, texts));
     }
 
     /** The {@code dr_click} of a confirmation dialog's confirm button, or null. */
@@ -137,15 +152,27 @@ public final class DialogState {
     }
 
     static Shown read(String rawTitle, List<Component> bodies, String yesKey) {
+        return read(rawTitle, bodies, yesKey, null);
+    }
+
+    static boolean drAction(ClickEvent.Custom action) {
+        return "dr:dialog".equals(action.id().toString())
+                && DrDialogs.clickKey(action.payload().map(String::valueOf).orElse(null)) != null;
+    }
+
+    private static Shown read(String rawTitle, List<Component> bodies, String yesKey, DialogCards.Content card) {
         String title = rawTitle.trim();
         ItemStack[] item = {ItemStack.EMPTY};
         Map<String, Click> clicks = new LinkedHashMap<>();
         StringBuilder vis = new StringBuilder();
+        Set<String> hovers = new LinkedHashSet<>();
         for (Component body : bodies) {
             body.visit(
                     (Style style, String text) -> {
                         vis.append(DrDialogs.visible(text));
                         HoverEvent h = style.getHoverEvent();
+                        if (h instanceof HoverEvent.ShowText ht)
+                            hovers.add(ht.value().getString());
                         if (h instanceof HoverEvent.ShowItem si && !hasData(item[0])) {
                             ItemStack st = si.item().create();
                             if (item[0].isEmpty() || hasData(st)) item[0] = st; // a DR item (with data) beats an icon
@@ -169,7 +196,15 @@ public final class DialogState {
                     },
                     Style.EMPTY);
         }
-        return new Shown(title, item[0], List.copyOf(new ArrayList<>(clicks.values())), vis.toString(), ++seq, yesKey);
+        return new Shown(
+                title,
+                item[0],
+                List.copyOf(new ArrayList<>(clicks.values())),
+                vis.toString(),
+                ++seq,
+                yesKey,
+                List.copyOf(hovers),
+                card);
     }
 
     /** The dialog shown on {@code s} when it is a DR dialog with one of the titles, else null. */

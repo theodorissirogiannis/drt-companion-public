@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public final class Settings {
 
-    /** Modules (Settings tabs), stored as {@code modules.<id>.enabled} (the old keys became these in the 3.2.0 step {@code drtcompanion:core/modules-map}): switching one off acts as if all of its parts were off, without changing them (a gated setting answers false; {@link Setting#stored()} and CompanionConfig.raw() give the stored value). Capture = the run module (Session.capturing()). */
+    /** Modules (Settings tabs), stored as {@code modules.<id>.enabled} (the old keys became these in the 3.2.0 step {@code drtcompanion:core/modules-map}): switching one off acts as if all of its parts were off, without changing them (a gated setting answers false; {@link Setting#stored()} and CompanionConfig.raw() give the stored value). */
     public static final Setting<Boolean> MODULE_HUD = moduleSwitch("drtcompanion:hud", true);
 
     public static final Setting<Boolean> MODULE_CHATS = moduleSwitch("drtcompanion:hud/chat_feed", true);
@@ -56,11 +56,11 @@ public final class Settings {
     public static final Setting<Boolean> DEBUG_EVENTS = bool("debug", "events", true);
 
     /**
-     * modules.drtcompanion:capture: the run module, on by default (capture is passive: the whole point is to catch real
-     * drops). Off, no run tracking and nothing is written ({@code Session.capturing()} follows it). The 3.2.0
-     * modules-map step turns the old {@code capture.captureOnStart: false} into this switch off.
+     * capture.saveToDisk: "Save runs to disk", on by default (capture is passive: the whole point is to catch real
+     * drops). Off, the live facts still flow but no run file, day log or run list is written ({@code Session.saving()}
+     * follows it). The 3.2.4 step {@code drtcompanion:core/capture-required} turns the old Capture switch off into this.
      */
-    public static final Setting<Boolean> MODULE_RUN = moduleSwitch("drtcompanion:capture", true);
+    public static final Setting<Boolean> SAVE_TO_DISK = bool("capture", "saveToDisk", true);
 
     public static final Setting<Integer> AUTOSAVE_SECONDS = integer("capture", "autosaveSeconds", 15);
     /** The 3.1.2 single switch, kept in the file for a rollback and no longer read: the Debug module ({@link #MODULE_DEBUG}) mirrors it. */
@@ -151,7 +151,7 @@ public final class Settings {
             case GEM_FIND -> PROC_SOUND_GEM_FIND;
             case KEY_FIND -> PROC_SOUND_KEY_FIND;
             case LOOT_BUFF -> PROC_SOUND_LOOT_BUFF;
-            case OTHER -> null;
+            case OTHER, TREASURE_FIND, JUNK_FIND, DOUBLE_FIND, TRIPLE_FIND -> null;
         };
     }
 
@@ -162,7 +162,7 @@ public final class Settings {
             case GEM_FIND -> PROC_SOUND_FILE_GEM_FIND;
             case KEY_FIND -> PROC_SOUND_FILE_KEY_FIND;
             case LOOT_BUFF -> PROC_SOUND_FILE_LOOT_BUFF;
-            case OTHER -> null;
+            case OTHER, TREASURE_FIND, JUNK_FIND, DOUBLE_FIND, TRIPLE_FIND -> null;
         };
     }
 
@@ -173,7 +173,7 @@ public final class Settings {
             case GEM_FIND -> PROC_LINE_GEM_FIND;
             case KEY_FIND -> PROC_LINE_KEY_FIND;
             case LOOT_BUFF -> PROC_LINE_LOOT_BUFF;
-            case OTHER -> PROC_LINE_OTHER;
+            case OTHER, TREASURE_FIND, JUNK_FIND, DOUBLE_FIND, TRIPLE_FIND -> PROC_LINE_OTHER;
         };
     }
 
@@ -224,7 +224,7 @@ public final class Settings {
             MODULE_PROTECTION,
             MODULE_WIKI,
             MODULE_DEBUG,
-            MODULE_RUN,
+            SAVE_TO_DISK,
             DEBUG_PRUNE_AUTO,
             DEBUG_KEEP_DAYS,
             DEBUG_MAX_MB,

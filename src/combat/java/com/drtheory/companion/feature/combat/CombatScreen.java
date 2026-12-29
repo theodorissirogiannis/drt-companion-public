@@ -2,7 +2,6 @@ package com.drtheory.companion.feature.combat;
 
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ModuleContext;
-import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
@@ -37,8 +36,8 @@ final class CombatScreen implements UiInput {
 
     static final Id ID = Id.of("combat", "window");
 
-    /** The height of one detail line, of a list row and the width of the list. */
-    static final int LINE_H = 10, ROW_H = 24, LIST_W = 200;
+    /** The height of a list row and the width of the list. */
+    static final int ROW_H = 24, LIST_W = 200;
 
     /** The list is read again after this long, so a clean-up window's deletions show when it closes. */
     static final long REFRESH_MS = 3000L;
@@ -184,54 +183,7 @@ final class CombatScreen implements UiInput {
     private UiNode detail(CombatView.@Nullable Item s) {
         if (s == null || s.header())
             return line(Lang.get("drtcompanion.combatScreen.pickARecordPve"), CoreTokens.FAINT);
-        List<String[]> lines = CombatView.details(s.record());
-        return new UiNode.Scroll(
-                "detail" + selected,
-                new UiNode.Canvas(
-                        "details",
-                        UiNode.Canvas.FILL,
-                        detailHeight(lines),
-                        (p, w, h, pt) ->
-                                draw(p, w, DetailColumns.layout(t -> p.width(Component.literal(t)), lines, w - 2))));
-    }
-
-    /**
-     * What the full-window frame, the list and the pane's chrome take from the screen's width, with room to spare: the height is
-     * counted at the screen's width less this. A Canvas has a fixed height, so a narrower guess only leaves blank room at the end.
-     */
-    private static final int PANE_SLACK = 20 + LIST_W + 40;
-
-    /** The narrowest pane width the height assumes when the screen's width is unknown (tests). */
-    private static final int MIN_PANE_W = 120;
-
-    private static int paneWidth(Minecraft mc) {
-        return mc.getWindow() == null
-                ? MIN_PANE_W
-                : Math.max(MIN_PANE_W, mc.getWindow().getGuiScaledWidth() - PANE_SLACK);
-    }
-
-    private static int detailHeight(List<String[]> lines) {
-        Minecraft mc = Minecraft.getInstance();
-        int rows = mc == null || mc.font == null
-                ? lines.size()
-                : DetailColumns.layout(mc.font::width, lines, paneWidth(mc)).size();
-        return rows * LINE_H + 4;
-    }
-
-    private static final Component BAR = Component.literal("|");
-
-    /** The label of each line at the left; the value columns at the pane's right edge, the last touching it. */
-    private static void draw(Painter p, int w, List<DetailColumns.Row> rows) {
-        int y = 0;
-        for (DetailColumns.Row r : rows) {
-            if (!r.label().isEmpty()) p.text(Component.literal(r.label()), 0, y, CoreTokens.VALUE);
-            for (DetailColumns.Cell c : r.cells()) {
-                Component v = Component.literal(c.text());
-                p.text(v, c.right() - p.width(v), y, CoreTokens.VALUE);
-            }
-            for (int x : r.dividers()) p.text(BAR, x - p.width(BAR) / 2, y, CoreTokens.FAINT);
-            y += LINE_H;
-        }
+        return DetailColumns.from(CombatView.details(s.record())).node("detail" + selected);
     }
 
     @Override

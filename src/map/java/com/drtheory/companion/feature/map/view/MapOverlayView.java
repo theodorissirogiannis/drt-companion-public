@@ -6,7 +6,7 @@ import com.drtheory.companion.core.domain.world.MapView;
 /**
  * What a map overlay needs to know about the map it draws on, so the same overlay code serves the fullscreen map and the
  * minimap: the world <-> screen transform, the zoom (screen pixels per block), the viewport rectangle in GUI pixels, the
- * viewed world and layer, and the mouse. Overlays ({@link MapLiveOverlay}, {@link MapSpawnOverlay},
+ * viewed world and layer, and the mouse. Overlays ({@code MapLiveOverlay}, {@link MapSpawnOverlay},
  * {@link MapRegionOverlay}) take only this, never {@code GuiMap} internals. Screen "y" is the world z axis (north up).
  * {@link #of} wraps the fullscreen map's {@link MapView}; the minimap implements the interface with its own transform
  * (axis-aligned maps only: outlines and boxes are drawn as rectangles).

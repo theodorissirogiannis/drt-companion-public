@@ -18,7 +18,7 @@ public final class RoutedWriter {
 
     /**
      * @param name file name relative to the run folder, e.g. "items.jsonl" or "debug/entities.jsonl"
-     * @param dirOf the folder rows go to right now (the active run's, else the day's)
+     * @param dirOf the folder rows go to right now (the active run's, else the day's); null from the supplier drops the row
      */
     public RoutedWriter(String name, Supplier<File> dirOf) {
         this(name, dirOf, false);
@@ -39,6 +39,7 @@ public final class RoutedWriter {
     public synchronized void write(String json) {
         if (dirOf == null) return;
         File d = dirOf.get();
+        if (d == null) return;
         if (cur == null || !d.equals(dir)) {
             if (cur != null) cur.close();
             File f = new File(d, name);

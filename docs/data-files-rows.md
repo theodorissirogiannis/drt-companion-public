@@ -81,6 +81,8 @@ whether the server strips NBT from items lying on the ground), `recentKill` (lat
 ## events.jsonl (`event: chat_event`, `kind`)
 Since map P0 (2026-11-30, additive, schema unchanged): `chat_event` rows of kind `region` and `zone`, and every `event: chat` row in chat.jsonl, carry the player position `px`, `py`, `pz` (2 decimals) when a player exists — the map module learns region edges (with Y) from where those lines fire.
 
+Since H1 (additive, schema stays 10): every capture row carries `shard` (the shard the tab header names: `NA-1`, `EU-SUB-1`, `NA-TEST`, `LOBBY-1`) once it is known; rows written before the header was read have none.
+
 Since modular E7 (additive, schema stays 10): a `chat_event` row written through `ChatRow` carries `v` (the row layout version, `1`) and, when a rule of the chat table read the line, `src` (the registry key of that rule, `drtcompanion:chat/<group>/<rule>`, for example `drtcompanion:chat/drops/portal_shards`). A row of the same kind written without a rule (a zone popup) has `v` only. Readers ignore unknown keys; the key of a rule is the one in `build/patterns.json` (`./gradlew dumpPatterns`).
 
 `gems_received{amount}`, `gems_spent{amount}`, `gem_tax{amount,to}`, `territory_bonus{amount,territory}`, `gem_find_proc`,
@@ -254,7 +256,7 @@ skipped with one `[DRT/theme]` warning; the theme in use is the id in `ui.theme`
 number of kills counted since the tracker started (`T1` to `T5`: kills of that tier in the overworld, not counting the mobs a rift or an infernal gateway spawns; `E|<named elite>`: kills of that elite; `D|<dungeon>`
 and `D|*`: mythic rolls, one for every mob you killed in a completed run of that dungeon, and all dungeons together). A **mark** says where the counter stood
 at the last drop: `at` is its value then, `last` the time of the drop (epoch ms, 0 = none seen) and `drops` how many were seen; what the Dry tab shows is the
-counter minus `at`. A tier-and-rarity mark (`T5 RARE`, rarities `COMMON` ... `MYTHIC`, `RED_MYTHIC`) reads its tier's counter. `seeded` is when the recorded history
+counter minus `at`. A tier-and-rarity mark (`T5 RARE`, rarities `COMMON` ... `MYTHIC`, `RED_MYTHIC`) reads its tier's counter. `lootSeeded` records the additive loot streak replay. `professionSeeded` marks the replay for successful Mining and Fishing Treasure Find streaks. Test-shard keys end in `-test`. `seeded` is when the recorded history
 was read into the character's counters (0 = not yet): it is read once, from the runs' `kills.jsonl`, `events.jsonl` (the `elite_kill` rows), `drops.jsonl` and
 `dungeons.jsonl` (also under `outside-runs/`), for the rows that carry the character's name, and never again; a reset keeps `seeded`, so the history does not come
 back. A file that does not parse is kept as `.bad-<epoch ms>` and read as empty; a jar without the file ignores it (the 3.0.0 reader never opens it:
@@ -295,3 +297,21 @@ hover item (`item`, the stack as SNBT); `party` (DR's `<P>` chat) and `messages`
 followed by a "— earlier —" line that marks where the session starts), straight into the chat component and the section: no chat event fires, so nothing is parsed, logged or counted a
 second time. Days older than 7 are deleted on join unless `ui.chatKeepHistory` is on; the Settings button "Clear chat history" deletes them all. The rows hold the line without its time prefix; a restored line gets its own time (the row's `t`) as `[hh:mm]` in front when `ui.chatTimestamps` is on. The
 files are private data on the player's machine, like the runs. A jar without this feature ignores the folder.
+
+## Profile log
+
+`profile.jsonl` (the capture folder) (`v: 1`): `{v, schema, event: "profile", t, session, seq, server, run, player, shard?, dim, character, reading}`, the usual envelope plus `character` (the same digest as `dry.json`'s `<id>`, with `-test` on the test shards) and `reading`: `{page: overview|skill_tree|trinkets, stats?: [{name, total, sources: [{label, kind, value}]}], nodes?: [{name, kind, rank, max, current, next, tree?}], trinkets?: [{slot, name}]}`. One row per page reading that differs from the last row written for the same character and page this session, the first reading of a page in a session included; a timed buff in a breakdown (fish buff, hot zone) and the totals alone are no change. The Shards page is not logged. The guild name and the join date of the overview are not read, so they are not stored. Written only while "Save runs to disk" is on.
+
+## Statistics counts
+
+`statistics.json` (the statistics folder): `{"version": 1, "characters": {"<id>": {"seeded": false, "rows": {"T1|elite=false,tier=3": {"trials": 120, "hits": 9, "ifHits": 1, "weight": 123.5}}}}}`.
+`<id>` is `Identity.characterKey` as in `dry.json` (one-way digest, `-test` on the test shards, so test-shard play has its own entry). A row name is the table (`T1`..`T15`) and the key fields of `base_rates.json`, sorted by name (`StatsKey`); `ifHits` (only written when not 0) counts the hits on a kill with an Item Find line in tables T1, T2, T5 and T9; the counts are raw; `weight` (only written when not 0) is the sum of the weights of the row's trials (1 + Find/100 where a Find rerolls, doubled for an elite's gear and tablets, the Find of each kill's moment), the base of the expectation. `seeded` is false until the recorded history was read into the counts (the history start). Rows with no counts are not written; no name, position or item id is stored. Written at most every 10 s while playing, on leaving a server and on exit. Module: [modules/statistics.md](modules/statistics.md).
+
+## Statistics export
+
+`export-<yyyy-MM-dd>[-test].json` (the statistics folder; written by the settings action "Export my statistics" for the current character, replaced when made again the same day, test-shard characters get the `-test` name): `{"version": 1, "modVersion": "3.2.4", "baseFrom": "2026-12-03", "baseTo": "2026-12-27", "wipeStart": "2026-12-03", "shard": "main", "day": "2026-12-27", "rows": [{"table": "T1", "fields": {"elite": "false", "tier": "3"}, "trials": 120, "hits": 9, "ifHits": 1, "weight": 123.5}]}`.
+Only rows with trials are listed. The file has no character key (`Identity.characterKey` is an account digest), name, uuid, chat, position or time of day; `day` and `wipeStart` are dates. Nothing is uploaded: the player sends the file, and `scripts/stats/pool_exports.py` pools the files they send.
+
+## Find anchor
+
+`finds.json` (the capture folder): `{"version": 1, "characters": {"<id>": {"sources": {"ITEM": {"[+6] <item>": 7.0, "Guild Village Weaponsmith": 10.0}, "GEM": {...}, "KEY": {...}}, "slots": {"head": "[+6] <item>"}, "trinkets": ["Amulet of Fortune"]}}}`. `sources` is the permanent breakdown of each find (the last Profile reading plus the changes since: armor swaps, own-guild perk upgrades, skill passives; timed buffs are never saved), `slots` the armor label each slot held at the last change (so a swap while the game was closed replaces the right share) and `trinkets` the sources that are trinkets (a trinket taken off is dropped on the next Trinkets page). `<id>` as in `dry.json`. A character starts from it as an estimate until the Utility page is read.

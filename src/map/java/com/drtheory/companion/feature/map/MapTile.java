@@ -14,11 +14,11 @@ public final class MapTile {
     private int version;
 
     /** Pixels for the IO thread to fill; call {@link #markReady()} afterwards. */
-    int[] rawPixels() {
+    public int[] rawPixels() {
         return pixels;
     }
 
-    void markReady() {
+    public void markReady() {
         version++;
         ready = true;
     }

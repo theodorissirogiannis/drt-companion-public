@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The Runs list's rows for lost items (pure): one row for every upgrade attempt that cost the player an item, see
+ * The Runs list's rows for lost items (pure): one row for every Chaos attempt that cost the player an item, see
  * {@link UpgradeLosses#isLoss}. A row is an {@link OrbLog.Run} with {@link OrbLog.Run#loss} set, so the list sorts and groups it like a
  * run; it is not a run (the totals ignore it) and it is read-only.
  */
@@ -19,7 +19,8 @@ final class OrbLossRows {
     /** The rows of the lost items among {@code attempts}, newest first. */
     static List<OrbLog.Run> rows(List<UpgradeAttempt> attempts) {
         List<OrbLog.Run> out = new ArrayList<>();
-        for (UpgradeAttempt a : UpgradeLosses.losses(attempts)) out.add(row(a));
+        for (UpgradeAttempt a : UpgradeLosses.losses(attempts))
+            if (a.kind() == UpgradeAttempt.Kind.CHAOS) out.add(row(a));
         return out;
     }
 

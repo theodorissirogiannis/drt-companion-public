@@ -1,7 +1,7 @@
 package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.diag.Perf;
-import com.drtheory.companion.feature.map.obs.OreTracker;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -29,7 +29,7 @@ final class OreRescans {
     }
 
     static void mark(int cx, int cz) {
-        if (OreTracker.recording()) COALESCER.markDirty(TileCoords.packChunk(cx, cz), System.currentTimeMillis());
+        if (OreLayer.recording()) COALESCER.markDirty(TileCoords.packChunk(cx, cz), System.currentTimeMillis());
     }
 
     static void clear() {
@@ -50,7 +50,7 @@ final class OreRescans {
             it.remove();
             int cx = TileCoords.chunkX(c), cz = TileCoords.chunkZ(c);
             LevelChunk chunk = level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, false);
-            if (chunk == null || done.has(c, ScanDone.ORE) || !OreTracker.recording()) continue;
+            if (chunk == null || done.has(c, ScanDone.ORE) || !OreLayer.recording()) continue;
             long t = Perf.start();
             OreScanner.rescanChunk(level, chunk, world);
             Perf.end(MapPerfKeys.ORE, t);

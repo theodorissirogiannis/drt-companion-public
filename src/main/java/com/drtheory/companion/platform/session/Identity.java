@@ -1,5 +1,6 @@
 package com.drtheory.companion.platform.session;
 
+import com.drtheory.companion.core.domain.Shard;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -22,5 +23,14 @@ public final class Identity {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e); // every JVM has SHA-256
         }
+    }
+
+    /**
+     * The key of a character's saved files: the account hash, with a {@code -test} suffix on the test shards (their characters are not
+     * live's). Every other shard shares the live character, so those keys equal {@link #accountHash} and old files need no migration.
+     */
+    public static String characterKey(UUID id, Shard.Kind kind) {
+        String hash = accountHash(id);
+        return kind == Shard.Kind.TEST ? hash + "-test" : hash;
     }
 }

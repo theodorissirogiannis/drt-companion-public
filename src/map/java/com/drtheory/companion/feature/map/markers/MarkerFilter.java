@@ -1,7 +1,7 @@
 package com.drtheory.companion.feature.map.markers;
 
 import com.drtheory.companion.feature.map.WorldOptions;
-import com.drtheory.companion.feature.map.obs.ChestSet;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestLayer;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -165,7 +165,7 @@ public final class MarkerFilter {
      */
     public static synchronized boolean chestOn(String type, int tier) {
         if (!groupOn(MarkerGroup.CHESTS)) return false;
-        if (ChestSet.MISC.equals(type)) return leafOn(CHESTS_MISC);
+        if (ChestLayer.MISC.equals(type)) return leafOn(CHESTS_MISC);
         boolean known = false;
         for (String t : CHEST_TYPES) known |= t.equals(type);
         if (!known) return true;

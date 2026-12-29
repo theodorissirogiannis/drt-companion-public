@@ -89,13 +89,5 @@ public final class DungeonBosses {
         return null;
     }
 
-    /** One synthetic named-elite area for a boss at its fight spot (negative id: never saved, never merged). */
-    public static SpawnArea area(Boss b, int index) {
-        SpawnArea a = new SpawnArea(-(index + 1), b.name(), b.tier(), true, b.x(), b.y(), b.z());
-        a.names.put(b.name(), 1);
-        a.peakAlive = 1;
-        return a;
-    }
-
     private DungeonBosses() {}
 }

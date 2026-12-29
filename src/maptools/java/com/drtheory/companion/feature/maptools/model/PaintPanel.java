@@ -1,15 +1,15 @@
 package com.drtheory.companion.feature.maptools.model;
 
 import com.drtheory.companion.core.domain.world.WorldCatalog;
-import com.drtheory.companion.feature.map.obs.RegionCheck;
-import com.drtheory.companion.feature.map.obs.RegionDev;
-import com.drtheory.companion.feature.map.obs.RegionGeneral;
-import com.drtheory.companion.feature.map.obs.RegionGrid;
-import com.drtheory.companion.feature.map.obs.RegionNames;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
-import com.drtheory.companion.feature.map.obs.RegionRanges;
-import com.drtheory.companion.feature.map.obs.RegionRenames;
-import com.drtheory.companion.feature.map.obs.RegionReview;
+import com.drtheory.companion.feature.map.region.RegionCheck;
+import com.drtheory.companion.feature.map.region.RegionDev;
+import com.drtheory.companion.feature.map.region.RegionGeneral;
+import com.drtheory.companion.feature.map.region.RegionGrid;
+import com.drtheory.companion.feature.map.region.RegionNames;
+import com.drtheory.companion.feature.map.region.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionRenames;
+import com.drtheory.companion.feature.map.region.RegionReview;
+import com.drtheory.companion.feature.map.region.api.RegionRanges;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;

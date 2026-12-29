@@ -1,7 +1,6 @@
 package com.drtheory.companion.feature.dry;
 
 import com.drtheory.companion.api.v0.ModuleContext;
-import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
@@ -9,11 +8,16 @@ import com.drtheory.companion.api.v0.ui.UiScreenModel;
 import com.drtheory.companion.core.dry.DryModel;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.io.Lang;
-import com.drtheory.companion.feature.capture.DryLive;
 import com.drtheory.companion.ui.CleanUpScreen;
 import com.drtheory.companion.ui.CoreTokens;
+import com.drtheory.companion.ui.SharedTable;
+import com.drtheory.companion.ui.SharedTable.Align;
+import com.drtheory.companion.ui.SharedTable.Column;
+import com.drtheory.companion.ui.SharedTable.Row;
+import com.drtheory.companion.ui.SharedTable.Width;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
@@ -22,8 +26,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Dry screen as a SCREEN contribution, drawn by the UI host: how long you have gone without a drop. The list has four
- * groups (tiers, tier and rarity, named elites, dungeons); the detail lists the selected group's rows with the kills (or
+ * The Dry screen as a SCREEN contribution, drawn by the UI host: how long you have gone without a drop. The list selects the loot group; the detail lists the selected group's rows with the kills (or
  * rolls) since the last drop, the drops seen and when the last one was. The counters are the current character's
  * ({@link DryLive}). "Reset group" and "Reset all" start again after a second click within four seconds.
  */
@@ -31,8 +34,9 @@ final class DryScreen implements UiInput {
 
     static final Id ID = Id.of("dry", "window");
 
-    /** The gap between columns and the height of the two heading lines, in pixels (the columns are as wide as their text). */
-    static final int COL_GAP = 8, HEADING_H = 24, LIST_W = 200, ROW_H = 24, LINE_H = 10;
+    private static final int LIST_W = 200, ROW_H = 24, TABLE_ROW_H = 14;
+    private static final SharedTable.Style TABLE_STYLE =
+            new SharedTable.Style(CoreTokens.VALUE, CoreTokens.MUTED, CoreTokens.MUTED, CoreTokens.MUTED);
 
     static final long ARM_MS = 4000L;
     private static final DryView.Section[] SECTIONS = DryView.Section.values();
@@ -121,7 +125,7 @@ final class DryScreen implements UiInput {
         Data d = source.apply(section());
         List<UiNode.ListView.Row> rows = new ArrayList<>();
         for (int i = 0; i < SECTIONS.length; i++) rows.add(row(i, d));
-        UiNode detail = new UiNode.Scroll("detail" + selected, detail(d));
+        UiNode detail = detail(d);
         boolean live = d != null;
         UiNode.Button reset = new UiNode.Button(
                         "reset_group",
@@ -163,68 +167,51 @@ final class DryScreen implements UiInput {
     }
 
     private UiNode detail(@Nullable Data d) {
-        if (d == null) return line(Lang.get("drtcompanion.dryScreen.joinAServerThe"), CoreTokens.FAINT);
+        String key = "detail" + selected;
+        if (d == null)
+            return new UiNode.Scroll(key, line(Lang.get("drtcompanion.dryScreen.joinAServerThe"), CoreTokens.FAINT));
         if (seeding.getAsBoolean())
-            return line(Lang.get("drtcompanion.dryScreen.readingYourHistory"), CoreTokens.FAINT);
-        List<DryView.Row> rows = d.rows();
-        DryView.Section s = section();
+            return new UiNode.Scroll(
+                    key, line(Lang.get("drtcompanion.dryScreen.readingYourHistory"), CoreTokens.FAINT));
+
         long now = clock.getAsLong();
-        return new UiNode.Canvas(
-                "table",
-                UiNode.Canvas.FILL,
-                HEADING_H + rows.size() * LINE_H,
-                (p, w, h, pt) -> table(p, w, s, rows, now));
+        List<Row> rows = d.rows().stream().map(r -> tableRow(r, now)).toList();
+        return new SharedTable(
+                        List.of(
+                                new Column("", Align.LEFT, Width.FLEX, 1, false),
+                                new Column(
+                                        Lang.get("drtcompanion.dryScreen.dry"), Align.RIGHT, Width.CONTENT, 104, true),
+                                new Column(
+                                        Lang.get("drtcompanion.dryScreen.drops"),
+                                        Align.RIGHT,
+                                        Width.CONTENT,
+                                        104,
+                                        true),
+                                new Column(
+                                        Lang.get("drtcompanion.dryScreen.lastDrop"),
+                                        Align.RIGHT,
+                                        Width.CONTENT,
+                                        120,
+                                        true)),
+                        rows,
+                        TABLE_ROW_H,
+                        TABLE_STYLE,
+                        List.of(section().about()))
+                .node(key);
     }
 
-    /**
-     * The columns sit at the pane's right edge, each as wide as its widest text (heading, or "12 days ago") and a gap:
-     * "Last drop" touches the edge, "Drops" and "Dry" follow to its left. The widths are measured with the painter's font.
-     */
-    private static void table(Painter p, int w, DryView.Section s, List<DryView.Row> rows, long now) {
-        String dry = Lang.get("drtcompanion.dryScreen.dry"),
-                drops = Lang.get("drtcompanion.dryScreen.drops"),
-                lastH = Lang.get("drtcompanion.dryScreen.lastDrop");
-        int lastW = Math.max(width(p, lastH), width(p, "99 days ago")) + COL_GAP,
-                dropsW = width(p, drops) + COL_GAP,
-                dryW = width(p, dry) + COL_GAP;
-        for (DryView.Row r : rows) {
-            lastW = Math.max(lastW, width(p, DryView.ago(now, r.last())) + COL_GAP);
-            dropsW = Math.max(dropsW, width(p, DryView.number(r.drops())) + COL_GAP);
-            dryW = Math.max(dryW, width(p, DryView.number(r.dry())) + COL_GAP);
-        }
-        int lastX = w - 2, dropsRight = lastX - lastW, dryRight = dropsRight - dropsW, labelRight = dryRight - dryW;
-        text(p, cut(p, s.about(), lastX), 0, 0, CoreTokens.MUTED);
-        right(p, dry, dryRight, 12, CoreTokens.MUTED);
-        right(p, drops, dropsRight, 12, CoreTokens.MUTED);
-        right(p, lastH, lastX, 12, CoreTokens.MUTED);
-        int y = HEADING_H;
-        for (DryView.Row r : rows) {
-            text(p, cut(p, r.label(), labelRight), 0, y, CoreTokens.VALUE);
-            right(p, DryView.number(r.dry()), dryRight, y, r.dry() > 0 ? CoreTokens.VALUE : CoreTokens.MUTED);
-            right(p, DryView.number(r.drops()), dropsRight, y, CoreTokens.MUTED);
-            right(p, DryView.ago(now, r.last()), lastX, y, r.last() > 0 ? CoreTokens.VALUE : CoreTokens.MUTED);
-            y += LINE_H;
-        }
-    }
-
-    private static int width(Painter p, String s) {
-        return p.width(Component.literal(s));
-    }
-
-    private static void text(Painter p, String s, int x, int y, com.drtheory.companion.api.v0.ColourToken t) {
-        p.text(Component.literal(s), x, y, t);
-    }
-
-    private static void right(Painter p, String s, int rightEdge, int y, com.drtheory.companion.api.v0.ColourToken t) {
-        text(p, s, rightEdge - width(p, s), y, t);
-    }
-
-    /** {@code s} cut with an ellipsis to {@code max} pixels. */
-    static String cut(Painter p, String s, int max) {
-        if (width(p, s) <= max) return s;
-        String t = s;
-        while (!t.isEmpty() && width(p, t + "...") > max) t = t.substring(0, t.length() - 1);
-        return t + "...";
+    private static Row tableRow(DryView.Row row, long now) {
+        return new Row(
+                false,
+                List.of(
+                        row.label(),
+                        DryView.number(row.dry()),
+                        DryView.number(row.drops()),
+                        DryView.ago(now, row.last())),
+                Map.of(
+                        1, row.dry() > 0 ? CoreTokens.VALUE : CoreTokens.MUTED,
+                        2, CoreTokens.MUTED,
+                        3, row.last() > 0 ? CoreTokens.VALUE : CoreTokens.MUTED));
     }
 
     @Override

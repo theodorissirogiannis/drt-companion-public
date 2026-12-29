@@ -11,21 +11,21 @@ import com.drtheory.companion.core.domain.worldevent.HotZone;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.map.atlas.AtlasStore;
 import com.drtheory.companion.feature.map.atlas.MapPlaceNames;
-import com.drtheory.companion.feature.map.obs.ChestObserver;
 import com.drtheory.companion.feature.map.obs.DungeonBosses;
 import com.drtheory.companion.feature.map.obs.HotZoneRegions;
-import com.drtheory.companion.feature.map.obs.NpcObserver;
-import com.drtheory.companion.feature.map.obs.PondObserver;
-import com.drtheory.companion.feature.map.obs.RegionLog;
-import com.drtheory.companion.feature.map.obs.SpawnObserver;
-import com.drtheory.companion.feature.map.obs.VaultKeyObserver;
+import com.drtheory.companion.feature.map.obs.api.ObsCategory;
+import com.drtheory.companion.feature.map.obs.api.ObsCategoryList;
+import com.drtheory.companion.feature.map.obs.places.api.PlaceLayers;
+import com.drtheory.companion.feature.map.region.api.RegionLayer;
 import com.drtheory.companion.feature.map.view.GuiMap;
 import com.drtheory.companion.feature.map.view.MiniMap;
 import com.drtheory.companion.feature.map.view.MoveMap;
-import com.drtheory.companion.feature.map.view.PoiEditor;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
 import com.drtheory.companion.platform.hudtext.FixedBosses;
 import com.drtheory.companion.platform.map.MapPlaces;
 import com.drtheory.companion.platform.map.PlaceNames;
+import com.drtheory.companion.platform.session.ChestIndex;
+import com.drtheory.companion.platform.session.HotZoneQuery;
 import com.drtheory.companion.platform.session.SessionHooks;
 import com.drtheory.companion.platform.wiki.WikiEnvs;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -46,17 +46,8 @@ public final class MapDrtModule implements DrtModule {
     /** The module id, {@code drtcompanion:map}. */
     public static final Id ID = Id.of("map");
 
-    /** The official tick positions; {@code FeaturesTest} pins the sequence. */
-    static final int REGION_LOG = 120,
-            MAP = 130,
-            MOVE_MAP = 140,
-            PONDS = 150,
-            SPAWNS = 160,
-            CHESTS = 170,
-            NPCS = 180,
-            VAULT_KEYS = 190,
-            PERF_LOG = 200,
-            WAYPOINTS = 300;
+    /** The official tick positions of the map itself (the observers' are in their {@code ObsCategory} ticks); {@code FeaturesTest} pins the sequence. */
+    static final int REGION_LOG = 120, MAP = 130, MOVE_MAP = 140, PERF_LOG = 200, WAYPOINTS = 300;
 
     private static boolean wired;
 
@@ -84,7 +75,7 @@ public final class MapDrtModule implements DrtModule {
                         ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
-                        List.of(),
+                        List.of(Id.of("shopping"), Id.of("hud")),
                         true,
                         ModuleDescriptor.Activation.ALWAYS)
                 .withOrder(50);
@@ -96,14 +87,13 @@ public final class MapDrtModule implements DrtModule {
         MapModule.register(ctx);
         // The combat records ask which names are fixed bosses of the world you are in.
         ctx.services().provide(FixedBosses.class, name -> DungeonBosses.isFixedBoss(MapModule.spawnWorld(), name));
-        ChestObserver.init(ctx);
-        VaultKeyObserver.init(ctx);
+        ctx.services().provide(ChestIndex.class, new MapChestIndex()); // the capture module's chest types
+        ctx.services().provide(HotZoneQuery.class, new MapHotZoneQuery()); // and its hot-zone elites
+        for (ObsCategory c : ObsCategoryList.all()) c.init(ctx);
         SessionHooks.onLaunch(ID, "map", MapModule::start);
-        MapPackNotice.register(ctx);
         SessionHooks.onFlush(ID, "map", () -> {
-            RegionLog.flush();
-            PondObserver.flush();
-            SpawnObserver.flush();
+            RegionLayer.flushLog();
+            for (ObsCategory c : ObsCategoryList.all()) c.flush();
         });
         wire();
         ExtraPlaces.bind(ctx.services().ref(MapPlaces.class)); // the marked shops, while the shopping module is active
@@ -112,28 +102,31 @@ public final class MapDrtModule implements DrtModule {
         ctx.services()
                 .provide(
                         PlaceNames.class, (x, z) -> MapPlaceNames.find(AtlasStore.data(), MapModule.drawWorld(), x, z));
-        PoiEditor.register(ctx);
+        PlaceLayers.register(ctx);
         MapInputs.rows(ctx.inputs());
         MapInputs.facts(ctx.facts());
         keys(ctx.keys());
         ctx.menus().tab(new MenuEntry(GuiMap.ID, ID, "drtcompanion.tab.map", null, GuiMap::screenFor), "map", 50);
-        ctx.lifecycle().onReset("event-waypoints", EventWaypoints::reset);
+        ctx.lifecycle().onReset("event-waypoints", Waypoints::resetEvents);
         ctx.lifecycle().onReset("move-map", MoveMap::reset);
 
         ModuleContext.Ticks t = ctx.ticks();
-        t.every("region-log", REGION_LOG, TickGate.SAMPLING, MapPerfKeys.REGION_LOG.id(), () -> RegionLog.tick(mc()));
+        t.every(
+                "region-log",
+                REGION_LOG,
+                TickGate.SAMPLING,
+                MapPerfKeys.REGION_LOG.id(),
+                () -> RegionLayer.tickLog(mc()));
         t.every("map", MAP, TickGate.NONE, () -> MapModule.tick(mc()));
         t.every("move-map", MOVE_MAP, TickGate.NONE, () -> MoveMap.tick(mc()));
-        t.every("pond-observer", PONDS, TickGate.SAMPLING, MapPerfKeys.PONDS.id(), () -> PondObserver.tick(mc()));
-        t.every("spawn-observer", SPAWNS, TickGate.SAMPLING, MapPerfKeys.SPAWNS.id(), () -> SpawnObserver.tick(mc()));
-        t.every("chest-observer", CHESTS, TickGate.SAMPLING, MapPerfKeys.OBS_SAVE.id(), () -> ChestObserver.tick(mc()));
-        t.every("npc-observer", NPCS, TickGate.SAMPLING, MapPerfKeys.OBS_SAVE.id(), () -> NpcObserver.tick(mc()));
-        t.every(
-                "vault-key-observer",
-                VAULT_KEYS,
-                TickGate.SAMPLING,
-                MapPerfKeys.OBS_SAVE.id(),
-                () -> VaultKeyObserver.tick(mc()));
+        for (ObsCategory c : ObsCategoryList.all())
+            for (ObsCategory.Tick k : c.ticks())
+                t.every(
+                        k.name(),
+                        k.order(),
+                        k.gate(),
+                        k.perfKey(),
+                        () -> k.body().accept(mc()));
         t.every("map-perf-log", PERF_LOG, TickGate.NONE, MapPerfLog::tick);
         t.every("waypoints", WAYPOINTS, TickGate.NONE, () -> Waypoints.tick(mc()));
 

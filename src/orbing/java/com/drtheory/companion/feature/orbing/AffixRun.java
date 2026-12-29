@@ -19,7 +19,7 @@ import org.slf4j.Logger;
  * The affix step of a Divinity run with "Use affixes" on (Minecraft glue; the decisions are
  * {@link DivinityAffixes#next}). Once Divinity met the lines it aims at, the module returns the orb stack and hands over
  * ({@link #queue}); the step then clicks the family affix of each converted line onto the marked item until the line is
- * the wanted type with its roll, reusing the module's click, wait and return machinery like {@link PlannerSession}. It
+ * the wanted type with its roll, reusing the module's click, wait and return machinery like {@link Planner}. It
  * pauses ("armed") while the affix is not in the inventory and resumes by itself once it is.
  */
 final class AffixRun {
@@ -90,8 +90,8 @@ final class AffixRun {
     static void startPending(InventoryMenu m) {
         pending = false;
         pickups = 0;
-        OrbingModule.logLine("§dAffixes: " + needs.size() + (needs.size() == 1 ? " line" : " lines"));
-        OrbingModule.beginRun(0);
+        OrbRunner.logLine("§dAffixes: " + needs.size() + (needs.size() == 1 ? " line" : " lines"));
+        OrbRunner.beginRun(0);
         engaged = true;
     }
 
@@ -120,59 +120,59 @@ final class AffixRun {
     static void tickArmed(InventoryMenu m, long now) {
         if (now < checkAt) return;
         checkAt = now + 500;
-        int slot = OrbingModule.findMarked(m);
+        int slot = OrbRunner.findMarked(m);
         if (slot < 0) return;
         DivinityAffixes.Step s = step(m, m.getSlot(slot).getItem());
         if (s.kind() == DivinityAffixes.Kind.SHORT) {
-            OrbingModule.setStopReason(s.text());
+            OrbRunner.setStopReason(s.text());
             return;
         }
         armed = false;
-        OrbingModule.logLine("§aResuming");
-        OrbingModule.beginRun(0);
+        OrbRunner.logLine("§aResuming");
+        OrbRunner.beginRun(0);
         pickups = 0;
         engaged = true;
     }
 
     /** One step of the running affix step (the module calls it from its tick). */
     static void tick(Minecraft mc, InventoryMenu m, long now) {
-        if (OrbingModule.returning()) return;
-        int slot = OrbingModule.findMarked(m);
-        if (OrbingModule.inFlight()) {
+        if (OrbRunner.returning()) return;
+        int slot = OrbRunner.findMarked(m);
+        if (OrbRunner.inFlight()) {
             OrbItem it = slot >= 0 ? OrbItem.of(m.getSlot(slot).getItem(), OrbType.DIVINITY) : null;
             boolean changed = it != null && !it.qs().toString().equals(beforeQs);
             boolean back = cursor(m) != OrbRun.Cursor.OTHER;
             // An affix always changes a line: an unchanged item means DR refused it, so it is never counted as used.
             if (changed && back) settle(it, now);
             else if (now - clickAt > 5000L) {
-                OrbingModule.endFlight(now);
-                OrbingModule.finishRun("No answer from DR (the affix may not apply)");
+                OrbRunner.endFlight(now);
+                OrbRunner.finishRun("No answer from DR (the affix may not apply)");
             }
             return;
         }
-        if (now < OrbingModule.nextAt()) return;
+        if (now < OrbRunner.nextAt()) return;
         if (slot < 0) {
-            OrbingModule.stopRun("Marked item is gone");
+            OrbRunner.stopRun("Marked item is gone");
             return;
         }
         ItemStack st = m.getSlot(slot).getItem();
         if (ItemRefusals.refuses(st)) {
-            OrbingModule.stopRun(ItemRefusals.reason());
+            OrbRunner.stopRun(ItemRefusals.reason());
             return;
         }
         DivinityAffixes.Step s = step(m, st);
         switch (s.kind()) {
             case DONE -> {
                 armed = false;
-                OrbingModule.finishRun("§aTargets reached (Set " + (set + 1) + ", " + uses + " affixes)");
-                OrbingModule.itemDone(); // the queue goes on to the next item
+                OrbRunner.finishRun("§aTargets reached (Set " + (set + 1) + ", " + uses + " affixes)");
+                OrbRunner.itemDone(); // the queue goes on to the next item
             }
-            case STUCK -> OrbingModule.stopRun(s.text());
+            case STUCK -> OrbRunner.stopRun(s.text());
             case SHORT -> {
                 armed = true;
-                OrbingModule.logLine("§e" + s.text());
+                OrbRunner.logLine("§e" + s.text());
                 LOGGER.info("[orbing] affix step paused: {}", s.text());
-                OrbingModule.finishRun(s.text());
+                OrbRunner.finishRun(s.text());
             }
             case APPLY -> apply(mc, m, slot, s.need().affix(), now, OrbItem.of(st, OrbType.DIVINITY));
         }
@@ -180,11 +180,11 @@ final class AffixRun {
 
     private static void settle(OrbItem after, long now) {
         uses++;
-        String stop = OrbingModule.endFlight(now);
-        OrbingModule.logLine("§d" + DivinityAffixes.label(lastAffix) + " §7#" + uses + " " + rollLine(after));
+        String stop = OrbRunner.endFlight(now);
+        OrbRunner.logLine("§d" + DivinityAffixes.label(lastAffix) + " §7#" + uses + " " + rollLine(after));
         LOGGER.info("[orbing] affix {} #{}: {}", lastAffix, uses, rollLine(after));
         lastAffix = null;
-        if (stop != null) OrbingModule.finishRun(stop);
+        if (stop != null) OrbRunner.finishRun(stop);
     }
 
     private static String rollLine(OrbItem it) {
@@ -203,36 +203,36 @@ final class AffixRun {
         ItemStack c = m.getCarried();
         String onCursor = PlanItemReader.endAffixOf(c, tier);
         if (!c.isEmpty() && onCursor == null) {
-            OrbingModule.stopRun("The cursor holds something else");
+            OrbRunner.stopRun("The cursor holds something else");
             return;
         }
         if (!c.isEmpty() && !affix.equals(onCursor)) {
-            OrbingModule.beginReturn(); // another affix is on the cursor: it goes back first
+            OrbRunner.beginReturn(); // another affix is on the cursor: it goes back first
             return;
         }
         if (c.isEmpty()) {
             int from = PlanItemReader.affixSlot(m, affix, tier);
             if (from < 0 || ++pickups > 2) {
-                OrbingModule.stopRun(
+                OrbRunner.stopRun(
                         from < 0 ? "No " + DivinityAffixes.label(affix) + " left" : "Could not pick the affix up");
                 return;
             }
-            if (!OrbingModule.clickSlot(mc, m, from, "divinity-affix-pickup")) {
-                OrbingModule.stopRun("Unsafe click blocked");
+            if (!OrbRunner.clickSlot(mc, m, from, "divinity-affix-pickup")) {
+                OrbRunner.stopRun("Unsafe click blocked");
                 return;
             }
-            OrbingModule.setOrigin(from);
-            OrbingModule.delay(now + 150);
+            OrbRunner.setOrigin(from);
+            OrbRunner.delay(now + 150);
             return;
         }
         pickups = 0;
         beforeQs = before.qs().toString();
         lastAffix = affix;
-        if (!OrbingModule.clickSlot(mc, m, slot, "divinity-" + affix)) {
-            OrbingModule.stopRun("Unsafe click blocked");
+        if (!OrbRunner.clickSlot(mc, m, slot, "divinity-" + affix)) {
+            OrbRunner.stopRun("Unsafe click blocked");
             return;
         }
-        OrbingModule.flight();
+        OrbRunner.flight();
         clickAt = now;
     }
 

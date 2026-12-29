@@ -10,17 +10,17 @@ import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.domain.world.MapLayers;
 import com.drtheory.companion.feature.map.MapTokens;
 import com.drtheory.companion.feature.map.atlas.Alignment;
-import com.drtheory.companion.feature.map.obs.RegionAttr;
-import com.drtheory.companion.feature.map.obs.RegionCheck;
-import com.drtheory.companion.feature.map.obs.RegionColors;
-import com.drtheory.companion.feature.map.obs.RegionDevStore;
-import com.drtheory.companion.feature.map.obs.RegionNames;
-import com.drtheory.companion.feature.map.obs.RegionRangeFeed;
-import com.drtheory.companion.feature.map.obs.RegionRanges;
-import com.drtheory.companion.feature.map.obs.RegionReview;
+import com.drtheory.companion.feature.map.region.RegionAttr;
+import com.drtheory.companion.feature.map.region.RegionCheck;
+import com.drtheory.companion.feature.map.region.RegionColors;
+import com.drtheory.companion.feature.map.region.RegionDevStore;
+import com.drtheory.companion.feature.map.region.RegionNames;
+import com.drtheory.companion.feature.map.region.RegionRangeFeed;
+import com.drtheory.companion.feature.map.region.RegionReview;
+import com.drtheory.companion.feature.map.region.api.RegionLayer;
+import com.drtheory.companion.feature.map.region.api.RegionRanges;
 import com.drtheory.companion.feature.map.view.MapDraw;
 import com.drtheory.companion.feature.map.view.MapOverlayView;
-import com.drtheory.companion.feature.map.view.MapRegionOverlay;
 import com.drtheory.companion.feature.maptools.model.PaintBrush;
 import com.drtheory.companion.feature.maptools.model.PaintPanel;
 import com.drtheory.companion.feature.maptools.model.PaintState;
@@ -248,10 +248,10 @@ final class PaintPanelView {
                     false);
         }
         y += PaintPanel.ROW;
-        int conf = MapRegionOverlay.conflictCount();
+        int conf = RegionLayer.conflictCount();
         MapDraw.text(
                 g,
-                "painted: " + MapRegionOverlay.paintedCount() + "   " + (conf > 0 ? "§c" : "§7") + "conflicts: " + conf,
+                "painted: " + RegionLayer.paintedCount() + "   " + (conf > 0 ? "§c" : "§7") + "conflicts: " + conf,
                 p.panX + 4,
                 y,
                 MUTED,

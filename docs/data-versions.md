@@ -101,7 +101,7 @@ Every row has the envelope:
 
 ### Reading older rows
 
-Capture rows are never rewritten. Every reader (`RunStore`, `VaultKeyReplay`, `RegionGrid`) takes rows through `core.io.CaptureRows`,
+Capture rows are never rewritten. Every reader (`RunStore`, `RegionGrid`) takes rows through `core.io.CaptureRows`,
 which runs one `RowUpcaster` per old schema (1 to 9, up to 10) in memory and stamps the row `schema` 10. The steps are listed in the
 Javadoc of `CaptureRows`; the ones that change a value: 1 to 2 adds `run: null`; 2 to 3 keys the `orbs` / `orbsByTier` counters by
 display name (was `CHAOS_ORB`); 3 to 4 drops the tier from the `ores` keys and keeps it in `oresByTier`; 9 to 10 turns `dim` `0`,

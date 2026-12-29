@@ -54,6 +54,7 @@ final class ProcEffectRows {
         }
         out.add(new SettingsEntry.Header("procLines"));
         for (ProcKind k : ProcKind.values()) {
+            if (!k.inSettings()) continue;
             Setting<String> s = Settings.procLine(k);
             out.add(new SettingsEntry.Custom(
                     "line." + k.id(),

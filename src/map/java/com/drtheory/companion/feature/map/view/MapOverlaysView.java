@@ -7,10 +7,12 @@ import com.drtheory.companion.core.domain.world.MapView;
 import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.feature.map.MapModule;
 import com.drtheory.companion.feature.map.MapTokens;
-import com.drtheory.companion.feature.map.Waypoints;
 import com.drtheory.companion.feature.map.WorldOptions;
 import com.drtheory.companion.feature.map.model.MapFrame;
 import com.drtheory.companion.feature.map.model.MapNav;
+import com.drtheory.companion.feature.map.obs.api.MapLayer;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
+import com.drtheory.companion.feature.map.waypoints.api.WaypointsPanel;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.Theme;
 import java.util.function.Consumer;
@@ -63,18 +65,24 @@ final class MapOverlaysView {
                     ov.mouseInside()
                             && !h.search().active()
                             && !MapMenus.over(mouseX, mouseY)); // no region outlines on dungeon / conquest maps
-        MapRegionOverlay.draw(p, ov);
-        MapPondOverlay.draw(p, ov);
-        MapOreOverlay.draw(p, ov);
-        MapChestOverlay.draw(p, ov);
-        MapSpawnOverlay.draw(p, ov);
+        MapLayerList.drawBig(MapLayer.Slot.AREAS, p, ov, !h.compact()); // regions, ponds, ores
+        MapLayerList.drawBig(MapLayer.Slot.CHESTS, p, ov, !h.compact());
+        MapLayerList.drawBig(MapLayer.Slot.SPAWNS, p, ov, !h.compact());
         MapMarkerOverlay.draw(p, ov);
         MapGroups.flush(p, (int) mouseX, (int) mouseY);
         MapPerfLine.draw(p, ov);
-        MapLiveOverlay.draw(p, ov); // other players and mobs (tier-coloured dots), before the player arrow
+        MapLayerList.drawBig(
+                MapLayer.Slot.ENTITIES,
+                p,
+                ov,
+                !h.compact()); // other players and mobs (tier-coloured dots), before the player arrow
         if (h.presetMask() != null) h.presetMask().run(); // the preset mask covers the entities, never the menu row
         if (menuView != null) MapMenus.draw(p, menuView); // none while the map is the faded one
-        MapVillageOverlay.draw(p, ov); // guild village maps only: the building names, above the markers and dots
+        MapLayerList.drawBig(
+                MapLayer.Slot.LABELS,
+                p,
+                ov,
+                !h.compact()); // guild village maps only: the building names, above the markers and dots
         if (WorldOptions.regionsButton(world) && !h.compact())
             MapAtlasOverlay.drawTooltip(
                     p, ov); // after every icon overlay: the game keeps the first tooltip of a frame, so icons win
@@ -84,7 +92,7 @@ final class MapOverlaysView {
 
     private static void drawPanels(
             Painter g, MapFrame f, MapView view, Hooks h, String world, double mouseX, double mouseY) {
-        MapWaypointsPanel.draw(
+        WaypointsPanel.draw(
                 g,
                 f.vx(),
                 f.vy(),

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 public final class ShopMadeFrom {
 
     /** The lines for {@code ref} (colour-coded, short enough for the box); empty when {@code ref} has no recipe. */
-    static List<String> lines(@Nullable ShopRow ref, @Nullable ShopHistory history, long since) {
+    public static List<String> lines(@Nullable ShopRow ref, @Nullable ShopHistory history, long since) {
         ShopRecipes.Recipe recipe = history == null ? null : ShopRecipes.of(ref);
         if (recipe == null) return List.of();
         List<String> out = new ArrayList<>();

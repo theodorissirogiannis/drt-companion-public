@@ -12,8 +12,8 @@ import com.drtheory.companion.feature.map.MapSearch.Candidate;
 import com.drtheory.companion.feature.map.MapTokens;
 import com.drtheory.companion.feature.map.atlas.AtlasSearch;
 import com.drtheory.companion.feature.map.markers.MarkerStore;
-import com.drtheory.companion.feature.map.obs.OreTracker;
-import com.drtheory.companion.feature.map.obs.PondObserver;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
+import com.drtheory.companion.feature.map.obs.ponds.api.PondLayer;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.FitText;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -189,7 +189,7 @@ public final class MapSearchBox {
             return;
         }
         List<Candidate> all = new ArrayList<>(
-                MapSearch.candidates(MarkerStore.get().of(world), PondObserver.ponds(world), OreTracker.veins(world)));
+                MapSearch.candidates(MarkerStore.get().of(world), PondLayer.ponds(world), OreLayer.veins(world)));
         all.addAll(AtlasSearch.candidates(
                 MapAtlasState.data(), world, l -> true)); // the names of regions, sub-regions and territories
         results = MapSearch.rank(text.toString(), all, refX, refZ, MapSearch.MAX_RESULTS);

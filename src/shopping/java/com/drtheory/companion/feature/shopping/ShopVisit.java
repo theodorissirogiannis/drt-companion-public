@@ -1,6 +1,7 @@
 package com.drtheory.companion.feature.shopping;
 
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlag;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;
 

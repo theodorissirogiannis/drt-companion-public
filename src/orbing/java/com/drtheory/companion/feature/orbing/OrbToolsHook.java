@@ -29,6 +29,55 @@ public final class OrbToolsHook {
     public record Sample(
             long t, String orb, Item item, int minPct, long session, int n, List<Entry> before, List<Entry> after) {}
 
+    /** One item of the mark queue: the duplicate key and the shown name. */
+    public record QueueItem(String dupe, String name) {}
+
+    /** The sampler's state and controls that the Sample page reads and presses (orbs are addressed by index into {@link #orbs()}). */
+    public interface Sampler {
+        /** The labels of the orbs a sample can use, in order. */
+        List<String> orbs();
+
+        /** The enum name of orb {@code i} ({@code ALTERATION}), the key of the sample file's rows. */
+        String orbName(int i);
+
+        /** The chosen orb's index. */
+        int orb();
+
+        void setOrb(int i);
+
+        boolean running();
+
+        int held();
+
+        List<QueueItem> queue();
+
+        boolean queueOn();
+
+        int queueIndex();
+
+        int queueTotal();
+
+        int done();
+
+        int total();
+
+        String countText();
+
+        void setCountText(String t);
+
+        String countTextFor(String dupe);
+
+        void setCountFor(String dupe, String t);
+
+        void start();
+
+        void stop();
+
+        /** The marked item, or null for none. */
+        @Nullable
+        Item markedItem();
+    }
+
     /** The module's side. */
     public interface Tools {
         /** The Sample page's body (below the shared header): orb choice, count, start / stop, progress and the summary. */
@@ -43,7 +92,113 @@ public final class OrbToolsHook {
 
     private static volatile @Nullable Tools tools;
 
+    private static final Sampler SAMPLER = new Sampler() {
+        private final OrbSample.Orb[] orbs = OrbSample.Orb.values();
+
+        @Override
+        public List<String> orbs() {
+            return java.util.Arrays.stream(orbs).map(o -> o.label).toList();
+        }
+
+        @Override
+        public String orbName(int i) {
+            return orbs[i].name();
+        }
+
+        @Override
+        public int orb() {
+            return OrbSample.orb().ordinal();
+        }
+
+        @Override
+        public void setOrb(int i) {
+            OrbSample.setOrb(orbs[i]);
+        }
+
+        @Override
+        public boolean running() {
+            return OrbSample.running();
+        }
+
+        @Override
+        public int held() {
+            return OrbSample.held();
+        }
+
+        @Override
+        public List<QueueItem> queue() {
+            return OrbSample.queue().stream()
+                    .map(e -> new QueueItem(e.dupe(), e.name()))
+                    .toList();
+        }
+
+        @Override
+        public boolean queueOn() {
+            return OrbSample.queueOn();
+        }
+
+        @Override
+        public int queueIndex() {
+            return OrbSample.queueIndex();
+        }
+
+        @Override
+        public int queueTotal() {
+            return OrbSample.queueTotal();
+        }
+
+        @Override
+        public int done() {
+            return OrbSample.done();
+        }
+
+        @Override
+        public int total() {
+            return OrbSample.total();
+        }
+
+        @Override
+        public String countText() {
+            return OrbSample.countText();
+        }
+
+        @Override
+        public void setCountText(String t) {
+            OrbSample.setCountText(t);
+        }
+
+        @Override
+        public String countTextFor(String dupe) {
+            return OrbSample.countTextFor(dupe);
+        }
+
+        @Override
+        public void setCountFor(String dupe, String t) {
+            OrbSample.setCountFor(dupe, t);
+        }
+
+        @Override
+        public void start() {
+            OrbSample.start();
+        }
+
+        @Override
+        public void stop() {
+            OrbSample.stop();
+        }
+
+        @Override
+        public @Nullable Item markedItem() {
+            return OrbSample.markedItem();
+        }
+    };
+
     private OrbToolsHook() {}
+
+    /** The sampler the Sample page reads and presses. */
+    public static Sampler sampler() {
+        return SAMPLER;
+    }
 
     /** Installs the tools (the {@code orbtools} module); {@code null} removes them (tests). */
     public static void install(@Nullable Tools t) {

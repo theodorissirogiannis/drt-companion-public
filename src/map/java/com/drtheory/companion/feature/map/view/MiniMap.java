@@ -11,7 +11,6 @@ import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.core.config.MiniMapCaption;
 import com.drtheory.companion.core.config.MiniMapConfig;
 import com.drtheory.companion.core.config.MiniMapLayout;
-import com.drtheory.companion.core.config.NameMode;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.domain.world.MapWorld;
@@ -23,15 +22,14 @@ import com.drtheory.companion.feature.map.MapPerfKeys;
 import com.drtheory.companion.feature.map.MapSettings;
 import com.drtheory.companion.feature.map.MapTokens;
 import com.drtheory.companion.feature.map.TileStore;
-import com.drtheory.companion.feature.map.Waypoints;
-import com.drtheory.companion.feature.map.WorldOptions;
 import com.drtheory.companion.feature.map.atlas.Alignment;
 import com.drtheory.companion.feature.map.atlas.AtlasData;
 import com.drtheory.companion.feature.map.atlas.AtlasItem;
 import com.drtheory.companion.feature.map.atlas.AtlasStore;
 import com.drtheory.companion.feature.map.markers.MarkerFilter;
-import com.drtheory.companion.feature.map.obs.RegionLookup;
-import com.drtheory.companion.feature.map.obs.RouteStore;
+import com.drtheory.companion.feature.map.obs.api.MapLayer;
+import com.drtheory.companion.feature.map.region.api.RegionReadout;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
 import com.drtheory.companion.platform.session.SessionLocation;
 import com.drtheory.companion.ui.CoreTokens;
 import java.util.List;
@@ -327,7 +325,7 @@ public final class MiniMap {
                     && !pl.region().equals(region)) sub = pl.region();
         }
         if (region == null && sub == null) {
-            sub = RegionLookup.paintedLabel(
+            sub = RegionReadout.paintedLabel(
                     world, p.getBlockX(), p.getBlockY(), p.getBlockZ()); // what was painted here
         }
         String coord = p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ();
@@ -368,36 +366,21 @@ public final class MiniMap {
      * still follow the MARKERS menu.
      */
     static void overlays(Painter g, MapOverlayView v) {
-        String w = v.world();
         MarkerFilter.withoutFilters(() -> {
-            if (mini(w, MiniMapConfig.Flag.PONDS)) MapPondOverlay.draw(g, v);
-            if (mini(w, MiniMapConfig.Flag.ORES)) MapOreOverlay.draw(g, v);
-            if (mini(w, MiniMapConfig.Flag.CHESTS)) MapChestOverlay.draw(g, v);
-            if (WorldOptions.minimapAllows(w, WorldOptions.MM_POIS))
-                MapPoiOverlay.draw(g, v); // dungeon maps only: the points placed by hand
-            if (WorldOptions.minimapAllows(w, WorldOptions.MM_BEACONS))
-                MapBeaconOverlay.draw(g, v); // conquest maps only: the beacons
+            MapLayerList.drawMini(MapLayer.Slot.AREAS, g, v); // ponds, ores
+            MapLayerList.drawMini(MapLayer.Slot.CHESTS, g, v);
+            MapLayerList.drawMini(
+                    MapLayer.Slot.POINTS, g, v); // dungeon maps: the points by hand; conquest maps: the beacons
         });
-        if (MapSettings.MAP_ROUTES_MINI.get() && w != null)
-            RouteDraw.draw(g, v, RouteStore.get(w), -1, true); // drawn routes, thin, under the markers
+        MapLayerList.drawMini(MapLayer.Slot.ROUTES, g, v); // drawn routes, thin, under the markers
         // spawn areas and the markers follow the big map's MARKERS menu (and the world's table), no minimap switch
-        MapSpawnOverlay.draw(g, v, true, true);
+        MapLayerList.drawMini(MapLayer.Slot.SPAWNS, g, v);
         MapMarkerOverlay.drawMini(g, v);
-        MarkerFilter.withoutFilters(() -> MapLiveOverlay.drawEntities(
+        MarkerFilter.withoutFilters(() -> MapLayerList.drawMini(MapLayer.Slot.ENTITIES, g, v));
+        MapLayerList.drawMini(
+                MapLayer.Slot.LABELS,
                 g,
-                v,
-                mini(w, MiniMapConfig.Flag.MOBS),
-                mini(w, MiniMapConfig.Flag.ELITES),
-                mini(w, MiniMapConfig.Flag.PLAYERS),
-                mini(w, MiniMapConfig.Flag.NPCS),
-                false,
-                NameMode.parse(MapSettings.MAP_NAMES.get())));
-        MapVillageOverlay.draw(g, v); // guild village maps only: the building names, above the dots, at every zoom
-    }
-
-    /** A minimap family is drawn when its switch is on and this world's table ({@link WorldOptions}) has it. */
-    private static boolean mini(String world, MiniMapConfig.Flag f) {
-        return MiniMapConfig.on(f) && WorldOptions.minimapAllows(world, f.id);
+                v); // guild village maps only: the building names, above the dots, at every zoom
     }
 
     /** A waypoint pinned to the map's edge: an arrow with a dark rim, pointing at the place. */

@@ -35,7 +35,7 @@ final class SlotPairs {
     static List<UiContribution> contributions() {
         UiAnchor first = new UiAnchor(
                 UiAnchor.Edge.TOP_LEFT,
-                EnergyHud.FRAME_OFFSET + EnergyHud.FRAME_W + 10 - BORDER,
+                UnitFrame.FRAME_OFFSET + UnitFrame.FRAME_W + 10 - BORDER,
                 -(FRAME_GAP + COL_H + BORDER),
                 null,
                 new UiAnchor.Relative(VanillaPart.HOTBAR, UiAnchor.Edge.TOP));
@@ -75,7 +75,7 @@ final class SlotPairs {
         for (int i = first; i < first + 2; i++) {
             int sy = BORDER + (i - first) * (ActionBar.BIG + 4);
             ActionBar.slot(g, mc, BORDER, sy, ActionBar.BIG, inv.getItem(i), i == sel);
-            EnergyHud.label(g, "§7" + (i + 1), BORDER + 1, sy + 1, 0.55F, true);
+            HudDraw.label(g, "§7" + HudKeys.label(mc.options.keyHotbarSlots[i]), BORDER + 1, sy + 1, 0.55F, true);
         }
     }
 

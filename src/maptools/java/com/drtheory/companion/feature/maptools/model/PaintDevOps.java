@@ -1,15 +1,15 @@
 package com.drtheory.companion.feature.maptools.model;
 
 import com.drtheory.companion.feature.map.atlas.Alignment;
-import com.drtheory.companion.feature.map.obs.RegionAttr;
-import com.drtheory.companion.feature.map.obs.RegionDev;
-import com.drtheory.companion.feature.map.obs.RegionGeneral;
-import com.drtheory.companion.feature.map.obs.RegionGrid;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
-import com.drtheory.companion.feature.map.obs.RegionRanges;
-import com.drtheory.companion.feature.map.obs.RegionRenames;
-import com.drtheory.companion.feature.map.obs.RegionReview;
-import com.drtheory.companion.feature.map.obs.RegionSeed;
+import com.drtheory.companion.feature.map.region.RegionAttr;
+import com.drtheory.companion.feature.map.region.RegionDev;
+import com.drtheory.companion.feature.map.region.RegionGeneral;
+import com.drtheory.companion.feature.map.region.RegionGrid;
+import com.drtheory.companion.feature.map.region.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionRenames;
+import com.drtheory.companion.feature.map.region.RegionReview;
+import com.drtheory.companion.feature.map.region.RegionSeed;
+import com.drtheory.companion.feature.map.region.api.RegionRanges;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;

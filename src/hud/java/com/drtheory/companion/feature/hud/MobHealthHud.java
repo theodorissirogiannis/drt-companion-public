@@ -12,6 +12,8 @@ import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.domain.RiftTitan;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.hud.nameplates.api.Nameplates;
+import com.drtheory.companion.feature.hud.status.api.StatusHud;
 import com.drtheory.companion.hud.RecentHits;
 import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
@@ -34,7 +36,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Mob health frame. While it is on, DR's cell bar under mob nameplates is replaced by DRT's own health bar drawn at the
- * mob's head (TextDisplayMixin hides DR's plate, NameplateBars draws the bar). The frame shows
+ * mob's head (TextDisplayMixin hides DR's plate, the nameplates feature draws the bar). The frame shows
  * the mob under the crosshair, else the one you looked at in the last 3 s, else the one you hit in the last 6 s.
  * Right of centre in the bottom frame row (named elite frames stack above it), mirroring the player frame:
  *   ☣ Friendly Bandit  Lv 15  T1   [debuff icons]
@@ -59,12 +61,12 @@ public final class MobHealthHud {
         current = null;
         currentSeen = 0;
         shown = null;
-        PlateIcons.reset();
+        Nameplates.resetIcons();
         MAX_HP.clear();
     }
 
     /** The mob the target frame shows now, or null. */
-    static Entity shown() {
+    public static Entity shown() {
         return shown;
     }
 
@@ -82,7 +84,7 @@ public final class MobHealthHud {
     private static final int PAD = 3, CANVAS_H = 24;
 
     /** The canvas's bottom-left, from the top-left of the hotbar's top edge. */
-    private static final int X = EnergyHud.FRAME_OFFSET - PAD, BOTTOM = 21 - SlotPairs.FRAME_GAP - EnergyHud.FRAME_H;
+    private static final int X = UnitFrame.FRAME_OFFSET - PAD, BOTTOM = 21 - SlotPairs.FRAME_GAP - UnitFrame.FRAME_H;
 
     /**
      * Where the elite frames stand: on the top of the target frame's own spot (its canvas is always {@link #CANVAS_H} tall), not
@@ -111,7 +113,7 @@ public final class MobHealthHud {
         Minecraft mc = Minecraft.getInstance();
         if (!enabled() || mc.player == null) {
             shown = null;
-            PlateIcons.target(null);
+            Nameplates.target(null);
             return null;
         }
         long now = System.currentTimeMillis();
@@ -132,7 +134,7 @@ public final class MobHealthHud {
             if (valid(hit) && (pl = plate(hit)) != null) tgt = hit;
         }
         shown = tgt;
-        PlateIcons.target(tgt);
+        Nameplates.target(tgt);
         if (tgt != null) EffectLog.seen("mob:" + tgt.getId(), pl.name, pl.effects);
         if (tgt != null)
             for (String n : DrBarsState.eliteNames())
@@ -180,14 +182,14 @@ public final class MobHealthHud {
     }
 
     /** Overhealth as a share of max HP: DR's printed "+N" when there is one, else the plate's gold cells. */
-    static float overShare(DrHudText.Plate pl, int max) {
+    public static float overShare(DrHudText.Plate pl, int max) {
         if (pl.overHp > 0 && max > 0) return pl.overHp / (float) max;
         return pl.cells > 0 ? pl.over / (float) pl.cells : 0F;
     }
 
     /** " +N" in gold: DR's printed overhealth, else estimated from the gold cells. */
-    static String overLabel(DrHudText.Plate pl, int max) {
-        return pl.overHp > 0 ? String.format(" \u00a76+%,d", pl.overHp) : EnergyHud.overText(overShare(pl, max), max);
+    public static String overLabel(DrHudText.Plate pl, int max) {
+        return pl.overHp > 0 ? String.format(" \u00a76+%,d", pl.overHp) : UnitFrame.overText(overShare(pl, max), max);
     }
 
     /** "§c§lName" — DR's own colour for the name (players: their alignment), bold only where DR draws it bold (elites). */
@@ -221,7 +223,7 @@ public final class MobHealthHud {
     }
 
     /** The DR nameplate riding this mob, parsed; null when it has none with a health line. */
-    static DrHudText.Plate plate(Entity mob) {
+    public static DrHudText.Plate plate(Entity mob) {
         for (Entity p : mob.getPassengers()) {
             if (!(p instanceof Display.TextDisplay td)) continue;
             DrHudText.Plate pl = DrHudText.plate(Displays.text(td));
@@ -237,10 +239,10 @@ public final class MobHealthHud {
         String head = styledName(pl) + " §r§7Lv " + pl.level
                 + (tier > 0 ? " §" + Theme.tierCode(Tier.of(tier)) + "T" + tier : "");
         int headW = (int) Math.ceil(g.width(Component.literal(head)) * 0.65F);
-        EnergyHud.label(g, head, x + 10, top, 0.65F, false);
+        HudDraw.label(g, head, x + 10, top, 0.65F, false);
         int ex = x + 12 + headW;
-        for (DrHudText.Effect e : pl.effects) ex += EnergyHud.drawEffect(g, e, ex, top - 3) + 1;
-        int w = Math.max(EnergyHud.FRAME_W, ex - x);
+        for (DrHudText.Effect e : pl.effects) ex += StatusHud.drawEffect(g, e, ex, top - 3) + 1;
+        int w = Math.max(UnitFrame.FRAME_W, ex - x);
         int pct = Math.round(frac * 100);
         float over = overShare(pl, max);
         String right = (max > 0
@@ -250,8 +252,8 @@ public final class MobHealthHud {
         ColourToken light = frac > 0.5F ? HudTokens.HP_GREEN : frac > 0.2F ? HudTokens.BAR_YELLOW : HudTokens.HP_RED;
         ColourToken dark =
                 frac > 0.5F ? HudTokens.BAR_GREEN_DARK : frac > 0.2F ? HudTokens.BAR_YELLOW_DARK : CoreTokens.RED_DARK;
-        EnergyHud.bar(g, x, top + 7, w, 11, frac, EnergyHud.alpha(dark), EnergyHud.alpha(light), pct + "%", right);
-        EnergyHud.overhealth(g, x, top + 7, w, 11, frac, over);
+        HudDraw.bar(g, x, top + 7, w, 11, frac, HudDraw.alpha(dark), HudDraw.alpha(light), pct + "%", right);
+        UnitFrame.overhealth(g, x, top + 7, w, 11, frac, over);
         chargeStrip(g, x, top + 18, w, 2, pl);
         return w;
     }

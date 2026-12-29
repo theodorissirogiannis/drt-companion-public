@@ -4,7 +4,7 @@ import com.drtheory.companion.core.domain.Fish;
 import com.drtheory.companion.core.domain.Ores;
 import com.drtheory.companion.core.domain.world.MapWorld;
 import com.drtheory.companion.feature.map.WorldOptions;
-import com.drtheory.companion.feature.map.obs.ChestSet;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestLayer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -99,7 +99,7 @@ public final class MarkerMenu {
             for (String type : MarkerFilter.CHEST_TYPES)
                 chests.add(new Leaf(MarkerFilter.chestKey(type, t), cap(type), t, type));
         chests.add(
-                new Leaf(MarkerFilter.CHESTS_MISC, "Miscellaneous", 0, ChestSet.MISC)); // last, outside the tier grid
+                new Leaf(MarkerFilter.CHESTS_MISC, "Miscellaneous", 0, ChestLayer.MISC)); // last, outside the tier grid
         out.add(new Row(MarkerGroup.CHESTS, "Chests", Layout.GRID, chests));
         out.add(tiers(MarkerGroup.MOBS, "Mobs"));
         out.add(tiers(MarkerGroup.ELITES, "Elites"));

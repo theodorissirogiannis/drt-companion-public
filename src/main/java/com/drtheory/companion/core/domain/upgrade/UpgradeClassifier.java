@@ -43,7 +43,7 @@ public final class UpgradeClassifier {
     /**
      * @param after null when the item is gone from the inventory
      * @param orbUsed a stack of Orbs of Chaos lost one within the window
-     * @param snbt the item's stored tag, kept on a loss row; "" or null for none
+     * @param snbt the resulting item snapshot for an enchant success, or the pre-attempt snapshot for a loss
      * @return the attempt, or empty when the change is no upgrade (the item moved, was stored or dropped, or nothing changed)
      */
     public static Optional<UpgradeAttempt> classify(
@@ -71,7 +71,7 @@ public final class UpgradeClassifier {
                     ChaosImprovement.detail(before, after),
                     ""));
         if (after.level() > before.level())
-            return Optional.of(make(id, t, before, Kind.ENCHANT, Outcome.SUCCESS, after.level(), null, "", ""));
+            return Optional.of(make(id, t, before, Kind.ENCHANT, Outcome.SUCCESS, after.level(), null, "", snbt));
         // A protected scroll that failed: the failure line, the item still there at its level, a protection scroll on
         // it.
         if (after.level() == before.level()

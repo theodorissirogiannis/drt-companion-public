@@ -26,7 +26,7 @@ public final class WikiDrtModule implements DrtModule {
                         ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
-                        List.of(),
+                        List.of(Id.of("map")),
                         true,
                         ModuleDescriptor.Activation.ALWAYS)
                 .withOrder(100);

@@ -1,6 +1,6 @@
 # Augments
 
-Covers: `src/augment/` · Checked against: 3.2.3
+Covers: `src/augment/` · Checked against: 3.2.4
 
 The Augments tab, its odds box and statistics. Source: `src/augment` (`feature.augment`, carved in B8b). The player's summary is in the [README](../../README.md#modules).
 
@@ -23,11 +23,13 @@ Right: the status, the item's tier, Spent and the odds rows (`AugmentOddsRows.fi
 The odds model (landing counts, rarities, the landing maths) is the pure `core.domain.augment.AugmentOdds`; the feature passes it the target maps and must-sets.
 The estimate (`compactHeight`, constants in `AugmentPanelLayout`) is not measured text: under about 444 x 150 px, or when the single stat column does not fit with one log line (seven stats fit at 190 px), the old one-column layout is used and the host scrolls it.
 
+The smith panel marks the lowest augment rarity that reaches the Legendary rounded bonus for an existing non-mythic bonus line. It uses the displayed base roll and the [verified rounding rule](../data/item-stats.md#o2-the-augment-bonus). The marker is advisory and does not change the selected rarity or rule sets.
+
 ## Remembered setup and Reset
 The Augment page keeps the target sets (targets, red boxes, the edited set) of the items last in the smith, by dupe id, 20 at most, in `augment-costs.json` under `helper.augment` (`AugmentHelperState`; [data-files.md](../data-files.md)). An empty smith changes nothing, another item gets its own sets (empty at first) and the old item's are kept, so the sets are still there when the item comes back, after closing the smith or relogging. The gem limit and No cap are settings and were already kept. **Reset** (the limit row in the compact panel, above Start in the one-column panel; two clicks within four seconds) empties the current item's sets, sets the limit back to 5000 and turns No cap off.
 
 ## Upgrades
-The enchant-scroll (+4 to +8) and Orb of Chaos statistics are not in the Augments screen: they moved to the Orbing tab (see [orbing.md](orbing.md), "Orbing tab"). The `scripts/upgrades/summarise.py <data folder>...` FAQ tool is unchanged.
+Enchant scrolls are tracked in [Enchanting](enchanting.md) and Orb of Chaos outcomes in [Orbing](orbing.md). The `scripts/upgrades/summarise.py <data folder>...` FAQ tool is unchanged.
 
 ## Augments
 The Runs page's run detail ends with a ROLLS list (newest first, the last 500, as the side log writes them, a roll that met a target ends in a check). It is built from the run's logged rolls (`AugmentStats.rollsOf`), so it is empty for runs whose rolls do not add up to the run's roll count. The Augment side panel keeps the stable width described in [orbing.md](orbing.md).
@@ -38,5 +40,7 @@ The Runs page's run detail ends with a ROLLS list (newest first, the last 500, a
 - **Augments** (tab with three parts). **Odds**: the smith's odds box for the last item you looked at (the reroll cost is set in the Augment panel at the smith).
   **Statistics**: what augmenting cost and rolled (totals, rarity of every augment, roll combinations). **Runs**: each augment run,
   renamable and deletable. Data: `drt-companion/augments.jsonl`.
+
+The Odds, Statistics, and run detail tables use the shared table renderer. The rarity and roll distribution rows keep their coloured bars beside the values. Hover a clipped cell to read its full text.
 
 **No settings tab (modular C6a2).** The module has no settings of its own, so it has no tab; its switch is on Settings, Modules.

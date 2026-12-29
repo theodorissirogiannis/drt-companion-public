@@ -11,7 +11,7 @@ Source:
 - `src/combat/java/.../feature/combat` (the module's source set):
   - `CombatLive` feeds the tracker from the game, `CombatTargets` finds the entity a hit landed on.
   - `DpsMeter` keeps the four meters, `DpsMeterHud` draws the window, `CombatLines` builds the rows under it.
-  - `CombatScreen` is the Combat tab, `CombatView` its list and detail lines, `DetailColumns` their layout, `CombatCleanUp`.
+  - `CombatScreen` is the Combat tab, `CombatView` its list and detail lines, `DetailColumns` maps them to the shared screen table, `CombatCleanUp`.
   - `CombatSettings` holds the module's settings.
 
 The standing decision: combat estimates are Beta.
@@ -186,21 +186,14 @@ Totals also go to the run counters (`damage.pveOut` ...), and each hit is a line
 
 ## The Combat tab
 
-Main menu → "Combat" lists the sessions newest first, each with its PvE total, boss fights and PvP fights. The screen is full-window (the whole screen minus a margin, like the map), so the detail pane gets the width; a detail label too long for the room before its first column takes its own row with the values under it (`DetailColumns`), never an ellipsis. The detail canvas has a fixed height, counted for a pane a little narrower than the screen leaves it (`CombatScreen.paneWidth`); the spare width only leaves blank room at the end. The buttons:
+Main menu → "Combat" lists the sessions newest first, each with its PvE total, boss fights and PvP fights. The screen is full-window and the selected record opens in a scrollable shared table. The buttons:
 - **Clean up:** the shared `ui/CleanUpScreen` with `CombatCleanUp`: size on disk, records, "Delete older than N days" and "Delete all", each asked twice.
 - **Delete session:** every record of the selected session.
 - **Delete:** one record, asked twice.
 
 The size on disk is shown at the bottom.
 
-**Layout** (`DetailColumns`, pure): a line is a label and up to five value columns, right-aligned at the pane's edge; a heading carries its column titles.
-- **Widths:** the columns line up across every table. The k-th column from the right is as wide as its widest cell over all lines with two or more values,
-  plus a 6 px gap, which is also kept between the label and the first column.
-- **Dividers:** a grey `|` sits in the gap before each column.
-- **One-value lines** (Started, Length) are right-aligned at the edge and do not widen the tables. Biggest hit sits under its table's Total.
-- **Long labels:** a heading whose label would run into its titles puts the titles on their own line; any other label that is too long is cut with "...".
-
-The canvas height assumes a 300 px pane.
+**Layout**. A line has a label and up to five right-aligned value columns. Each breakdown keeps its column titles and grey dividers. Notes span the full width. Started and Length appear in the rightmost column. Biggest hit sits below its table’s Total. Narrow panes shorten text to fit. Hover a shortened cell to read its full text.
 
 **Detail of a record:**
 1. **Damage dealt** (Total, Per second, Avg hit, Median hit):

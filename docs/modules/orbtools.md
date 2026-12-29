@@ -15,7 +15,7 @@ The player's jar has no Sample page in the orbing panel; the panel works the sam
   new row. Owned by this module (`docs/data-files.md`).
 - The **queue**: the page samples the orbing queue (`helper.queue`, the panel's QUEUE list) item by item. Each queued item has its own count
   field (kept in memory by dupe id, empty = the main count); Start walks the queue once: an item that reaches its count ends with "Sample done",
-  the queue's own advance (`OrbingModule.tickQueue`, as after a finished target run) drops it and starts the next with a new `session` id;
+  the queue's own advance (`OrbRunner.tickQueue`, as after a finished target run) drops it and starts the next with a new `session` id;
   any other stop (out of orbs, Stop, inventory closed, an item missing) ends the whole queue. The page shows "Item i / k" and "n / X".
 - `OrbtoolsDrtModule` (requires `orbing`, parent `orbing`) installs `OrbToolsImpl` into the hook in `register`. No settings.
 
@@ -28,7 +28,7 @@ hook's `press` and `page` answer nothing. The panel's header (status, marked ite
 keys with the prefix `smp:` go to the tools first.
 
 How a run goes (the clicking is the existing machinery, nothing is re-implemented):
-- **Reforge and Divinity** are a normal run with no target (`OrbingModule.startSample`, flag `sampling`): the run limit is X, the per-orb step
+- **Reforge and Divinity** are a normal run with no target (`OrbRunner.startSample`, flag `sampling`): the run limit is X, the per-orb step
   (`settle`) hands the before / after lines to `OrbSample.record` and skips the target check, the "buff off" stop, the affix step and the history
   row, so the sample holds the raw rolls. The page's type is switched to the chosen orb.
 - **Alteration** rides on the planner session with no plan (`PlannerSession.startSample`, flag `sampling`): `tick` acts with an Alteration whatever

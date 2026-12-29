@@ -5,6 +5,8 @@ import com.drtheory.companion.api.v0.SettingsEntry;
 import com.drtheory.companion.api.v0.SettingsPage;
 import com.drtheory.companion.core.config.Setting;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.dry.DrySwitch;
+import com.drtheory.companion.feature.capture.dashboard.api.Dashboard;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -78,12 +80,12 @@ public final class RunSettings {
     public static final Setting<Integer> FRESH_DROP_MAX_AGE_SECONDS =
             Setting.integer("capture", "freshDropMaxAgeSeconds", 300);
 
-    /** The Dry tab (beside Combat): kills since your last gear drop per tier, tier and rarity, named elite and dungeon mythic roll. Off: it counts nothing and the tab is hidden. */
-    public static final Setting<Boolean> DRY_TRACKER = Setting.bool("dry", "dryTracker", true);
+    /** The Dry tab's switch ({@link DrySwitch#TRACKER}, section {@code dry}): registered here, read by the Dry module. */
+    public static final Setting<Boolean> DRY_TRACKER = DrySwitch.TRACKER;
 
     /** The module's settings, for the host to register. */
     public static Setting<?>[] all() {
-        return new Setting<?>[] {
+        Setting<?>[] own = {
             BASELINE_GRACE_TICKS,
             PICKUP_MATCH_TICKS,
             LOG_STACKABLES,
@@ -107,23 +109,28 @@ public final class RunSettings {
             CHEST_LOOT_RADIUS,
             FRESH_DROP_MAX_AGE_SECONDS
         };
+        Setting<?>[] dashboard = Dashboard.settings();
+        Setting<?>[] out = java.util.Arrays.copyOf(own, own.length + dashboard.length);
+        System.arraycopy(dashboard, 0, out, own.length, dashboard.length);
+        return out;
     }
 
     /** The module's page of the Settings screen. */
     static SettingsPage page() {
-        return SettingsPage.tab(CaptureDrtModule.ID, CaptureDrtModule.ID, Settings.MODULE_RUN, "modules", 0, entries());
+        return SettingsPage.tab(CaptureDrtModule.ID, CaptureDrtModule.ID, null, "modules", 0, entries());
     }
 
     private static List<SettingsEntry> entries() {
         List<SettingsEntry> out = new ArrayList<>(List.of(
                 new SettingsEntry.Header("runs"),
+                new SettingsEntry.Toggle("saveToDisk", Settings.SAVE_TO_DISK),
                 new SettingsEntry.Toggle("autoRuns", AUTO_RUNS),
                 new SettingsEntry.Toggle("dungeonRuns", DUNGEON_RUNS),
                 new SettingsEntry.Toggle("conquestRuns", CONQUEST_RUNS),
                 new SettingsEntry.Toggle("nameRuns", NAME_RUNS),
                 new SettingsEntry.Header("pickups"),
                 new SettingsEntry.Toggle("chatPickup", CHAT_ON_ACQUIRE)));
-        out.addAll(StatsPanelRows.entries());
+        out.addAll(Dashboard.pageRows());
         return out;
     }
 

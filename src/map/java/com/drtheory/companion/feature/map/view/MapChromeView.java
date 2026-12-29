@@ -64,7 +64,7 @@ final class MapChromeView {
     private static final int BANNER_SIDE = 140, BANNER_MAX_LINES = 3;
 
     /**
-     * The banner under the compass while the map pack is missing or lacks a folder ({@code text}, from {@code MapModule.packBanner}). It
+     * The banner under the compass while the map pack is missing or lacks a folder ({@code text}, from {@code MapPacks.banner}). It
      * wraps inside the free middle of the map, and the hover shows the missing areas ({@code tip}).
      */
     static void drawPackBanner(Painter g, MapFrame f, String text, String tip, double mouseX, double mouseY) {

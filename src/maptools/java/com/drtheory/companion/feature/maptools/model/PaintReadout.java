@@ -1,8 +1,8 @@
 package com.drtheory.companion.feature.maptools.model;
 
-import com.drtheory.companion.feature.map.obs.RegionDevHover;
-import com.drtheory.companion.feature.map.obs.RegionGrid;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionDevHover;
+import com.drtheory.companion.feature.map.region.RegionGrid;
+import com.drtheory.companion.feature.map.region.RegionPaint;
 import java.util.List;
 
 /** The cursor readout line of paint mode. */

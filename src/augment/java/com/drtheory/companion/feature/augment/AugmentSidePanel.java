@@ -9,6 +9,7 @@ import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.domain.StatNames;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.augment.model.AugmentBonus;
 import com.drtheory.companion.feature.augment.model.AugmentOddsRows;
 import com.drtheory.companion.feature.augment.model.AugmentPanelLayout;
 import com.drtheory.companion.feature.augment.model.AugmentPanelLayout.Plan;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -94,7 +96,18 @@ final class AugmentSidePanel {
             List<String> stats,
             Map<String, Integer> aug,
             boolean myth,
-            UiNode.FieldState cost) {}
+            UiNode.FieldState cost,
+            Map<String, Integer> minimumRarities) {
+        Shown(
+                @Nullable String name,
+                String tier,
+                List<String> stats,
+                Map<String, Integer> aug,
+                boolean myth,
+                UiNode.FieldState cost) {
+            this(name, tier, stats, aug, myth, cost, Map.of());
+        }
+    }
 
     static UiNode panel(Screen s) {
         if (s == null || !AugmentModule.enabled() || !AugmentModule.isSmith(s)) return null;
@@ -107,6 +120,11 @@ final class AugmentSidePanel {
                         ? "§6Mythic"
                         : rar != null ? rar.charAt(0) + rar.substring(1).toLowerCase(Locale.ROOT) : "?");
         List<String> bonus = st.isEmpty() ? List.of() : AugmentModule.bonusStats(st);
+        var lore = st.get(DataComponents.LORE);
+        Map<String, Integer> minimumRarities = myth || lore == null
+                ? Map.of()
+                : AugmentBonus.minimumRarities(
+                        bonus, lore.lines().stream().map(Component::getString).toList());
         Plan plan = plan(s, bonus.size());
         List<String[]> oddsRows = plan.compact()
                 ? AugmentOddsRows.fit(oddsOf(s), AugmentPanelLayout.oddsRows(bonus.size(), plan.logLines()))
@@ -120,7 +138,8 @@ final class AugmentSidePanel {
                         bonus,
                         AugmentModule.augments(st),
                         myth,
-                        costState(st)),
+                        costState(st),
+                        minimumRarities),
                 plan,
                 oddsRows);
         if (plan.compact()) return base;
@@ -214,8 +233,7 @@ final class AugmentSidePanel {
                     AugmentRarity.code(now) + (now > 0 ? AugmentRarity.name(now) : "—")));
             List<UiNode> radios = new ArrayList<>();
             for (int r = from; r <= to; r++)
-                radios.add(new UiNode.Button(
-                        "t:" + k + ":" + r, Component.literal(AugmentRarity.code(r) + (tgt == r ? "●" : "○"))));
+                radios.add(rarityButton(k, r, tgt, item.minimumRarities().getOrDefault(k, 0)));
             radios.add(
                     new UiNode.Button("m:" + k, Component.literal(rules.must().contains(k) ? "§c■" : "§7□")));
             c.add(new UiNode.Grid(radios.size(), radios));
@@ -289,7 +307,8 @@ final class AugmentSidePanel {
         sets.add(button("once", "Augment ×1"));
         left.add(UiNode.Grid.packed(sets.size(), sets));
         if (stats.isEmpty()) left.add(UiNode.Line.of("§8no bonus stats", ""));
-        for (String k : stats) left.add(statRow(rules, aug, item.myth(), k));
+        for (String k : stats)
+            left.add(statRow(rules, aug, item.myth(), k, item.minimumRarities().getOrDefault(k, 0)));
         List<String> log = new ArrayList<>(run.log());
         for (String l : log.subList(Math.max(0, log.size() - plan.logLines()), log.size()))
             left.add(UiNode.Line.of(l, ""));
@@ -309,7 +328,8 @@ final class AugmentSidePanel {
     }
 
     /** One stat as a row: its name (green once its target is met, else in the colour of its rarity), the tier radios, the mandatory box. */
-    private static UiNode statRow(AugmentRules rules, Map<String, Integer> aug, boolean myth, String k) {
+    private static UiNode statRow(
+            AugmentRules rules, Map<String, Integer> aug, boolean myth, String k, int minimumRarity) {
         int now = AugmentRarity.clamp(aug.getOrDefault(k, 0));
         int tgt = rules.targets().getOrDefault(k, 0);
         boolean met = tgt > 0 && now >= tgt;
@@ -322,9 +342,20 @@ final class AugmentSidePanel {
                 BTN_H,
                 (painter, w, h, tick) -> painter.text(name, 0, 2, CoreTokens.TEXT)));
         for (int r = AugmentPanelLayout.radioFrom(myth); r <= AugmentPanelLayout.radioTo(myth); r++)
-            cell.add(button("t:" + k + ":" + r, AugmentRarity.code(r) + (tgt == r ? "●" : "○")));
+            cell.add(rarityButton(k, r, tgt, minimumRarity));
         cell.add(button("m:" + k, rules.must().contains(k) ? "§c■" : "§7□"));
         return UiNode.Grid.packed(cell.size(), cell);
+    }
+
+    private static UiNode.Button rarityButton(String key, int rarity, int target, int minimum) {
+        boolean efficient = rarity == minimum && minimum < 5;
+        var button = button(
+                "t:" + key + ":" + rarity,
+                AugmentRarity.code(rarity) + (target == rarity ? "●" : efficient ? "★" : "○"));
+        return efficient
+                ? button.withTooltip(Component.literal(AugmentRarity.name(rarity)
+                        + " is the lowest rarity with the maximum rounded bonus for " + StatNames.label(key) + "."))
+                : button;
     }
 
     /** The rows of the odds box for the item in the smith (and the Augments tab's Odds page remembers the item). */

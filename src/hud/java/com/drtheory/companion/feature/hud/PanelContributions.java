@@ -1,6 +1,8 @@
 package com.drtheory.companion.feature.hud;
 
 import com.drtheory.companion.api.v0.ui.UiContribution;
+import com.drtheory.companion.feature.hud.nameplates.api.Nameplates;
+import com.drtheory.companion.feature.hud.objectives.api.Quests;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,12 +19,12 @@ final class PanelContributions {
 
     static List<UiContribution> all() {
         List<UiContribution> out = new ArrayList<>();
-        out.add(NameplateBars.contribution());
+        out.add(Nameplates.contribution());
         out.add(MobHealthHud.contribution());
         out.add(BossBarsHud.questCards());
         out.add(BossBarsHud.elites());
         out.addAll(PanelsHud.contributions());
-        out.add(MiniQuests.contribution());
+        out.add(Quests.contribution());
         out.add(ProcTitle.contribution());
         return out;
     }

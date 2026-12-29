@@ -18,7 +18,7 @@ import com.drtheory.companion.core.domain.event.DomainEvent;
  * @param levelAfter  the item's level after a success, else the level it had
  * @param improvement what an Orb of Chaos changed (null for the other outcomes)
  * @param detail      the stat lines it changed, short, or ""
- * @param snbt        the lost item's stored tag (as the shop rows keep it) on a destroyed item, else ""
+ * @param snbt        the post-enchant item snapshot for a success, the pre-attempt snapshot for a loss, or ""
  * @param mythic      {@code dr:mythic} of the item before (0 a normal item, 1 or 2 a mythic one), -1 when an old row does not say
  */
 public record UpgradeAttempt(

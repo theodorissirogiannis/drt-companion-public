@@ -3,6 +3,7 @@ package com.drtheory.companion.feature.orbing;
 import com.drtheory.companion.core.config.GameState;
 import com.drtheory.companion.core.config.StateSlot;
 import com.drtheory.companion.core.domain.OrbType;
+import com.drtheory.companion.feature.orbing.imprint.api.AutoImprints;
 import com.drtheory.companion.feature.orbing.model.MarkQueue;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -23,11 +24,11 @@ import org.jspecify.annotations.Nullable;
  *       lists them, the oldest dropped past {@value #MAX_RULES}.
  *   <li>{@code helper.queue}: the marked items ({@link MarkQueue#toJson()}); the first is the item being worked on.
  * </ul>
- * The planner's and the imprint step's own keys are written by {@link PlannerSession} and {@link AutoImprint} through {@link #slot}.
+ * The planner's and the imprint step's own keys are written by {@link Planner} and {@link AutoImprints} through {@link #slot}.
  * A run's own state (counts, a paused step) is never stored. Each value is re-read when the file holds something other than what
  * was last written here, so a bound character folder shows its own setup.
  */
-final class HelperStore {
+public final class HelperStore {
 
     static final int MAX_RULES = 40;
 
@@ -44,7 +45,7 @@ final class HelperStore {
 
     private HelperStore() {}
 
-    static StateSlot slot(String key) {
+    public static StateSlot slot(String key) {
         return new StateSlot(GameState::orbing, key);
     }
 
@@ -205,14 +206,14 @@ final class HelperStore {
     }
 
     /** Reads a string array under a JSON object member, as a list. */
-    static List<String> strings(@Nullable JsonElement a) {
+    public static List<String> strings(@Nullable JsonElement a) {
         List<String> out = new ArrayList<>();
         if (a != null && a.isJsonArray())
             for (JsonElement e : a.getAsJsonArray()) if (e.isJsonPrimitive()) out.add(e.getAsString());
         return out;
     }
 
-    static JsonArray array(List<String> l) {
+    public static JsonArray array(List<String> l) {
         JsonArray a = new JsonArray();
         for (String s : l) a.add(new JsonPrimitive(s));
         return a;

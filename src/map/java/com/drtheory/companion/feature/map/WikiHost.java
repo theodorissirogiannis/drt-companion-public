@@ -5,9 +5,10 @@ import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.feature.map.atlas.AtlasData;
 import com.drtheory.companion.feature.map.atlas.AtlasStore;
 import com.drtheory.companion.feature.map.atlas.SubRegions;
-import com.drtheory.companion.feature.map.obs.RegionRangeFeed;
-import com.drtheory.companion.feature.map.obs.SpawnObserver;
 import com.drtheory.companion.feature.map.obs.SubRegionDensities;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnLayer;
+import com.drtheory.companion.feature.map.region.api.RegionReadout;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
 import com.drtheory.companion.platform.wiki.WikiEnv;
 import com.drtheory.companion.ui.ScaledText;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ public final class WikiHost implements WikiEnv {
     @Override
     public String levelText(String region, String sub) {
         String world = "avalon".equalsIgnoreCase(region) ? MapWorld.AVALON : MapWorld.ANDALUCIA;
-        return RegionRangeFeed.text(world, region, sub);
+        return RegionReadout.levelsText(world, region, sub);
     }
 
     @Override
@@ -85,12 +86,12 @@ public final class WikiHost implements WikiEnv {
 
     /** The player's own sampled densities per sub-region (from the spawn areas of both worlds), rebuilt when the saved areas change. */
     private Map<String, SubRegionDensities.Result> liveDensities() {
-        long v = SpawnObserver.version(MapWorld.ANDALUCIA) * 31 + SpawnObserver.version(MapWorld.AVALON);
+        long v = SpawnLayer.version(MapWorld.ANDALUCIA) * 31 + SpawnLayer.version(MapWorld.AVALON);
         if (live == null || v != liveVersion) {
             Map<String, Map<Integer, Integer>> levels = new HashMap<>();
             AtlasData d = AtlasStore.data();
             for (String w : new String[] {MapWorld.ANDALUCIA, MapWorld.AVALON})
-                SubRegionDensities.accumulate(d, w, SpawnObserver.areas(w), levels);
+                SubRegionDensities.accumulate(d, w, SpawnLayer.areas(w), levels);
             live = SubRegionDensities.results(levels);
             liveVersion = v;
         }

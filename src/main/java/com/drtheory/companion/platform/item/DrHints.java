@@ -143,6 +143,14 @@ public final class DrHints {
         return new String[] {o.category, o.player};
     }
 
+    /** How the server describes the item’s creation, without the timestamp. */
+    public record Provenance(String category, String player, String context) {}
+
+    public static Provenance provenance(String origin) {
+        Origin o = Origin.parse(origin);
+        return new Provenance(o.category, o.player, o.context);
+    }
+
     /** Origin timestamp in ms, or null. */
     public static Long originTimestampMs(String origin) {
         Long ts = Origin.parse(origin).ts;

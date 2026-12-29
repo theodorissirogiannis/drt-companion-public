@@ -1,5 +1,13 @@
 package com.drtheory.companion.core.dry;
 
+import com.drtheory.companion.core.domain.ProcKind;
+import com.drtheory.companion.core.domain.RiftTitan;
+import com.drtheory.companion.core.domain.stats.LootFacts;
+import com.drtheory.companion.core.stats.StatsTally;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * The rules that turn kills, drops and completed dungeon runs into a {@link DryModel}'s counters and marks (pure). Live play and the
  * one-time reading of the history both run through this class, so the seeded numbers follow the same rules as the live ones.
@@ -24,6 +32,7 @@ public final class DryTally {
     private final DryModel model;
     private String dungeonDim;
     private long dungeonKills;
+    private final Map<Long, LootFacts.MobKill> lootKills = new LinkedHashMap<>();
 
     public DryTally(DryModel model) {
         this.model = model;
@@ -88,5 +97,87 @@ public final class DryTally {
     public void forgetPending() {
         dungeonKills = 0;
         dungeonDim = null;
+    }
+    /** Applies the same chronological loot stream for replay and live tracking. */
+    public void loot(LootFacts f) {
+        switch (f) {
+            case LootFacts.MobKill k -> {
+                lootKills.put(k.t(), k);
+                while (lootKills.size() > 400)
+                    lootKills.remove(lootKills.keySet().iterator().next());
+                if (k.kind() == LootFacts.KillKind.NORMAL && k.tier() >= 1 && k.tier() <= 5)
+                    model.add("L|scroll|combat", 1);
+            }
+            case LootFacts.ItemFromKill i -> slime(i);
+            case LootFacts.OreMined o -> {
+                if (o.tier() >= 1 && o.tier() <= 5) model.add("L|scroll|mining", 1);
+            }
+            case LootFacts.FishCaught c -> {
+                if (c.tier() >= 1 && c.tier() <= 5) model.add("L|scroll|fishing", 1);
+            }
+            case LootFacts.TreasureScroll s ->
+                model.mark("L|scroll|" + s.source().name().toLowerCase(java.util.Locale.ROOT), s.t());
+            case LootFacts.Proc p -> {
+                if (p.kind() == ProcKind.TREASURE_FIND && p.activity() == LootFacts.Activity.MINING)
+                    model.add("L#mining", 1);
+                if (p.kind() == ProcKind.TREASURE_FIND && p.activity() == LootFacts.Activity.FISHING)
+                    model.add("L#fishing", 1);
+            }
+            case LootFacts.ProfessionTreasure p -> profession(p);
+            case LootFacts.DungeonResult d -> {
+                if (d.eligible() && d.dungeon() != null && !d.dungeon().isBlank()) {
+                    String key = "L|dungeon|" + d.dungeon();
+                    model.add(key, 1);
+                    model.add("L|dungeon|*", 1);
+                    if (d.transOrbs() > 0) {
+                        model.mark(key, d.t());
+                        model.mark("L|dungeon|*", d.t());
+                    }
+                }
+            }
+            case LootFacts.TitanKilled t -> {
+                String type = t.type() == null ? "" : t.type().replaceFirst("^T[1-5]\\s+", "");
+                String grade = RiftTitan.grade(type);
+                if (!grade.equals("unknown")) {
+                    model.add("L#titan", 1);
+                    model.mark("L|titan|" + grade, t.t());
+                }
+            }
+            case LootFacts.TrinketResult r -> {
+                if (r.kind() != null
+                        && r.rarity() != null
+                        && List.of("headhunter", "merchant").contains(r.kind())
+                        && List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY")
+                                .contains(r.rarity())) {
+                    model.add("L#trinket", 1);
+                    model.mark("L|trinket|" + r.rarity(), r.t());
+                }
+            }
+            default -> {}
+        }
+    }
+
+    private void profession(LootFacts.ProfessionTreasure p) {
+        String reward = p.reward();
+        if (p.source() == LootFacts.Activity.MINING && ("Chaos".equals(reward) || "Wisdom".equals(reward)))
+            model.mark("L|mining|" + reward, p.t());
+        if (p.source() == LootFacts.Activity.FISHING && ("Name Tag".equals(reward) || "Lore Book".equals(reward)))
+            model.mark("L|fishing|" + reward, p.t());
+    }
+
+    private void slime(LootFacts.ItemFromKill i) {
+        LootFacts.MobKill kill = lootKills.get(i.killT());
+        if (kill == null || kill.kind() != LootFacts.KillKind.SLIME) return;
+        String kind = StatsTally.itemKind(i.category(), i.itemName());
+        if (kind.equals("other") || kind.equals("Healing potion")) return;
+        model.add("L#slime", 1);
+        String outcome = switch (kind) {
+            case "Orb of Duplication" -> "Duplication";
+            case "Orb of Chaos" -> "Chaos";
+            case "Orb of Wisdom" -> "Wisdom";
+            case "Fated Tablet" -> "Fated Tablet";
+            default -> null;
+        };
+        if (outcome != null) model.mark("L|slime|" + outcome, i.t());
     }
 }

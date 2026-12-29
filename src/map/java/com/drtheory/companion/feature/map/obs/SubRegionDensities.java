@@ -2,6 +2,7 @@ package com.drtheory.companion.feature.map.obs;
 
 import com.drtheory.companion.feature.map.atlas.AtlasData;
 import com.drtheory.companion.feature.map.atlas.DensityBands;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnArea;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,11 +26,11 @@ public final class SubRegionDensities {
             AtlasData data, String world, Collection<SpawnArea> areas, Map<String, Map<Integer, Integer>> into) {
         if (data == null || world == null) return;
         for (SpawnArea a : areas) {
-            if (a.levels.isEmpty()) continue;
+            if (a.levels().isEmpty()) continue;
             String name = data.subRegionAt(world, a.centerX(), a.centerZ());
             if (name == null) continue;
             Map<Integer, Integer> m = into.computeIfAbsent(name, k -> new TreeMap<>());
-            a.levels.forEach((lv, n) -> m.merge(lv, n, Integer::sum));
+            a.levels().forEach((lv, n) -> m.merge(lv, n, Integer::sum));
         }
     }
 

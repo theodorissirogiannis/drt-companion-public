@@ -6,11 +6,12 @@ import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.api.v0.TickGate;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.orbing.imprint.api.AutoImprints;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 
 /**
- * The orbing module: the Enchanter panel and the orbing run. Uses augment and protection.
+ * The orbing module: the Enchanter panel and the orbing run. Uses protection.
  * It has no input rows of its own; the panel and the Enchanter dialog reader are registered by {@link OrbingModule#wire}.
  */
 public final class OrbingDrtModule implements DrtModule {
@@ -29,7 +30,7 @@ public final class OrbingDrtModule implements DrtModule {
                         ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
-                        List.of(Id.of("augment"), Id.of("protection")),
+                        List.of(Id.of("protection"), Id.of("capture")),
                         true,
                         ModuleDescriptor.Activation.SESSION)
                 .withOrder(70);
@@ -51,7 +52,7 @@ public final class OrbingDrtModule implements DrtModule {
         OrbingModule.wire();
         ctx.ticks().every("orbing", TICK_ORDER, TickGate.NONE, () -> {
             OrbingModule.tick(Minecraft.getInstance());
-            AutoImprint.tick(Minecraft.getInstance());
+            AutoImprints.get().tick(Minecraft.getInstance());
         });
     }
 }

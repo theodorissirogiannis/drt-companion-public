@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnArea;
 import java.util.Locale;
 import java.util.Map;
 
@@ -12,14 +13,14 @@ public final class EliteKinds {
     /** Whether the area's mob is a named elite, bold plate or not: its base name, or any full name seen in it, is in the named set (case-insensitive). */
     public static boolean isNamed(SpawnArea a, Map<String, Integer> named) {
         if (named.isEmpty()) return false; // (a named elite whose plate is not bold is one all the same)
-        if (has(named, a.base)) return true;
-        for (String n : a.names.keySet()) if (has(named, n)) return true;
+        if (has(named, a.base())) return true;
+        for (String n : a.names().keySet()) if (has(named, n)) return true;
         return false;
     }
 
     /** An elite spawn area that is not a named elite: the "Elites" kind. */
     public static boolean isPlainElite(SpawnArea a, Map<String, Integer> named) {
-        return a.elite && !isNamed(a, named);
+        return a.elite() && !isNamed(a, named);
     }
 
     private static boolean has(Map<String, Integer> named, String name) {

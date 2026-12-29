@@ -65,7 +65,7 @@ public final class TrinketHud {
                                 VanillaPart.HOTBAR,
                                 UiAnchor.Edge.TOP,
                                 UiAnchor.Edge.BOTTOM_RIGHT,
-                                -(EnergyHud.FRAME_OFFSET + EnergyHud.FRAME_W + 8),
+                                -(UnitFrame.FRAME_OFFSET + UnitFrame.FRAME_W + 8),
                                 ActionBar.SLOT - 1),
                         50,
                         TrinketHud::model)
@@ -118,7 +118,7 @@ public final class TrinketHud {
             // Sentence buff: two lines at a smaller size.
             List<String> lines = ScaledText.wrap(mc.font, "§a" + (buff != null ? buff : ""), (int) (textW / 0.5F));
             for (int l = 0; l < Math.min(2, lines.size()); l++)
-                EnergyHud.label(g, lines.get(l), tx, y + 7 + l * 6, 0.5F, false);
+                HudDraw.label(g, lines.get(l), tx, y + 7 + l * 6, 0.5F, false);
         } else {
             String b = buff != null ? buff : name != null ? "" : "empty";
             GearHud.text(g, "§a" + mc.font.plainSubstrByWidth(b, (int) (textW / 0.6F)), tx, y + 7, CoreTokens.WHITE);

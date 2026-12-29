@@ -27,7 +27,7 @@ final class SettingsActions {
         if (r.setting() != null) {
             boolean v = !r.setting().stored();
             CompanionConfig.update(r.setting(), v);
-            if (r.setting() == Settings.MODULE_RUN) SessionControl.captureSwitched(v);
+            if (r.setting() == Settings.SAVE_TO_DISK) SessionControl.saveSwitched(v);
             if (r.setting() == Settings.MODULE_DEBUG) {
                 CompanionConfig.update(Settings.DEBUG_LOGGING, v); // the 3.1.2 key, kept equal for a rollback
                 Session.chat(Lang.get(v ? "drtcompanion.menu.debugOn" : "drtcompanion.menu.debugOff"));

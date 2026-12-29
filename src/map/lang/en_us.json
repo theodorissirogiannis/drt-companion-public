@@ -54,5 +54,7 @@
   "drtcompanion.settings.modules.m.map.name": "Map",
   "drtcompanion.settings.modules.m.map.desc": "The map, minimap and their data",
   "drtcompanion.health.map.pack.title": "Map pack missing or incomplete",
-  "drtcompanion.health.map.pack.detail": "%s"
+  "drtcompanion.health.map.pack.detail": "%s",
+  "drtcompanion.health.map.packzip.title": "Old map pack file is no longer read",
+  "drtcompanion.health.map.packzip.detail": "config/drt-map-pack.zip is not read any more and was left as it is. Install the DRT Companion Map mod from Modrinth to get the map pack."
 }

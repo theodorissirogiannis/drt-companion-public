@@ -2,6 +2,7 @@ package com.drtheory.companion.platform.mixin;
 
 import com.drtheory.companion.platform.ContainerLook;
 import com.drtheory.companion.platform.GameHooks;
+import com.drtheory.companion.platform.dialog.DialogCards;
 import com.drtheory.companion.platform.dialog.DialogPresets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,6 +59,7 @@ public abstract class ScreenMixin {
         if (self instanceof DialogScreen<?>) {
             DialogPresets.sync(self, b -> ((ScreenInvoker) (Object) this).drt$addRenderableWidget(b));
             DialogPresets.keepZeros(self);
+            DialogCards.sync(self, b -> ((ScreenInvoker) (Object) this).drt$addRenderableWidget(b));
         }
         GameHooks.dialogSkin(self, true, g, mouseX, mouseY, partialTick);
     }

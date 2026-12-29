@@ -3,25 +3,17 @@ package com.drtheory.companion.feature.map;
 import com.drtheory.companion.api.v0.InputFailure;
 import com.drtheory.companion.api.v0.InputPhase;
 import com.drtheory.companion.api.v0.ModuleContext;
-import com.drtheory.companion.api.v0.fact.ChestDiscovered;
-import com.drtheory.companion.api.v0.fact.ChestOpened;
-import com.drtheory.companion.api.v0.fact.ChestRewarded;
-import com.drtheory.companion.api.v0.fact.ChestSeen;
-import com.drtheory.companion.api.v0.fact.ChestStateChanged;
 import com.drtheory.companion.api.v0.fact.MobKilled;
 import com.drtheory.companion.api.v0.fact.PlayerDied;
-import com.drtheory.companion.core.config.AdvancedMapSettings;
-import com.drtheory.companion.core.domain.ChestFinder;
-import com.drtheory.companion.feature.map.obs.ChestObserver;
-import com.drtheory.companion.feature.map.obs.HotPromotions;
-import com.drtheory.companion.feature.map.obs.PondObserver;
-import com.drtheory.companion.feature.map.obs.SpawnObserver;
-import com.drtheory.companion.feature.map.obs.VaultKeyObserver;
+import com.drtheory.companion.feature.map.obs.api.ObsCategory;
+import com.drtheory.companion.feature.map.obs.api.ObsCategoryList;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
 import com.drtheory.companion.platform.input.BlockChanged;
 import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.ChunkLoaded;
 import com.drtheory.companion.platform.input.ParticleSeen;
 import com.drtheory.companion.platform.input.SessionLeft;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -35,25 +27,20 @@ final class MapInputs {
     /** The input rows, in the order they ran when the core listed them. */
     static void rows(ModuleContext.Inputs in) {
         // Chat and system lines: the observers look in every state, a conquest line is tracked with capture off.
-        in.row(
-                ChatLine.class,
-                InputPhase.MODIFY,
-                "pond",
-                "chat:pond",
-                InputFailure.PASS,
-                observer(PondObserver::onChat));
-        in.row(
-                ChatLine.class,
-                InputPhase.MODIFY,
-                "vault-key",
-                "chat:vaultKey",
-                InputFailure.PASS,
-                observer(VaultKeyObserver::onChat));
+        for (ObsCategory c : ObsCategoryList.all()) {
+            ObsCategory.Row row = c.chatRow();
+            if (row != null)
+                in.row(ChatLine.class, InputPhase.MODIFY, row.id(), row.key(), InputFailure.PASS, observer(c::onChat));
+        }
         in.row(ChatLine.class, InputPhase.MODIFY, "conquest", "chat:conquest", InputFailure.PASS, MapInputs::conquest);
-        in.row(ParticleSeen.class, InputPhase.MONITOR, "hot-promotions", "hot-promotions", InputFailure.PASS, p -> {
-            HotPromotions.SHARED.onParticle(p.type(), p.x(), p.y(), p.z(), p.count(), p.atMillis());
-            return false;
-        });
+        for (ObsCategory c : ObsCategoryList.all()) {
+            ObsCategory.Row row = c.particleRow();
+            if (row != null)
+                in.row(ParticleSeen.class, InputPhase.MONITOR, row.id(), row.key(), InputFailure.PASS, p -> {
+                    c.onParticle(p);
+                    return false;
+                });
+        }
         // A block of the client level changed: the map's chunk queue (the run module's chest tracker follows).
         in.row(
                 BlockChanged.class,
@@ -72,10 +59,7 @@ final class MapInputs {
         });
         // Leaving the world: the map saves first, then its observers.
         leave(in, "map", MapModule::onDisconnect);
-        leave(in, "pond-observer", PondObserver::onDisconnect);
-        leave(in, "spawn-observer", SpawnObserver::onDisconnect);
-        leave(in, "chest-observer", ChestObserver::saveAll);
-        leave(in, "vault-key-observer", VaultKeyObserver::flushAll);
+        for (ObsCategory c : ObsCategoryList.all()) if (c.leaveRow() != null) leave(in, c.leaveRow(), c::onDisconnect);
     }
 
     private static void leave(ModuleContext.Inputs in, String id, Runnable save) {
@@ -97,52 +81,22 @@ final class MapInputs {
     /** Conquest lines: rift and gateway waypoints, tracked even with capture off. */
     private static boolean conquest(ChatLine line) {
         if (!line.actionBar()) {
-            EventWaypoints.onChat(
-                    line.clean(),
-                    line.hovers(),
-                    MapSettings.RIFT_WAYPOINTS.get(),
-                    MapSettings.GATEWAY_WAYPOINTS.get(),
-                    Waypoints.eventWorld(),
-                    System.currentTimeMillis());
+            Waypoints.conquestChat(line.clean(), line.hovers());
         }
         return false;
     }
 
     /** The fact subscribers; the death waypoint is set before the death module's snapshot (this module registers first). */
     static void facts(ModuleContext.Facts facts) {
-        facts.subscribe(
-                MobKilled.class,
-                "kill-areas",
-                f -> kill(
-                        f,
-                        k -> SpawnObserver.onKill(k.uuid(), k.x(), k.y(), k.z()),
-                        k -> VaultKeyObserver.onKill(
-                                k.uuid(), k.baseName(), k.tier(), k.bold(), k.x(), k.y(), k.z(), k.othersNearby())));
-        facts.subscribe(
-                ChestDiscovered.class,
-                "chest-discovered",
-                f -> ChestObserver.discovered(new ChestFinder.Found(f.x(), f.y(), f.z(), f.block()), f.type()));
-        facts.subscribe(ChestOpened.class, "chest-opened", f -> ChestObserver.openedNear(f.x(), f.y(), f.z()));
-        facts.subscribe(ChestRewarded.class, "chest-rewarded", f -> ChestObserver.rewardMisc(f.x(), f.y(), f.z()));
-        facts.subscribe(ChestSeen.class, "chest-seen", MapInputs::chestSeen);
-        facts.subscribe(
-                ChestStateChanged.class,
-                "chest-state",
-                f -> ChestObserver.chestState(f.x(), f.y(), f.z(), f.block(), f.state(), f.ominous()));
+        facts.subscribe(MobKilled.class, "kill-areas", f -> kill(f, ObsCategoryList.all()));
+        for (ObsCategory c : ObsCategoryList.all()) c.facts(facts);
         facts.subscribe(
                 PlayerDied.class, "death-waypoint", f -> Waypoints.setDeath(f.x(), f.y(), f.z(), f.dimension()));
     }
 
-    /** A scanned chest block is a world sample: "Pause world sampling" keeps it out of the map's chest records. */
-    private static void chestSeen(ChestSeen f) {
-        if (AdvancedMapSettings.sampling())
-            ChestObserver.chestSeen(f.x(), f.y(), f.z(), f.block(), f.state(), f.ominous());
-    }
-
-    /** A credited kill counts for the spawn area, then for the vault-key rows; others are ignored. */
-    static void kill(MobKilled f, Consumer<MobKilled> spawnArea, Consumer<MobKilled> vaultKeys) {
+    /** A credited kill reaches the categories in list order (the spawn area, then the vault-key rows); others are ignored. */
+    static void kill(MobKilled f, List<ObsCategory> categories) {
         if (!f.credited()) return;
-        spawnArea.accept(f);
-        vaultKeys.accept(f);
+        for (ObsCategory c : categories) c.onKill(f);
     }
 }

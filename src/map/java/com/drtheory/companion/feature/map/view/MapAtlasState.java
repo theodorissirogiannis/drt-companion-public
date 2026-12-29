@@ -9,7 +9,7 @@ import com.drtheory.companion.feature.map.atlas.AtlasLayer;
 import com.drtheory.companion.feature.map.atlas.AtlasStore;
 import com.drtheory.companion.feature.map.atlas.RegionMode;
 import com.drtheory.companion.feature.map.atlas.SubRegions;
-import com.drtheory.companion.feature.map.obs.RegionColors;
+import com.drtheory.companion.feature.map.region.api.RegionLayer;
 import com.drtheory.companion.ui.Theme;
 import java.util.Locale;
 
@@ -87,7 +87,7 @@ final class MapAtlasState {
     /** The outline colour of an item: a sub-region's is the webapp's (lime for Lawful, else its highest tier), a region's its own. */
     static int colour(AtlasItem it) {
         if (it.layer() == AtlasLayer.NAMED && it.regionOnly())
-            return RegionColors.GENERAL_RGB; // a region's generic part: grey
+            return RegionLayer.GENERAL_RGB; // a region's generic part: grey
         if (it.layer() != AtlasLayer.NAMED) return it.colour();
         Alignment align = SubRegions.alignmentOf(it);
         return align == Alignment.LAWFUL

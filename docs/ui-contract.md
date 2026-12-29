@@ -35,6 +35,7 @@ Colour tokens and themes, the UI host contract that modules draw through, and th
   `accent` role of any theme (and `selected`, `accent_text`, derived from it); `THEME_CHROMA` (`ui.themeChroma`) cycles its hue in
   about 6 s. `ThemeWiring` ticks `ThemeEngine.tickChroma` once per client tick: it moves the hue and starts one new token generation
   (no per-frame allocation). `ThemeEngine.themes()` lists `ThemeInfo` (id, name, dark, roles) for the settings page.
+- **Panel text size.** `ui.TextScale` is the shared rule for text in a scaled HUD panel: cell text 0.8 of the font, larger the smaller the HUD (down to 0.7 on screen), with brighter labels and one more pixel per row below 90 %. The run dashboard uses it; other elements keep their sizes.
 - **Text rule (3.2.1 T2).** Text the mod draws goes through `ui.ModText` (and `ScaledText`, `GuiPainter.text`, which call it); chat, DR's HUD
   replicas (`DrHudText`, `FadedGraphics`, `ChatFeed` rows via `ScaledText.rawText`), vanilla screens and item tooltips draw as before.
   `core.theme.TextTheme` decides the colours: the neutral legacy codes `§f`, `§7`, `§8` take the theme's `text`, `text_dim`, `text_faint`

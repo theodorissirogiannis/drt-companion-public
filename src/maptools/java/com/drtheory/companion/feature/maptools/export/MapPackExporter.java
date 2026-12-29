@@ -3,11 +3,12 @@ package com.drtheory.companion.feature.maptools.export;
 import com.drtheory.companion.core.domain.world.MapWorld;
 import com.drtheory.companion.core.io.AtomicFiles;
 import com.drtheory.companion.feature.map.ObservationBounds;
-import com.drtheory.companion.feature.map.PackMeta;
-import com.drtheory.companion.feature.map.PackNames;
-import com.drtheory.companion.feature.map.PackStore;
 import com.drtheory.companion.feature.map.TileCoords;
 import com.drtheory.companion.feature.map.TileKey;
+import com.drtheory.companion.feature.map.packs.PackMeta;
+import com.drtheory.companion.feature.map.packs.PackNames;
+import com.drtheory.companion.feature.map.packs.PackStore;
+import com.drtheory.companion.feature.map.packs.api.MapPack;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -131,7 +132,7 @@ public final class MapPackExporter {
      * @return the zip's path
      */
     public static Path run(
-            List<Choice> choices, PackStore pack, Path outDir, LocalDate day, String modVersion, Progress p)
+            List<Choice> choices, MapPack pack, Path outDir, LocalDate day, String modVersion, Progress p)
             throws IOException {
         return run(choices, pack, outDir, day, modVersion, p, null);
     }
@@ -143,7 +144,7 @@ public final class MapPackExporter {
      */
     public static Path run(
             List<Choice> choices,
-            PackStore pack,
+            MapPack pack,
             Path outDir,
             LocalDate day,
             String modVersion,
@@ -156,7 +157,7 @@ public final class MapPackExporter {
     /** As above, with the pack's own version written into {@code pack.json} ({@code packVersion}, empty for none). */
     public static Path run(
             List<Choice> choices,
-            PackStore pack,
+            MapPack pack,
             Path outDir,
             LocalDate day,
             String modVersion,
@@ -268,7 +269,7 @@ public final class MapPackExporter {
         return out;
     }
 
-    private static byte[] observationBytes(Choice c, String name, PackStore pack, Path live) throws IOException {
+    private static byte[] observationBytes(Choice c, String name, MapPack pack, Path live) throws IOException {
         if (live != null) {
             Path f = live.resolve(c.world()).resolve(name);
             if (Files.isRegularFile(f)) return Files.readAllBytes(f);
@@ -277,24 +278,19 @@ public final class MapPackExporter {
     }
 
     /** Runs {@link #run} on a daemon thread; the returned progress object fills in while it works. */
-    public static Progress start(List<Choice> choices, PackStore pack, Path outDir, LocalDate day, String modVersion) {
+    public static Progress start(List<Choice> choices, MapPack pack, Path outDir, LocalDate day, String modVersion) {
         return start(choices, pack, outDir, day, modVersion, null);
     }
 
     public static Progress start(
-            List<Choice> choices,
-            PackStore pack,
-            Path outDir,
-            LocalDate day,
-            String modVersion,
-            Path liveObservations) {
+            List<Choice> choices, MapPack pack, Path outDir, LocalDate day, String modVersion, Path liveObservations) {
         return start(choices, pack, outDir, day, modVersion, liveObservations, null);
     }
 
     /** As above; {@code prepare} runs first on the export thread (the live tiles are flushed to disk there). */
     public static Progress start(
             List<Choice> choices,
-            PackStore pack,
+            MapPack pack,
             Path outDir,
             LocalDate day,
             String modVersion,
@@ -306,7 +302,7 @@ public final class MapPackExporter {
     /** As above, with the pack's own version for {@code pack.json}. */
     public static Progress start(
             List<Choice> choices,
-            PackStore pack,
+            MapPack pack,
             Path outDir,
             LocalDate day,
             String modVersion,

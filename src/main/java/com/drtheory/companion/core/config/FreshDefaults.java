@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * What a brand-new config (no config/drtcompanion.json yet) starts with: a tested layout (where every HUD
  * element sits, its scale and visibility mode (hud_offsets), the run stats panel's sections and cells (hud_layout; also the stats-panel
- * preset "default", see HudLayout)), the minimap's display settings, Pause world sampling on, Upgrade preview on, and the pending-chest markers and the region paint tool off. {@link CompanionConfig#load} writes
+ * preset "default", see DashboardLayout)), the minimap's display settings, Pause world sampling on, Upgrade preview on, and the pending-chest markers and the region paint tool off. {@link CompanionConfig#load} writes
  * these into a config that does not exist yet, once; a config that exists is never touched, so a player keeps theirs. Only layout and display
  * values are here: nothing account-, server- or player-specific, no paths, no debug switches, no map marker filter state.
  */

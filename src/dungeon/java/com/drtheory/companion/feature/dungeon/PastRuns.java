@@ -1,8 +1,10 @@
 package com.drtheory.companion.feature.dungeon;
 
+import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers;
 import com.drtheory.companion.core.domain.dungeon.ModifierLine;
-import com.drtheory.companion.feature.capture.RunStore;
+import com.drtheory.companion.platform.run.RunLog;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.text.SimpleDateFormat;
@@ -12,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The keys of dungeons the player has run, read from the capture's {@code dungeons.jsonl} rows (the "Dungeon Modifiers:" lines) and shown
@@ -30,10 +33,14 @@ public final class PastRuns {
      */
     public record Past(String label, int tier, Map<String, Integer> mods, List<String> unknown) {}
 
-    /** The most runs read: the newest. */
-    static final int MAX_RUNS = 40;
+    private static @Nullable ServiceRef<RunLog> log;
 
     private PastRuns() {}
+
+    /** Where the stored runs come from: the capture module's {@link RunLog}, asked at each load; none while no module provides it. */
+    static void source(ServiceRef<RunLog> ref) {
+        log = ref;
+    }
 
     /** The tier of a dungeon by the name the capture records ("Crystal Void", "Bandit Trove" …), 0 when unknown. */
     public static int tierOf(String dungeon) {
@@ -49,7 +56,7 @@ public final class PastRuns {
     /** The key a dungeon's modifier lines make; null when it had none. */
     public static Past of(String label, String dungeon, List<String> lines) {
         int tier = tierOf(dungeon);
-        List<DungeonModifier> wiki = WikiModifiers.forTier(tier == 0 ? 5 : tier);
+        List<DungeonModifier> wiki = DungeonModifiers.forTier(tier == 0 ? 5 : tier);
         Map<String, Integer> mods = new LinkedHashMap<>();
         List<String> unknown = new ArrayList<>();
         for (String line : lines) {
@@ -67,21 +74,19 @@ public final class PastRuns {
         return "Run " + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(new Date(startedAt));
     }
 
-    /** The newest runs' keys, newest first. Reads the capture's files: call it once and keep the result. */
+    /** The newest runs' keys, newest first. Reads the capture's files (none while nothing provides it): call it once and keep the result. */
     public static List<Past> load() {
         List<Past> out = new ArrayList<>();
-        int runs = 0;
-        for (RunStore.Entry run : RunStore.load()) {
-            if (runs++ >= MAX_RUNS) break;
-            for (JsonObject row : RunStore.dungeonsFor(run.id)) {
-                if (!row.has("modifiers") || !row.get("modifiers").isJsonArray()) continue;
-                List<String> lines = new ArrayList<>();
-                for (JsonElement e : row.getAsJsonArray("modifiers"))
-                    if (e.isJsonPrimitive()) lines.add(e.getAsString());
-                String dungeon = row.has("dungeon") ? row.get("dungeon").getAsString() : "";
-                Past p = of(label(run.startedAt()), dungeon, lines);
-                if (p != null) out.add(p);
-            }
+        RunLog runLog = log == null ? null : log.find();
+        if (runLog == null) return out;
+        for (RunLog.DungeonEntry run : runLog.dungeonHistory()) {
+            JsonObject row = run.row();
+            if (!row.has("modifiers") || !row.get("modifiers").isJsonArray()) continue;
+            List<String> lines = new ArrayList<>();
+            for (JsonElement e : row.getAsJsonArray("modifiers")) if (e.isJsonPrimitive()) lines.add(e.getAsString());
+            String dungeon = row.has("dungeon") ? row.get("dungeon").getAsString() : "";
+            Past p = of(label(run.startedAt()), dungeon, lines);
+            if (p != null) out.add(p);
         }
         return out;
     }

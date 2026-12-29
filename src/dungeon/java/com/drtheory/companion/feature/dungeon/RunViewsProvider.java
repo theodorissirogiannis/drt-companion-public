@@ -1,7 +1,9 @@
 package com.drtheory.companion.feature.dungeon;
 
-import com.drtheory.companion.feature.capture.RunStore;
-import com.drtheory.companion.feature.capture.RunViews;
+import com.drtheory.companion.api.v0.ServiceRef;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers;
+import com.drtheory.companion.platform.hudtext.RunViews;
+import com.drtheory.companion.platform.run.RunLog;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,22 +19,28 @@ final class RunViewsProvider implements RunViews {
     private record Cached(List<JsonObject> dungeons, List<String> lines) {}
 
     private final Map<String, Cached> cache = new HashMap<>();
+    private final ServiceRef<RunLog> log;
+
+    RunViewsProvider(ServiceRef<RunLog> log) {
+        this.log = log;
+    }
 
     @Override
-    public List<String> lines(RunStore.Entry run) {
-        List<JsonObject> dungeons = RunStore.dungeonsFor(run.id);
-        Cached c = cache.get(run.id);
+    public List<String> lines(RunViews.Run run) {
+        RunLog runLog = log.find();
+        List<JsonObject> dungeons = runLog == null ? List.of() : runLog.dungeons(run.id());
+        Cached c = cache.get(run.id());
         if (c != null && c.dungeons() == dungeons) return c.lines();
-        List<String> out = new ArrayList<>(ConquestRunView.lines(run.row));
-        if (!dungeons.isEmpty()) {
+        List<String> out = new ArrayList<>(ConquestRunView.lines(run.row()));
+        if (runLog != null && !dungeons.isEmpty()) {
             if (!out.isEmpty()) out.add("");
             out.addAll(DungeonRunView.lines(
                     dungeons,
-                    RunStore.killsFor(run.id),
-                    RunStore.eventsFor(run.id, "chat_event"),
-                    WikiModifiers::forTier));
+                    runLog.kills(run.id()),
+                    runLog.events(run.id(), "chat_event"),
+                    DungeonModifiers::forTier));
         }
-        cache.put(run.id, new Cached(dungeons, out));
+        cache.put(run.id(), new Cached(dungeons, out));
         return out;
     }
 }

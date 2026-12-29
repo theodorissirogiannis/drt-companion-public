@@ -1,6 +1,6 @@
 package com.drtheory.companion.feature.map.markers;
 
-import com.drtheory.companion.feature.map.obs.ChestKeys;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestKeys;
 
 /**
  * The two range filters of the Chests menu: the mob count (1..25) and the key chance (the steps of {@link ChestKeys#CHANCE_STEPS}), each

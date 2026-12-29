@@ -24,7 +24,7 @@ com.drtheory.companion
 ├── hud/            HUD framework: HostLayout (the bound host's layout, the core's one path to it), HudVisibility, PanelsLayout, plus the base-owned pieces `RecentHits`, `EffectLog`, `NbtTooltip`, `UpgradePreview`, the DPS / combat state (`DpsMeter`, `CombatLive`, `CombatLines`, `ProfessionXp`, `DrSlots`, `ObjectiveToggles`, `RiftTitan`: parse and fields, no drawing) and `hud/chat` (`ChatFeed`, `ChatFrame`); base only
 └── feature/        one package per feature
     run (with parse)   debug   map (atlas, markers, obs, view)   hud (with parse)   wiki
-    augment   orbing   shopping   protection   death   dry   combat
+    augment   orbing   shopping   protection   death   dry   statistics   combat
 ```
 
 A feature has up to three parts: a `model` (pure), trackers and stores (the Minecraft side) and views (screens, HUD elements). Each
@@ -130,11 +130,22 @@ adapter: `InputTable` registers listeners with a `Phase`, an owner `Id` (the mod
   `core.domain.SlainLine`). The pickup tick is `platform.session.DropNotices`: the feed announces a drop line, the inventory claims the
   newest unclaimed announcement of that name within 120 s. `ProcTitle.reset` is its own `onReset` contribution.
 - **Services.** `core.event.Service<T>` (`install`, `@Nullable get`, `clear`) holds an optional service one module offers another; the
-  consumer copes with `null`. `platform.session.HotZoneQuery` (`eliteReason(uuid, baseName, x, y, z, now)`) is offered by `feature.map`
-  (`MapHotZoneQuery`), installed by the `Wiring` step `hot-zone-query` into `KillTracker` (the run module's sink of `KillWatch`); without it no kill counts as a hot-zone elite.
-  `platform.session.ChestIndex` (`@Nullable String typeAt(x, y, z)`) is offered by `feature.map` (`MapChestIndex`, the chest records of the
-  world being played), installed by the `Wiring` step `chest-index` into `ChestTracker`; without it every opening is recorded with type
-  "unknown".
+  consumer copes with `null`. `platform.session.HotZoneQuery` (`eliteReason(uuid, baseName, x, y, z, now)`) is provided by `MapDrtModule` as a module service
+  (`MapHotZoneQuery`); `CaptureDrtModule` installs a delegate into `KillTracker` (the run module's sink of `KillWatch`) that asks its
+  `ServiceRef` at each use, so without the map no kill counts as a hot-zone elite.
+  `platform.session.ChestIndex` (`@Nullable String typeAt(x, y, z)`) is provided the same way (`MapChestIndex`, the chest records of the
+  world being played) and read by `ChestTracker`; without it every opening is recorded with type "unknown". The chunk feed is a hub in
+  the core, `platform.map.ScannedChunks` (`listen`, `publish`): the map's `ChunkScanner` publishes each scanned chunk, `capture` listens
+  (chest scan); capture does not depend on the map module.
+- **Module contracts.** A module reaches another only through one of three contracts: a service (`core.event.Service`, a type in `core`
+  or `platform`), a fact (`api.v0.fact`) or a register; a parent is named by id (`Id.of("capture")`), never by its module class. The
+  exceptions are `maptools` to `map` and `orbtools` to `orbing`. `ArchitectureTest.modulesTalkOnlyThroughContracts` finds a class of
+  `feature.<x>` that depends on `feature.<y>` and `FeatureBoundaryTest` finds a class that reaches inside a feature outside its `.api`
+  package (the features are listed in `FeatureBoundaryTest.FEATURES`, as packages under `feature/`: `hud/guild`, `hud/tierlock`, `hud/status`, `hud/nameplates`, `hud/objectives`, `orbing/planner`, `orbing/imprint`, `capture/dungeon`, `capture/conquest`, `capture/browser`, `capture/dashboard`, `capture/drops`, `qol/upgrade`, `shopping/markers`, `shopping/prices`, `map/packs`, `map/region`, `map/obs/routes`, `map/obs/live`, `map/obs/places`, `map/obs/ores`, `map/obs/ponds`, `map/obs/spawns`, `map/obs/chests`, `map/vaultkeys` and `map/waypoints`; the map tools are exempt from the map features, owner decision Q2). Both are strict (`ArchitectureTest.STRICT = true`, since M5): a violation fails the build, and
+  `build/reports/arch/module-contracts.txt` and `feature-boundaries.txt` list any. The api size ratchet (N1): `src/test/resources/arch/feature-api.txt` lists, per feature of `FEATURES`, the top-level classes of its `api` package; `FeatureBoundaryTest.apiPackagesOnlyShrink` fails with "api grew" when an api package holds an unlisted class and with "api shrank, delete the line" when a listed class is gone (`SNAPSHOT_UPDATE=true` rewrites it). N4 cut the map features' lists to the entry point plus the value types other code reads (62 classes to 25); the map's shared code calls the entry points' delegating methods, and the stores, observers and sets are inside the feature. The observation category contract (N3): `map/obs/api/ObsCategory` is what one category does for the map besides drawing (pack files, init, facts, ticks, flush, save before an export, disconnect, chat, kill and particle input), and `ObsCategoryList` is the ordered list the map's shared code iterates. The map layer contract (N1): `map/obs/api/MapLayer` is what one observation category does on the map: draw on the fullscreen map (`drawBig`) and the minimap (`drawMini`, the layer checks its own minimap switch), a side panel (`drawPanel`, `panel*` input) and pointer input (`press`, `clickHovered`, `release`, `dragged`, `panned`, `editing`, `stopEditing`), all with no-op defaults. A layer has a `Slot` (`AREAS`, `CHESTS`, `SPAWNS`, `ROUTES`, `POINTS`, `ENTITIES`, `LABELS`; the view draws a slot at its own place) and an `order()` inside it. `view/MapLayerList` holds the sorted list, built from one `api` entry point per feature (`RegionLayer`, `PondLayer`, `OreLayer`, `RouteLayer`, `PlaceLayers`, `ChestLayer`, `SpawnLayer`, `LiveLayer`), and draws a slot at a fixed place around the marker overlay that stays in the view (big map: `AREAS` after the atlas outlines, then `CHESTS`, `SPAWNS`, `ENTITIES` after the perf line, `LABELS` after the menu row; then `ROUTES`, the routes panel and `POINTS` last; minimap: `AREAS`, chests, `POINTS`, `ROUTES`, spawns and markers, `ENTITIES`, `LABELS`). `GuiMap` reaches the route panel, the route editor and the POI click only through the list. The two exceptions are the only module-to-module edges
+  outside the three contracts (`moduleDeps` keeps just `maptools` to `map` and `orbtools` to `orbing`); orbtools reaches orbing only
+  through `OrbToolsHook` (its `Tools` and `Sampler`). Every service a module reads is declared as `uses` (including the pairs
+  map/hud and capture/dungeon: `uses` is not checked for cycles, unlike `requires`).
 - **Chest facts** (published by `ChestTracker`, v1, all `capture/...`, subscribed by the map module in `MapInputs.facts`): `chest_discovered` (x/y/z, block,
   type: a particle typed a spawner), `chest_opened` (x/y/z: unlock message or block change), `chest_rewarded` (x/y/z: Miscellaneous
   reward), `chest_seen` (x/y/z, block, state, ominous: a chunk scan; the map drops it while world sampling is paused) and

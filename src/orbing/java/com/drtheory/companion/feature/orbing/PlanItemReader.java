@@ -70,7 +70,7 @@ public final class PlanItemReader {
      * The planner action a stack is (an orb or a Greater Nullification of {@code tier}), null for anything else: the stack's
      * {@code dr:type} (and {@code dr:affix_type}) and {@code dr:tier}.
      */
-    static PlanAction actionOf(String type, String affixType, int stackTier, int tier) {
+    public static PlanAction actionOf(String type, String affixType, int stackTier, int tier) {
         if (type == null || stackTier != tier) return null;
         return switch (type) {
             case ALTERATION -> PlanAction.ALTERATION;
@@ -85,14 +85,14 @@ public final class PlanItemReader {
      * Whether a stack is one the planner moves with the cursor: an Alteration, Augmentation or Nullification orb, a Greater
      * Nullification or an end-step affix, of any tier.
      */
-    static boolean isPlannerOrb(ItemStack st) {
+    public static boolean isPlannerOrb(ItemStack st) {
         if (st == null || st.isEmpty()) return false;
         int tier = DrItem.num(st, DrTags.TIER, 0);
         return actionOf(st, tier) != null || endAffixOf(st, tier) != null;
     }
 
     /** The {@code dr:affix_type} of an end-step affix stack of {@code tier} (Polaric, Unwavering, Alluring, Prismatic or a class affix), else null. */
-    static String endAffixOf(ItemStack st, int tier) {
+    public static String endAffixOf(ItemStack st, int tier) {
         if (st == null || st.isEmpty() || !AFFIX.equals(DrItem.str(st, DrTags.TYPE))) return null;
         if (DrItem.num(st, DrTags.TIER, 0) != tier) return null;
         String t = DrItem.str(st, DrTags.AFFIX_TYPE);
@@ -100,14 +100,14 @@ public final class PlanItemReader {
     }
 
     /** The inventory slot holding the end-step affix {@code affixType} of {@code tier}, -1 when there is none. */
-    static int affixSlot(InventoryMenu m, String affixType, int tier) {
+    public static int affixSlot(InventoryMenu m, String affixType, int tier) {
         if (m == null) return -1;
         for (int i : OrbInventory.invSlots())
             if (affixType.equals(endAffixOf(m.getSlot(i).getItem(), tier))) return i;
         return -1;
     }
 
-    static PlanAction actionOf(ItemStack st, int tier) {
+    public static PlanAction actionOf(ItemStack st, int tier) {
         if (st == null || st.isEmpty()) return null;
         return actionOf(
                 DrItem.str(st, DrTags.TYPE), DrItem.str(st, DrTags.AFFIX_TYPE), DrItem.num(st, DrTags.TIER, 0), tier);
@@ -126,7 +126,7 @@ public final class PlanItemReader {
     }
 
     /** The inventory slot holding an orb or affix for {@code a} at {@code tier}, -1 when there is none. */
-    static int slotOf(InventoryMenu m, PlanAction a, int tier) {
+    public static int slotOf(InventoryMenu m, PlanAction a, int tier) {
         if (m == null) return -1;
         for (int i : OrbInventory.invSlots()) if (actionOf(m.getSlot(i).getItem(), tier) == a) return i;
         return -1;

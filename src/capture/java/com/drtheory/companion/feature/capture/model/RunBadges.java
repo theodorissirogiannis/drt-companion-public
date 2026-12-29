@@ -4,6 +4,7 @@ import com.drtheory.companion.core.domain.RunCounters.GearDropsByTierRarity;
 import com.drtheory.companion.core.domain.RunCounters.ItemsByType;
 import com.drtheory.companion.core.domain.RunCounters.Misc;
 import com.drtheory.companion.core.domain.RunCounters.Pvp;
+import com.drtheory.companion.core.domain.run.RunRows;
 import com.drtheory.companion.core.io.Json;
 import com.google.gson.JsonObject;
 import java.util.List;

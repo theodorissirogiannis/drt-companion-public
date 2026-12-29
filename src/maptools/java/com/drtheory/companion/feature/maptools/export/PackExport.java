@@ -4,11 +4,12 @@ import com.drtheory.companion.core.domain.world.MapWorld;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.feature.map.MapModule;
-import com.drtheory.companion.feature.map.PackMeta;
-import com.drtheory.companion.feature.map.PackStore;
 import com.drtheory.companion.feature.map.TileStore;
-import com.drtheory.companion.feature.map.obs.Observations;
-import com.drtheory.companion.feature.map.obs.OreTracker;
+import com.drtheory.companion.feature.map.obs.api.Observations;
+import com.drtheory.companion.feature.map.obs.ores.OreTracker;
+import com.drtheory.companion.feature.map.packs.PackMeta;
+import com.drtheory.companion.feature.map.packs.api.MapPack;
+import com.drtheory.companion.feature.map.packs.api.MapPacks;
 import com.drtheory.companion.platform.ModVersion;
 import com.drtheory.companion.platform.session.Session;
 import java.nio.file.Path;
@@ -61,7 +62,7 @@ public final class PackExport {
             Observations.saveAll(w);
         }
         live.saveAll();
-        PackStore pack = MapModule.pack();
+        MapPack pack = MapPacks.pack();
         List<MapPackExporter.Choice> choices =
                 MapPackExporter.choose(worlds, live.root(), pack == null ? Set.of() : packWorlds(pack), observations);
         if (choices.isEmpty()) return null;
@@ -79,7 +80,7 @@ public final class PackExport {
     }
 
     /** The worlds the pack has: those with tiles and those with observation files only (a dungeon whose points came in a pack): all re-export. */
-    private static Set<String> packWorlds(PackStore pack) {
+    private static Set<String> packWorlds(MapPack pack) {
         Set<String> w = new HashSet<>(pack.worlds());
         w.addAll(pack.observationWorlds());
         return w;
@@ -95,7 +96,7 @@ public final class PackExport {
         } else {
             Session.chat(
                     "§aMap pack written (" + p.done + " tiles): §f" + p.result + "§7. Copy it to §f"
-                            + MapModule.packPath()
+                            + MapPacks.zipPath()
                             + "§7 (a running game loads it within seconds; replacing an older one needs the game closed on Windows) and attach it to the release.");
         }
     }

@@ -48,7 +48,7 @@ public final class ActionBar {
 
     /** Top of the frame row (HP / EXP / hunger frame, named elites, armour column centred on it). */
     static int frameTop(int guiHeight) {
-        return questTop(guiHeight) - 8 - EnergyHud.FRAME_H; // a little air above the quest card
+        return questTop(guiHeight) - 8 - UnitFrame.FRAME_H; // a little air above the quest card
     }
 
     /** How far vanilla's held-item name / action-bar text / air bubbles move up to clear the frame row. */
@@ -102,7 +102,7 @@ public final class ActionBar {
         for (int k = 0; k < rowSlots(); k++) {
             int i = k, x = x0 + k * (SLOT + GAP);
             slot(g, mc, x, y, SLOT, inv.getItem(i), i == sel);
-            EnergyHud.label(g, "§7" + (i + 1), x + 1, y + 1, 0.5F, true);
+            HudDraw.label(g, "§7" + HudKeys.label(mc.options.keyHotbarSlots[i]), x + 1, y + 1, 0.5F, true);
         }
         ItemStack off = p.getOffhandItem();
         if (!off.isEmpty()) {
@@ -123,6 +123,7 @@ public final class ActionBar {
         g.scale(sc, sc);
         SlotOverlay.drawSized(g, st, 0, 0, 16);
         g.stack(st, 0, 0);
+        ManaTint.artifact(g, st, 0, 0);
         g.itemDecorations(st, 0, 0);
         g.popPose();
     }

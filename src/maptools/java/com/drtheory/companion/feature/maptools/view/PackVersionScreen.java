@@ -7,7 +7,7 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiScreenModel;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.map.MapTokens;
-import com.drtheory.companion.feature.map.PackMeta;
+import com.drtheory.companion.feature.map.packs.PackMeta;
 import com.drtheory.companion.ui.CoreTokens;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;

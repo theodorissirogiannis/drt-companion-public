@@ -24,8 +24,9 @@ import com.drtheory.companion.feature.map.markers.MarkerGroup;
 import com.drtheory.companion.feature.map.markers.MarkerMenu;
 import com.drtheory.companion.feature.map.markers.MarkerSet;
 import com.drtheory.companion.feature.map.markers.MarkerStore;
-import com.drtheory.companion.feature.map.obs.ChestKeys;
-import com.drtheory.companion.feature.map.obs.SpawnLevels;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestKeys;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnLevels;
+import com.drtheory.companion.feature.map.waypoints.api.WaypointsPanel;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
@@ -83,7 +84,7 @@ public final class MapMenus {
     /** Whether the point is on a button, popover, flyout or panel of the menus (as drawn last frame). */
     public static boolean over(double mx, double my) {
         for (Rect r : PANELS) if (r.contains(mx, my)) return true;
-        return MapWaypointsPanel.over(mx, my) || MapRoutesPanel.over(mx, my);
+        return WaypointsPanel.over(mx, my) || MapLayerList.panelOver(mx, my);
     }
 
     /**

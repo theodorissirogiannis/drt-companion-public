@@ -5,6 +5,7 @@ import com.drtheory.companion.api.v0.SettingsPage;
 import com.drtheory.companion.core.config.CompanionConfig;
 import com.drtheory.companion.core.config.Setting;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlagStore;
 import java.util.List;
 
 /** Settings → Shopping (section "shopping" of drtcompanion.json); the flags themselves are in {@link ShopFlagStore}. */

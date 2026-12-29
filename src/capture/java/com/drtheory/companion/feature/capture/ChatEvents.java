@@ -10,14 +10,10 @@ import com.drtheory.companion.core.chat.parse.ProfessionRules;
 import com.drtheory.companion.core.chat.parse.RulePatterns;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.event.ChatEvent;
-import com.drtheory.companion.core.domain.event.DropEvent;
-import com.drtheory.companion.core.domain.event.GemEvent;
-import com.drtheory.companion.core.domain.event.ProfessionEvent;
-import com.drtheory.companion.core.domain.event.SessionEvent;
-import com.drtheory.companion.core.domain.event.VaultEvent;
 import com.drtheory.companion.core.skills.ClassAbilities;
 import com.drtheory.companion.core.text.BuffTime;
 import com.drtheory.companion.core.text.LineKinds;
+import com.drtheory.companion.feature.capture.drops.api.DropFacts;
 import com.drtheory.companion.platform.input.ChatLine;
 import com.drtheory.companion.platform.input.Inputs;
 import com.drtheory.companion.platform.session.PlayerState;
@@ -154,13 +150,7 @@ public final class ChatEvents {
 
     /** Hands an event to the effects of its domain. */
     static void apply(ChatEvent event, ChatLine line) {
-        switch (event) {
-            case GemEvent e -> GemEffects.apply(e);
-            case VaultEvent e -> VaultEffects.apply(e);
-            case ProfessionEvent e -> ProfessionEffects.apply(e);
-            case DropEvent e -> DropEffects.apply(e, line);
-            case SessionEvent e -> SessionEffects.apply(e, line);
-        }
+        DropFacts.apply(event, line);
     }
 
     /**

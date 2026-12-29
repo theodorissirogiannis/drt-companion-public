@@ -1,6 +1,7 @@
 package com.drtheory.companion.platform.session;
 
 import com.drtheory.companion.core.config.GameState;
+import com.drtheory.companion.core.domain.Shard;
 import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.ItemName;
 import com.drtheory.companion.core.text.Strip;
@@ -51,6 +52,36 @@ public final class PlayerState {
     /** Forgets the guild tag (disconnect). */
     public static void resetGuild() {
         guild = null;
+    }
+
+    // ------------------------------------------------------------------ shard
+
+    private static volatile Shard shard;
+
+    /** The shard the tab header names, null until it is seen (and after a disconnect). */
+    public static Shard shard() {
+        return shard;
+    }
+
+    /** The kind of the current shard (UNKNOWN until it is seen): picks the character's key. */
+    public static Shard.Kind shardKind() {
+        Shard s = shard;
+        return s == null ? Shard.Kind.UNKNOWN : s.kind();
+    }
+
+    /** Remembers the shard read from the tab header. */
+    public static void setShard(Shard s) {
+        shard = s;
+    }
+
+    /** Forgets the shard (disconnect). */
+    public static void resetShard() {
+        shard = null;
+    }
+
+    /** The key of the current character's saved files (see {@link Identity#characterKey}). */
+    public static String characterKey(UUID id) {
+        return Identity.characterKey(id, shardKind());
     }
 
     // ------------------------------------------------------------------ alignment
@@ -164,7 +195,7 @@ public final class PlayerState {
      * @return true when the trinkets were just cleared for a new account (the caller shows {@link #REFRESH_HINT})
      */
     public static boolean checkAccount(UUID id) {
-        String now = Identity.accountHash(id);
+        String now = characterKey(id);
         if (now.equals(checkedAccount)) return false;
         checkedAccount = now;
         String stored = GameState.player().getString(ACCOUNT_KEY, "");

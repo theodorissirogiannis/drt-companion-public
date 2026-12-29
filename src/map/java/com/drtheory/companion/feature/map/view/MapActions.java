@@ -3,7 +3,8 @@ package com.drtheory.companion.feature.map.view;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.feature.map.MapModule;
-import com.drtheory.companion.feature.map.Waypoints;
+import com.drtheory.companion.feature.map.obs.places.api.PlaceLayers;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
 import com.drtheory.companion.platform.session.Session;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,6 +33,6 @@ final class MapActions {
     static void addPoi(Minecraft mc, Screen parent, String world, int bx, Integer floorY, int bz) {
         Integer y = floorY;
         if (y == null) y = mc.player != null && world.equals(MapModule.drawWorld()) ? mc.player.getBlockY() : 0;
-        PoiEditor.open(parent, world, bx, y, bz);
+        PlaceLayers.addPoi(parent, world, bx, y, bz);
     }
 }

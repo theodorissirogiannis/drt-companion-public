@@ -1,7 +1,6 @@
 package com.drtheory.companion.feature.dry;
 
 import com.drtheory.companion.core.dry.DryModel;
-import com.drtheory.companion.feature.capture.DryLive;
 import com.drtheory.companion.ui.CleanUpTarget;
 
 /**

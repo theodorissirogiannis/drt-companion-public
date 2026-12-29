@@ -3,8 +3,9 @@ package com.drtheory.companion.feature.maptools.view;
 import com.drtheory.companion.feature.map.ChunkScanner;
 import com.drtheory.companion.feature.map.DungeonWorlds;
 import com.drtheory.companion.feature.map.MapModule;
-import com.drtheory.companion.feature.map.PackStore;
 import com.drtheory.companion.feature.map.ScanStore;
+import com.drtheory.companion.feature.map.packs.api.MapPack;
+import com.drtheory.companion.feature.map.packs.api.MapPacks;
 import com.drtheory.companion.feature.maptools.export.PackExport;
 import com.drtheory.companion.platform.session.Session;
 import net.minecraft.client.Minecraft;
@@ -33,9 +34,8 @@ final class MapTools {
      */
     static void export() {
         Minecraft mc = Minecraft.getInstance();
-        PackStore pack = MapModule.pack();
-        String suggestion =
-                pack == null || pack.meta() == null ? "" : pack.meta().packVersion();
+        MapPack pack = MapPacks.pack();
+        String suggestion = pack == null ? "" : pack.packVersion();
         PackVersionScreen.open(mc.gui.screen(), suggestion, MapTools::export);
     }
 

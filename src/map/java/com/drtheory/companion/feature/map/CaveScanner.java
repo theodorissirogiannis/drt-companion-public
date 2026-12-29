@@ -2,7 +2,7 @@ package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.domain.world.MapLayers;
-import com.drtheory.companion.feature.map.obs.OreTracker;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -39,7 +39,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * player's.
  * <p>
  * Ore spots ride along: {@link #scanLayers} flags the sections whose palette holds an ore state while it summarises
- * them and {@link OreScanner} walks only those ({@link com.drtheory.companion.feature.map.obs.OreTracker}); live scans do this, surface-only scans do not.
+ * them and {@link OreScanner} walks only those ({@link com.drtheory.companion.feature.map.obs.ores.OreTracker}); live scans do this, surface-only scans do not.
  * <p>
  * Gate: {@link MapModule} calls {@link #setContext} every tick (mode / underground / world decide {@code enabled}); with
  * it off nothing is queued and queued chunks are dropped. A block change re-queues a chunk no sooner than
@@ -154,7 +154,7 @@ public final class CaveScanner {
                     && done.has(
                             packed,
                             ScanRules.caveNeeded(
-                                    lo, hi, OreTracker.recording()))) { // everything this scan would do is done
+                                    lo, hi, OreLayer.recording()))) { // everything this scan would do is done
                 it.remove();
                 Perf.count(MapPerfKeys.SKIPPED_DONE);
                 continue;
@@ -286,7 +286,7 @@ public final class CaveScanner {
         int layerCount = 1 + bands;
         int[][] floors = new int[layerCount][256]; // [0] cave, [1 + i] band lo + i; NONE / WALL / floor height
         int[] caveDepth = new int[256];
-        boolean ores = OreTracker.recording();
+        boolean ores = OreLayer.recording();
         ChunkColumn col = new ChunkColumn(level, chunk, ores);
         ColumnAnalysis.Result r = new ColumnAnalysis.Result(bands);
         for (int lz = 0; lz < 16; lz++) {
@@ -301,7 +301,7 @@ public final class CaveScanner {
         }
         if (ores) {
             long oreT = Perf.start();
-            OreTracker.record(
+            OreLayer.record(
                     world, chunk.getPos().x(), chunk.getPos().z(), OreScanner.scan(level, chunk, minY, col.oreSection));
             Perf.end(MapPerfKeys.ORE, oreT);
             OreScanner.wakeNeighbours(chunk.getPos().x(), chunk.getPos().z());

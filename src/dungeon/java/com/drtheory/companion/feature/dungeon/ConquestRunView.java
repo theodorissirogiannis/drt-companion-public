@@ -2,9 +2,9 @@ package com.drtheory.companion.feature.dungeon;
 
 import com.drtheory.companion.core.domain.RunCounters.Pvp;
 import com.drtheory.companion.core.domain.RunCounters.PvpKills;
+import com.drtheory.companion.core.domain.run.ConquestResult;
+import com.drtheory.companion.core.domain.run.RunRows;
 import com.drtheory.companion.core.domain.worldevent.Conquest;
-import com.drtheory.companion.feature.capture.ConquestResult;
-import com.drtheory.companion.feature.capture.model.RunRows;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;

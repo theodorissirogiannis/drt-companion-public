@@ -2,12 +2,10 @@ package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.diag.Perf;
 import com.drtheory.companion.core.domain.world.MapLayers;
-import com.drtheory.companion.feature.map.obs.OreTracker;
+import com.drtheory.companion.feature.map.obs.ores.api.OreLayer;
+import com.drtheory.companion.platform.map.ScannedChunks;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -74,7 +72,7 @@ public final class ChunkScanner {
         // of the level it was resolved in)
         boolean sameLevel = level.dimension().identifier().toString().equals(MapModule.worldDimension());
         if (sameLevel && ScanRules.oreBroken(was, is))
-            OreTracker.oreMined(
+            OreLayer.oreMined(
                     MapModule.observedWorld(), was, pos.getX(), pos.getY(), pos.getZ()); // the vein's "Mined" count
         if (sameLevel && ScanRules.villageRescan(MapModule.observedWorld()))
             VILLAGE_DIRTY.markDirty(TileCoords.packChunk(pos.getX() >> 4, pos.getZ() >> 4), System.currentTimeMillis());
@@ -121,7 +119,7 @@ public final class ChunkScanner {
 
     /** A newly loaded chunk without the ORE bit gets the ore-only look, on the surface too (the cave scan is gated by the cave mode, ore is not). */
     private static void freshOre(ScanDone done, long packed, int cx, int cz) {
-        if (ScanRules.freshOreWanted(OreTracker.recording(), done, packed)) OreRescans.fresh(cx, cz);
+        if (ScanRules.freshOreWanted(OreLayer.recording(), done, packed)) OreRescans.fresh(cx, cz);
     }
 
     /** The lazy close-zoom block fill: one chunk a tick, only while budget is left; the pixels of that pass are dropped (the tile is done). */
@@ -195,20 +193,8 @@ public final class ChunkScanner {
         for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) tile.set(ox + lx, oz + lz, argb[lz * 16 + lx]);
     }
 
-    private static final List<Consumer<LevelChunk>> CHUNK_LISTENERS = new CopyOnWriteArrayList<>();
-
-    /** Calls {@code listener} for every chunk the map scans (once per scan, also for a chunk scanned before), on the main thread, in registration order. */
-    public static void onChunk(Consumer<LevelChunk> listener) {
-        CHUNK_LISTENERS.add(listener);
-    }
-
-    /** How many chunk listeners are registered (the wiring test). */
-    public static int chunkListeners() {
-        return CHUNK_LISTENERS.size();
-    }
-
     private static void scanned(LevelChunk chunk) {
-        for (Consumer<LevelChunk> l : CHUNK_LISTENERS) l.accept(chunk);
+        ScannedChunks.publish(chunk);
     }
 
     /**

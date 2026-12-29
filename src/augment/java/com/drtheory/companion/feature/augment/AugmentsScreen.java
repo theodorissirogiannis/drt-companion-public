@@ -2,7 +2,6 @@ package com.drtheory.companion.feature.augment;
 
 import com.drtheory.companion.api.v0.ColourToken;
 import com.drtheory.companion.api.v0.ModuleContext;
-import com.drtheory.companion.api.v0.ui.Painter;
 import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
@@ -22,6 +21,12 @@ import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ListScreenParts;
 import com.drtheory.companion.ui.ListScreenParts.TwoClick;
 import com.drtheory.companion.ui.ListScreenParts.WipeWatch;
+import com.drtheory.companion.ui.SharedTable;
+import com.drtheory.companion.ui.SharedTable.Align;
+import com.drtheory.companion.ui.SharedTable.Bar;
+import com.drtheory.companion.ui.SharedTable.Column;
+import com.drtheory.companion.ui.SharedTable.Row;
+import com.drtheory.companion.ui.SharedTable.Width;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.File;
 import java.util.ArrayList;
@@ -50,6 +55,13 @@ final class AugmentsScreen implements UiInput {
 
     static final int ROW_H = 24, LIST_W = 200;
     private static final String RENAME_KEY = "rename_field", TAB = "tab:";
+    private static final int TABLE_ROW_H = 12;
+    private static final SharedTable.Style TABLE_STYLE =
+            new SharedTable.Style(CoreTokens.VALUE, CoreTokens.MUTED, CoreTokens.FAINT, CoreTokens.MUTED);
+    private static final Column LABEL = new Column("", Align.LEFT, Width.FLEX, 1, false);
+    private static final List<Column> ODDS_COLUMNS =
+            List.of(LABEL, new Column("", Align.RIGHT, Width.CONTENT, 180, true));
+    private static final List<Column> STATS_COLUMNS = List.of(LABEL, new Column("", Align.RIGHT, Width.FLEX, 1, true));
 
     /** The part last open, kept while switching between the DRT window's tabs (the screen lives as long as the game). */
     private @Nullable AugmentPage remembered;
@@ -219,11 +231,9 @@ final class AugmentsScreen implements UiInput {
         out.add(line(itemLine, CoreTokens.VALUE));
         if (o.item() == null)
             out.add(line(Lang.get("drtcompanion.augmentsScreen.openTheArmorsmithOr"), CoreTokens.FAINT));
-        for (String[] r : o.rows()) {
-            Component left = Component.literal(r[0]);
-            Component right = r[1] == null ? Component.empty() : Component.literal(r[1]);
-            out.add(new UiNode.Line(() -> left, () -> right, CoreTokens.VALUE, CoreTokens.VALUE));
-        }
+        List<Row> rows = new ArrayList<>();
+        for (String[] r : o.rows()) rows.add(r[1] == null ? Row.section(r[0]) : Row.values(r[0], r[1]));
+        out.add(new SharedTable(ODDS_COLUMNS, rows, TABLE_ROW_H, TABLE_STYLE).canvas("odds-table"));
         return new UiNode.Scroll("odds", new UiNode.Panel(null, out));
     }
 
@@ -232,9 +242,9 @@ final class AugmentsScreen implements UiInput {
         if (stats.rolls() == 0)
             return line(Lang.get("drtcompanion.augmentsScreen.noAugmentsYetOpen"), CoreTokens.FAINT);
         return new UiNode.Split(
-                new UiNode.Scroll("summary", linesCanvas("summary", stats.summary())),
+                statsTable(stats.summary()).node("summary"),
                 LIST_W,
-                new UiNode.Scroll("stats", linesCanvas("stats", stats.details())));
+                statsTable(stats.details()).node("stats"));
     }
 
     private UiNode runsBody() {
@@ -286,7 +296,7 @@ final class AugmentsScreen implements UiInput {
                                             + Lang.get("drtcompanion.augmentsScreen.clickTheRowTo"),
                                     CoreTokens.FAINT)));
         }
-        UiNode canvas = linesCanvas("detail", data.stats().runDetails(r.item()));
+        UiNode canvas = statsTable(data.stats().runDetails(r.item())).canvas("detail-table");
         UiNode body = canvas;
         if (renaming)
             body = new UiNode.Panel(
@@ -319,45 +329,15 @@ final class AugmentsScreen implements UiInput {
 
     // ------------------------------------------------------------------ lines
 
-    private static int heightOf(List<AugmentStats.Line> lines) {
-        int h = 4;
-        for (AugmentStats.Line l : lines) h += l.heading ? 12 : 10;
-        return h;
-    }
-
-    private static UiNode.Canvas linesCanvas(String key, List<AugmentStats.Line> lines) {
-        return new UiNode.Canvas(key, UiNode.Canvas.FILL, heightOf(lines), (p, w, h, pt) -> {
-            int y = 2;
-            for (AugmentStats.Line l : lines) y = drawLine(p, l, 4, y, w - 8);
-        });
-    }
-
-    /** The text cut to {@code w} pixels with an ellipsis. */
-    private static String cut(Painter p, String s, int w) {
-        if (p.width(Component.literal(s)) <= w) return s;
-        String t = s;
-        while (t.length() > 1 && p.width(Component.literal(t + "…")) > w) t = t.substring(0, t.length() - 1);
-        return t + "…";
-    }
-
-    /** One line: a heading, a text row, or a labelled bar (fraction and value). Returns the next y. */
-    static int drawLine(Painter p, AugmentStats.Line l, int x, int y, int w) {
-        if (l.heading) {
-            p.text(Component.literal(cut(p, "§l" + l.label, w)), x, y + 2, CoreTokens.FAINT);
-            return y + 12;
+    private static SharedTable statsTable(List<AugmentStats.Line> lines) {
+        List<Row> rows = new ArrayList<>();
+        for (AugmentStats.Line line : lines) {
+            if (line.heading) rows.add(Row.section("§l" + line.label));
+            else if (line.value == null) rows.add(Row.section("§f" + line.label));
+            else if (line.fraction < 0) rows.add(Row.values(line.label, line.value));
+            else rows.add(Row.bar(new Bar(line.fraction, AugmentTokens.data(line.colour)), line.label, line.value));
         }
-        int valW = l.value == null ? 0 : p.width(Component.literal(l.value)) + 8;
-        if (l.fraction < 0) {
-            p.text(Component.literal(cut(p, l.label, w - valW)), x, y, CoreTokens.VALUE);
-            if (l.value != null) p.text(Component.literal(l.value), x + w - valW + 8, y, CoreTokens.VALUE);
-            return y + 10;
-        }
-        int bw = Math.max(30, w / 3), bx = x + w - bw;
-        p.text(Component.literal(cut(p, l.label, w - bw - 8 - (valW == 0 ? 0 : valW - 8))), x, y + 1, CoreTokens.VALUE);
-        p.fill(bx, y + 1, bw, 7, CoreTokens.SCRIM_50);
-        p.fill(bx, y + 1, Math.round(bw * Math.min(1F, l.fraction)), 7, AugmentTokens.data(l.colour));
-        if (l.value != null) p.text(Component.literal(l.value), bx - 4 - (valW - 8), y + 1, CoreTokens.MUTED);
-        return y + 10;
+        return new SharedTable(STATS_COLUMNS, rows, TABLE_ROW_H, TABLE_STYLE);
     }
 
     // ------------------------------------------------------------------ input

@@ -1,9 +1,9 @@
 package com.drtheory.companion.feature.shopping.model;
 
 import com.drtheory.companion.feature.shopping.ShopCategory;
-import com.drtheory.companion.feature.shopping.ShopFlag;
-import com.drtheory.companion.feature.shopping.ShopFlagDraft;
 import com.drtheory.companion.feature.shopping.ShopMark;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlag;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlagDraft;
 import java.util.List;
 
 /**

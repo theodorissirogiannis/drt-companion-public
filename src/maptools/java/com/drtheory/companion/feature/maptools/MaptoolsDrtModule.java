@@ -6,6 +6,7 @@ import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.map.view.MapToolsHook;
 import com.drtheory.companion.feature.maptools.export.PackExport;
+import com.drtheory.companion.feature.maptools.packs.ZipPackSources;
 import com.drtheory.companion.feature.maptools.view.MapToolsImpl;
 import com.drtheory.companion.feature.maptools.view.PackVersionScreen;
 import java.util.List;
@@ -40,6 +41,10 @@ public final class MaptoolsDrtModule implements DrtModule {
         MaptoolsSettings.register(ctx);
         MapToolsHook.install(new MapToolsImpl());
         PackVersionScreen.register(ctx);
-        ctx.ticks().every("maptools.export-report", PackExport::reportExport);
+        ZipPackSources.register(ctx);
+        ctx.ticks().every("maptools.export-report", () -> {
+            PackExport.reportExport();
+            ZipPackSources.tick();
+        });
     }
 }

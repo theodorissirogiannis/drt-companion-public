@@ -14,7 +14,7 @@ import java.util.Locale;
 public final class UpgradeLog {
 
     /**
-     * The version of a row (key {@code v}, written first); v2 added {@code snbt} on lost items, v1 rows are read as they are. The
+     * The version of a row (key {@code v}, written first); v2 added optional {@code snbt} for item snapshots. V1 rows are read as they are. The
      * {@code mythic} field (the item's {@code dr:mythic} before the attempt) was added without a bump: a row without it reads
      * through {@link #inferMythic}.
      */

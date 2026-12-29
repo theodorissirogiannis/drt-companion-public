@@ -13,6 +13,7 @@ import com.drtheory.companion.core.io.Lang;
 import com.drtheory.companion.core.text.TextFit;
 import com.drtheory.companion.feature.orbing.model.MarkQueue;
 import com.drtheory.companion.feature.orbing.model.OrbPanelLayout;
+import com.drtheory.companion.feature.orbing.planner.api.Planner;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.ui.CoreTokens;
@@ -35,9 +36,11 @@ import org.jspecify.annotations.Nullable;
  * {@link UiSurface#SLOT} contribution. The panel model is nodes only: the marked item and the run's status as {@code Line}s,
  * the marking, the orb type, the limit, the rule-set tabs, the target and mandatory cells and the actions as {@code Button}s.
  * Clicks reach {@link #input}; the module's own screen guards (slot clicks, keys while orbs are in play) stay in
- * {@link OrbingModule}.
+ * {@link OrbRunner}.
  */
-final class OrbSidePanel {
+public final class OrbSidePanel {
+
+    private static final Planner PLANNER = Planner.get();
 
     static final Id PANEL = Id.of("orbing", "panel");
     static final Id MARKED = Id.of("orbing", "marked_slot");
@@ -65,9 +68,9 @@ final class OrbSidePanel {
 
     /** What the panel shows: plain values, so the model is built without the game. */
     /** A view with the odds rows shown beside it. */
-    record Shown(View view, List<String[]> odds) {}
+    public record Shown(View view, List<String[]> odds) {}
 
-    record View(
+    public record View(
             boolean collapsed,
             boolean running,
             String status,
@@ -227,9 +230,9 @@ final class OrbSidePanel {
                         10,
                         UiAnchor.to(VanillaPart.SCREEN, UiAnchor.Edge.TOP_LEFT, UiAnchor.Edge.TOP_LEFT, -1, -1),
                         slot -> new UiNode.Canvas("slot", 18, 18, (p, w, h, pt) -> {
-                            int n = OrbingModule.queueNumber(slot.index());
+                            int n = OrbRunner.queueNumber(slot.index());
                             if (n > 0) numbered(p, n);
-                            else if (OrbingModule.isMarkedSlot(slot.index())) outline(p);
+                            else if (OrbRunner.isMarkedSlot(slot.index())) outline(p);
                         })));
     }
 
@@ -262,88 +265,27 @@ final class OrbSidePanel {
         InventoryMenu m = OrbInventory.menu();
         if (m == null) return null;
         if (OrbSample.shown() && !OrbSettings.collapsed()) return samplePanel(view(m));
-        if (PlannerSession.active() && !OrbSettings.collapsed()) return PlannerPanel.panel(plannerView(m));
+        if (PLANNER.active() && !OrbSettings.collapsed()) return PLANNER.panel(m);
         Shown shown = RunKeep.keep(view(m), oddsRows(m));
         return panel(shown.view(), shown.odds());
-    }
-
-    /** What the Planner tab shows for the survival inventory {@code m}; starts the planning in the background. */
-    static PlannerPanel.View plannerView(InventoryMenu m) {
-        View base = RunKeep.keep(view(m), List.of()).view();
-        int slot = OrbingModule.findMarked(m);
-        PlanItemReader.Gear g = RunKeep.keepGear(
-                base.running(),
-                slot > 0 ? PlannerSession.gearCached(m.getSlot(slot).getItem()) : null);
-        PlannerSession.sync(g);
-        PlannerSession.Plan plan = null;
-        int[] held = new int[0];
-        double affix = Double.NaN;
-        String heldText = "";
-        if (g != null) {
-            held = PlanItemReader.held(m, g.tier());
-            PlannerSession.ensure(PlannerSession.keyOf(g, held));
-            plan = PlannerSession.wanted().isEmpty() ? null : PlannerSession.plan();
-            affix = PlannerState.prices(
-                            com.drtheory.companion.core.domain.orbing.BonusRules.get(), g.tier(), g.rarity())
-                    .affix();
-            heldText = "Held T" + g.tier() + ": " + held[0] + " Alt · " + held[1] + " Aug · " + held[2] + " Null · "
-                    + held[4] + " GNull";
-        }
-        String goal = g == null
-                ? ""
-                : PlannerSession.wanted().size() + " of "
-                        + com.drtheory.companion.core.domain.orbing.BonusRules.get()
-                                .cap(g.rarity());
-        double price = g == null ? Double.NaN : PlannerSession.imprintPrice(g);
-        return new PlannerPanel.View(
-                base.running(),
-                PlannerSession.armed(),
-                OrbPanelLayout.status(base.running(), OrbingModule.stopReason()),
-                base.itemLine(),
-                base.itemRight(),
-                base.markMode(),
-                base.marked(),
-                g != null,
-                goal,
-                g == null ? List.of() : PlannerPanel.picks(g.kind(), PlannerSession.wanted()),
-                PlannerSession.message(),
-                PlannerSession.imprintOn(),
-                PlannerSession.affixesOn(),
-                PlannerSession.priceText(),
-                Double.isNaN(price),
-                PlannerSession.mode(),
-                plan,
-                PlannerSession.planning(),
-                affix,
-                heldText,
-                PlannerSession.nextText(plan, held),
-                List.copyOf(OrbingModule.log()),
-                modeLines(g, PlannerSession.mode().text),
-                g == null ? java.util.Map.of() : PlanItemReader.affixes(m, g.tier()),
-                g == null
-                        ? ""
-                        : PlannerState.priceSources(
-                                com.drtheory.companion.core.domain.orbing.BonusRules.get(), g.tier()),
-                liveWidth(),
-                liveMeasure());
     }
 
     /** Slack under the panel's inner width, so a wrapped line never reaches the ellipsis. */
     private static final int WRAP_SLACK = 6;
 
     /** The width wrapped rows may take: the panel's inner width less a little slack. */
-    static int liveWidth() {
+    public static int liveWidth() {
         Screen s = Minecraft.getInstance().gui.screen();
         return (s == null ? 160 : innerWidth(s.width)) - WRAP_SLACK;
     }
 
-    static java.util.function.ToIntFunction<String> liveMeasure() {
+    public static java.util.function.ToIntFunction<String> liveMeasure() {
         net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
         return str -> font.width(Component.literal(str));
     }
 
     /** The mode description wrapped to the panel's inner width (the room right of the inventory, which is the panel's stable width). */
-    private static List<String> modeLines(PlanItemReader.Gear g, String text) {
+    public static List<String> modeLines(PlanItemReader.Gear g, String text) {
         Minecraft mc = Minecraft.getInstance();
         net.minecraft.client.gui.Font font = mc.font;
         Screen s = mc.gui.screen();
@@ -359,9 +301,9 @@ final class OrbSidePanel {
 
     /** The tab row: Reforge, Divinity and the Planner ({@code current} is the highlighted orb type; null: the Planner). */
     /** The marked items from the second on, in order, each a button that takes it out (the first is the one shown above). */
-    static void queueRows(List<UiNode> c, boolean running) {
+    public static void queueRows(List<UiNode> c, boolean running) {
         int at = c.size();
-        List<MarkQueue.Entry> q = OrbingModule.queueItems();
+        List<MarkQueue.Entry> q = OrbRunner.queueItems();
         if (q.size() > 1) {
             c.add(UiNode.Title.of("§lQUEUE §7(" + q.size() + ")"));
             net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
@@ -391,16 +333,14 @@ final class OrbSidePanel {
     }
 
     /** Reset for the open page: the first click arms it, the second (within four seconds) resets. */
-    static UiNode resetButton(boolean running) {
+    public static UiNode resetButton(boolean running) {
         return new UiNode.Button(
                 "reset",
                 Component.literal(
-                        running
-                                ? "§8Reset"
-                                : OrbingModule.resetArmed() ? "§cClick again to reset" : "Reset this page"));
+                        running ? "§8Reset" : OrbRunner.resetArmed() ? "§cClick again to reset" : "Reset this page"));
     }
 
-    static UiNode tabs(OrbType current) {
+    public static UiNode tabs(OrbType current) {
         List<UiNode> tabs = new ArrayList<>();
         for (OrbType t : OrbType.values())
             if (OrbSettings.partOn(OrbSettings.partOf(t)))
@@ -418,11 +358,11 @@ final class OrbSidePanel {
     /** The odds rows of the marked item ({left, right}), empty while the panel is collapsed. */
     private static List<String[]> oddsRows(InventoryMenu m) {
         if (OrbSettings.collapsed()) return List.of();
-        OrbType type = OrbingModule.type();
+        OrbType type = OrbRunner.type();
         List<String[]> rows = OrbingModule.ODDS.rows(
-                OrbingModule.current(m),
-                OrbingModule.rules(),
-                OrbingModule.activeSet(),
+                OrbRunner.current(m),
+                OrbRunner.rules(),
+                OrbRunner.activeSet(),
                 type,
                 OrbSettings.minimum(type),
                 OrbSettings.minimumPct(type),
@@ -443,19 +383,19 @@ final class OrbSidePanel {
     }
 
     /** What the panel shows for the survival inventory {@code m}. */
-    static View view(InventoryMenu m) {
-        boolean running = OrbingModule.running();
-        OrbType type = OrbingModule.type();
-        int slotIdx = OrbingModule.findMarked(m);
-        OrbRules rules = OrbingModule.rules();
+    public static View view(InventoryMenu m) {
+        boolean running = OrbRunner.running();
+        OrbType type = OrbRunner.type();
+        int slotIdx = OrbRunner.findMarked(m);
+        OrbRules rules = OrbRunner.rules();
         ItemStack st = slotIdx > 0 ? m.getSlot(slotIdx).getItem() : ItemStack.EMPTY;
         OrbItem item = st.isEmpty() ? new OrbItem(type, List.of()) : OrbInventory.parsed(st, type);
-        String markedDupe = OrbingModule.markedDupe();
+        String markedDupe = OrbRunner.markedDupe();
         String line;
         String right = "";
-        if (OrbingModule.markMode()) line = "§eClick the item to orb";
+        if (OrbRunner.markMode()) line = "§eClick the item to orb";
         else if (markedDupe == null) line = "§7Press Mark, then click the item";
-        else if (st.isEmpty()) line = "§c" + OrbingModule.markedName() + " §7is not in the inventory";
+        else if (st.isEmpty()) line = "§c" + OrbRunner.markedName() + " §7is not in the inventory";
         else {
             String rar = DrItem.rarity(st);
             line = "§f" + st.getHoverName().getString();
@@ -464,7 +404,7 @@ final class OrbSidePanel {
         }
         List<OrbLine.Row> rows = item.rows();
         int min = OrbSettings.minimumPct(type);
-        int activeSet = OrbingModule.activeSet();
+        int activeSet = OrbRunner.activeSet();
         boolean[] has = new boolean[OrbRules.SETS];
         for (int i = 0; i < OrbRules.SETS; i++) has[i] = rules.hasTargets(i);
         List<Roll> rolls = new ArrayList<>();
@@ -487,23 +427,23 @@ final class OrbSidePanel {
         return new View(
                 OrbSettings.collapsed(),
                 running,
-                OrbPanelLayout.status(running, OrbingModule.stopReason()),
+                OrbPanelLayout.status(running, OrbRunner.stopReason()),
                 line,
                 right,
-                OrbingModule.markMode(),
+                OrbRunner.markMode(),
                 markedDupe != null,
                 type,
                 OrbInventory.orbCount(m, type, false),
-                OrbPanelLayout.limitText(OrbingModule.shownLimit()),
+                OrbPanelLayout.limitText(OrbRunner.shownLimit()),
                 OrbSettings.noCap(),
-                OrbingModule.used(),
+                OrbRunner.used(),
                 activeSet,
-                rows.isEmpty() ? -1 : rules.metSet(item.rolls(), OrbingModule.affixSkip()),
+                rows.isEmpty() ? -1 : rules.metSet(item.rolls(), OrbRunner.affixSkip()),
                 has,
                 min,
                 "§8" + (markedDupe == null ? "no item marked" : "no " + type.label + " lines"),
                 rolls,
-                List.copyOf(OrbingModule.log()),
+                List.copyOf(OrbRunner.log()),
                 type == OrbType.DIVINITY ? (OrbSettings.divinityAffixes() ? 1 : 0) : View.NO_AFFIXES,
                 type == OrbType.DIVINITY ? (OrbSettings.divinityImprint() ? 1 : 0) : View.NO_IMPRINT);
     }
@@ -548,7 +488,7 @@ final class OrbSidePanel {
                         new UiNode.Button("mark", Component.literal(v.markMode() ? "§eCancel" : "Mark item")),
                         new UiNode.Button("unmark", Component.literal(v.marked() ? "Unmark" : "§8Unmark")))));
         queueRows(c, v.running());
-        c.add(tabs(PlannerSession.active() ? null : v.type()));
+        c.add(tabs(PLANNER.active() ? null : v.type()));
         c.add(UiNode.Line.of("§7Orbs", "§f" + v.orbs()));
         c.add(UiNode.Line.of("§7Orb limit", v.limit()));
         c.add(new UiNode.Grid(
@@ -627,7 +567,7 @@ final class OrbSidePanel {
                                                 : "drtcompanion.panelDraw.start"))))));
         int logAt = c.size();
         for (String l : v.log()) c.add(UiNode.Line.of(l, ""));
-        RunShape.fill(c, "log", logAt, v.running(), OrbingModule.LOG_ROWS);
+        RunShape.fill(c, "log", logAt, v.running(), OrbRunner.LOG_ROWS);
         return new UiNode.Panel(Component.literal("§lORBING"), c);
     }
 

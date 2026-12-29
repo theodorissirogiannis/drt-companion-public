@@ -10,6 +10,7 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.hud.tierlock.api.TierLockHud;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.ui.CoreTokens;
@@ -28,7 +29,7 @@ import net.minecraft.world.item.Items;
 /**
  * Left of the HP / EXP frame: durability of the item in hotbar slot 1, the armour and the off-hand crossbow ({@link GearRows}) (% beside each icon, rarity glow). Right of the 1–9 slots: the
  * gem pouch total "held/capacity" over
- * every pouch in the inventory, the hearthstone and the ore and drop counters ({@link OreDropHud}). DR durability comes from dr:durability / dr:max_durability (vanilla damage fallback).
+ * every pouch in the inventory, the hearthstone and the ore and drop counters ({@code OreDropHud}). DR durability comes from dr:durability / dr:max_durability (vanilla damage fallback).
  */
 public final class GearHud {
 
@@ -43,7 +44,7 @@ public final class GearHud {
         pouchGems = 0;
         pouchCap = 0;
         pouchCount = 0;
-        OreDropHud.reset();
+        TierLockHud.resetCounters();
     }
 
     /** The element's layout key and contribution id. */
@@ -155,7 +156,7 @@ public final class GearHud {
             }
         }
         if (HudSettings.HEARTH_HUD.get()) x = Hearthstone.render(g, mc, p, x, y);
-        return OreDropHud.render(g, mc, p, x, y);
+        return TierLockHud.renderCounters(g, mc, p, x, y);
     }
 
     /** Sum every gem pouch in the inventory (gem_value = held, lore "holds Ng" = capacity); twice a second. */
@@ -180,7 +181,7 @@ public final class GearHud {
         return d > 0.5F ? DataPalettes.drText('a') : d > 0.2F ? DataPalettes.drText('e') : HudTokens.TEXT_RED;
     }
 
-    static void text(Painter g, String s, int x, int y, ColourToken c) {
+    public static void text(Painter g, String s, int x, int y, ColourToken c) {
         g.pushPose();
         g.translate(x, y);
         g.scale(TXT, TXT);

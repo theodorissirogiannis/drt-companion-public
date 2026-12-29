@@ -9,13 +9,13 @@ import org.jspecify.annotations.Nullable;
  * tick without readable lines shows the last readable one instead, and a readable tick refreshes it. A panel that is
  * not running forgets it.
  */
-final class RunKeep {
+public final class RunKeep {
     private static OrbSidePanel.@Nullable View lastView;
     private static List<String[]> lastOdds = List.of();
     private static PlanItemReader.@Nullable Gear lastGear;
 
     /** The view and odds to show: {@code v} and {@code odds}, or the last readable ones when {@code v} has no lines. */
-    static OrbSidePanel.Shown keep(OrbSidePanel.View v, List<String[]> odds) {
+    public static OrbSidePanel.Shown keep(OrbSidePanel.View v, List<String[]> odds) {
         if (!v.running() || v.collapsed()) {
             if (!v.running()) {
                 lastView = null;
@@ -34,7 +34,7 @@ final class RunKeep {
     }
 
     /** The gear the Planner shows: {@code g}, or the last readable gear while a run goes and the item can't be read. */
-    static PlanItemReader.@Nullable Gear keepGear(boolean running, PlanItemReader.@Nullable Gear g) {
+    public static PlanItemReader.@Nullable Gear keepGear(boolean running, PlanItemReader.@Nullable Gear g) {
         if (!running) {
             lastGear = null;
             return g;

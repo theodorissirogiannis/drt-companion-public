@@ -70,7 +70,7 @@ public final class MapLayerToggles {
     }
 
     /** The "Only pending chests" switch: only "?" items are drawn. */
-    static boolean pendingOnly() {
+    public static boolean pendingOnly() {
         return !MarkerFilter.bypassed() && on(Layer.PENDING_ONLY); // the minimap ignores the fullscreen map's filters
     }
 
@@ -85,7 +85,7 @@ public final class MapLayerToggles {
     }
 
     /** Whether the point is on a menu button, popover, flyout or panel (the map must not treat it as a map click or hover). */
-    static boolean over(double mx, double my) {
+    public static boolean over(double mx, double my) {
         return MapMenus.over(mx, my);
     }
 

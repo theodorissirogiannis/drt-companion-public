@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.shopping;
 
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlag;
 import java.util.ArrayList;
 import java.util.List;
 

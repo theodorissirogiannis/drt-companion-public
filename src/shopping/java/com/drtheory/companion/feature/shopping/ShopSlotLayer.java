@@ -6,6 +6,7 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.core.id.Id;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
 import com.drtheory.companion.platform.Screens;
 import com.drtheory.companion.ui.CoreTokens;
 import net.minecraft.client.Minecraft;
@@ -60,7 +61,7 @@ final class ShopSlotLayer {
                 Component price =
                         Component.literal("§a" + ShopStats.shortGems(h.item().price()));
                 int w = (int) Math.ceil(p.width(price) * PRICE_SCALE);
-                int[] r = PriceLabel.rect(sx, sy, w);
+                int[] r = Prices.labelRect(sx, sy, w);
                 p.fill(r[0], r[1], r[2], r[3], CoreTokens.SCRIM_75);
                 p.pushScale(r[0], r[1], PRICE_SCALE);
                 p.text(price, r[0], r[1], CoreTokens.TEXT);

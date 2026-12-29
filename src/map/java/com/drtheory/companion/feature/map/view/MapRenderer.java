@@ -14,12 +14,13 @@ import com.drtheory.companion.feature.map.MapSource;
 import com.drtheory.companion.feature.map.MapTexture;
 import com.drtheory.companion.feature.map.MapTile;
 import com.drtheory.companion.feature.map.MapTokens;
-import com.drtheory.companion.feature.map.PackStore;
 import com.drtheory.companion.feature.map.TileCoords;
 import com.drtheory.companion.feature.map.TileKey;
 import com.drtheory.companion.feature.map.TileSource;
 import com.drtheory.companion.feature.map.TileStore;
 import com.drtheory.companion.feature.map.TileTextures;
+import com.drtheory.companion.feature.map.packs.api.MapPack;
+import com.drtheory.companion.feature.map.packs.api.MapPacks;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -96,7 +97,7 @@ public final class MapRenderer {
     private List<Src> srcs = List.of();
     private String srcWorld;
     private TileStore srcLive;
-    private PackStore srcPack;
+    private MapPack srcPack;
     private final List<long[]> wanted = new ArrayList<>();
 
     private boolean lazyBlocks;
@@ -136,7 +137,7 @@ public final class MapRenderer {
     /** The layers that exist for a world: live and pack, sorted, surface always first when absent. */
     public static List<String> layersOf(TileStore store, String w) {
         List<String> l = store == null ? new ArrayList<>() : new ArrayList<>(store.layers(w));
-        PackStore pack = MapModule.pack();
+        MapPack pack = MapPacks.pack();
         if (pack != null) for (String pl : pack.layers(w)) if (!l.contains(pl)) l.add(pl);
         Collections.sort(l);
         if (!l.contains(ChunkScanner.LAYER_SURFACE)) l.add(0, ChunkScanner.LAYER_SURFACE);
@@ -148,7 +149,7 @@ public final class MapRenderer {
      * rebuilt when the world or one of the stores changed (the pack loaded).
      */
     public List<Src> sources(TileStore live) {
-        PackStore pack = MapModule.pack();
+        MapPack pack = MapPacks.pack();
         if (live == srcLive && pack == srcPack && Objects.equals(world, srcWorld)) return srcs;
         List<Src> out = new ArrayList<>(3);
         for (MapSource id : MapSource.drawOrder()) {
@@ -160,7 +161,7 @@ public final class MapRenderer {
                             MapModule.liveTextures(),
                             k -> onDisk.contains(TileCoords.packChunk(k.rx(), k.rz())) || live.peek(k) != null));
                 case PACK -> {
-                    if (pack != null) out.add(new Src(id, pack, MapModule.packTextures(), pack::has));
+                    if (pack != null) out.add(new Src(id, pack, MapPacks.textures(), pack::has));
                 }
             }
         }
@@ -219,7 +220,7 @@ public final class MapRenderer {
         }
         if (wanted.size() > 1) wanted.sort((a, b) -> Long.compare(a[2], b[2]));
         MapModule.liveTextures().beginFrame();
-        if (MapModule.packTextures() != null) MapModule.packTextures().beginFrame();
+        if (MapPacks.textures() != null) MapPacks.textures().beginFrame();
         List<Src> srcs = sources(store);
         int drawn = 0;
         for (long[] t : wanted) {

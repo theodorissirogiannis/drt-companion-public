@@ -10,14 +10,13 @@ import com.drtheory.companion.api.v0.ui.UiContribution;
 import com.drtheory.companion.api.v0.ui.UiInput;
 import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
-import com.drtheory.companion.api.v0.ui.VanillaPart;
 import com.drtheory.companion.core.domain.dungeon.DungeonModifier;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers;
 import com.drtheory.companion.core.domain.dungeon.KeyTotals;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.platform.Screens;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
-import com.drtheory.companion.platform.item.DrawnSlot;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.PanelDraw;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -29,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
 final class KeyPanel {
 
     static final Id PANEL = Id.of("dungeon", "keys");
-    /** The SLOT contribution that outlines the modifiers still to buy. */
+    /** The frame layer that labels the modifiers still to buy. */
     static final Id BUY = Id.of("dungeon", "keys_to_buy");
     /** The page's container title. */
     private static final String TITLE = "Dungeoneer";
@@ -106,7 +106,7 @@ final class KeyPanel {
     private static final Set<String> TICKED = new LinkedHashSet<>();
     private static boolean confirmDelete;
     private static int sendPart;
-    private static @Nullable List<PastRuns.Past> past;
+    private static @Nullable CompletableFuture<List<PastRuns.Past>> past;
 
     private KeyPanel() {}
 
@@ -121,36 +121,48 @@ final class KeyPanel {
                         .onScreens(KeyPanel::applies)
                         .withInput(input()));
         ctx.ui()
-                .contribute(UiContribution.slot(
+                .contribute(UiContribution.of(
                                 BUY,
+                                UiSurface.SCREEN_SIDE,
+                                UiAnchor.fill(),
                                 11,
-                                UiAnchor.to(VanillaPart.SCREEN, UiAnchor.Edge.TOP_LEFT, UiAnchor.Edge.TOP_LEFT, -1, -1),
-                                slot -> new UiNode.Canvas("slot", 18, 18, (p, w, h, pt) -> {
-                                    int n = toBuy(DrawnSlot.stack());
-                                    if (n <= 0) return;
-                                    p.outline(0, 0, 18, 18, CoreTokens.AMBER);
-                                    Component label = Component.literal("§ex" + n);
-                                    int tw = Math.min(16, (int) Math.ceil(p.width(label) * BUY_SCALE));
-                                    p.fill(1, 1, tw, 6, CoreTokens.SCRIM_75);
-                                    p.pushScale(1, 1, BUY_SCALE);
-                                    p.text(label, 1, 1, CoreTokens.TEXT);
-                                    p.popScale();
-                                }))
-                        .visibleWhen(DungeonSettings.KEY_BUILDER));
+                                () -> new UiNode.Canvas(
+                                        "keys-to-buy",
+                                        UiNode.Canvas.FRAME,
+                                        UiNode.Canvas.FRAME,
+                                        (p, w, h, pt) -> drawToBuy(
+                                                p, Minecraft.getInstance().gui.screen())))
+                        .onScreens(KeyPanel::applies));
         ctx.lifecycle().onReset("dungeon-keys", KeyPanel::reset);
     }
 
     /** The label's scale on a slot (as the shop's price): small enough for "x12" in the 16 px of the slot. */
     private static final float BUY_SCALE = 0.6F;
 
-    /** How many of {@code stack}'s modifier the shown key still has to buy; 0 when it is none of the open page's or is covered. */
-    private static int toBuy(ItemStack stack) {
-        HaveNeed.Result h = have;
-        if (h == null || stack.isEmpty() || pageTypes.isEmpty()) return 0;
-        String type = pageTypes.get(stack);
-        if (type == null) return 0;
-        HaveNeed.Row r = h.row(type);
-        return r == null ? 0 : Math.max(0, r.toBuy());
+    /** Draws the high-contrast badge after the container has submitted the modifier icons. */
+    private static void drawToBuy(Painter p, @Nullable Screen screen) {
+        HaveNeed.Result current = have;
+        if (screen != scanned
+                || !(screen instanceof AbstractContainerScreen<?> container)
+                || current == null
+                || pageTypes.isEmpty()) return;
+        int left = Screens.left(screen), top = Screens.top(screen);
+        for (Slot slot : container.getMenu().slots) {
+            String type = pageTypes.get(slot.getItem());
+            if (type == null) continue;
+            HaveNeed.Row row = current.row(type);
+            if (row == null || row.toBuy() <= 0) continue;
+            int x = left + slot.x, y = top + slot.y;
+            p.outline(x - 1, y - 1, 18, 18, CoreTokens.AMBER);
+            Component label = Component.literal("x" + row.toBuy());
+            int labelWidth = (int) Math.ceil(p.width(label) * BUY_SCALE);
+            int labelHeight = (int) Math.ceil(p.lineHeight() * BUY_SCALE);
+            int labelX = x + 1, labelY = y + 1;
+            p.fill(x, y, Math.min(16, labelWidth + 2), labelHeight + 2, CoreTokens.SCRIM_75);
+            p.pushScale(labelX, labelY, BUY_SCALE);
+            p.text(label, labelX, labelY, CoreTokens.AMBER, true);
+            p.popScale();
+        }
     }
 
     static void reset() {
@@ -162,6 +174,7 @@ final class KeyPanel {
         selected = -1;
         seenSelected = -2;
         keyScroll = 0;
+        barDrag = false;
         draft = null;
         TICKED.clear();
         sendPart = 0;
@@ -225,6 +238,7 @@ final class KeyPanel {
         if (s == scanned && now - scannedAt < RESCAN_MS) return;
         if (s != scanned) {
             scroll = 0;
+            barDrag = false;
             TICKED.clear();
         }
         scanned = s;
@@ -249,9 +263,11 @@ final class KeyPanel {
         if (t != tier) {
             tier = t;
             selected = -1;
+            seenSelected = -2;
+            keyScroll = 0;
             sendPart = 0;
         }
-        wiki = WikiModifiers.forTier(tier);
+        wiki = DungeonModifiers.forTier(tier);
         List<DungeonModifier> mods = new ArrayList<>();
         Map<ItemStack, String> types = new IdentityHashMap<>();
         for (ItemStack st : items) {
@@ -287,9 +303,9 @@ final class KeyPanel {
     }
 
     private static List<PastRuns.Past> pastOfTier() {
-        if (past == null) past = PastRuns.load();
+        if (past == null) past = CompletableFuture.supplyAsync(PastRuns::load).exceptionally(failure -> List.of());
         List<PastRuns.Past> out = new ArrayList<>();
-        for (PastRuns.Past p : past) if (p.tier() == tier) out.add(p);
+        for (PastRuns.Past p : past.getNow(List.of())) if (p.tier() == tier) out.add(p);
         return out;
     }
 
@@ -890,8 +906,10 @@ final class KeyPanel {
             public boolean scroll(String key, double x, double y, double amount) {
                 if (!DungeonSettings.KEY_BUILDER.get()) return false;
                 int d = (int) Math.signum(amount);
-                if (key.equals("keys")) keyScroll = Math.max(0, keyScroll - d);
-                else scroll = Math.max(0, scroll - d);
+                if (key.equals("keys")) {
+                    int lastPage = Math.max(0, keys().size() + pastOfTier().size() - KEYS_SHOWN);
+                    keyScroll = Math.max(0, Math.min(lastPage, keyScroll - d));
+                } else scroll = Math.max(0, scroll - d);
                 return true;
             }
 

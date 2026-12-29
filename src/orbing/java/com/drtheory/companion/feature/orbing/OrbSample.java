@@ -5,6 +5,7 @@ import com.drtheory.companion.core.domain.OrbType;
 import com.drtheory.companion.core.domain.item.RangeSpread;
 import com.drtheory.companion.core.domain.orbing.PlanAction;
 import com.drtheory.companion.feature.orbing.model.MarkQueue;
+import com.drtheory.companion.feature.orbing.planner.api.Planner;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import java.util.ArrayList;
@@ -16,11 +17,12 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Sample page's state and the sample run's start: the maintainer tool that uses the chosen orb on the marked item X times and
  * hands every result to {@link OrbToolsHook}. The page only exists while the {@code orbtools} module is installed. Reforge and
- * Divinity runs are a normal run with no target ({@link OrbingModule#startSample}), Alteration runs go through the planner's click
- * machinery ({@link PlannerSession#startSample}); both stop on the usual guards (count reached, out of orbs, item gone, inventory
+ * Divinity runs are a normal run with no target ({@link OrbRunner#startSample}), Alteration runs go through the planner's click
+ * machinery ({@link Planner#startSample}); both stop on the usual guards (count reached, out of orbs, item gone, inventory
  * closed, unsafe click).
  */
 public final class OrbSample {
+    private static final Planner PLANNER = Planner.get();
 
     /** The orbs a sample can use. */
     public enum Orb {
@@ -107,12 +109,12 @@ public final class OrbSample {
 
     /** Whether a sample run is going (or the queue is between two items). */
     public static boolean running() {
-        return queueOn || OrbingModule.running() && (OrbingModule.sampling() || PlannerSession.sampling());
+        return queueOn || OrbRunner.running() && (OrbRunner.sampling() || PLANNER.sampling());
     }
 
     /** The items marked in the orbing queue, the first is the one being sampled. */
     public static List<MarkQueue.Entry> queue() {
-        return OrbingModule.queueItems();
+        return OrbRunner.queueItems();
     }
 
     /** Whether the queue is being sampled item by item. */
@@ -151,7 +153,7 @@ public final class OrbSample {
 
     /** Orbs used in the current (or last) run. */
     public static int done() {
-        return PlannerSession.sampling() ? PlannerSession.used() : OrbingModule.used();
+        return PLANNER.sampling() ? PLANNER.used() : OrbRunner.used();
     }
 
     /** The count the current (or last) run was started with. */
@@ -161,7 +163,7 @@ public final class OrbSample {
 
     /** The run's status text (why it stopped, or empty). */
     public static String status() {
-        return OrbingModule.stopReason();
+        return OrbRunner.stopReason();
     }
 
     /** Starts a run of {@link #count()} orbs of the chosen kind on the marked item. */
@@ -172,7 +174,7 @@ public final class OrbSample {
         queueOn = queueTotal > 1;
         queueIndex = 1;
         startCurrent(m);
-        if (!OrbingModule.running()) queueOn = false;
+        if (!OrbRunner.running()) queueOn = false;
     }
 
     /** Starts the run of the queue's first item with its own count and its own session id (also called when the queue moves on). */
@@ -181,19 +183,19 @@ public final class OrbSample {
         total = head == null ? Math.max(1, count()) : countFor(head.dupe());
         session = System.currentTimeMillis();
         if (orb == Orb.ALTERATION) {
-            int slot = OrbingModule.findMarked(m);
-            if (OrbingModule.returning()) OrbingModule.setStopReason("Returning the orbs, one moment");
-            else if (slot < 0) OrbingModule.setStopReason("Mark an item first");
-            else PlannerSession.startSample(m, slot, total);
-        } else OrbingModule.startSample(m, orb.type(), total);
+            int slot = OrbRunner.findMarked(m);
+            if (OrbRunner.returning()) OrbRunner.setStopReason("Returning the orbs, one moment");
+            else if (slot < 0) OrbRunner.setStopReason("Mark an item first");
+            else PLANNER.startSample(m, slot, total);
+        } else OrbRunner.startSample(m, orb.type(), total);
     }
 
     /** The run of one item reached its count: the queue goes on to the next one, or ends after the last. */
-    static void itemDone() {
+    public static void itemDone() {
         if (!queueOn) return;
         if (HelperStore.queue().size() > 1) {
             queueIndex++;
-            OrbingModule.itemDone();
+            OrbRunner.itemDone();
         } else queueOn = false;
     }
 
@@ -209,10 +211,10 @@ public final class OrbSample {
 
     /** Stops the run (the orb in flight is still counted) and the queue. */
     public static void stop() {
-        boolean between = queueOn && !OrbingModule.running();
+        boolean between = queueOn && !OrbRunner.running();
         queueOn = false;
-        if (between) OrbingModule.cancelAdvance();
-        else if (OrbingModule.running()) OrbingModule.stopRun("Stopped");
+        if (between) OrbRunner.cancelAdvance();
+        else if (OrbRunner.running()) OrbRunner.stopRun("Stopped");
     }
 
     /** How many of the chosen orb the inventory holds for the marked item's tier. */
@@ -230,12 +232,12 @@ public final class OrbSample {
     public static OrbToolsHook.@Nullable Item markedItem() {
         InventoryMenu m = OrbInventory.menu();
         if (m == null) return null;
-        int slot = OrbingModule.findMarked(m);
+        int slot = OrbRunner.findMarked(m);
         return slot < 0 ? null : itemOf(m.getSlot(slot).getItem());
     }
 
     private static PlanItemReader.@Nullable Gear marked(InventoryMenu m) {
-        int slot = OrbingModule.findMarked(m);
+        int slot = OrbRunner.findMarked(m);
         return slot < 0 ? null : PlanItemReader.read(m.getSlot(slot).getItem());
     }
 
@@ -272,7 +274,7 @@ public final class OrbSample {
     }
 
     /** The bonus lines after an Alteration: the rolled ones with their values, plus any type the item has without a readable roll. */
-    static List<OrbToolsHook.Entry> bonusEntries(ItemStack st, PlanItemReader.@Nullable Gear g) {
+    public static List<OrbToolsHook.Entry> bonusEntries(ItemStack st, PlanItemReader.@Nullable Gear g) {
         List<OrbToolsHook.Entry> out = entries(st, OrbType.DIVINITY);
         if (g != null)
             for (String t : g.lines())
@@ -282,7 +284,7 @@ public final class OrbSample {
     }
 
     /** One orb's result, handed to the tools. {@code n} is the index in the run (from 1). */
-    static void record(
+    public static void record(
             String orbName, ItemStack st, int n, List<OrbToolsHook.Entry> before, List<OrbToolsHook.Entry> after) {
         OrbToolsHook.Item item = itemOf(st);
         if (item == null) item = new OrbToolsHook.Item("", 0, "", 0, false, 0);

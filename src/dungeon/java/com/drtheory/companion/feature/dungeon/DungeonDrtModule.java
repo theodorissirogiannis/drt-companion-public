@@ -5,12 +5,12 @@ import com.drtheory.companion.api.v0.InputFailure;
 import com.drtheory.companion.api.v0.InputPhase;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ModuleDescriptor;
+import com.drtheory.companion.api.v0.ServiceRef;
 import com.drtheory.companion.api.v0.TickGate;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.feature.capture.CaptureDrtModule;
-import com.drtheory.companion.feature.capture.RunViews;
-import com.drtheory.companion.feature.wiki.WikiDrtModule;
+import com.drtheory.companion.platform.hudtext.RunViews;
 import com.drtheory.companion.platform.input.ChatLine;
+import com.drtheory.companion.platform.run.RunLog;
 import java.util.List;
 
 /**
@@ -33,7 +33,7 @@ public final class DungeonDrtModule implements DrtModule {
                         ModuleDescriptor.Stage.STABLE,
                         "0",
                         List.of(),
-                        List.of(WikiDrtModule.ID, CaptureDrtModule.ID),
+                        List.of(Id.of("wiki"), Id.of("capture")),
                         true,
                         ModuleDescriptor.Activation.SESSION)
                 .withOrder(46);
@@ -47,7 +47,9 @@ public final class DungeonDrtModule implements DrtModule {
         DungeonSettings.register(ctx);
         KeyPanel.register(ctx);
         // The run browser draws these views for dungeon and conquest runs; without this module it looks as before.
-        ctx.services().provide(RunViews.class, new RunViewsProvider());
+        ServiceRef<RunLog> runs = ctx.services().ref(RunLog.class);
+        PastRuns.source(runs);
+        ctx.services().provide(RunViews.class, new RunViewsProvider(runs));
         // MODIFY: before the capture chain, whose dungeon rules may consume a line.
         ctx.inputs().row(ChatLine.class, InputPhase.MODIFY, "dungeon-t5", "dungeon-t5", InputFailure.PASS, line -> {
             if (!line.actionBar()) T5Hud.chat(line.clean());

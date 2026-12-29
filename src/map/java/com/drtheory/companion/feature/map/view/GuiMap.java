@@ -23,7 +23,6 @@ import com.drtheory.companion.feature.map.MapSettings;
 import com.drtheory.companion.feature.map.MapSource;
 import com.drtheory.companion.feature.map.MapTokens;
 import com.drtheory.companion.feature.map.TileStore;
-import com.drtheory.companion.feature.map.Waypoints;
 import com.drtheory.companion.feature.map.WorldOptions;
 import com.drtheory.companion.feature.map.atlas.AtlasData;
 import com.drtheory.companion.feature.map.atlas.AtlasItem;
@@ -39,10 +38,13 @@ import com.drtheory.companion.feature.map.model.MoveFade;
 import com.drtheory.companion.feature.map.model.PendingStatus;
 import com.drtheory.companion.feature.map.model.Popups;
 import com.drtheory.companion.feature.map.model.ReadoutText;
-import com.drtheory.companion.feature.map.obs.PendingCycle;
-import com.drtheory.companion.feature.map.obs.Pois;
-import com.drtheory.companion.feature.map.obs.RouteStore;
-import com.drtheory.companion.feature.map.obs.Routes;
+import com.drtheory.companion.feature.map.obs.api.MapLayer;
+import com.drtheory.companion.feature.map.obs.api.PendingCycle;
+import com.drtheory.companion.feature.map.obs.chests.api.ChestLayer;
+import com.drtheory.companion.feature.map.obs.places.api.PlaceLayers;
+import com.drtheory.companion.feature.map.packs.api.MapPacks;
+import com.drtheory.companion.feature.map.waypoints.api.Waypoints;
+import com.drtheory.companion.feature.map.waypoints.api.WaypointsPanel;
 import com.drtheory.companion.platform.MoveKeys;
 import com.drtheory.companion.platform.input.KeyBindings;
 import com.drtheory.companion.platform.session.Session;
@@ -233,7 +235,7 @@ public final class GuiMap implements UiInput {
 
     /** Whether a text box of the map has the focus: what is typed goes into it, never to the game. */
     boolean typing() {
-        return search.active() || MapRoutesPanel.typing() || MapWaypointsPanel.typing() || FieldFocus.owner() != null;
+        return search.active() || MapLayerList.panelTyping() || WaypointsPanel.typing() || FieldFocus.owner() != null;
     }
 
     /** Sizes the frame to the canvas, once per draw (and again when the chip bar changes its rows). */
@@ -341,7 +343,7 @@ public final class GuiMap implements UiInput {
                 else if (i == 2) copyCoords();
                 else if (extra != null) Waypoints.removeExtra(extra);
                 else if (kept != null && i == 3) Waypoints.setHidden(kept, true);
-                else if (kept != null && i == 4) MapWaypointsPanel.startRename(kept);
+                else if (kept != null && i == 4) WaypointsPanel.startRename(kept);
             })) return true;
         }
         if (popups.presetsOpen()) {
@@ -355,11 +357,11 @@ public final class GuiMap implements UiInput {
             List<String> list = popups.instanceList();
             if (popupClick(e, left, i, "dungeon", list, row -> setWorld(list.get(row)))) return true;
         }
-        if (MapWaypointsPanel.click(e.x(), e.y(), left, e)) {
+        if (WaypointsPanel.click(e.x(), e.y(), left, e)) {
             logClick(e, "waypoints");
             return true;
         }
-        if (MapRoutesPanel.click(e.x(), e.y(), left, e)) {
+        if (MapLayerList.panelClick(e.x(), e.y(), left, e)) {
             logClick(e, "routes");
             return true;
         }
@@ -421,19 +423,18 @@ public final class GuiMap implements UiInput {
                 return true;
             }
         }
-        if (frame.inMap(e.x(), e.y())
-                && (left || right)
-                && MapPoiOverlay.hovered() != null) { // a point of interest: left = waypoint, right = edit / delete
-            if (left) MapPoiOverlay.click(true, nav.world());
-            else PoiEditor.open(screen(), nav.world(), MapPoiOverlay.hovered());
-            logClick(e, "map:poi");
+        MapLayer.Use hit = frame.inMap(e.x(), e.y()) && (left || right)
+                ? MapLayerList.clickHovered(GuiMap::screen, nav.world(), left, right)
+                : null; // a point of interest: left = waypoint, right = edit / delete
+        if (hit != null) {
+            logClick(e, hit.tag());
             return true;
         }
         if (frame.inMap(e.x(), e.y()) && MapMarkerOverlay.click(e.x(), e.y(), left, view(), frame.vcx(), frame.vcz())) {
             logClick(e, "map:markers");
             return true;
         }
-        if (left && frame.inMap(e.x(), e.y()) && MapChestOverlay.click(e.x(), e.y())) {
+        if (left && frame.inMap(e.x(), e.y()) && ChestLayer.click(e.x(), e.y())) {
             logClick(e, "map:chest");
             return true;
         }
@@ -443,7 +444,7 @@ public final class GuiMap implements UiInput {
                 logClick(e, "map:drag");
                 return true;
             }
-            if (right && Pois.allowed(nav.world())) {
+            if (right && PlaceLayers.poisAllowed(nav.world())) {
                 addPoi((int) e.x(), (int) e.y());
                 logClick(e, "map:poi-add");
                 return true;
@@ -528,13 +529,7 @@ public final class GuiMap implements UiInput {
             dragging = false;
         paint.release();
         if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && nav.world() != null) {
-            if (MapRoutesPanel.editor()
-                    .release(
-                            RouteStore.get(nav.world()),
-                            nav.world(),
-                            RouteEditor.proj(overlayView((int) e.x(), (int) e.y())),
-                            e.x(),
-                            e.y())) RouteStore.changed(nav.world());
+            MapLayerList.release(overlayView((int) e.x(), (int) e.y()), nav.world(), e.x(), e.y());
         }
         return e.button() == InputConstants.MOUSE_BUTTON_LEFT && MapMenus.release(); // a menu slider was let go
     }
@@ -542,21 +537,15 @@ public final class GuiMap implements UiInput {
     private boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && MapMenus.drag(e.x())) return true; // a menu slider handle
         if (e.button() == InputConstants.MOUSE_BUTTON_LEFT
-                && MapRoutesPanel.editor().dragging()
+                && MapLayerList.dragging()
                 && nav.world() != null) { // a route point is being moved
-            MapRoutesPanel.editor()
-                    .drag(
-                            RouteStore.get(nav.world()),
-                            nav.world(),
-                            RouteEditor.proj(overlayView((int) e.x(), (int) e.y())),
-                            e.x(),
-                            e.y());
+            MapLayerList.dragged(overlayView((int) e.x(), (int) e.y()), nav.world(), e.x(), e.y());
             return true;
         }
         if (dragging
                 && (e.button() == InputConstants.MOUSE_BUTTON_LEFT
                         || e.button() == InputConstants.MOUSE_BUTTON_MIDDLE)) {
-            MapRoutesPanel.editor().panned(dx, dy);
+            MapLayerList.panned(dx, dy);
             view().pan(dx, dy);
             return true;
         }
@@ -569,7 +558,7 @@ public final class GuiMap implements UiInput {
 
     private boolean mouseScrolled(double mx, double my, double sy) {
         if (paint.on() && paint.scrolled(mx, my, sy)) return true;
-        if (MapWaypointsPanel.scrolled(mx, my, sy) || MapRoutesPanel.scrolled(mx, my, sy)) return true;
+        if (WaypointsPanel.scrolled(mx, my, sy) || MapLayerList.panelScrolled(mx, my, sy)) return true;
         if (frame.inMap(mx, my) && sy != 0) {
             view().zoomAt(sy > 0 ? 1 : -1, mx, my, frame.vcx(), frame.vcz());
             menu.close();
@@ -580,16 +569,16 @@ public final class GuiMap implements UiInput {
 
     private boolean keyPressed(KeyEvent e) {
         if (search.keyPressed(e)) return true;
-        if (MapWaypointsPanel.key(e)) return true;
-        if (nav.world() != null && MapRoutesPanel.key(e, nav.world(), RouteStore.get(nav.world()))) return true;
+        if (WaypointsPanel.key(e)) return true;
+        if (MapLayerList.panelKey(e, nav.world())) return true;
         if (paint.keyPressed(e, nav.world())) return true;
         if (e.key() == InputConstants.KEY_ESCAPE
-                && MapRoutesPanel.editor().editing(nav.world()) >= 0
+                && MapLayerList.editing(nav.world())
                 && !menu.isOpen()
                 && popups.openKind() == null
                 && !popups.presetsOpen()
                 && !MapMenus.closePopovers()) {
-            MapRoutesPanel.editor().stop(); // Esc ends editing a route first
+            MapLayerList.stopEditing(); // Esc ends editing a route first
             return true;
         }
         if (e.key() == InputConstants.KEY_ESCAPE && MapMenus.closePopovers()) return true;
@@ -623,7 +612,7 @@ public final class GuiMap implements UiInput {
 
     private boolean charTyped(CharacterEvent e) {
         if (search.charTyped(e)) return true;
-        if (MapRoutesPanel.chr(e) || MapWaypointsPanel.chr(e)) return true;
+        if (MapLayerList.panelChar(e) || WaypointsPanel.chr(e)) return true;
         return paint.charTyped(e);
     }
 
@@ -648,24 +637,12 @@ public final class GuiMap implements UiInput {
 
     /** Editing a route: a left press on a point grabs it, on empty map pans (and adds a point if it was a click); a right click removes a point. */
     private boolean editRouteClick(MouseButtonEvent e, boolean left, boolean right) {
-        String w = nav.world();
-        RouteEditor ed = MapRoutesPanel.editor();
-        if (w == null || ed.editing(w) < 0) return false;
-        RouteEditor.Proj p = RouteEditor.proj(overlayView((int) e.x(), (int) e.y()));
-        Routes routes = RouteStore.get(w);
-        if (left) {
-            RouteEditor.Press pr = ed.press(routes, w, p, e.x(), e.y());
-            if (pr == RouteEditor.Press.NONE) return false;
-            dragging = pr == RouteEditor.Press.EMPTY;
-            logClick(e, pr == RouteEditor.Press.POINT ? "route:point" : "route:pan");
-            return true;
-        }
-        if (right && ed.remove(routes, w, p, e.x(), e.y())) {
-            RouteStore.changed(w);
-            logClick(e, "route:remove");
-            return true;
-        }
-        return false;
+        MapLayer.Use use =
+                MapLayerList.press(overlayView((int) e.x(), (int) e.y()), nav.world(), e.x(), e.y(), left, right);
+        if (use == null) return false;
+        if (left) dragging = use.pan();
+        logClick(e, use.tag());
+        return true;
     }
 
     private MapOverlayView overlayView(int mx, int my) {
@@ -831,15 +808,7 @@ public final class GuiMap implements UiInput {
                     mouseX,
                     mouseY,
                     pt);
-            RouteDraw.draw(
-                    g,
-                    overlayView(mx, my),
-                    RouteStore.get(nav.world()),
-                    MapRoutesPanel.editor().editing(nav.world()),
-                    false);
-            MapRoutesPanel.draw(g, frame.vx(), frame.vy(), frame.vw(), mx, my, nav.world());
-            MapPoiOverlay.draw(g, overlayView(mx, my));
-            MapBeaconOverlay.draw(g, overlayView(mx, my));
+            MapLayerList.drawTop(g, overlayView(mx, my), true, frame.vx(), frame.vy(), frame.vw(), mx, my);
             if (paint.on()) paint.drawMap(g, overlayView(mx, my));
             g.popClip();
             if (paint.on()) paint.drawPanel(g, overlayView(mx, my), mx, my);
@@ -854,8 +823,8 @@ public final class GuiMap implements UiInput {
             }
             MapChromeView.drawScaleBar(g, view(), frame);
             if (MapSettings.MAP_COMPASS.get()) MapChromeView.drawCompass(g, frame);
-            if (MapSettings.MAP_PACK_WARNING.get() && MapModule.packBanner() != null)
-                MapChromeView.drawPackBanner(g, frame, MapModule.packBanner(), MapModule.packBannerTip(), mx, my);
+            if (MapSettings.MAP_PACK_WARNING.get() && MapPacks.banner() != null)
+                MapChromeView.drawPackBanner(g, frame, MapPacks.banner(), MapPacks.bannerTip(), mx, my);
             MapPendingView.draw(g, frame, pending, nav.world(), search.active(), now, mouseX, mouseY);
             if (MapToolsHook.showSources()) MapChromeView.drawLegend(g, frame);
         }
@@ -919,9 +888,7 @@ public final class GuiMap implements UiInput {
                     FAR,
                     pt);
             MapOverlayView ov = overlayView(f, FAR, FAR);
-            RouteDraw.draw(g, ov, RouteStore.get(nav.world()), -1, false);
-            MapPoiOverlay.draw(g, ov);
-            MapBeaconOverlay.draw(g, ov);
+            MapLayerList.drawTop(g, ov, false, 0, 0, 0, 0, 0);
             g.popClip();
             MapChromeView.drawScaleBar(g, view(), f);
             if (MapSettings.MAP_COMPASS.get()) MapChromeView.drawCompass(g, f);
@@ -962,8 +929,8 @@ public final class GuiMap implements UiInput {
         if (heldMoveKeys) MoveKeys.release(Minecraft.getInstance()); // the game sets the keys that are still held again
         heldMoveKeys = false;
         dragging = false;
-        MapWaypointsPanel.clearAreas();
-        MapRoutesPanel.clearAreas();
+        WaypointsPanel.clearAreas();
+        MapLayerList.panelClosed();
         search.close();
         paint.leave();
         builtAt = -10;

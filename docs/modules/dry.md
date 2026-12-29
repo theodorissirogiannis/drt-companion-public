@@ -1,16 +1,17 @@
 # Dry tab (3.1.2 batch O)
 
-Covers: `src/dry/` · Checked against: 3.2.3
+Covers: `src/dry/` · Checked against: 3.2.4
 
 How long you have gone without a drop. Main menu -> **Dry** tab (right after Combat; the entry is hidden while the tracker is off). The switch is Settings -> Dry -> **Dry tracker** (on by
-default); off, nothing is counted and the tab is hidden. Source: `core/dry` (pure: `DryModel`, `DryTally`, `DryStore`), `feature/capture` (`DryLive` the live
-counters, `DrySeed` the one-time history read, `DryElites` which named elite an item belongs to), `src/dry/java/.../feature/dry` (its own source set, see [build.md](../build.md); `DryScreen` (the SCREEN contribution the UI host draws), `DryView`, `DryCleanUp`). The file,
+default); off, nothing is counted and the tab is hidden. Source: `core/dry` (pure: `DryModel`, `DryTally`, `DryStore`), `core/dry/DryFacts` (the events Capture announces), `src/dry/java/.../feature/dry` (its own source set, see [build.md](../build.md); `DryLive` the live
+counters, `DrySeed` the one-time history read, `DryEvents` rift and gateway kills, `DryElites` which named elite an item belongs to; `DryScreen` (the SCREEN contribution the UI host draws), `DryView`, `DryCleanUp`). The file,
 `dry.json`, is in [data-files-rows.md](../data-files-rows.md#dry-counters-312).
 
 ## What the tab shows
 
-A list of four groups on the left, the group's rows on the right in columns at the pane's right edge: **Dry** (kills, or rolls, since the last drop), **Drops** (how many
-were seen) and **Last drop** ("never", "5 min ago", "4 days ago"). A scroll bar (`ui/ScrollBar`) on the rows.
+Select an activity on the left. **Dry** shows eligible opportunities since the last hit, **Drops** shows hits
+recorded in the streak tracker, and **Last seen** shows when the target last occurred. The [Statistics
+tab](statistics.md) summarizes overall trials, rates and luck.
 
 | Group | Rows | Dry counts |
 |---|---|---|
@@ -18,8 +19,16 @@ were seen) and **Last drop** ("never", "5 min ago", "4 days ago"). A scroll bar 
 | Tier and rarity | every tier x Common, Uncommon, Rare, Epic, Legendary, Mythic (and Red Mythic once one dropped) | kills of the tier since your last drop of that tier **and** rarity |
 | Named elites | every elite with bundled drop data (54) | kills of that elite since one of its items dropped |
 | Dungeons | "All dungeons", then each dungeon seen | mythic rolls since a mythic reward of a completed run |
+| Transcendence | All dungeons and each dungeon seen | eligible completions since an Orb of Transcendence |
+| Rift Titans | Monstrous, Colossal, Menacing, Malevolent | known-grade encounters since the selected grade |
+| Trinkets | Common through Legendary | individual trinkets from Headhunter purchases and merchant exchanges combined since the selected rarity |
+| Treasure Scrolls | Combat, Mining, Fishing | eligible kills, ores or catches since a scroll of that source. Each parchment's lore identifies its source |
+| Mining orbs | Orb of Chaos and Orb of Wisdom | Successful Mining Treasure Finds, including procs that award neither orb |
+| Fishing treasure | Name Tag and Lore Book | Successful Fishing Treasure Finds, including procs that award neither item |
+| Slime rewards | Orb of Duplication, Orb of Chaos, Orb of Wisdom and Unbounded Fate | attributed recognized slime reward rolls since the selected outcome |
 
-Everything is the **current character's** (the same one-way account digest as `tierlock.json` and `deaths.json`). "Reset group" (selected group) and "Reset all"
+
+Everything is the **current character's**, with test-shard data in its own partition. "Reset group" (selected group) and "Reset all"
 start the counts from now after a second click; "Clean up" opens the shared clean-up window (`ui/CleanUpScreen`, `DryCleanUp`): the size of the file, the number of rows,
 "reset the rows whose last drop is older than N days" and "reset everything". A reset keeps the one-time history read from coming back.
 
@@ -52,18 +61,21 @@ kill is counted after it (and kills made between the two before it). A kill the 
 others were near) is missing; so is a drop of such a time. Within one dungeon run the kills are simply counted: the rolls need no order. Counters of other characters
 are seeded when they first join (the rows carry the name, not the id).
 
+The added loot groups are backfilled once from the same source facts used in live play. An existing character's
+gear and mythic streaks and reset marks are kept. Resets of the new groups persist across reloads too.
+
 Rules version: `dry.json` stores `rules` (2 now). A file written by the first build (no `rules`) is read from the history again once, after a copy to `dry.json.bak`.
 
 ## Hooks
 
 `KillTracker.countForRun` (kills), `RunTracker.gathered` (gear, next to `DropLog.write`), `DropEffects.eliteKill` (named elites), `DungeonTracker.record` (completion).
-`DryLive.tick` (tick `dry`) takes in a finished seed and saves at most every 10 s; the file is also written on disconnect and when the game closes.
+The history thread installs a finished seed under the same lock as live counting. `DryLive.tick` saves at most every 10 s; the file is also written on disconnect and when the game closes.
 
 ## Module (modular H8a)
-`drtcompanion:dry` is a `DrtModule` (`feature/dry/DryDrtModule`), loaded through the `drtcompanion:module` entrypoint (B5), activation `SESSION`, `requires` `run` (the tracker `DryLive` and the chat events that feed it live in `feature.capture`). Registers the `dry` tick (290), the `dry-live` reset and the `dry-live-flush` stop (the save on exit still runs when the session is gone). The dry screen is opened from `app.menu`; its 12 `drtcompanion.dryScreen.*` texts are in `src/dry/lang/en_us.json`. The `Settings.DRY_TRACKER` switch keeps working inside the tracker.
+`drtcompanion:dry` is a `DrtModule` (`feature/dry/DryDrtModule`), loaded through the `drtcompanion:module` entrypoint (B5), activation `SESSION`, `requires` `capture` (it announces kills, named-elite kills, gear drops and completed dungeons as `core.dry.DryFacts` through the dispatcher at the five places it already saw them, and provides the recorded history as the `platform.run.PastActivity` service, read by `RunHistory`; `DryLive` subscribes and `DrySeed` reads the service, so dry compiles without capture's classes). Registers the `dry` tick (290), the `dry-live` reset and the `dry-live-flush` stop (the save on exit still runs when the session is gone). The dry screen is opened from `app.menu`; its 12 `drtcompanion.dryScreen.*` texts are in `src/dry/lang/en_us.json`. The `DrySettings.DRY_TRACKER` switch keeps working inside the tracker.
 
 **Top-level (R6).** The module has no parent any more (it was a child of Quality of Life): it `requires` the Capture module (`drtcompanion:capture`), so it does not run while Capture is off or absent (Settings -> Modules says "requires Capture"), and QoL off does not touch it. Its switch is still `modules.drtcompanion:dry`, state kept. Its setting `dry.dryTracker` has a Settings tab of its own (before Modules).
 
 ## Settings (modular U2b2)
 
-The dry module's page (`DrySettings`) is the Dry tab of Settings (a tab of its own since R6, after Combat). The switch `DRY_TRACKER` is declared by the Capture module in section `dry` (Capture reads it; Dry requires Capture); the step `settings-modules` copies `ui.dryTracker` there.
+The dry module's page (`DrySettings`) is the Dry tab of Settings (a tab of its own since R6, after Combat). The switch `DRY_TRACKER` (`core.dry.DrySwitch.TRACKER`, section `dry`) is declared in the core and registered by the Capture module, which keeps the section's place in the config file (the golden file pins it); the Dry module reads it and shows its row; the step `settings-modules` copies `ui.dryTracker` there.

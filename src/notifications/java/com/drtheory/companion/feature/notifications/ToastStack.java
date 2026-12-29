@@ -81,20 +81,15 @@ final class ToastStack {
         return !TOASTS.isEmpty() && Minecraft.getInstance().player != null;
     }
 
-    /** Whether the stats panel is placed, so the toasts follow it: the run module is on. */
-    static boolean beside() {
-        return Settings.MODULE_RUN.get();
-    }
-
     /** The toasts' width: the panel's width, narrower on a small screen. */
     static int width() {
         int sw = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         return Math.max(120, Math.min(PANEL_W, sw - 2 * Settings.HUD_MARGIN.get()));
     }
 
-    /** Where the toasts sit: stacked against the stats panel while it is placed, else at the top right. */
+    /** Where the toasts sit: stacked against the stats panel (Capture is a required module, so it is always placed). */
     static UiAnchor anchor() {
-        return beside() ? UiAnchor.stacked(STATS, GAP) : UiAnchor.at(UiAnchor.Edge.TOP_RIGHT);
+        return UiAnchor.stacked(STATS, GAP);
     }
 
     /** The toasts' height in their own pixels (a dry run; it also drops the expired ones). */

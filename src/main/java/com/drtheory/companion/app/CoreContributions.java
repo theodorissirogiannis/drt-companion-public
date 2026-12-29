@@ -19,6 +19,7 @@ import com.drtheory.companion.hud.chat.ChatFeed;
 import com.drtheory.companion.platform.ContainerLook;
 import com.drtheory.companion.platform.debug.DebugStore;
 import com.drtheory.companion.platform.dialog.DialogState;
+import com.drtheory.companion.platform.dialog.ProfileReader;
 import com.drtheory.companion.platform.hudtext.DrBarsReader;
 import com.drtheory.companion.platform.input.EntitySnapshot;
 import com.drtheory.companion.platform.input.HudPoller;
@@ -61,6 +62,8 @@ final class CoreContributions {
         c.registerInventoryButton();
         // The skill tree is read here, for the HUD's passive rows and the Combat tab's modifiers alike.
         DialogState.onShown(SkillStore::onDialog);
+        // The Profile menu's stats, skill nodes, trinkets and shard become core inputs.
+        ProfileReader.register();
     }
 
     private void tick(String id, TickGate gate, Perf.Key perf, Consumer<Minecraft> body) {
@@ -85,6 +88,7 @@ final class CoreContributions {
         o.onReset("boss-bars-read", DrBarsReader::reset);
         // mob-health-hud, hud-live and the other state of the HUD elements: the hud module resets them.
         o.onReset("player-guild", PlayerState::resetGuild);
+        o.onReset("player-shard", PlayerState::resetShard);
         o.onReset("chat-feed", ChatFeed::reset);
         o.onReset("guard", () -> {
             Guard.resetShared();

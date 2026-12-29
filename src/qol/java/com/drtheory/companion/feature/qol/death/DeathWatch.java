@@ -17,8 +17,8 @@ import com.drtheory.companion.feature.qol.death.DeathMessages.On;
 import com.drtheory.companion.platform.item.DrItem;
 import com.drtheory.companion.platform.item.DrTags;
 import com.drtheory.companion.platform.map.PlaceNames;
-import com.drtheory.companion.platform.session.Identity;
 import com.drtheory.companion.platform.session.OnlinePlayers;
+import com.drtheory.companion.platform.session.PlayerState;
 import com.drtheory.companion.platform.session.SessionLocation;
 import com.drtheory.companion.platform.sound.ProcSounds;
 import java.io.File;
@@ -217,7 +217,7 @@ public final class DeathWatch {
     private static int count(Player p) {
         File dir = DataDirs.of(DataLayout.QOL);
         if (dir == null) return ++memoryDeaths;
-        return DeathCounter.increment(dir, Identity.accountHash(p.getUUID()));
+        return DeathCounter.increment(dir, PlayerState.characterKey(p.getUUID()));
     }
 
     /** Where the place names come from (the map's service, the same rule as the party frame's); handed over at registration. */

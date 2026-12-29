@@ -1,7 +1,7 @@
 package com.drtheory.companion.feature.map;
 
 import com.drtheory.companion.core.domain.world.WorldCatalog;
-import com.drtheory.companion.feature.map.obs.SpawnArea;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnArea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
@@ -22,9 +22,9 @@ public final class MapTooltipLines {
 
     /** "Mob types: Zombie, Cave spider": the entity types only, no counts; null when none are known. */
     public static String mobTypes(SpawnArea a) {
-        if (a.types.isEmpty()) return null;
+        if (a.types().isEmpty()) return null;
         StringJoiner j = new StringJoiner(", ");
-        for (String t : a.types.keySet()) j.add(MapIconKeys.typeLabel(t));
+        for (String t : a.types().keySet()) j.add(MapIconKeys.typeLabel(t));
         return "Mob types: " + j;
     }
 

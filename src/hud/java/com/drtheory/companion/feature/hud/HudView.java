@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
  * The module's view of the host's layout ({@code ModuleContext.Ui.layout()}, bound at registration): whether the layout editor is
  * open (an element then draws sample data even when it has nothing to show) and an element's visibility mode.
  */
-final class HudView {
+public final class HudView {
 
     private static volatile @Nullable UiLayout layout;
 
@@ -17,7 +17,7 @@ final class HudView {
     }
 
     /** Whether the Move HUD editor is open. */
-    static boolean editing() {
+    public static boolean editing() {
         UiLayout l = layout;
         return l != null && l.editing();
     }
@@ -39,7 +39,7 @@ final class HudView {
      * other than 100 % moves the element's top-left pivot, so the offsets may differ by up to {@code pivot} px down).
      * True with no layout.
      */
-    static boolean stackedWith(String id, String with, int pivot) {
+    public static boolean stackedWith(String id, String with, int pivot) {
         UiLayout l = layout;
         if (l == null) return true;
         int pct = l.pct(id);
@@ -49,7 +49,7 @@ final class HudView {
     }
 
     /** Whether the element is in Preview mode: it draws sample data instead of the real one. */
-    static boolean preview(String id) {
+    public static boolean preview(String id) {
         return mode(id).sample();
     }
 

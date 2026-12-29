@@ -36,7 +36,7 @@ Settings has a **Debug** tab with the module switch (`modules."drtcompanion:debu
 
 **Migration.** The 3.1.2 single switch `capture.debugLogging` stays in the file and is kept equal to the module switch (a rollback reads what you chose). The 3.2.0 step `drtcompanion:core/modules-map` gives a config with no Debug switch and `capture.debugLogging: true` the Debug module on once (the streams default on, so capture is what it was); one with it off, or a fresh one, starts with the module off. After that the old key is only written, never read.
 
-**Readers.** Every file read goes through `core.io.Jsonl`, which opens `x.jsonl` or `x.jsonl.gz` under the plain name. Only `VaultKeyReplay` (one-time replay of old logs into the vault-key rows) reads `debug/*/entities.jsonl`, to find where a killed mob was first seen; a missing folder or file just means fewer first-seen points. No feature needs a debug stream to work. Offline scripts (`scripts/map`) read session folders and take what they find.
+**Readers.** Every file read goes through `core.io.Jsonl`, which opens `x.jsonl` or `x.jsonl.gz` under the plain name. The retired vault-key replay was the only reader of `debug/*/entities.jsonl`. No feature needs a debug stream to work. Offline scripts (`scripts/map`) read session folders and take what they find.
 
 ### Files
 | file | contents |

@@ -7,6 +7,9 @@ import com.drtheory.companion.api.v0.ui.UiNode;
 import com.drtheory.companion.api.v0.ui.UiSurface;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlag;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlagDraft;
+import com.drtheory.companion.feature.shopping.markers.api.ShopMarker;
 import com.drtheory.companion.feature.shopping.model.ShopPanelLayout;
 import com.drtheory.companion.feature.shopping.model.ShopPanelState;
 import com.drtheory.companion.platform.item.ItemSnbt;
@@ -31,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * {@code FieldState.set}, the flag, marker, hit and subtype rows are {@code Canvas}es (icons through the painter), and the
  * host's scroll input moves the lists. What a key does is {@link ShopPanelState#action}. Collapsed, it is one button.
  */
-final class ShoppingSidePanel {
+public final class ShoppingSidePanel {
 
     static final Id PANEL = Id.of("shopping", "panel");
     /** The row canvases' width, and the width of a row's clickable ✕ at its right end. */
@@ -396,7 +399,7 @@ final class ShoppingSidePanel {
     // ---------------------------------------------------------------- text
 
     /** {@code s} cut to {@code max} pixels with an ellipsis; a colour code is never left cut in two. */
-    static Component fit(com.drtheory.companion.api.v0.ui.Painter p, String s, int max) {
+    public static Component fit(com.drtheory.companion.api.v0.ui.Painter p, String s, int max) {
         if (p.width(Component.literal(s)) <= max) return Component.literal(s);
         String t = s;
         while (t.length() > 1 && p.width(Component.literal(t + "…")) > max) t = t.substring(0, t.length() - 1);

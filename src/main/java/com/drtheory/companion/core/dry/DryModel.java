@@ -25,15 +25,59 @@ public final class DryModel {
         TIERS,
         RARITIES,
         ELITES,
-        DUNGEONS;
+        DUNGEONS,
+        TRANSCENDENCE,
+        TITANS,
+        TRINKETS,
+        SCROLLS,
+        MINING_ORBS,
+        FISHING_TREASURE,
+        SLIME;
 
         /** The group a mark key belongs to. */
         public static Group of(String key) {
+            if (key.startsWith("L|dungeon|")) return TRANSCENDENCE;
+            if (key.startsWith("L|titan|")) return TITANS;
+            if (key.startsWith("L|trinket|")) return TRINKETS;
+            if (key.startsWith("L|scroll|")) return SCROLLS;
+            if (key.startsWith("L|mining|")) return MINING_ORBS;
+            if (key.startsWith("L|fishing|")) return FISHING_TREASURE;
+            if (key.startsWith("L|slime|")) return SLIME;
             if (key.startsWith("E|")) return ELITES;
             if (key.startsWith("D|")) return DUNGEONS;
             return key.indexOf(' ') > 0 ? RARITIES : TIERS;
         }
     }
+
+    /** Fixed rows for the loot sections; dungeon-specific rows are discovered from the model. */
+    public record LootGroup(Group group, String title, List<String> keys) {}
+
+    public static final List<LootGroup> GROUPS = List.of(
+            new LootGroup(Group.TRANSCENDENCE, "Transcendence", List.of("L|dungeon|*")),
+            new LootGroup(
+                    Group.TITANS,
+                    "Rift Titans",
+                    List.of("L|titan|Monstrous", "L|titan|Colossal", "L|titan|Menacing", "L|titan|Malevolent")),
+            new LootGroup(
+                    Group.TRINKETS,
+                    "Trinkets",
+                    List.of(
+                            "L|trinket|COMMON",
+                            "L|trinket|UNCOMMON",
+                            "L|trinket|RARE",
+                            "L|trinket|EPIC",
+                            "L|trinket|LEGENDARY")),
+            new LootGroup(
+                    Group.SCROLLS,
+                    "Treasure Scrolls",
+                    List.of("L|scroll|combat", "L|scroll|mining", "L|scroll|fishing")),
+            new LootGroup(Group.MINING_ORBS, "Mining orbs", List.of("L|mining|Chaos", "L|mining|Wisdom")),
+            new LootGroup(
+                    Group.FISHING_TREASURE, "Fishing treasure", List.of("L|fishing|Name Tag", "L|fishing|Lore Book")),
+            new LootGroup(
+                    Group.SLIME,
+                    "Slime rewards",
+                    List.of("L|slime|Duplication", "L|slime|Chaos", "L|slime|Wisdom", "L|slime|Fated Tablet")));
 
     /** The counter name for tier {@code tier}. */
     public static String tierKey(int tier) {
@@ -58,6 +102,11 @@ public final class DryModel {
 
     /** The counter a mark reads: a tier-and-rarity mark reads its tier's counter, every other mark is named like its counter. */
     public static String counterOf(String markKey) {
+        if (markKey.startsWith("L|titan|")) return "L#titan";
+        if (markKey.startsWith("L|trinket|")) return "L#trinket";
+        if (markKey.startsWith("L|mining|")) return "L#mining";
+        if (markKey.startsWith("L|fishing|")) return "L#fishing";
+        if (markKey.startsWith("L|slime|")) return "L#slime";
         int sp = markKey.indexOf(' ');
         return isTierKey(markKey) && sp > 0 ? markKey.substring(0, sp) : markKey;
     }
@@ -72,6 +121,66 @@ public final class DryModel {
     public static final int RULES = 2;
 
     private long seededAt;
+    private long lootSeededAt;
+    private boolean professionSeeded;
+    private boolean dungeonBinSeeded;
+
+    public boolean dungeonBinSeeded() {
+        return dungeonBinSeeded;
+    }
+
+    public void dungeonBinSeeded(boolean value) {
+        dungeonBinSeeded = value;
+    }
+
+    /** Apply a late discovery only when the replay covers the same opportunity counter. */
+    public void repairDungeonMarksFrom(DryModel replay) {
+        for (var entry : replay.marks.entrySet()) {
+            String key = entry.getKey();
+            if (!key.startsWith("D|")) continue;
+            Mark candidate = entry.getValue();
+            Mark saved = marks.get(key);
+            if (count(key) != replay.count(key) || saved != null && saved.last() == 0) continue;
+            if (saved == null || candidate.last() >= saved.last() && candidate.drops() >= saved.drops())
+                marks.put(key, candidate);
+        }
+    }
+
+    public boolean professionSeeded() {
+        return professionSeeded;
+    }
+
+    public void professionSeeded(boolean value) {
+        professionSeeded = value;
+    }
+
+    /** Updates only the affected profession groups, leaving saved resets and unrelated counters intact. */
+    public void repairProfessionsFrom(DryModel replay) {
+        replaceProfession(replay, "mining");
+        replaceProfession(replay, "fishing");
+    }
+
+    private void replaceProfession(DryModel replay, String profession) {
+        String counter = "L#" + profession;
+        String prefix = "L|" + profession + "|";
+        if (!replay.kills.containsKey(counter)) return;
+        if (marks.entrySet().stream()
+                .anyMatch(e -> e.getKey().startsWith(prefix) && e.getValue().last() == 0)) return;
+        kills.put(counter, replay.count(counter));
+        marks.keySet().removeIf(key -> key.startsWith(prefix));
+        replay.marks.forEach((key, mark) -> {
+            if (key.startsWith(prefix)) marks.put(key, mark);
+        });
+    }
+
+    public long lootSeededAt() {
+        return lootSeededAt;
+    }
+
+    public void lootSeededAt(long ms) {
+        lootSeededAt = ms;
+    }
+
     private int rules = RULES;
 
     /** When the history was read into this model (epoch ms), 0 while it has not been. */
@@ -129,7 +238,7 @@ public final class DryModel {
         mark(ALL_DUNGEONS, now);
     }
 
-    private void mark(String key, long now) {
+    void mark(String key, long now) {
         Mark m = marks.get(key);
         marks.put(key, new Mark(count(counterOf(key)), now, (m == null ? 0 : m.drops) + 1));
     }

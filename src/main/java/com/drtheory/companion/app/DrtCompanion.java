@@ -61,10 +61,10 @@ public class DrtCompanion implements ClientModInitializer {
         SafetyControl.install(host, DiagWiring.crashStreak());
         Failures.onDiskFull(SessionControl::pauseForDiskFull);
         ModInfo.LOGGER.info(
-                "{} {} initialised. Capture is {}.",
+                "{} {} initialised. Saving runs to disk is {}.",
                 ModInfo.NAME,
                 ModVersion.VERSION,
-                Settings.MODULE_RUN.get() ? "ON" : "OFF");
+                Settings.SAVE_TO_DISK.get() ? "ON" : "OFF");
         if (Boolean.getBoolean("drt.selftest")) MixinSelfTest.run(ModInfo.LOGGER);
     }
 

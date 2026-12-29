@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * A numbered row ("§f2. §7text") keeps its number on the first line and indents the continuation lines under the text; every
  * continuation line starts with the colour the text had.
  */
-final class RowWrap {
+public final class RowWrap {
 
     private static final Pattern NUMBER = Pattern.compile("^(§f\\d+\\. )((?:§.)?)");
     private static final Pattern COLOUR = Pattern.compile("^((?:§.)*)");
@@ -20,7 +20,7 @@ final class RowWrap {
     private RowWrap() {}
 
     /** The lines of {@code row}; the row itself when it fits. Width counts formatting codes as zero, like the font. */
-    static List<String> wrap(String row, int maxWidth, ToIntFunction<String> width) {
+    public static List<String> wrap(String row, int maxWidth, ToIntFunction<String> width) {
         if (width.applyAsInt(row) <= maxWidth) return List.of(row);
         String head = "", colour, body;
         Matcher n = NUMBER.matcher(row);

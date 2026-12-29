@@ -6,10 +6,10 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
-ext.carvedModules = ['protection', 'dry', 'combat', 'wiki', 'debug', 'shopping', 'augment', 'orbing', 'hud', 'capture', 'map', 'qol', 'notifications', 'ui_host', 'maptools', 'orbtools', 'dungeon']
+ext.carvedModules = ['protection', 'dry', 'combat', 'wiki', 'debug', 'shopping', 'augment', 'orbing', 'hud', 'capture', 'map', 'qol', 'notifications', 'ui_host', 'maptools', 'orbtools', 'dungeon', 'statistics', 'altars', 'enchanting', 'droprates']
 // Maintainer-only modules: carved like the others but left out of the default (shipped) jar. `-Pdrt.modules=all` packs every
 // carved module except these; name one (`-Pdrt.modules=all,maptools`) to build it in. checkPackedJar fails when the default jar holds one.
-ext.optionalModules = ['maptools', 'orbtools']
+ext.optionalModules = ['maptools', 'orbtools', 'droprates']
 // The package segment under com.drtheory.companion.feature of a module whose name differs from it (the entrypoint checks look
 // for `.feature.<segment>.`): the UI host is the module ui_host in the package feature.uihost.
 def modulePackages = [ui_host: 'uihost']
@@ -19,10 +19,10 @@ def pkgSegment = { String m -> (modulePackages[m] ?: m).toString() }
 // also compile against one it only `uses`, as it works without it at runtime). A dependency never points back (a cycle fails the
 // build) and only to a carved module; the core-only build packs none of them. The module selection builds its closure from
 // this map (so selecting a module also packs the modules it declares here, `uses` ones included).
-ext.moduleDeps = [dry: ['capture'], capture: ['map'], maptools: ['map'], orbtools: ['orbing'], dungeon: ['wiki', 'capture']]
+ext.moduleDeps = [dry: ['capture'], statistics: ['capture'], altars: ['capture'], enchanting: ['capture'], maptools: ['map'], orbtools: ['orbing']]
 // A carved module that cannot run without another carved one: its descriptor's `parent` (the module it is shown under; a contribution such as hud/chat_feed counts as its module) and `requires`. A selected build packs these too.
 // ModuleDepsTest checks the map equals the carved descriptors' parent plus requires, so it cannot drift.
-ext.moduleNeeds = [dry: ['capture'], maptools: ['map'], orbtools: ['orbing']]
+ext.moduleNeeds = [dry: ['capture'], statistics: ['capture'], altars: ['capture'], enchanting: ['capture'], maptools: ['map'], orbtools: ['orbing']]
 // -Pdrt.modules=all (default) packs every carved module; -Pdrt.modules=none builds the core-only shape (api + main): no
 // carved module in the jar, the Loom mods or the generated fabric.mod.json; -Pdrt.modules=a,b packs the named modules plus
 // their closure over moduleDeps and moduleNeeds (the resolved set is logged when it differs from the request). A partial

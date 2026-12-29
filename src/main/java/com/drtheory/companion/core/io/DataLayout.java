@@ -35,6 +35,7 @@ public final class DataLayout {
     public static final String PROTECTION = "protection";
     public static final String QOL = "qol";
     public static final String DRY = "dry";
+    public static final String STATISTICS = "statistics";
     public static final String COMBAT = "combat";
     public static final String DUNGEON = "dungeon";
 
@@ -62,9 +63,14 @@ public final class DataLayout {
                 "nbt_keys.json",
                 "migrations.json",
                 "wiki-elites.json")) ROOT.put(f, CORE);
-        for (String f :
-                List.of("runs.jsonl", "run_current.json", "run_names.json", "deleted_runs.json", "upgrades.jsonl"))
-            ROOT.put(f, CAPTURE);
+        for (String f : List.of(
+                "runs.jsonl",
+                "run_current.json",
+                "run_names.json",
+                "deleted_runs.json",
+                "upgrades.jsonl",
+                "profile.jsonl",
+                "finds.json")) ROOT.put(f, CAPTURE);
         ROOT.put("waypoints.json", MAP);
         ROOT.put("augments.jsonl", AUGMENT);
         ROOT.put("orbing.jsonl", ORBING);
@@ -81,6 +87,7 @@ public final class DataLayout {
         ROOT.put("headhunter.json", HUD);
         ROOT.put("deaths.json", QOL);
         ROOT.put("dry.json", DRY);
+        ROOT.put("statistics.json", STATISTICS);
         ROOT.put("combat.jsonl", COMBAT);
         ROOT.put("keys.json", DUNGEON);
         ROOT.put("storage.json", DUNGEON);

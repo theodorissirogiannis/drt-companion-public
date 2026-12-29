@@ -7,6 +7,7 @@ import static com.drtheory.companion.platform.hudtext.parse.BarRules.QUEST;
 import static com.drtheory.companion.platform.hudtext.parse.BarRules.STATUS;
 
 import com.drtheory.companion.core.text.Strip;
+import com.drtheory.companion.feature.hud.objectives.api.ObjectiveToggles;
 import com.drtheory.companion.platform.hudtext.DrBarsReader;
 import com.drtheory.companion.platform.hudtext.DrBarsState;
 import com.drtheory.companion.platform.hudtext.parse.BarRules;

@@ -66,6 +66,13 @@ public final class Ores {
         return o == null ? 0 : o.tier();
     }
 
+    /** A profession item can omit its tier tag. Its DR ore name still identifies the tier. */
+    public static int tierOfName(int itemTier, String name) {
+        if (itemTier >= 1 && itemTier <= 5) return itemTier;
+        if (name != null) for (Ore ore : ORES) if (ore.name().equalsIgnoreCase(name.trim())) return ore.tier();
+        return 0;
+    }
+
     /** The shop catalog's id of an ore: its DR name without " Ore", upper-cased with underscores ("LAPIS_LAZULI"). */
     public static String shopKey(Ore o) {
         return label(o.type()).toUpperCase(Locale.ROOT).replace(' ', '_');

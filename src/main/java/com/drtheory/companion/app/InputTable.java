@@ -2,6 +2,7 @@ package com.drtheory.companion.app;
 
 import com.drtheory.companion.api.v0.fact.CombatLine;
 import com.drtheory.companion.app.host.ModuleStates;
+import com.drtheory.companion.core.domain.Shard;
 import com.drtheory.companion.core.domain.worldevent.Conquest;
 import com.drtheory.companion.core.event.Phase;
 import com.drtheory.companion.core.id.Id;
@@ -63,6 +64,8 @@ public final class InputTable {
                 // The player's guild tag, from the tab header's guild block (the run tracker and the party names read
                 // it).
                 .observe(TabHeader.class, Phase.MONITOR, APP, "guild", InputTable::guild)
+                // The shard the header names (test shards have their own characters).
+                .observe(TabHeader.class, Phase.MONITOR, APP, "shard", InputTable::shard)
                 // The player's own attacks: the kill watch remembers the mob you hit (the run module's chest and altar
                 // rows follow).
                 .observe(PlayerAction.class, Phase.MONITOR, APP, "kill-watch", a -> {
@@ -109,6 +112,13 @@ public final class InputTable {
     private static @Nullable String playerName() {
         Minecraft mc = Minecraft.getInstance();
         return mc == null || mc.player == null ? null : mc.player.getName().getString();
+    }
+
+    /** Remembers the shard the tab header names (kept when the header names none, e.g. while it reloads). */
+    private static void shard(TabHeader t) {
+        Component header = t.headerText();
+        Shard s = header == null ? null : Shard.fromHeader(DrHudText.parse(header).texts);
+        if (s != null) PlayerState.setShard(s);
     }
 
     /** Remembers the guild tag the tab header shows (null while the guild block is not there). */

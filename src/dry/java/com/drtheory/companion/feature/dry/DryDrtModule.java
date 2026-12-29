@@ -5,14 +5,16 @@ import com.drtheory.companion.api.v0.MenuEntry;
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.api.v0.TickGate;
+import com.drtheory.companion.core.domain.event.DungeonBinChanged;
+import com.drtheory.companion.core.domain.stats.LootFacts;
+import com.drtheory.companion.core.dry.DryFacts;
 import com.drtheory.companion.core.id.Id;
-import com.drtheory.companion.feature.capture.CaptureDrtModule;
-import com.drtheory.companion.feature.capture.DryLive;
+import com.drtheory.companion.platform.run.PastActivity;
 import java.util.List;
 
 /**
- * The dry module: the dry-streak tracker's tick, its forgetting on disconnect and its save on exit. The tracker's
- * state lives in {@code feature.capture} ({@code DryLive}), so the module requires {@code capture}. The dry screen opens from
+ * The dry module: the dry-streak tracker's tick, its forgetting on disconnect and its save on exit. Capture announces
+ * what the tally counts as {@code DryFacts} and provides the recorded history ({@code PastActivity}), so the module requires {@code capture}. The dry screen opens from
  * the menu ({@code app.menu}).
  */
 public final class DryDrtModule implements DrtModule {
@@ -30,7 +32,7 @@ public final class DryDrtModule implements DrtModule {
                         "module.dry",
                         ModuleDescriptor.Stage.STABLE,
                         "0",
-                        List.of(CaptureDrtModule.ID),
+                        List.of(Id.of("capture")),
                         List.of(),
                         true,
                         ModuleDescriptor.Activation.SESSION)
@@ -49,10 +51,29 @@ public final class DryDrtModule implements DrtModule {
                         }),
                         "dry",
                         70,
-                        com.drtheory.companion.feature.capture.RunSettings.DRY_TRACKER
-                                ::get); // the Dry tab is hidden while the tracker is off
+                        DrySettings.DRY_TRACKER::get); // the Dry tab is hidden while the tracker is off
+        DryLive.past(ctx.services().ref(PastActivity.class));
+        ctx.facts().subscribe(DryFacts.Kill.class, "dry-kill", DryLive::onKill);
+        ctx.facts().subscribe(DryFacts.EliteKill.class, "dry-elite-kill", DryLive::onEliteKill);
+        ctx.facts().subscribe(DryFacts.GearDrop.class, "dry-gear", DryLive::onGear);
+        ctx.facts().subscribe(DryFacts.DungeonDone.class, "dry-dungeon", DryLive::onDungeon);
+        sub(ctx, LootFacts.MobKill.class);
+        sub(ctx, LootFacts.ItemFromKill.class);
+        sub(ctx, LootFacts.TreasureScroll.class);
+        sub(ctx, LootFacts.Proc.class);
+        sub(ctx, LootFacts.ProfessionTreasure.class);
+        sub(ctx, LootFacts.OreMined.class);
+        sub(ctx, LootFacts.FishCaught.class);
+        sub(ctx, LootFacts.TitanKilled.class);
+        sub(ctx, LootFacts.TrinketResult.class);
+        sub(ctx, LootFacts.DungeonResult.class);
+        ctx.facts().subscribe(DungeonBinChanged.class, "dry-collection-bin", event -> DryLive.binChanged());
         ctx.lifecycle().onReset("dry-live", DryLive::reset);
         ctx.lifecycle().onStop("dry-live-flush", DryLive::flush);
         ctx.ticks().every("dry", TICK_ORDER, TickGate.NONE, DryLive::tick);
+    }
+
+    private static <T extends LootFacts> void sub(ModuleContext ctx, Class<T> type) {
+        ctx.facts().subscribe(type, "dry-" + type.getSimpleName(), DryLive::onLoot);
     }
 }

@@ -2,6 +2,7 @@ package com.drtheory.companion.feature.wiki.model;
 
 import static com.drtheory.companion.feature.wiki.model.WikiText.tc;
 
+import com.drtheory.companion.core.domain.stats.GuildPerks;
 import com.drtheory.companion.feature.wiki.WikiGuild;
 import com.drtheory.companion.platform.wiki.WikiEnv;
 import java.util.ArrayList;
@@ -140,7 +141,7 @@ public final class WikiGuildLines {
         if (s.perks().isEmpty()) return;
         small(out, "§7§lPERKS", maxW);
         int lastLevel = -1;
-        for (WikiGuild.Perk p : s.perks()) {
+        for (GuildPerks.Perk p : s.perks()) {
             if (p.level() != lastLevel) {
                 lastLevel = p.level();
                 small(out, tc(Math.max(1, Math.min(5, p.level()))) + "TIER " + p.level(), maxW);

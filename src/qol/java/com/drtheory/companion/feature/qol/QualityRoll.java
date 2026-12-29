@@ -1,7 +1,9 @@
 package com.drtheory.companion.feature.qol;
 
 import com.drtheory.companion.core.domain.Rarity;
+import com.drtheory.companion.core.domain.world.EliteDrops;
 import com.drtheory.companion.core.domain.world.MythicGrade;
+import com.drtheory.companion.feature.qol.upgrade.api.UpgradeModel;
 import com.drtheory.companion.platform.text.LegacyText;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
@@ -31,7 +33,7 @@ public final class QualityRoll {
     private static final Pattern RANGE = Pattern.compile("^\\s*(-?\\d+(?:\\.\\d+)?)\\s*-\\s*(-?\\d+(?:\\.\\d+)?)\\s*$");
 
     /** The rarity line of a mythic: "Mythic [Lv 13]" (gold on a normal mythic, dark red on a red one). */
-    static final Pattern MYTHIC_LINE = Pattern.compile("^Mythic(?:\\s*\\[[^\\]]*\\])?\\s*$");
+    public static final Pattern MYTHIC_LINE = Pattern.compile("^Mythic(?:\\s*\\[[^\\]]*\\])?\\s*$");
 
     /** The roll lines of a tooltip; {@code gear} (null for other items) adds the grade scale on a mythic's rarity line. */
     public static void onTooltip(List<Component> lines, UpgradeModel.Gear gear) {
@@ -65,12 +67,12 @@ public final class QualityRoll {
     }
 
     /** Appends the grade scale to a mythic's rarity line; nothing for other items or an unknown grade. */
-    static void gradeBar(List<Component> lines, UpgradeModel.Gear gear) {
+    public static void gradeBar(List<Component> lines, UpgradeModel.Gear gear) {
         gradeBar(lines, gear, null);
     }
 
     /** As above; the grade is read from {@code gradeFrom} when given, else from the lines. */
-    static void gradeBar(List<Component> lines, UpgradeModel.Gear gear, List<String> gradeFrom) {
+    public static void gradeBar(List<Component> lines, UpgradeModel.Gear gear, List<String> gradeFrom) {
         if (gear == null || gear.rarity() == null || !gear.rarity().endsWith("MYTHIC")) return;
         List<String> text = new ArrayList<>();
         for (Component c : lines) text.add(c.getString());
@@ -79,6 +81,21 @@ public final class QualityRoll {
             String bar = MythicGrade.bar(UpgradeModel.grade(gear, gradeFrom != null ? gradeFrom : text));
             if (!bar.isEmpty())
                 lines.set(i, lines.get(i).copy().append(Component.literal("  ")).append(LegacyText.of(bar)));
+            return;
+        }
+    }
+
+    /** Adds the named elite above the mythic rarity and grade line. */
+    static void eliteSource(List<Component> lines, UpgradeModel.Gear gear, String set, String itemName) {
+        if (gear == null || gear.rarity() == null || !gear.rarity().endsWith("MYTHIC")) return;
+        String elite = EliteDrops.of(set, itemName.replaceFirst("^\\[\\+\\d+]\\s*", ""));
+        if (elite == null) return;
+        for (int i = 1; i < lines.size(); i++) {
+            if (!MYTHIC_LINE.matcher(lines.get(i).getString()).matches()) continue;
+            lines.add(
+                    i,
+                    Component.literal("Drops from " + elite)
+                            .withStyle(Style.EMPTY.withColor(0xAAAAAA).withItalic(false)));
             return;
         }
     }

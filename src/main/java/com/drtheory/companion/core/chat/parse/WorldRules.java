@@ -85,7 +85,7 @@ public final class WorldRules {
                     (m, l) -> event(new Joined(m.group(1).contains("Rift")))),
             // ---- rift titan instance (Rift Stone -> Rift Passage): TITLE "Titan Defeated!", SUBTITLE "Monstrous Rift
             // Titan"
-            rule("world.titan-named", "^(\\w+) Rift Titan$", (m, l) -> event(new TitanNamed(m.group(1))))
+            rule("world.titan-named", "^(?:✹\\s+)?(\\w+) Rift Titan$", (m, l) -> event(new TitanNamed(m.group(1))))
                     .then(Disposition.PASS_ON),
             // Not counted yet: only once the "Group: ..." line shows your name (completions are broadcast).
             rule("world.titan-defeated", "^Titan Defeated!$", (m, l) -> event(new TitanDefeated())),

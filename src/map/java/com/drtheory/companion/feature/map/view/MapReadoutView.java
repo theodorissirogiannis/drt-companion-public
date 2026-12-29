@@ -9,13 +9,7 @@ import com.drtheory.companion.feature.map.WorldOptions;
 import com.drtheory.companion.feature.map.atlas.RegionMode;
 import com.drtheory.companion.feature.map.model.MapFrame;
 import com.drtheory.companion.feature.map.model.ReadoutText;
-import com.drtheory.companion.feature.map.obs.RegionDev;
-import com.drtheory.companion.feature.map.obs.RegionDevHover;
-import com.drtheory.companion.feature.map.obs.RegionDevStore;
-import com.drtheory.companion.feature.map.obs.RegionLookup;
-import com.drtheory.companion.feature.map.obs.RegionMerge;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
-import com.drtheory.companion.feature.map.obs.RegionRangeFeed;
+import com.drtheory.companion.feature.map.region.api.RegionReadout;
 import com.drtheory.companion.ui.CoreTokens;
 import com.drtheory.companion.ui.ScaledText;
 import java.util.ArrayList;
@@ -26,7 +20,6 @@ import net.minecraft.network.chat.Component;
 final class MapReadoutView {
 
     static final int TIPS_W = 22;
-    private static final int REGION_RADIUS = 8;
 
     /** Data the readout asks the screen for. */
     interface Lookups {
@@ -65,17 +58,8 @@ final class MapReadoutView {
         StringBuilder sb = new StringBuilder(ReadoutText.head(bx, bz, lk.surfaceY(bx, bz)));
         Integer ry = bandMinY(c.layer());
         String world = c.world();
-        if (WorldOptions.regionsButton(world) && MapAtlasState.mode() == RegionMode.DEV) {
-            RegionPaint.Entry de = RegionDevStore.get(world).paint().lookup(bx >> 4, bz >> 4, null);
-            List<RegionPaint.Entry> des = RegionDevStore.get(world).paint().lookupAll(bx >> 4, bz >> 4, null);
-            String lv = de == null || des.size() > 1 ? "" : RegionRangeFeed.text(world, de.area(), de.subregion());
-            sb.append(ReadoutText.devRegion(de == null ? null : RegionDevHover.names(des), lv));
-        } else {
-            RegionMerge.Resolved rk = RegionLookup.at(world, bx, bz, ry, REGION_RADIUS);
-            sb.append(ReadoutText.region(
-                    rk.source() == RegionMerge.Source.NONE ? null : rk.label(),
-                    rk.source() == RegionMerge.Source.PAINTED));
-        }
+        sb.append(RegionReadout.text(
+                world, bx, bz, ry, WorldOptions.regionsButton(world) && MapAtlasState.mode() == RegionMode.DEV));
         sb.append("  §8|  §7").append(c.layerText());
         if (MapToolsHook.showSources()) {
             MapSource src = lk.sourceAt(bx, bz);
@@ -103,10 +87,8 @@ final class MapReadoutView {
         if (!devMode) return;
         int bx = (int) Math.floor(c.view().worldX(mx, f.vcx())),
                 bz = (int) Math.floor(c.view().worldZ(my, f.vcz()));
-        RegionDev dev = RegionDevStore.get(world);
-        List<RegionPaint.Entry> es = dev.paint().lookupAll(bx >> 4, bz >> 4, bandMinY(c.layer()));
-        if (es.isEmpty()) return;
-        List<String> lines = RegionDevHover.lines(es, dev, RegionRangeFeed.live(world));
+        List<String> lines = RegionReadout.devHover(world, bx, bz, bandMinY(c.layer()));
+        if (lines.isEmpty()) return;
         List<Component> tip = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             int col = ReadoutText.devLineColour(i);

@@ -2,6 +2,7 @@ package com.drtheory.companion.feature.wiki;
 
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.Tier;
+import com.drtheory.companion.core.domain.dungeon.DungeonModifiers;
 import com.drtheory.companion.core.domain.world.WorldCatalog;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
@@ -63,7 +64,7 @@ public final class DungeonWikiText {
         return false;
     }
 
-    public static boolean matches(WikiDungeons.Modifier m, String q) {
+    public static boolean matches(DungeonModifiers.Modifier m, String q) {
         return q.isEmpty() || has(m.name(), q) || has(m.effect(), q) || has(m.rarity(), q) || has(m.boss(), q);
     }
 
@@ -130,7 +131,7 @@ public final class DungeonWikiText {
     // ------------------------------------------------------------------ modifiers
 
     /** The "Modifiers" entry: how they work, the difficulty totals, the common ones by rarity, then the T5-only ones by boss. */
-    public static List<Block> modifiers(WikiDungeons.Modifiers m, String q) {
+    public static List<Block> modifiers(DungeonModifiers.Modifiers m, String q) {
         List<Block> out = new ArrayList<>();
         out.add(new Block(Block.TITLE, "§l§fDungeon modifiers", null, null, null));
         if (q.isEmpty()) {
@@ -146,12 +147,12 @@ public final class DungeonWikiText {
                             null,
                             "§fBandit Trove, Conjurers Chapel, Varenglade, Infernal Abyss and Towers of the Crystalline Void all list these, with identical values."));
         for (String r : RARITIES) {
-            List<WikiDungeons.Modifier> of = new ArrayList<>();
-            for (WikiDungeons.Modifier x : m.common()) if (x.rarity().equals(r) && matches(x, q)) of.add(x);
+            List<DungeonModifiers.Modifier> of = new ArrayList<>();
+            for (DungeonModifiers.Modifier x : m.common()) if (x.rarity().equals(r) && matches(x, q)) of.add(x);
             if (of.isEmpty()) continue;
             out.add(gap());
             out.add(new Block(Block.TITLE, rarity(r) + " §8(" + of.size() + ")", null, null, null));
-            for (WikiDungeons.Modifier x : of) {
+            for (DungeonModifiers.Modifier x : of) {
                 out.addAll(modifier(x, false));
                 shown++;
             }
@@ -166,7 +167,7 @@ public final class DungeonWikiText {
                             "§fThe T5 dungeon lists the " + m.common().size() + " above and these " + m.t5().size()
                                     + " more. Each one changes a single boss or puzzle; see that fight under Towers of the Crystalline Void."));
         String boss = null;
-        for (WikiDungeons.Modifier x : m.t5()) {
+        for (DungeonModifiers.Modifier x : m.t5()) {
             if (!matches(x, q)) continue;
             if (!x.boss().equals(boss)) {
                 boss = x.boss();
@@ -180,7 +181,7 @@ public final class DungeonWikiText {
         return out;
     }
 
-    private static List<Block> howTheyWork(WikiDungeons.Modifiers m) {
+    private static List<Block> howTheyWork(DungeonModifiers.Modifiers m) {
         List<Block> out = new ArrayList<>();
         out.add(gap());
         out.add(new Block(Block.HEAD, "HOW THEY WORK", null, null, null));
@@ -209,12 +210,12 @@ public final class DungeonWikiText {
     }
 
     /** "+0.05x loot · +5% monster damage · up to 5 stacks". */
-    public static String stats(WikiDungeons.Modifier x) {
+    public static String stats(DungeonModifiers.Modifier x) {
         return "§a+" + num(x.loot()) + "x loot §8· §c+" + x.damage() + "% monster damage §8· §fup to " + x.stack()
                 + (x.stack() == 1 ? " stack" : " stacks");
     }
 
-    private static List<Block> modifier(WikiDungeons.Modifier x, boolean t5) {
+    private static List<Block> modifier(DungeonModifiers.Modifier x, boolean t5) {
         List<Block> out = new ArrayList<>();
         out.add(new Block(
                 Block.TITLE,
@@ -246,10 +247,10 @@ public final class DungeonWikiText {
     public record Total(int count, double loot, int damage) {}
 
     /** The modifiers of the given difficulties among {@code mods}, each at its stack limit, added up. */
-    public static Total total(List<WikiDungeons.Modifier> mods, List<String> difficulties) {
+    public static Total total(List<DungeonModifiers.Modifier> mods, List<String> difficulties) {
         int n = 0, dmg = 0;
         double loot = 0;
-        for (WikiDungeons.Modifier x : mods) {
+        for (DungeonModifiers.Modifier x : mods) {
             if (!difficulties.contains(x.difficulty())) continue;
             n++;
             loot += x.loot() * x.stack();
@@ -264,7 +265,7 @@ public final class DungeonWikiText {
     }
 
     /** Each difficulty alone, then the easier ones combined (Low, Low + Medium, ...), for T1-T4 and for the T5 (which has more). */
-    private static List<Block> totals(WikiDungeons.Modifiers m) {
+    private static List<Block> totals(DungeonModifiers.Modifiers m) {
         List<Block> out = new ArrayList<>();
         out.add(gap());
         out.add(new Block(Block.HEAD, "DIFFICULTY TOTALS", null, null, null));
@@ -272,14 +273,14 @@ public final class DungeonWikiText {
                 null,
                 "§fEvery modifier of a difficulty bought up to its stack limit. The loot is what the key's Loot Multiplier shows; the damage is"
                         + " what all monsters gain. Both simply add up."));
-        List<WikiDungeons.Modifier> t5 = new ArrayList<>(m.common());
+        List<DungeonModifiers.Modifier> t5 = new ArrayList<>(m.common());
         t5.addAll(m.t5());
         totalsFor(out, "§eT1 to T4 dungeons", m.common());
         totalsFor(out, "§eTowers of the Crystalline Void (T5)", t5);
         return out;
     }
 
-    private static void totalsFor(List<Block> out, String title, List<WikiDungeons.Modifier> mods) {
+    private static void totalsFor(List<Block> out, String title, List<DungeonModifiers.Modifier> mods) {
         out.add(gap());
         out.add(new Block(Block.TITLE, title, null, null, null));
         List<String> present = new ArrayList<>();

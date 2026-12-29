@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.wiki;
 
+import com.drtheory.companion.core.domain.stats.GuildPerks;
 import com.drtheory.companion.core.io.BundledJson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -53,8 +54,6 @@ public final class WikiGuild {
             Double collector,
             String effect) {}
 
-    public record Perk(String name, int level, String value, int cost) {}
-
     public record Structure(
             int id,
             String name,
@@ -65,7 +64,7 @@ public final class WikiGuild {
             boolean levelSynced,
             boolean hqBasis,
             List<Level> levels,
-            List<Perk> perks) {}
+            List<GuildPerks.Perk> perks) {}
 
     /** The Rations speed-up constants: minutes one ration skips, bread one costs, the HQ tier it unlocks at. */
     public record Config(int minutesPer, int breadCost, int unlockHqTier) {}
@@ -153,7 +152,7 @@ public final class WikiGuild {
                     s.get("levelSynced").getAsBoolean(),
                     s.get("hqBasis").getAsBoolean(),
                     levels(s.getAsJsonArray("levels")),
-                    perks(s.getAsJsonArray("perks"))));
+                    GuildPerks.parse(s.getAsJsonArray("perks"))));
         }
         return new Data(
                 new Config(
@@ -190,19 +189,6 @@ public final class WikiGuild {
                     l.has("maxBuilds") ? l.get("maxBuilds").getAsInt() : null,
                     l.has("collector") ? l.get("collector").getAsDouble() : null,
                     l.has("effect") ? l.get("effect").getAsString() : null));
-        }
-        return out;
-    }
-
-    private static List<Perk> perks(JsonArray a) {
-        List<Perk> out = new ArrayList<>();
-        for (JsonElement e : a) {
-            JsonObject p = e.getAsJsonObject();
-            out.add(new Perk(
-                    p.get("name").getAsString(),
-                    p.get("level").getAsInt(),
-                    p.get("value").getAsString(),
-                    p.get("cost").getAsInt()));
         }
         return out;
     }

@@ -2,7 +2,13 @@ package com.drtheory.companion.feature.shopping;
 
 import com.drtheory.companion.api.v0.ModuleContext;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlag;
+import com.drtheory.companion.feature.shopping.markers.api.ShopFlagStore;
+import com.drtheory.companion.feature.shopping.markers.api.ShopMarkerHud;
+import com.drtheory.companion.feature.shopping.markers.api.ShopMarkerStore;
+import com.drtheory.companion.feature.shopping.markers.api.ShopPlaceStore;
 import com.drtheory.companion.feature.shopping.model.ShopPanelState;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
 import com.drtheory.companion.platform.Displays;
 import com.drtheory.companion.platform.Screens;
 import com.drtheory.companion.platform.dialog.DialogState;
@@ -103,7 +109,7 @@ public final class ShoppingModule {
     };
 
     /** The open shop's visit, else the one of a shop closed within {@code graceMs} (its Buy dialog replaces its screen), else null. */
-    static ShopVisit recentVisit(long now, long graceMs) {
+    public static ShopVisit recentVisit(long now, long graceMs) {
         if (visit != null) return visit;
         return lastVisit != null && now - lastVisitAt <= graceMs ? lastVisit : null;
     }
@@ -203,7 +209,7 @@ public final class ShoppingModule {
     public static void init(ModuleContext ctx) {
         ctx.ui().contribute(ShoppingSidePanel.contribution());
         ctx.ui().contribute(ShopMarkerHud.contribution());
-        ctx.ui().contribute(PriceHelp.contribution());
+        ctx.ui().contribute(Prices.help());
         ctx.ui().contribute(ShopSlotLayer.contribution());
         ctx.screens().afterInit("shopping-panel", (s, in) -> {
             if (!dock(s)) return;

@@ -3,6 +3,7 @@ package com.drtheory.companion.platform.session;
 import com.drtheory.companion.core.config.ModInfo;
 import com.drtheory.companion.core.config.Rebrand;
 import com.drtheory.companion.core.config.Settings;
+import com.drtheory.companion.core.domain.Shard;
 import com.drtheory.companion.core.io.DataDirs;
 import com.drtheory.companion.core.io.DataLayout;
 import com.drtheory.companion.core.io.Failures;
@@ -100,9 +101,14 @@ public final class Session {
             RoutedWriter.discarding(); // one row per gear drop with decoded stats (run history ITEMS)
     private static File keyCensusFile; // nbt_keys.json, rewritten on autosave
 
-    /** Whether capture is on (rows are written): the run module is switched on and the disk has not stopped it. */
+    /** Whether capture is tracking (live facts, runs in memory): always, unless a disk failure stopped it. */
     public static boolean capturing() {
-        return capturing && Settings.MODULE_RUN.get();
+        return capturing;
+    }
+
+    /** Whether runs and rows are written to disk: capture is tracking and "Save runs to disk" is on. */
+    public static boolean saving() {
+        return capturing && Settings.SAVE_TO_DISK.get();
     }
 
     public static void setCapturing(boolean on) {
@@ -170,12 +176,12 @@ public final class Session {
     }
 
     private static RoutedWriter routed(String name) {
-        return new RoutedWriter(name, Session::dataDir);
+        return new RoutedWriter(name, Session::savingDir);
     }
 
     /** A per-run log whose rows hold full items: each file stores an item once and refers to it afterwards ({@link com.drtheory.companion.core.io.ItemRefs}). */
     private static RoutedWriter routedItems(String name) {
-        return new RoutedWriter(name, Session::dataDir, true);
+        return new RoutedWriter(name, Session::savingDir, true);
     }
 
     /** The files of the data folder that are a top-level array or an entry-keyed map, so cannot carry a version: {@code migrations.json} records theirs. */
@@ -246,6 +252,11 @@ public final class Session {
         return new File(runDir, "outside-runs/" + Stamp.day(System.currentTimeMillis()));
     }
 
+    /** The folder the per-run logs write to, or null (the rows are dropped) while nothing is saved to disk. */
+    private static File savingDir() {
+        return saving() ? dataDir() : null;
+    }
+
     /** All per-run writers (so a folder can be released before deletion). */
     public static RoutedWriter[] routedWriters() {
         return new RoutedWriter[] {
@@ -291,16 +302,23 @@ public final class Session {
 
     /** Common envelope for every row: schema, event, wall time, session, sequence, server, player, dim. */
     public static Json baseRow(String event) {
+        return baseRow(event, System.currentTimeMillis());
+    }
+
+    /** Uses a captured timestamp for both the live fact and the persisted row. */
+    public static Json baseRow(String event, long time) {
         Minecraft mc = Minecraft.getInstance();
         Json j = Json.obj()
                 .put("schema", ModInfo.SCHEMA)
                 .put("event", event)
-                .put("t", System.currentTimeMillis())
+                .put("t", time)
                 .put("session", sessionId)
                 .put("seq", ++seq)
                 .put("server", server())
                 .put("run", host.runId());
         if (mc != null && mc.player != null) j.put("player", mc.player.getName().getString());
+        Shard shard = PlayerState.shard();
+        if (shard != null) j.put("shard", shard.name());
         if (mc != null && mc.level != null)
             j.put("dim", mc.level.dimension().identifier().toString());
         return j;

@@ -3,14 +3,13 @@ package com.drtheory.companion.feature.dry;
 import com.drtheory.companion.core.domain.Rarity;
 import com.drtheory.companion.core.domain.Tier;
 import com.drtheory.companion.core.dry.DryModel;
-import com.drtheory.companion.feature.capture.DryElites;
 import com.drtheory.companion.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
 
-/** What the Dry tab lists (pure): the four groups of rows, each row's label, its dry count, drops seen and the time of its last drop. */
+/** Rows in the Dry tab with their streak, hits and last seen time. */
 public final class DryView {
 
     /** The row groups, in the order of the tab's list. */
@@ -21,7 +20,14 @@ public final class DryView {
         DUNGEONS(
                 "Dungeons",
                 "Mob kills in completed runs (one mythic roll each) since a mythic",
-                DryModel.Group.DUNGEONS);
+                DryModel.Group.DUNGEONS),
+        TRANSCENDENCE(DryModel.Group.TRANSCENDENCE, "Completed dungeons since an Orb of Transcendence"),
+        TITANS(DryModel.Group.TITANS, "Known-grade Rift Titans since each grade"),
+        TRINKETS(DryModel.Group.TRINKETS, "Headhunter and merchant trinkets since each rarity"),
+        SCROLLS(DryModel.Group.SCROLLS, "Eligible kills, ore or catches since a Treasure Scroll"),
+        MINING_ORBS(DryModel.Group.MINING_ORBS, "Successful Mining Treasure Finds since each orb"),
+        FISHING_TREASURE(DryModel.Group.FISHING_TREASURE, "Successful Fishing Treasure Finds since each reward"),
+        SLIME(DryModel.Group.SLIME, "Recorded slime reward rolls since each result");
         private final String title, about;
         private final DryModel.Group group;
 
@@ -29,6 +35,10 @@ public final class DryView {
             this.title = title;
             this.about = about;
             this.group = group;
+        }
+
+        Section(DryModel.Group group, String about) {
+            this(lootGroup(group).title(), about, group);
         }
 
         public String title() {
@@ -82,8 +92,37 @@ public final class DryView {
                     if (k.startsWith("D|") && !k.equals(DryModel.ALL_DUNGEONS)) names.add(k.substring(2));
                 for (String name : names) out.add(row(m, DryModel.dungeonKey(name), name));
             }
+            default -> lootRows(m, s.group(), out);
         }
         return out;
+    }
+
+    private static DryModel.LootGroup lootGroup(DryModel.Group group) {
+        return DryModel.GROUPS.stream()
+                .filter(g -> g.group() == group)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static void lootRows(DryModel m, DryModel.Group group, List<Row> out) {
+        for (String key : lootGroup(group).keys()) out.add(row(m, key, lootLabel(group, key)));
+        if (group == DryModel.Group.TRANSCENDENCE) {
+            TreeSet<String> extra = new TreeSet<>(m.counters().keySet());
+            extra.addAll(m.markKeys());
+            for (String key : extra)
+                if (key.startsWith("L|dungeon|") && !key.endsWith("|*")) out.add(row(m, key, lootLabel(group, key)));
+        }
+    }
+
+    private static String lootLabel(DryModel.Group group, String key) {
+        String label = key.substring(key.lastIndexOf('|') + 1);
+        return switch (group) {
+            case TRANSCENDENCE -> label.equals("*") ? "All dungeons" : label;
+            case TRINKETS -> "§" + Rarity.codeOf(label) + Rarity.displayOf(label);
+            case SCROLLS -> Character.toUpperCase(label.charAt(0)) + label.substring(1);
+            case MINING_ORBS, SLIME -> label.equals("Fated Tablet") ? "Unbounded Fate" : "Orb of " + label;
+            default -> label;
+        };
     }
 
     private static Row row(DryModel m, String key, String label) {

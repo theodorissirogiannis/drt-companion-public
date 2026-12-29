@@ -197,12 +197,12 @@ public final class HudSettings {
     }
 
     /** "The Furious" as "passiveTheFurious". */
-    static String passiveNodeKey(String node) {
+    public static String passiveNodeKey(String node) {
         return com.drtheory.companion.core.skills.SkillCatalog.passiveKey(node);
     }
 
     /** The switch of the buff row for node {@code name}; null for a name without a row. */
-    static Setting<Boolean> passiveNode(String name) {
+    public static Setting<Boolean> passiveNode(String name) {
         return PASSIVE_NODES.get(name);
     }
 
@@ -308,6 +308,10 @@ public final class HudSettings {
     /** "Ready" icons (ability, double jump) with their keys, under the crosshair crescents. */
     public static final Setting<Boolean> READY_HUD =
             Setting.bool("hud", "readyHud", true).gatedBy(Settings.MODULE_HUD);
+
+    /** Colour casting icons for one or two casts from the available mana. */
+    public static final Setting<Boolean> MANA_TINT =
+            Setting.bool("hud", "manaTint", false).gatedBy(Settings.MODULE_HUD);
 
     /** Mob health frame next to the HP frame; hides DR's health line under mob nameplates. */
     public static final Setting<Boolean> MOB_HEALTH_HUD =
@@ -442,6 +446,7 @@ public final class HudSettings {
             LOW_HP_TINT,
             LOW_ENERGY_TINT,
             READY_HUD,
+            MANA_TINT,
             MOB_HEALTH_HUD,
             PARTY_NAME_COLOURS,
             LIGHT_PVP_NAMES,
@@ -500,6 +505,7 @@ public final class HudSettings {
                         toggle("passiveHud", PASSIVE_HUD),
                         toggle("buffsInFrame", BUFFS_IN_FRAME),
                         toggle("readyHud", READY_HUD),
+                        toggle("manaTint", MANA_TINT),
                         toggle("mobHealthHud", MOB_HEALTH_HUD),
                         toggle("partyNameColours", PARTY_NAME_COLOURS),
                         toggle("lightPvpNames", LIGHT_PVP_NAMES),

@@ -3,7 +3,7 @@
 Covers: `src/qol/` · Checked against: 3.2.3
 
 Modular batch U2c. Code: `src/qol/java/.../feature/qol` (its own source set, see [build.md](../build.md)): `QolDrtModule`, `QolSettings`,
-`QualityRoll`, `NbtTooltip`, `UpgradePreview`, `UpgradeModel`. Texts in `src/qol/lang/en_us.json`.
+`QualityRoll`, `NbtTooltip`. The Shift upgrade preview is `feature/qol/upgrade` (`UpgradePreview`; `UpgradeModel` and the entry points `UpgradeFeature` are its `upgrade.api`, F6): `QolDrtModule` and `QualityRoll` reach it only through that api. Texts in `src/qol/lang/en_us.json`.
 
 
 ## What it owns

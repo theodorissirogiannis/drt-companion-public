@@ -1,6 +1,6 @@
 package com.drtheory.companion.feature.map.markers;
 
-import com.drtheory.companion.feature.map.obs.SpawnLevels;
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnLevels;
 import java.util.List;
 
 /**

@@ -28,6 +28,7 @@ unavailable too.
 - **Export** (`export/PackExport`, `export/MapPackExporter`): the Export button's orchestration (flush the live tiles and observation files, choose
   the worlds, start the exporter thread, keep its progress) and the pack writer. The module ticks `PackExport.reportExport` (`maptools.export-report`)
   to tell the chat when it is done. Data file `drt-map-pack-<date>.zip` is owned by this module (`docs/data-files.md`).
+  The module also reads `config/drt-map-pack.zip` (C5): `packs/ZipPackSources` registers the zip as a map pack source at order 100 and its watcher (run from the `maptools.export-report` tick) reloads the pack when the file changes; the player jar does not read the zip.
 - **Dev view editor** (`model/RegionDevOps`, `model/PaintHistory`): clear the Dev view as one undo step, add a name, the undo stack.
 - Stays in the map, with the reason that they edit the map's own data: the painted-region and Dev
   data model and its files (`RegionPaint`, `RegionDev`, `RegionDevStore`, `RegionDevHover`; the range feed, overlay and readout read them and an

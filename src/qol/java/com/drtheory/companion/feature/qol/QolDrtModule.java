@@ -8,8 +8,11 @@ import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.core.config.Settings;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.feature.qol.death.DeathFeature;
+import com.drtheory.companion.feature.qol.upgrade.api.UpgradeFeature;
 import com.drtheory.companion.platform.QolPolicy;
 import com.drtheory.companion.platform.input.Tooltip;
+import com.drtheory.companion.platform.item.DrItem;
+import com.drtheory.companion.platform.item.DrTags;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,19 +53,30 @@ public final class QolDrtModule implements DrtModule {
         // Hold Shift over gear: its lines are noted before the other handlers change them, for the upgrade preview.
         ctx.inputs()
                 .row(Tooltip.class, InputPhase.MODIFY, "upgrade-preview", "upgrade-preview", InputFailure.PASS, t -> {
-                    UpgradePreview.onTooltip(
+                    UpgradeFeature.onTooltip(
                             t.stack(),
                             t.lines(),
                             InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
                                     || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT));
                     return false;
                 });
+        ctx.inputs().row(Tooltip.class, InputPhase.MODIFY, "gear-origin", "gear-origin", InputFailure.PASS, t -> {
+            GearOrigin.add(t.stack(), t.lines());
+            return false;
+        });
         // The quality roll lines, with the HUD module on.
         ctx.inputs().row(Tooltip.class, InputPhase.MODIFY, "quality-roll", "quality-roll", InputFailure.PASS, t -> {
             if (!Settings.MODULE_HUD.get()) return false;
             List<String> text = new ArrayList<>();
             for (Component c : t.lines()) text.add(c.getString());
-            QualityRoll.onTooltip(t.lines(), UpgradePreview.gear(t.stack(), text));
+            var gear = UpgradeFeature.gear(t.stack(), text);
+            if (QolSettings.QUALITY_ROLL.get())
+                QualityRoll.eliteSource(
+                        t.lines(),
+                        gear,
+                        DrItem.str(t.stack(), DrTags.CUSTOM_SET),
+                        t.stack().getHoverName().getString());
+            QualityRoll.onTooltip(t.lines(), gear);
             return false;
         });
         // Hold Alt over an item: its custom data (NBT) under the tooltip, when the setting is on.
@@ -75,6 +89,6 @@ public final class QolDrtModule implements DrtModule {
             return false;
         });
         ctx.ui().contribute(SlotGlowSlot.contribution());
-        ctx.ui().contribute(UpgradePreview.contribution());
+        ctx.ui().contribute(UpgradeFeature.contribution());
     }
 }

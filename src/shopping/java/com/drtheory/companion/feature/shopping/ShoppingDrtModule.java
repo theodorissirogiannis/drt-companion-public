@@ -9,6 +9,8 @@ import com.drtheory.companion.api.v0.ModuleDescriptor;
 import com.drtheory.companion.api.v0.TickGate;
 import com.drtheory.companion.core.id.Id;
 import com.drtheory.companion.core.wipe.WipeReloads;
+import com.drtheory.companion.feature.shopping.markers.api.ShopMarkerPlaces;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
 import com.drtheory.companion.platform.input.SessionLeft;
 import com.drtheory.companion.platform.map.MapPlaces;
 import java.util.List;
@@ -55,7 +57,7 @@ public final class ShoppingDrtModule implements DrtModule {
         ShopSettings.register(ctx);
         ShoppingModule.init(ctx);
         ShoppingModule.wire();
-        ctx.services().provide(MapPlaces.class, new ShopWaypoints());
+        ctx.services().provide(MapPlaces.class, ShopMarkerPlaces.create());
         // The trade rows read the system lines in the order the host calls its listeners; they only write the shop log,
         // which
         // no other listener reads, so their place among the channel, refinery and death readers does not matter.
@@ -64,7 +66,7 @@ public final class ShoppingDrtModule implements DrtModule {
         WipeReloads.register("shopping", ShopLog::reload);
         ctx.ticks().every("shopping", TICK_ORDER, TickGate.NONE, () -> {
             ShoppingModule.tick(Minecraft.getInstance());
-            ShopPrices.tick();
+            Prices.tick();
         });
         // The price book belongs to the world: cleared when it is left, filled again from the history on a later tick.
         ctx.inputs()
@@ -75,7 +77,7 @@ public final class ShoppingDrtModule implements DrtModule {
                         "session-left:shop-prices",
                         InputFailure.PASS,
                         l -> {
-                            ShopPrices.forget();
+                            Prices.forget();
                             return false;
                         });
     }

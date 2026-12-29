@@ -8,6 +8,7 @@ import com.drtheory.companion.core.io.Gsons;
 import com.drtheory.companion.core.io.Jsonl;
 import com.drtheory.companion.core.wipe.ArchiveView;
 import com.drtheory.companion.core.wipe.Kind;
+import com.drtheory.companion.feature.shopping.prices.api.Prices;
 import com.drtheory.companion.platform.item.ItemSnbt;
 import com.drtheory.companion.platform.session.SharedPrices;
 import com.google.gson.JsonElement;
@@ -84,7 +85,7 @@ public final class ShopLog {
                     synchronized (ShopLog.class) {
                         if (history == null) history = h;
                     }
-                    ShopPrices.publish();
+                    Prices.publish();
                 },
                 "drt-shop-log");
         loader.setDaemon(true);
@@ -95,7 +96,7 @@ public final class ShopLog {
     public static synchronized void reload() {
         history = null;
         loader = null;
-        ShopPrices.forget();
+        Prices.forget();
         preload();
     }
 
@@ -121,7 +122,7 @@ public final class ShopLog {
         synchronized (ShopLog.class) {
             if (history == null) {
                 history = load();
-                ShopPrices.publish();
+                Prices.publish();
             }
             return history;
         }
@@ -189,7 +190,7 @@ public final class ShopLog {
             obs.add(new ShopHistory.Observed(s.slot(), s.item(), () -> ItemSnbt.encode(s.stack())));
         ShopHistory.Result r = historyBlocking().scan(now, v.owner(), obs);
         if (!r.rows().isEmpty()) append(r.rows());
-        ShopPrices.seen(SharedPrices.book(), historyBlocking(), r.seenKeys(), now);
+        Prices.seen(SharedPrices.book(), historyBlocking(), r.seenKeys(), now);
         writeSeen();
     }
 
@@ -208,13 +209,13 @@ public final class ShopLog {
         ShopHistory h = historyBlocking();
         h.ignore(key, on);
         if (DataDirs.of(DataLayout.SHOPPING) != null) ShopIgnoreStore.write(file("shops_ignored.json"), h.ignored());
-        ShopPrices.publish();
+        Prices.publish();
     }
 
     /** Removes an item's rows from the log (Delete in the Shops tab). Client thread only; not synchronized, see {@link #onClose}. */
     public static void delete(String key) {
         historyBlocking().remove(key);
-        ShopPrices.publish();
+        Prices.publish();
         // an unreadable line stays as it is
         Jsonl.rewrite(file("shops.jsonl"), lines -> {
             lines.removeIf(

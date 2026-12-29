@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.domain.run.RunRows;
 import com.drtheory.companion.core.io.AtomicFiles;
 import com.drtheory.companion.core.io.CaptureRows;
 import com.drtheory.companion.core.io.DataLayout;
@@ -8,8 +9,9 @@ import com.drtheory.companion.core.io.Gsons;
 import com.drtheory.companion.core.io.Jsonl;
 import com.drtheory.companion.core.io.RoutedWriter;
 import com.drtheory.companion.core.wipe.ArchiveView;
+import com.drtheory.companion.feature.capture.dashboard.api.PanelSource;
 import com.drtheory.companion.feature.capture.model.RunBadges;
-import com.drtheory.companion.feature.capture.model.RunRows;
+import com.drtheory.companion.platform.run.RunLog;
 import com.drtheory.companion.platform.session.Session;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -41,11 +43,11 @@ public final class RunStore {
 
         private final String archivedName;
 
-        Entry(JsonObject row, boolean live) {
+        public Entry(JsonObject row, boolean live) {
             this(row, live, null, null);
         }
 
-        Entry(JsonObject row, boolean live, String archivedIn, String archivedName) {
+        public Entry(JsonObject row, boolean live, String archivedIn, String archivedName) {
             this.row = row;
             this.live = live;
             this.archivedIn = archivedIn;
@@ -65,17 +67,7 @@ public final class RunStore {
 
     /** Newest first; the live run (if any) on top. Corrupt / truncated lines are skipped. */
     public static List<Entry> load() {
-        List<Entry> out = new ArrayList<>();
-        JsonObject deleted = readObject(file("deleted_runs.json"));
-        for (JsonObject o : CaptureRows.read(file("runs.jsonl").toPath())) {
-            if ("run_summary".equals(str(o, "event")) && !deleted.has(str(o, "runId"))) out.add(new Entry(o, false));
-        }
-        Collections.sort(out, new Comparator<Entry>() {
-            @Override
-            public int compare(Entry a, Entry b) {
-                return Long.compare(b.startedAt(), a.startedAt());
-            }
-        });
+        List<Entry> out = loadFinished();
         RunTracker.Run cur = RunTracker.current();
         if (cur != null) {
             try {
@@ -90,6 +82,39 @@ public final class RunStore {
             }
         }
         return out;
+    }
+
+    static List<Entry> loadFinished() {
+        List<Entry> out = new ArrayList<>();
+        JsonObject deleted = readObject(file("deleted_runs.json"));
+        for (JsonObject o : CaptureRows.read(file("runs.jsonl").toPath())) {
+            if ("run_summary".equals(str(o, "event")) && !deleted.has(str(o, "runId"))) out.add(new Entry(o, false));
+        }
+        Collections.sort(out, new Comparator<Entry>() {
+            @Override
+            public int compare(Entry a, Entry b) {
+                return Long.compare(b.startedAt(), a.startedAt());
+            }
+        });
+        return out;
+    }
+
+    /** Reads each dungeon file once for the past-key list, including the legacy shared log. */
+    static List<RunLog.DungeonEntry> dungeonHistory() {
+        if (Session.baseDir() == null) return List.of();
+        Map<String, List<JsonObject>> legacy = new HashMap<>();
+        for (JsonObject row : CaptureRows.read(file("dungeons.jsonl").toPath())) {
+            String id = str(row, "run");
+            if (id != null) legacy.computeIfAbsent(id, key -> new ArrayList<>()).add(row);
+        }
+        List<RunLog.DungeonEntry> history = new ArrayList<>();
+        for (Entry entry : loadFinished()) {
+            List<JsonObject> rows = CaptureRows.read(new File(file("runs/" + entry.id), "dungeons.jsonl").toPath());
+            for (JsonObject row : rows) history.add(new RunLog.DungeonEntry(entry.startedAt(), row));
+            for (JsonObject row : legacy.getOrDefault(entry.id, List.of()))
+                history.add(new RunLog.DungeonEntry(entry.startedAt(), row));
+        }
+        return history;
     }
 
     /**
@@ -119,8 +144,27 @@ public final class RunStore {
     /** Run id to the archived wipe it was loaded from, so its files are read from the archive. */
     private static final Map<String, String> ARCHIVED = new ConcurrentHashMap<>();
 
+    private record BinScope(String player, boolean testShard) {}
+
+    private static final Map<BinScope, java.util.concurrent.CompletableFuture<DungeonBinReplay>> BIN_REPLAY =
+            new HashMap<>();
+
     public static List<JsonObject> dungeonsFor(String runId) {
-        return rowsFor(runId, "dungeons.jsonl");
+        if (ARCHIVED.containsKey(runId) || Session.baseDir() == null) return rowsFor(runId, "dungeons.jsonl");
+        return rowsFor(runId, "dungeons.jsonl").stream().map(RunStore::withBin).toList();
+    }
+
+    private static JsonObject withBin(JsonObject row) {
+        String player = str(row, "player");
+        if (player == null) return row;
+        BinScope scope = new BinScope(player, RunHistory.shardMatches(row, true));
+        File capture = DataLayout.live(Session.baseDir(), "runs.jsonl").getParentFile();
+        var index = BIN_REPLAY.computeIfAbsent(
+                scope,
+                key -> java.util.concurrent.CompletableFuture.supplyAsync(() -> DungeonBinReplay.load(
+                        RunHistory.runFolders(capture), key.player(), Long.MAX_VALUE, key.testShard())));
+        DungeonBinReplay ready = index.getNow(null);
+        return ready == null ? row : ready.enrich(row);
     }
 
     /** kills.jsonl rows of one run (a mob's death with its name, level, tier and time {@code t}). */
@@ -163,8 +207,13 @@ public final class RunStore {
     /** Run folder sizes, cached with the file reads. */
     private static final Map<String, Long> FOLDER_BYTES = new HashMap<>();
 
+    public static void collectionBinChanged() {
+        BIN_REPLAY.clear();
+    }
+
     public static void clearCache() {
         CACHE.clear();
+        collectionBinChanged();
         FOLDER_BYTES.clear();
         ARCHIVED.clear(); // an archived run registers again when its group is opened
     }
@@ -362,18 +411,18 @@ public final class RunStore {
         return readObject(file("run_names.json"));
     }
 
-    static String str(JsonObject o, String k) {
+    public static String str(JsonObject o, String k) {
         return RunRows.str(o, k);
     }
 
     /** counters[cat][key] as a long (0 when missing). */
-    static long c(JsonObject row, String cat, String key) {
+    public static long c(JsonObject row, String cat, String key) {
         return RunRows.c(row, cat, key);
     }
 
     /** A finished run's counters as a StatPanel source (same numbers the HUD showed). */
-    public static StatPanel.Source source(final JsonObject row) {
-        return new StatPanel.Source() {
+    public static PanelSource source(final JsonObject row) {
+        return new PanelSource() {
             @Override
             public long get(String cat, String key) {
                 return c(row, cat, key);

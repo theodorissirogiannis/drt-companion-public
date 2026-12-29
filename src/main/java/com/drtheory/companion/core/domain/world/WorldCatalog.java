@@ -113,13 +113,28 @@ public final class WorldCatalog {
      * exact = the point is the database's waypoint (with height); false = the label point of the sub-region's outline (approximate, no
      * height). samples = how many mob level readings the {@code tiers} (densities) were rebuilt from (0: the webapp's densities).
      */
-    public record Subregion(Place place, String tiers, boolean safe, boolean exact, int samples) {
+    public record Subregion(Place place, String tiers, boolean safe, boolean exact, int samples, Box box) {
+        public Subregion(Place place, String tiers, boolean safe, boolean exact, int samples) {
+            this(place, tiers, safe, exact, samples, null);
+        }
+
         public Subregion(Place place, String tiers, boolean safe, boolean exact) {
-            this(place, tiers, safe, exact, 0);
+            this(place, tiers, safe, exact, 0, null);
         }
 
         public Subregion(Place place, String tiers, boolean safe) {
-            this(place, tiers, safe, false, 0);
+            this(place, tiers, safe, false, 0, null);
+        }
+    }
+
+    /** A rectangle of the map, {@code [minX, maxX] x [minZ, maxZ]}, both ends inside: the box of a region or sub-region. */
+    public record Box(int minX, int maxX, int minZ, int maxZ) {
+        public boolean contains(double x, double z) {
+            return minX <= x && x <= maxX && minZ <= z && z <= maxZ;
+        }
+
+        public long area() {
+            return (long) (maxX - minX) * (maxZ - minZ);
         }
     }
 
@@ -212,9 +227,23 @@ public final class WorldCatalog {
     public record Area(Place place, String alignment, String tiers, int samples) {}
 
     public record Region(
-            Place place, Stronghold stronghold, List<Outpost> outposts, List<Subregion> subregions, List<Area> areas) {
+            Place place,
+            Stronghold stronghold,
+            List<Outpost> outposts,
+            List<Subregion> subregions,
+            List<Area> areas,
+            Box box) {
+        public Region(
+                Place place,
+                Stronghold stronghold,
+                List<Outpost> outposts,
+                List<Subregion> subregions,
+                List<Area> areas) {
+            this(place, stronghold, outposts, subregions, areas, null);
+        }
+
         public Region(Place place, Stronghold stronghold, List<Outpost> outposts, List<Subregion> subregions) {
-            this(place, stronghold, outposts, subregions, List.of());
+            this(place, stronghold, outposts, subregions, List.of(), null);
         }
     }
 
@@ -314,7 +343,8 @@ public final class WorldCatalog {
                             str(s, "tiers"),
                             s.get("safe").getAsBoolean(),
                             s.has("exact") && s.get("exact").getAsBoolean(),
-                            s.has("samples") ? s.get("samples").getAsInt() : 0));
+                            s.has("samples") ? s.get("samples").getAsInt() : 0,
+                            box(s)));
                 }
                 for (JsonElement ee : r.getAsJsonArray("elites")) {
                     JsonObject o = ee.getAsJsonObject();
@@ -336,7 +366,7 @@ public final class WorldCatalog {
                                 str(a, "tiers"),
                                 a.has("samples") ? a.get("samples").getAsInt() : 0));
                     }
-                regions.add(new Region(rp, sh, ops, subs, areas));
+                regions.add(new Region(rp, sh, ops, subs, areas, box(r)));
             }
             if (root.has("eliteItems"))
                 for (Map.Entry<String, JsonElement> e :
@@ -391,6 +421,18 @@ public final class WorldCatalog {
                 o.get("x").getAsInt(),
                 o.has("y") ? o.get("y").getAsInt() : null,
                 o.get("z").getAsInt());
+    }
+
+    /** The {@code box} [minX, maxX, minZ, maxZ] of a region or sub-region, null when it has none. */
+    private static Box box(JsonObject o) {
+        if (!o.has("box") || !o.get("box").isJsonArray()) return null;
+        var b = o.getAsJsonArray("box");
+        if (b.size() != 4) return null;
+        return new Box(
+                b.get(0).getAsInt(),
+                b.get(1).getAsInt(),
+                b.get(2).getAsInt(),
+                b.get(3).getAsInt());
     }
 
     private static String str(JsonObject o, String k) {

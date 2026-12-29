@@ -1,7 +1,11 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.core.io.DataDirs;
+import com.drtheory.companion.core.io.DataLayout;
+import com.drtheory.companion.core.io.JsonlPrune;
 import com.drtheory.companion.core.text.ByteSize;
 import com.drtheory.companion.ui.CleanUpTarget;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,11 +78,22 @@ public final class RunCleanUp implements CleanUpTarget {
 
     @Override
     public List<Extra> extras() {
-        return List.of(new Extra(
-                "Clean logs outside runs", "Older days' logs and the shared logs from before per-run files", () -> {
-                    long freed = RunStore.cleanUp();
-                    after.run();
-                    return "Cleaned up " + ByteSize.human(freed) + " of logs outside runs";
-                }));
+        return List.of(
+                new Extra(
+                        "Clean logs outside runs",
+                        "Older days' logs and the shared logs from before per-run files",
+                        () -> {
+                            long freed = RunStore.cleanUp();
+                            after.run();
+                            return "Cleaned up " + ByteSize.human(freed) + " of logs outside runs";
+                        }),
+                new Extra(
+                        "Empty the profile log",
+                        "profile.jsonl: the Profile menu pages as they changed. The saved Item, Gem and Key Find stays.",
+                        () -> {
+                            File dir = DataDirs.of(DataLayout.CAPTURE);
+                            int rows = dir == null ? 0 : JsonlPrune.removeAll(new File(dir, "profile.jsonl"));
+                            return "Removed " + rows + " profile rows";
+                        }));
     }
 }

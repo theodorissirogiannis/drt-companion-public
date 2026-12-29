@@ -323,59 +323,39 @@ public final class StandardUiHost implements UiHost {
             if (node == null) continue;
             UiItem it = buildSafe(c, node, p);
             if (it == null) continue;
-            UiAnchor a = anchorOf(c);
-            int margin = margin(surface, frame);
-            int before = used.getOrDefault(a.edge(), 0);
-            int[] rel = chain.relative(c, a, it.nw, it.nh);
-            int x;
-            int y;
-            if (rel != null) {
-                x = rel[0];
-                y = rel[1];
-            } else {
-                x = a.dx()
-                        + switch (a.edge()) {
-                            case TOP_LEFT, LEFT, BOTTOM_LEFT -> margin;
-                            case TOP, CENTER, BOTTOM -> (frame.width() - it.nw) / 2;
-                            default -> frame.width() - it.nw - margin;
-                        };
-                y = a.dy()
-                        + switch (a.edge()) {
-                            case TOP_LEFT, TOP, TOP_RIGHT -> margin + before;
-                            case LEFT, CENTER, RIGHT ->
-                                origin.computeIfAbsent(a.edge(), e -> (frame.height() - it.nh) / 2) + before;
-                            default -> frame.height() - it.nh - margin - before;
-                        };
+            UiAnchor home = c.currentAnchor();
+            int[] nominal = chain.relative(c, home, it.nw, it.nh);
+            if (nominal == null) {
+                int before = used.getOrDefault(home.edge(), 0);
+                nominal = chain.atEdge(home, it.nw, it.nh, before, origin);
+                used.put(home.edge(), before + it.nh + GAP);
             }
+            // Relative anchors see only the natural placement, never another element's editor settings.
+            chain.placed(c.id(), nominal[0], nominal[1], it.nw, it.nh);
             if (c.fixed()) {
-                // Not a Move HUD element: no bounds reported, no stored offset or scale.
-                if (rel == null) used.put(a.edge(), before + it.nh + GAP);
-                chain.placed(c.id(), x, y, it.nw, it.nh);
-                it.arrange(x, y, it.nw);
-                out.add(new Placement(c, it, x, y, 0, 1F));
+                it.arrange(nominal[0], nominal[1], it.nw);
+                out.add(new Placement(c, it, nominal[0], nominal[1], 0, 1F));
                 continue;
             }
+
+            UiAnchor anchor = anchorOf(c);
+            int[] base = nominal;
+            if (!anchor.equals(home)) {
+                base = chain.relative(c, anchor, it.nw, it.nh);
+                if (base == null) base = chain.atEdge(anchor, it.nw, it.nh, 0, new EnumMap<>(UiAnchor.Edge.class));
+            }
             String key = layoutKey(c.id());
-            layout.reportBounds(key, x, y, it.nw, it.nh);
+            layout.reportBounds(key, base[0], base[1], it.nw, it.nh);
             float scale = layout.pct(key) / 100F;
             int[] rect = layout.screenRect(key, frame.width(), frame.height());
-            // An element the player moved clear of its slot leaves the stack: what follows closes up, as when it sat
-            // alone.
-            if (rel == null && !(rect != null && !overlaps(rect, x, y, it.nw, Math.round(it.nh * scale))))
-                used.put(a.edge(), before + Math.round(it.nh * scale) + GAP);
-            int sx = rect == null ? x : rect[0];
-            int sy = rect == null ? y : rect[1];
-            chain.placed(c.id(), sx, sy, it.nw, Math.round(it.nh * scale));
+            int sx = rect == null ? base[0] : rect[0];
+            int sy = rect == null ? base[1] : rect[1];
             it.arrange(sx, sy, it.nw);
             if (layout.mode(key) == UiLayout.CHAT && !layout.editing() && !(frame.screen() instanceof ChatScreen))
                 continue;
             out.add(new Placement(c, it, sx, sy, 0, scale));
         }
         return out;
-    }
-
-    private static boolean overlaps(int[] r, int x, int y, int w, int h) {
-        return r[0] < x + w && x < r[0] + r[2] && r[1] < y + h && y < r[1] + r[3];
     }
 
     /** The edge margin of {@code surface}: the player's HUD margin on the overlay and the toasts, a small fixed one elsewhere. */
@@ -437,6 +417,24 @@ public final class StandardUiHost implements UiHost {
             }
         }
 
+        int[] atEdge(UiAnchor a, int width, int height, int before, Map<UiAnchor.Edge, Integer> origin) {
+            int margin = margin(surface, frame);
+            int x = a.dx()
+                    + switch (a.edge()) {
+                        case TOP_LEFT, LEFT, BOTTOM_LEFT -> margin;
+                        case TOP, CENTER, BOTTOM -> (frame.width() - width) / 2;
+                        default -> frame.width() - width - margin;
+                    };
+            int y = a.dy()
+                    + switch (a.edge()) {
+                        case TOP_LEFT, TOP, TOP_RIGHT -> margin + before;
+                        case LEFT, CENTER, RIGHT ->
+                            origin.computeIfAbsent(a.edge(), edge -> (frame.height() - height) / 2) + before;
+                        default -> frame.height() - height - margin - before;
+                    };
+            return new int[] {x, y};
+        }
+
         private int @Nullable [] rect(Id target) {
             if (VanillaPart.ALL.contains(target)) return frame.bounds(target);
             int[] done = rects.get(target);
@@ -455,39 +453,10 @@ public final class StandardUiHost implements UiHost {
             UiItem it = node == null ? null : buildSafe(c, node, frame.painter());
             int nw = it == null ? 0 : it.nw;
             int nh = it == null ? 0 : it.nh;
-            UiAnchor a = anchorOf(c);
+            UiAnchor a = c.currentAnchor();
             int[] at = relative(c, a, nw, nh);
-            if (at == null) {
-                int margin = margin(surface, frame);
-                at = new int[] {
-                    a.dx()
-                            + switch (a.edge()) {
-                                case TOP_LEFT, LEFT, BOTTOM_LEFT -> margin;
-                                case TOP, CENTER, BOTTOM -> (frame.width() - nw) / 2;
-                                default -> frame.width() - nw - margin;
-                            },
-                    a.dy()
-                            + switch (a.edge()) {
-                                case TOP_LEFT, TOP, TOP_RIGHT -> margin;
-                                case LEFT, CENTER, RIGHT -> (frame.height() - nh) / 2;
-                                default -> frame.height() - nh - margin;
-                            }
-                };
-            }
-            if (it == null) {
-                int[] gone = {at[0], at[1], 0, 0};
-                rects.put(target, gone);
-                return gone;
-            }
-            if (c.fixed()) {
-                int[] r = {at[0], at[1], it.nw, it.nh};
-                rects.put(target, r);
-                return r;
-            }
-            String key = layoutKey(c.id());
-            layout.reportBounds(key, at[0], at[1], it.nw, it.nh);
-            int[] shown = layout.screenRect(key, frame.width(), frame.height());
-            int[] r = {shown == null ? at[0] : shown[0], shown == null ? at[1] : shown[1], it.nw, it.nh};
+            if (at == null) at = atEdge(a, nw, nh, 0, new EnumMap<>(UiAnchor.Edge.class));
+            int[] r = {at[0], at[1], nw, nh};
             rects.put(target, r);
             return r;
         }
@@ -881,7 +850,7 @@ public final class StandardUiHost implements UiHost {
             double py = unscaled(y, pl.y(), pl.scale());
             UiItem hit = pl.item().hit(px, py);
             if (displayOnly(pl, hit)) continue;
-            if (scrollSide(pl, px, py, amount)) return true;
+            if (hit == pl.item() && scrollSide(pl, px, py, amount)) return true;
             if (hit == null) {
                 // The wheel over a panel's background goes to the contribution (a list scrolls anywhere over its
                 // panel).
@@ -895,11 +864,12 @@ public final class StandardUiHost implements UiHost {
             // A contribution that does not take the wheel leaves it to the panels under it (a layer over a docked
             // panel).
             if (guarded(pl.c(), () -> pl.c().input().scroll(key, lx, ly, amount))) return true;
+            if (scrollSide(pl, px, py, amount)) return true;
         }
         return false;
     }
 
-    /** The wheel over a capped side panel (the contribution's own scrolling comes first). */
+    /** The fallback wheel handling for a capped side panel whose child did not take it. */
     private boolean scrollSide(Placement pl, double px, double py, double amount) {
         if (!(pl.item().node instanceof UiNode.Scroll n) || !pl.item().contains(px, py)) return false;
         if (guarded(pl.c(), () -> pl.c().input().scroll(n.key(), 0, 0, amount))) return true;

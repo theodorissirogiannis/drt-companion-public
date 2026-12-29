@@ -1,8 +1,8 @@
 package com.drtheory.companion.feature.maptools.model;
 
-import com.drtheory.companion.feature.map.obs.RegionAttr;
-import com.drtheory.companion.feature.map.obs.RegionDev;
-import com.drtheory.companion.feature.map.obs.RegionPaint;
+import com.drtheory.companion.feature.map.region.RegionAttr;
+import com.drtheory.companion.feature.map.region.RegionDev;
+import com.drtheory.companion.feature.map.region.RegionPaint;
 import java.util.ArrayList;
 import java.util.List;
 

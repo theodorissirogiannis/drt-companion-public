@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.feature.map.obs.spawns.api.SpawnArea;
 import java.util.List;
 import java.util.Locale;
 
@@ -38,17 +39,18 @@ public final class HotZoneElites {
         if (areas == null || name == null || name.isBlank()) return false;
         String n = name.trim().toLowerCase(Locale.ROOT);
         for (SpawnArea a : areas) {
-            if (!a.elite || !hasName(a, n)) continue;
-            double dx = Math.max(Math.max(a.minX - x, 0), x - a.maxX),
-                    dz = Math.max(Math.max(a.minZ - z, 0), z - a.maxZ);
-            double dy = Math.max(Math.max(a.minY - y, 0), y - a.maxY);
+            if (!a.elite() || !hasName(a, n)) continue;
+            double dx = Math.max(Math.max(a.minX() - x, 0), x - a.maxX()),
+                    dz = Math.max(Math.max(a.minZ() - z, 0), z - a.maxZ());
+            double dy = Math.max(Math.max(a.minY() - y, 0), y - a.maxY());
             if (Math.hypot(dx, dz) <= AREA_MARGIN && dy <= AREA_MARGIN_V) return true;
         }
         return false;
     }
 
     private static boolean hasName(SpawnArea a, String lower) {
-        for (String k : a.names.keySet()) if (k.trim().toLowerCase(Locale.ROOT).equals(lower)) return true;
+        for (String k : a.names().keySet())
+            if (k.trim().toLowerCase(Locale.ROOT).equals(lower)) return true;
         return false;
     }
 

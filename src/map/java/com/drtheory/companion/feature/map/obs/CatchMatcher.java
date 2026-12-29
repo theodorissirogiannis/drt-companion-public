@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.map.obs;
 
+import com.drtheory.companion.feature.map.obs.api.Pending;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

@@ -4,8 +4,8 @@ Covers: `src/hud/` · Checked against: 3.2.3
 
 Part of the HUD module ([hud.md](hud.md)).
 
-3.1.3 batch B (plan items G2 and G3). Code: `src/hud/java/.../feature/hud/refinery` (`Refinery` reads the screen and the chat, `RefineryHud` draws), pure rules in
-`feature/hud/refinery/model` (`RefineryText`, `OrbTimers`, `OreRates`, `RefineryLines`), texts in `src/hud/lang/en_us.json` (`drtcompanion.refinery.*` and the Refinery block's settings keys), state in
+3.1.3 batch B (plan items G2 and G3). Code: `src/hud/java/.../feature/hud/guild` (`Refinery` reads the screen and the chat, `RefineryHud` draws), pure rules in
+`feature/hud/guild/model` (`RefineryText`, `OrbTimers`, `OreRates`, `RefineryLines`), texts in `src/hud/lang/en_us.json` (`drtcompanion.refinery.*` and the Refinery block's settings keys), state in
 `drt-companion/hud/state/refinery.json` (see [data-files.md](../data-files.md)). Settings: HUD tab **Refinery timers** (`refineryHud`) and **Refinery ore**
 (`refineryOres`), Quality of Life **Orb ready note** (`refineryChat`). The block has no Move HUD element of its own: it is the last block of the objectives stack (`RefineryHud.entry` supplies a `DrPanels.Kind.REFINERY` entry through the `platform.hudtext.ObjectivesEntry` service, `app/hud/PanelsHud` appends it) and moves with "Objectives".
 

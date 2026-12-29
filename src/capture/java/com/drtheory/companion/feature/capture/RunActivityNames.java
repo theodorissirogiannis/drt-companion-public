@@ -1,5 +1,6 @@
 package com.drtheory.companion.feature.capture;
 
+import com.drtheory.companion.feature.capture.dungeon.api.DungeonRunNames;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
